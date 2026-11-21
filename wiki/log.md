@@ -6054,7 +6054,6 @@ Ingested "Active Noise Cancellation on Open-Ear Smart Glasses" (Yuan, Liu & Xiao
 Created source page [[sources/yuan-2026-open-ear-anc-smart-glasses|Yuan, Liu & Xiao 2026]]; 6 new entity pages (Kuang Yuan, Freddy Yifei Liu, Yiwen Song, Chengyi Shen, Saksham Bhutani, Swarun Kumar) and 2 new concept pages ([[concepts/virtual-in-ear-sensing|virtual in-ear sensing]], [[concepts/hybrid-partitioned-convolution|hybrid partitioned convolution]]); updated 12 existing concept pages (FiLM layer, Wiener filter, RTF, multi-channel ANC, FxLMS, ANC, open-ear headphones, hearables, SSANC, semantic hearing, virtual sensing, RMT, secondary-path modeling, secondary-path variability); updated 3 synthesis pages ([[synthesis/application-specific-anc|application-specific ANC]], [[synthesis/modern-headphone-anc-systems|modern headphone ANC systems]], [[synthesis/virtual-sensing-evolution|virtual sensing evolution]]).
 
 ---
----
 
 ## [2026-10-23] ingest | DNN-Based Packet Loss Concealment (Lee & Chang 2016)
 
@@ -6571,6 +6570,38 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 
 ---
 
+## [2026-11-21] ingest | A Unified Survey of Monaural Speech Enhancement: Predictive, Generative, and Beyond (Jiang et al. 2026)
+
+- **Source**: `raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.txt` (pypdf fallback; MinerU token expired) (Zotero: V2QVCA2P)
+- **Authors**: Wenbin Jiang, Wangyou Zhang, Jie Zhang, Fei Wen, Lei Xie, Kai Yu
+- **Published**: IEEE Transactions on Audio, Speech, and Language Processing (TASLP), 2026
+- **DOI**: 10.1109/TASLPRO.2026.3751907
+- **Summary**: Survey organizing monaural SE into predictive / generative / hybrid paradigms by enhancement formulation rather than network family, with a 40-system VoiceBank+DEMAND comparison spanning fidelity, four perceptual predictors, speaker/semantic preservation, and GMACs/s
+- **Pages created**:
+  - `wiki/sources/jiang-2026-unified-survey-monaural-speech-enhancement.md`
+  - `wiki/entities/wenbin-jiang.md`
+  - `wiki/entities/fei-wen.md`
+  - `wiki/concepts/hybrid-predictive-generative-speech-enhancement.md`
+  - `wiki/concepts/flow-matching-speech-enhancement.md`
+  - `wiki/concepts/speech-representations-for-enhancement.md`
+  - `wiki/concepts/llm-inspired-speech-enhancement.md`
+  - `wiki/concepts/vae-based-speech-enhancement.md`
+- **Pages updated**:
+  - `wiki/entities/jie-zhang.md`, `wiki/entities/wangyou-zhang.md`, `wiki/entities/lei-xie.md`, `wiki/entities/kai-yu.md` — appended co-author bullet
+  - [[concepts/speech-enhancement]] — the paradigm axis and its classification rules
+  - [[concepts/generative-vs-discriminative-speech-enhancement]] — the probabilistic/stochastic/generative definitional test
+  - [[concepts/diffusion-models-for-speech]] — NFE/backbone table with measured GMACs and PESQ
+  - [[concepts/one-step-generative-models]] — shortcut/mean-flow one-NFE wave
+  - [[concepts/universal-speech-enhancement]] — eight distortion classes, three-paradigm model table, scaling laws
+  - [[concepts/speech-enhancement-hallucination]] — the P.808 evaluation gap
+  - [[concepts/self-supervised-speech-representation]] — the SSL-in-predictive-SE negative result
+  - [[concepts/voicebank-demand]] — unified 40-system comparison and its three caveats
+  - [[concepts/pesq]] — PESQ vs perceptual-predictor paradigm split
+  - [[concepts/urgent-challenge]] — role as the full-distortion benchmark
+  - [[synthesis/deep-speech-enhancement]] — Sources Synthesized row, Insight 7 paradigm cost frontier, paradigm/representation concept links, a new open question
+
+---
+
 ## [2026-11-22] ingest | CMGAN: Conformer-Based Metric-GAN for Monaural Speech Enhancement (Abdulatif, Cao & Yang 2024)
 
 - **Source**: `raw/papers/abdulatif-2024-cmgan/full-text.md` (TASLP journal PDF via MinerU; Zotero: KL3XIQQU)
@@ -6970,8 +7001,6 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Pages created**: `wiki/sources/liu-2023-inplace-cepstral-clarity-challenge.md`, `wiki/concepts/icse.md`, `wiki/concepts/clarity-challenge.md`
 - **Pages updated**: `wiki/entities/jinjiang-liu.md`, `wiki/entities/xueliang-zhang.md` (contribution + Related Sources bullets); `wiki/concepts/low-latency-stft-spectral-mapping.md` (origin section with Figures 1–2, the 5 ms configuration); `wiki/concepts/cepstral-frequency-block.md` (ICSE configuration: F-chBLSTM TF branch, `Conv3×1` Ceps Unit, gate-assignment discrepancy); `wiki/concepts/cepstral-space-speech-enhancement.md` (multi-channel low-latency deployment, speaker overfitting); `wiki/concepts/iccrn.md`, `wiki/concepts/igcrn.md`, `wiki/concepts/inplace-convolution.md`, `wiki/concepts/channel-wise-lstm.md`, `wiki/concepts/multi-channel-speech-enhancement.md`, `wiki/concepts/tf-gridnet.md`, `wiki/concepts/audio-latency.md`, `wiki/concepts/complex-spectrum-mapping.md`, `wiki/concepts/speech-enhancement.md`, `wiki/concepts/si-sdr.md`, `wiki/concepts/pesq.md`, `wiki/concepts/stoi.md` (source in frontmatter + ICSE findings); `wiki/synthesis/deep-speech-enhancement.md` (Lineage B challenge-scale member, Insight 6 leaderboard as cross-domain test); `wiki/synthesis/joint-multitask-ultra-low-latency-se.md` (Tier 2b origin, latency hierarchy row)
 
----
-
 ## [2026-12-12] ingest (re) | SICRN: Advancing Speech Enhancement through State Space Model and Inplace Convolution Techniques (Zhao, He & Zhang 2024)
 
 - **Source**: `raw/papers/zhao-2024-sicrn/full-text.md` (re-extracted from the published ICASSP PDF via MinerU; Zotero: DRNH5RMU, PDF PX52VMFY)
@@ -7125,3 +7154,5 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Created pages**: [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan, Tourbabin & Rafaely 2026]], [[concepts/microphone-beamformer-fusion|Microphone–Beamformer Fusion]], [[concepts/acoustically-balanced-si-sdr|Acoustically Balanced SI-SDR (AB SI-SDR)]], [[entities/yuval-bar-ilan|Yuval Bar Ilan]], [[entities/vladimir-tourbabin|Vladimir Tourbabin]]
 - **Updated pages**: [[entities/boaz-rafaely|Boaz Rafaely]], [[concepts/array-invariant-speech-enhancement|Array-Invariant Speech Enhancement]], [[concepts/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]], [[concepts/si-sdr|SI-SDR]], [[concepts/steering-vector-error|Steering-Vector Error]], [[concepts/joint-nonlinear-filtering|Joint Nonlinear Filtering]], [[concepts/beamforming|Beamforming]], [[synthesis/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement synthesis]]
 - **Indexes**: updated `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md`; statistics recounted (1877 pages: 787 entities, 726 concepts, 329 sources, 25 synthesis, 10 queries)
+
+---

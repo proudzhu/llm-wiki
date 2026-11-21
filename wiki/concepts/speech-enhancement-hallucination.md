@@ -34,6 +34,16 @@ This aligns with the [[concepts/urgent-challenge|URGENT Challenge]] motivation f
 
 [[sources/zhang-2025-composite-predictive-generative|PGUSE]] measures the downstream-ASR face of hallucination on TIMIT-UNI (noise + reverb + clipping + codec distortions, WER via Squeezeformer): purely generative baselines (CDiffuSE, SGMSE+, UNIVERSE++) yield **higher WER than predictive CMGAN**, attributed to vocalizing artifacts and phonetic confusions when the observation is severely damaged. Two mitigations are quantified: cascade refinement (StoRM) corrects some artifacts and beats SGMSE+ on WER; PGUSE's *parallel* predictive–generative fusion attains the highest PESQ **and** a WER comparable to CMGAN — predictive anchoring suppresses hallucinated content without forfeiting generative reconstruction. Residual artifacts persist in high-frequency bands where small non-zero magnitude estimates pair with imprecise (predictive-branch) phase — the authors flag phase-unaware magnitude diffusion as the remaining hallucination source.
 
+## The Evaluation Gap (Jiang et al. 2026)
+
+[[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang et al. 2026]] push the point from modelling to **measurement**, and their evidence is sharper than "we need better metrics":
+
+- Intrusive fidelity metrics (SI-SDR, PESQ) measure deviation from a clean reference and are *not* correlated with perceptual naturalness — so they under-reward exactly the generative behaviour that risks hallucination.
+- Non-intrusive predictors (DNSMOS, NISQA, SQUIM, UTMOS) are closer to perception but their reliability across distortion types "remains insufficiently validated".
+- **Even ITU-T P.808 ACR subjective testing "has proved inadequate for evaluating modern generative SE models"**, because listeners rate a hallucinated but fluent utterance highly. This is the strongest statement in the survey's evaluation critique: the gold standard itself fails on the failure mode that matters most.
+
+Their proposed consequence — report hallucination-specific axes (LPS for phoneme content, SpeechBERTScore for semantics, SpkSim for speaker identity) alongside quality — is what makes a generative result interpretable at all. The survey's own table demonstrates the trap: AnyEnhance ties for the best DNSMOS OVL (3.30) at SI-SNR 10.46 dB, and SenSE leads on P.808 (3.68) at **negative** SI-SNR (−8.62 dB).
+
 ## Related Concepts
 
 - [[concepts/generative-vs-discriminative-speech-enhancement|Generative vs. Discriminative Speech Enhancement]]

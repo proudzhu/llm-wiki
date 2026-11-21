@@ -791,4 +791,5 @@
 | [[entities/haobo-jia\|Haobo Jia]] | Researcher at Institute of Acoustics, CAS — co-author of the heterogeneous dual-encoder BC-aided speech enhancement network (Computer Speech & Language 2027) | 2026-12-14 |
 | [[entities/yuval-bar-ilan\|Yuval Bar Ilan]] | Ben-Gurion University of the Negev — array-agnostic speech enhancement and microphone–beamformer fusion for smart glasses | 2026-12-15 |
 | [[entities/vladimir-tourbabin\|Vladimir Tourbabin]] | Reality Labs Research, Meta — spatial audio and microphone-array processing for wearable devices | 2026-12-15 |
+| [[entities/fei-wen\|Fei Wen]] | Shanghai Jiao Tong University — statistical signal processing, inverse problems, score-based/diffusion generative modeling | 2026-11-21 |
 

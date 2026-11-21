@@ -797,6 +797,7 @@
 | [[entities/haobo-jia\|Haobo Jia]] | Researcher at Institute of Acoustics, CAS — co-author of the heterogeneous dual-encoder BC-aided speech enhancement network (Computer Speech & Language 2027) | 2026-12-14 |
 | [[entities/yuval-bar-ilan\|Yuval Bar Ilan]] | Ben-Gurion University of the Negev — array-agnostic speech enhancement and microphone–beamformer fusion for smart glasses | 2026-12-15 |
 | [[entities/vladimir-tourbabin\|Vladimir Tourbabin]] | Reality Labs Research, Meta — spatial audio and microphone-array processing for wearable devices | 2026-12-15 |
+| [[entities/fei-wen\|Fei Wen]] | Shanghai Jiao Tong University — statistical signal processing, inverse problems, score-based/diffusion generative modeling | 2026-11-21 |
 
 ---
 
@@ -1532,6 +1533,10 @@
 | [[concepts/mdct-domain-speech-enhancement\|MDCT-Domain Speech Enhancement]] | Speech enhancement on modified discrete cosine transform spectrograms with sign-preserving plog compression as a low-complexity alternative to STFT | 2026-12-14 |
 | [[concepts/microphone-beamformer-fusion\|Microphone–Beamformer Fusion]] | Hybrid array-agnostic SE input combining raw microphones with max-WNG beamformer outputs via fixed-band or learned fusion | 2026-12-15 |
 | [[concepts/acoustically-balanced-si-sdr\|Acoustically Balanced SI-SDR (AB SI-SDR)]] | Noisy-SI-SDR-bin-balanced evaluation metric for comparing enhancement across conditions with shifted input-SI-SDR distributions | 2026-12-15 |
+| [[concepts/flow-matching-speech-enhancement\|Flow Matching for Speech Enhancement]] | Continuous probability transport (ODE) as an alternative to stochastic reverse diffusion; NFE/backbone taxonomy and the measured cost advantage over score-based sampling | 2026-11-21 |
+| [[concepts/speech-representations-for-enhancement\|Speech Representations for Enhancement]] | Four-class taxonomy (classic transform / learnable transform / continuous embedding / discrete token) and the argument that representation choice prices which paradigms are available | 2026-11-21 |
+| [[concepts/llm-inspired-speech-enhancement\|LLM-Inspired Speech Enhancement]] | Enhancement as token-sequence generation under an LM prior; the foundation-model vs LLM-sequence split, three named obstacles (tokenization loss, inference cost, hallucination) and measured behaviour | 2026-11-21 |
+| [[concepts/vae-based-speech-enhancement\|VAE-Based Speech Enhancement]] | VAE clean-speech prior + NMF noise model giving a probabilistic Wiener filter; the canonical unsupervised generative branch and its MCMC/MCEM→VEM inference trajectory | 2026-11-21 |
 
 ---
 
@@ -1938,9 +1943,9 @@
 
 ## Statistics
 
-- **Total pages**: 1877
-- **Entities**: 787
-- **Concepts**: 726
+- **Total pages**: 1882
+- **Entities**: 788
+- **Concepts**: 730
 - **Sources**: 329
 - **Synthesis**: 25
 - **Queries**: 10

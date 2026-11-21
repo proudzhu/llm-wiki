@@ -19,7 +19,7 @@ tags:
 
 # Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement
 
-**Authors**: [[entities/wenbin-jiang|Wenbin Jiang]] (Hangzhou Dianzi University), [[entities/wangyou-zhang|Wangyou Zhang]] (Shanghai Jiao Tong University), [[entities/jie-zhang|Jie Zhang]] (NERC-SLIP, University of Science and Technology of China), Fei Wen (Shanghai Jiao Tong University), [[entities/lei-xie|Lei Xie]] (Northwestern Polytechnical University), [[entities/kai-yu|Kai Yu]] (Shanghai Jiao Tong University)
+**Authors**: [[entities/wenbin-jiang|Wenbin Jiang]] (Hangzhou Dianzi University), [[entities/wangyou-zhang|Wangyou Zhang]] (Shanghai Jiao Tong University), [[entities/jie-zhang|Jie Zhang]] (NERC-SLIP, University of Science and Technology of China), [[entities/fei-wen|Fei Wen]] (Shanghai Jiao Tong University), [[entities/lei-xie|Lei Xie]] (Northwestern Polytechnical University), [[entities/kai-yu|Kai Yu]] (Shanghai Jiao Tong University)
 **Venue**: IEEE Transactions on Audio, Speech, and Language Processing (TASLPRO), 2026 — early access, volume and page numbers not yet assigned
 **Type**: Survey / review article
 **DOI**: [10.1109/TASLPRO.2026.3751907](https://doi.org/10.1109/TASLPRO.2026.3751907)
@@ -392,8 +392,12 @@ Both entries should be read as *the survey's reproduction*, not as the systems' 
 - [[concepts/speech-enhancement|Speech Enhancement]]
 - [[concepts/generative-vs-discriminative-speech-enhancement|Generative vs. Discriminative Speech Enhancement]]
 - [[concepts/diffusion-models-for-speech|Diffusion Models for Speech Enhancement]]
+- [[concepts/flow-matching-speech-enhancement|Flow Matching for Speech Enhancement]]
 - [[concepts/one-step-generative-models|One-Step Generative Models]]
 - [[concepts/hybrid-predictive-generative-speech-enhancement|Hybrid Predictive–Generative Speech Enhancement]]
+- [[concepts/vae-based-speech-enhancement|VAE-Based Speech Enhancement]]
+- [[concepts/speech-representations-for-enhancement|Speech Representations for Enhancement]]
+- [[concepts/llm-inspired-speech-enhancement|LLM-Inspired Speech Enhancement]]
 - [[concepts/multi-branch-speech-enhancement-architecture|Multi-Branch SE Architecture]]
 - [[concepts/hybrid-speech-enhancement|Hybrid Speech Enhancement]]
 - [[concepts/universal-speech-enhancement|Universal Speech Enhancement]]

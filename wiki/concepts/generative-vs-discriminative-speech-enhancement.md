@@ -75,10 +75,20 @@ An earlier BC-only system reaches the adversarial choice by a simpler route. [[s
 | Adversarial (MAE + feature matching + GAN) | 2.198 / 2.414 / 2.838 | 87.58 / 88.69 / 90.36 |
 
 Adversarial training improves WB-PESQ by +0.224 / +0.231 / +0.287 and STOI by +8.16 / +6.32 / +5.10 points across the three SNR ranges, and spectrograms show sharper high-frequency content. The authors caveat that the supervised baseline uses only MAE (other supervised losses could be stronger) and that the architecture and adversarial framework may interact, so this comparison does not isolate the generative objective from the rest of the system.
+## The Definitional Test (Jiang et al. 2026)
+
+[[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang et al. 2026]] add a third axis that the two-paradigm framing above lacks — *what counts as generative* — and it settles several contested cases by rule rather than by convention:
+
+- **A GAN-trained point estimator is discriminative/predictive.** MetricGAN, MetricGAN+, MetricGAN-U, MOS-GAN, UnSE: the adversarial component supplies training gradients only; the inference map is deterministic. CMGAN likewise, despite its name.
+- **Randomness is not the criterion.** The survey separates *probabilistic* (models distributions), *stochastic* (randomization in model or inference), and *generative* (prior / full conditional / joint prior-likelihood). MC dropout, stochastic TCNs, and distributional regression heads are **uncertainty-aware predictive** models — they quantify the predictive distribution but summarise it (usually by its mean) instead of sampling diverse reconstructions.
+- **A generative model can output a deterministic estimator.** The jointly Gaussian model of clean and noisy speech is generative; the Wiener filter it implies is the posterior mean. So "deterministic output" does not falsify "generative model" — the survey uses this to reject classification by sampling behaviour.
+
+The survey's own counted consequence: weakly supervised and unsupervised regimes have been explored almost exclusively for predictive models, and every hybrid tabulated is supervised.
 
 ## Related Concepts
 
 - [[concepts/speech-enhancement|Speech Enhancement]]
+- [[concepts/hybrid-predictive-generative-speech-enhancement|Hybrid Predictive–Generative Speech Enhancement]]
 - [[concepts/diffusion-models-for-speech|Diffusion Models for Speech Enhancement]]
 - [[concepts/one-step-generative-models|One-Step Generative Models]]
 - [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]]

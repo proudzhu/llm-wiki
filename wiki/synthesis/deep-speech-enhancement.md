@@ -385,6 +385,13 @@ Yet **discriminative** [[concepts/semamba\|SEMamba]] + PCS still holds SOTA PESQ
 
 The survey also **sharpens the terminology this insight depends on**: it classifies MetricGAN, MetricGAN+, MetricGAN-U, MOS-GAN, UnSE and CMGAN as *predictive* rather than generative, because their discriminators supply only training gradients while the generator stays a deterministic mapping at inference. Read that way, part of this page's "generative" evidence base is really evidence about *adversarially trained point estimators* — a distinction worth carrying into future comparisons.
 
+Two claims this refines rather than confirms:
+
+- *"Discriminative wins quality"* holds for **intrusive fidelity** and **speaker/semantic preservation** only. On DNSMOS and P.808 the ranking inverts — AnyEnhance (generative) ties for best DNSMOS OVL 3.30 and leads SIG/BAK (3.55/4.13) at SI-SNR 10.46 dB; SenSE leads P.808 3.68 at SI-SNR −8.62 dB.
+- *"Generative is expensive"* is a statement about **sampling**, not about generative training. At matched single-pass inference the gap collapses — the same conclusion Shetu reached from the objective side.
+
+Two numeric caveats to carry: (i) the survey lists SEMamba at PESQ 3.55, not the 3.69 of [[sources/chao-2024-mamba-speech-enhancement|Chao et al. 2024]], because the 3.69 includes [[concepts/perceptual-contrast-stretching|PCS]] post-processing the unified table omits — any "SOTA on VBD" claim must name the variant; (ii) mel/parametric-domain systems (VoiceFixer −18.42 dB, FlowSE-Vocos −20.68 dB, SenSE −8.62 dB) report negative SI-SNR, which is metric misapplication rather than a quality verdict.
+
 ## Insight 8: Personalization Reframed as Enrollment-Conditioned Extraction — and Its Complement
 
 Conditioning SE on a speaker embedding has bifurcated into two complementary tasks sharing the same machinery:
@@ -437,6 +444,7 @@ Consolidating the four dataflow layers (input / output target / encoder-decoder 
 - **Array-invariant + personalized conditioning** (Geo-DConv + OVC/PSE) is the obvious multi-channel + conditioning combination but unpublished.
 - **Sub-4 ms generative SE** remains impossible (1 NFE still costs more than one discriminative forward pass); the drifting-models trajectory is the closest approach.
 - The 60-year survey's open challenges — sub-4 ms hearing-aid latency, theoretical interpretation of DL "black boxes", multitalker scenarios, subjective validation for hearing-impaired listeners — remain only partially addressed by the 2026 corpus.
+- **The paradigm axis is now formalized but the evidence base is not** (Jiang 2026). The survey's quantitative comparison rests entirely on VoiceBank + DEMAND — a single-channel, synthetic-noise, 16 kHz, English, clean-reference benchmark. None of its paradigm-level conclusions (especially "generative wins perception, predictive wins fidelity") has been replicated on a compound-distortion benchmark, and the survey itself flags that even ITU-T P.808 fails to detect hallucination in generative output. A controlled paradigm comparison on URGENT-style data, with hallucination metrics as first-class outcomes, is the missing experiment.
 
 ## Related Synthesis
 
@@ -469,6 +477,7 @@ Consolidating the four dataflow layers (input / output target / encoder-decoder 
 - [[concepts/ftf-transformer|FTF Transformer]] · [[concepts/trapezoidal-causal-masking|Trapezoidal Causal Masking]] — the frequency–time–frequency bottleneck and its bounded-context attention, from LCT-GAN
 - [[concepts/universal-speech-enhancement|Universal SE]] · [[concepts/early-exit-speech-enhancement|Early-Exit SE]] · [[concepts/parallel-look-ahead-convolutions|Parallel Look-Ahead Convolutions]] — the latency-budget axis (Fu 2026)
 - [[concepts/hybrid-predictive-generative-speech-enhancement|Hybrid Predictive–Generative Speech Enhancement]] · [[concepts/multi-branch-speech-enhancement-architecture|Multi-Branch SE Architecture]] — the survey-derived taxonomies for Insight 7's hybrid spread and for the encoder/decoder axis of Insight 4a
+- [[concepts/flow-matching-speech-enhancement|Flow Matching for SE]] · [[concepts/vae-based-speech-enhancement|VAE-Based SE]] · [[concepts/speech-representations-for-enhancement|Speech Representations for Enhancement]] · [[concepts/llm-inspired-speech-enhancement|LLM-Inspired SE]] — the paradigm / representation axes (Jiang 2026)
 
 ## Related Sources
 
