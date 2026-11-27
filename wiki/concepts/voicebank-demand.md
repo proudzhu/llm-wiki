@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-11-22
+updated: 2026-11-27
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/chao-2024-mamba-speech-enhancement/full-text.md
@@ -17,6 +17,7 @@ sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
+  - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
 tags:
   - dataset
   - speech-enhancement
@@ -53,6 +54,7 @@ The noisy baseline scores PESQ = 1.97, CSIG = 3.35, CBAK = 2.44, COVL = 2.63, ST
 | [[concepts/dbccrn|DBCCRN]] + SA-SNR | 3.16 | 2024 | dual-branch complex CRN, 8.31 M params; ScaleError 0.014% |
 | [[concepts/semamba|SEMamba]] | 3.55 | 2024 | [[concepts/mamba|Mamba]] replaces Conformer |
 | [[concepts/semamba|SEMamba]] (+PCS) | **3.69** | 2024 | + [[concepts/perceptual-contrast-stretching|PCS]] post-processing — SOTA |
+| [[concepts/hpanet|HPANet]] | 3.59 | 2025 | Brain-inspired [[concepts/top-down-attention|top-down attention]], each module once; 2.50 M / 64.60 G; CSIG 4.73 / COVL 4.27 / STOI 0.96 — but CBAK 3.57 trails CMGAN 3.94 ([[sources/zhou-2025-human-like-perception-attention|Zhou et al. 2025]]) |
 | Real-time RE-USE (Fu et al.) | 2.76 (LA 0) / 2.82 (LA 1) | 2026 | Cross-dataset (no VBD training); 2.9M params, 40/60 ms algorithmic latency, SI-SDR 18.6/18.8 dB |
 
 FastEnhancer (Ahn et al. 2026) — the FastEnhancer family (22k–1.1M params, RTF 0.012–0.313 on Xeon) establishes a new performance-vs-speed Pareto frontier on this benchmark: FastEnhancer-B reaches PESQ 3.13 / STOI 0.945 at RTF 0.022, and FastEnhancer-T matches GTCRN-quality at RTF 0.012. Notably, FastEnhancer-B has *higher* MACs (262M) than GTCRN (40M) yet ~3× lower RTF — evidence that on this benchmark MACs are a poor proxy for real speed.
@@ -66,6 +68,7 @@ A 48 kHz variant of the benchmark appears in [[sources/kim-2026-faster-enhancer|
 - [[concepts/pesq|PESQ]] — primary evaluation metric
 - [[concepts/semamba|SEMamba]] — current SOTA (PESQ 3.69)
 - [[concepts/lisennet|LiSenNet]] — lightweight-SE reference point on this benchmark: PESQ 3.07 / STOI 0.939 at 37k params, 56M MACs/s
+- [[concepts/hpanet|HPANet]] — top-down attention entry: PESQ 3.59 at 2.50 M params
 
 ## Related Sources
 
@@ -83,3 +86,4 @@ A 48 kHz variant of the benchmark appears in [[sources/kim-2026-faster-enhancer|
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — PESQ 3.33 / STOI 0.96 at 0.88 M params (fewest among its compared systems); the paper states 872 test utterances where the canonical release has 824 — an apparent typo, scores unaffected
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — PESQ 3.15 / CSIG 4.14 / CBAK 3.16 / COVL 3.64 at an unchanged BLSTM backbone; the cumulative ablation (2.86 → 2.95 → 3.02 → 3.05 → 3.15) and replay-portion study are the benchmark's cleanest loss-technique isolation
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — SpeechBrain MetricGAN+ re-run scores 3.05 (not the reported 3.15), de-generator extension reaches 3.22; also evaluates VBD-trained models on CHiME-3 real/simulated — a cross-dataset generalization protocol for this benchmark's models
+- [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — PESQ 3.59 / CSIG 4.73 / COVL 4.27 at 2.50 M params / 64.60 GFLOPs without recursive module stacking; CBAK 3.57 below CMGAN/TridentSE, the design's one metric regression on this benchmark

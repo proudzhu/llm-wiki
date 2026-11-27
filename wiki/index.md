@@ -758,6 +758,7 @@
 | [[entities/thomas-hain\|Thomas Hain]] | University of Sheffield professor; speech recognition and speech technologies; co-author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
 | [[entities/stefan-goetze\|Stefan Goetze]] | Acoustic signal processing researcher (Sheffield); speech enhancement, dereverberation, robust ASR front-ends; senior author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
 | [[entities/xiaofei-li\|Xiaofei Li]] | Westlake University researcher; co-author of PGUSE, the parallel predictive-generative diffusion model for monaural universal speech enhancement | 2026-11-27 |
+| [[entities/hao-zhou\|Hao Zhou]] | CQUPT researcher; first author of HPANet, the brain-inspired top-down attention encoder-decoder for monaural speech enhancement | 2026-11-27 |
 
 ---
 
@@ -1451,6 +1452,8 @@
 | [[concepts/metric-surrogate-de-generator\|Metric-Surrogate De-Generator]] | Third MetricGAN network trained toward a sub-perfect metric score w, manufacturing degraded speech so the metric surrogate observes sparsely populated score regions (MetricGAN+/-, Close et al. 2022). | 2026-11-22 |
 | [[concepts/pguse\|PGUSE]] | Parallel predictive (complex spectral mapping) + generative (magnitude-domain BBED diffusion) universal SE model with gated interaction, output fusion, and predictive-initialized truncated diffusion; WSJ0-UNI PESQ 3.53 at 5.1M params / 26.3 GMACs | 2026-11-27 |
 | [[concepts/truncated-diffusion\|Truncated Diffusion]] | Diffusion acceleration by starting the reverse process from a pre-generated estimate; PGUSE's score-based SDE adaptation reuses the predictive branch as pre-generator, cutting reverse steps 25 -> 3 with improved quality | 2026-11-27 |
+| [[concepts/hpanet\|HPANet]] | Brain-inspired monaural SE network running each module once (attention encoder + TAM multi-scale concentration + DAM top-down reconstruction); VBD PESQ 3.59 at 2.50M params / 64.60 GFLOPs, DNS-2020 PESQ 3.61, real-street MOS 4.37 | 2026-11-27 |
+| [[concepts/top-down-attention\|Top-Down Attention]] | Brain-inspired once-per-module hierarchy: multi-scale bottom-up encoding, global attention concentration at the coarsest scale, top-down gated reconstruction; TDANet (separation) -> HPANet (enhancement) | 2026-11-27 |
 
 ---
 
@@ -1766,6 +1769,7 @@
 | [[sources/fu-2021-metricgan-plus\|Fu et al. 2021]] | MetricGAN+ adds three training techniques to MetricGAN — noisy-speech discriminator targets, a load-bearing experience-replay buffer (0.2), and a per-frequency learnable sigmoid mask — lifting the unchanged BLSTM to PESQ 3.15 SOTA on VoiceBank+DEMAND; released in SpeechBrain. | 2026-11-22 |
 | [[sources/close-2022-metricgan-plus-minus\|Close, Hain & Goetze 2022]] | MetricGAN+/- adds a de-generator trained toward a sub-perfect metric score so the discriminator observes a wider score range: PESQ 3.05 to 3.22 on VoiceBank+DEMAND and better generalization to unseen CHiME-3 real/simulated data; refutes MetricGAN+'s replay-buffer saturation claim. | 2026-11-22 |
 | [[sources/zhang-2025-composite-predictive-generative\|Zhang, Yan & Li 2025]] | PGUSE is a universal speech enhancement (USE) model that runs a predictive branch (complex spectral mapping) and a generative branch (score-based diffusion in the magnitude STFT domain) in parallel, linked by a gated interaction module, and integrates them with two schemes: output fusion (weighted combination of the two magnitude estimates) and truncated diffusion (the reverse SDE starts from a state noised around the predictive estimate instead of the degraded signal, cutting reverse steps from 25 to 3). | 2026-11-27 |
+| [[sources/zhou-2025-human-like-perception-attention\|Zhou, Zhou, Cheng, Zhao & Liu 2025]] | HPANet is a monaural speech enhancement encoder–decoder that replaces the customary recursive stacking of identical attention blocks with a brain-inspired top-down attention hierarchy: an attention encoder captures shallow global features, a top attention module (TAM) aggregates all downsampling scales into one concentrated global representation, and a down attention module (DAM) reconstructs clean-speech features top-down with gated lateral compensation — each module used exactly once. | 2026-11-27 |
 
 ---
 
@@ -1824,10 +1828,10 @@
 
 ## Statistics
 
-- **Total pages**: 1773
-- **Entities**: 748
-- **Concepts**: 684
-- **Sources**: 306
+- **Total pages**: 1777
+- **Entities**: 749
+- **Concepts**: 686
+- **Sources**: 307
 - **Synthesis**: 25
 - **Queries**: 10
 - **Last updated**: 2026-11-27

@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-11-22
+updated: 2026-11-27
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
@@ -11,6 +11,7 @@ sources:
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/li-2024-dbccrn/full-text.md
   - raw/papers/fu-2020-metricgan-post-processing/full-text.md
+  - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
 tags:
   - dataset
   - challenge
@@ -35,12 +36,15 @@ The fifth DNS Challenge noise set was used by [[sources/ohlenbusch-2026-pas-se|O
 
 [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020]] submitted an APSIPA ASC system to the Interspeech 2020 DNS Challenge: a causal Transformer with convolutional positional encoding, trained on a 10,000-utterance subset of the default synthetic configuration and fine-tuned with MetricGAN. On the no-reverb synthetic set it scores PESQ 3.104 / STOI 0.946 vs the NSNet baseline's 2.692 / 0.906 (noisy 2.454 / 0.915 — NSNet lowers STOI below noisy), and on the organizer-run P.808 blind test (10 judges/clip, 95% CI ≈ 0.02) MOS 3.21 overall vs NSNet 3.03, winning all three categories (noreverb 3.63, realrec 3.18, reverb 2.83 — NSNet degrades reverb below noisy, 2.64 vs 2.78).
 
+[[sources/zhou-2025-human-like-perception-attention|Zhou et al. 2025]] generate **3,000 h** of DNS-2020 training audio with the official script (SNR −5…15 dB) for [[concepts/hpanet|HPANet]]: at 2.50 M params it leads the paper's comparison on all four metrics — WB-PESQ 3.61 / NB-PESQ 3.91 / STOI 98.15 / SI-SDR 20.85 — ahead of MFNet (3.43), FRCRN (3.23, 6.90 M), and FullSubNet (2.78, 5.64 M), evidence that a once-per-module top-down hierarchy scales to large-data regimes at a fraction of the parameter count.
+
 ## Related Concepts
 
 - [[concepts/voicebank-demand|VoiceBank+DEMAND (VBD)]]
 - [[concepts/speech-enhancement|Speech Enhancement]]
 - [[concepts/intel-neuromorphic-dns-challenge|Intel Neuromorphic DNS Challenge]] — neuromorphic counterpart inspired by the Microsoft DNS Challenge
 - [[concepts/nsnet2|NSNet2]] — Microsoft DNS 2022 baseline
+- [[concepts/hpanet|HPANet]] — 3,000-h DNS-2020 training; PESQ 3.61 at 2.50 M params
 
 ## Related Sources
 
@@ -56,3 +60,4 @@ The fifth DNS Challenge noise set was used by [[sources/ohlenbusch-2026-pas-se|O
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — 100 h DNS-2020 synthesized training (SNR −5…20 dB); zero-shot VBD→DNS transfer matches DNS-trained DCCRN, retrain PESQ 2.638
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — DNS 2020 dynamic mixing (75% RIR, SNR −5…20 dB); WB-PESQ 3.53/3.26 on with/without reverb, best of eight compared systems
 - [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020: MetricGAN Post-Processing]] — DNS 2020 submission: causal Transformer + MetricGAN fine-tuning, PESQ 3.104 / STOI 0.946 and P.808 MOS 3.21 vs NSNet 3.03
+- [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — 3,000 h official-script synthesis (SNR −5…15 dB); WB-PESQ 3.61 / STOI 98.15 / SI-SDR 20.85, best of six systems at the smallest parameter count

@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-05-16
-updated: 2026-11-08
+updated: 2026-11-27
 sources:
   - wiki/sources/kuang-2024-lightweight-speech-enhancement-bone-air.md
   - wiki/sources/kuang-2025-low-complexity-bc-speech-enhancement.md
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
+  - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
 tags:
   - attention
   - deep-learning
@@ -61,6 +62,10 @@ $$
 
 [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025]] retain the AG skip-connections in the small ERB encoder-decoder set of their [[concepts/sub-band-full-band-architecture|sub-band + full-band architecture]] (gain-estimation branch), while the large spectral encoder-decoder set (deep-filtering branch) uses cheaper pointwise-convolution skip-connections — a granularity-matched skip strategy: attention-gated skips where only 36 frequency features are reconstructed, PWConv skips for the 257-bin full-band path.
 
+## Single-Source Global Gating (HPANet, Zhou et al. 2025)
+
+[[sources/zhou-2025-human-like-perception-attention|HPANet]]'s [[concepts/top-down-attention|top-down attention]] is the contrasting design point: instead of computing each skip's gate from the *adjacent decoder level* (pairwise, as in AG), one concentrated global feature — the TAM output aggregating all encoder scales — produces the sigmoid gates for **every** lateral connection via upsampled Conv2D + IN. The "higher cortex" analog trades per-skip specificity for a single focused attention source; its ablation attributes the largest gain to the aggregation (TAM, −0.15 PESQ if removed) rather than the gating path itself.
+
 ## Related Concepts
 
 - [[concepts/densely-gated-convolutional-attention-network|DenGCAN]]
@@ -68,6 +73,7 @@ $$
 - [[concepts/dynamic-convolution|Dynamic Convolution]]
 - [[concepts/cross-branch-gated-interaction|Cross-Branch Gated Interaction (CBGI)]] — bidirectional gating between parallel branches rather than within skip connections
 - [[concepts/deep-iterative-attention-fusion|Deep Iterative Attention Fusion (DIAF)]] — channel attention iterated over a fusion estimate
+- [[concepts/top-down-attention|Top-Down Attention]] — single-source global gating of all scales, vs AG's pairwise decoder gating
 
 ## Related Sources
 
@@ -75,3 +81,4 @@ $$
 - [[sources/kuang-2024-lightweight-speech-enhancement-bone-air|Kuang, Yang & Yang 2024: A Lightweight Speech Enhancement Network Fusing Bone- and Air-Conducted Speech]]
 - [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025: Low-Complexity BC-Aided Speech Enhancement]] — AG skips retained in the ERB branch; PWConv skips in the full-band branch
 - [[sources/zhao-2026-halo-half-frame-rate-adaptive-operator|Zhao et al. 2026: HALO — Gated dynamic convolution for adaptive frame-rate reduction]]
+- [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — global-to-all-scales sigmoid gating (TAM), the single-source contrast to pairwise AG skips

@@ -52,6 +52,7 @@ sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
 tags:
   - speech-enhancement
   - single-channel
@@ -137,6 +138,7 @@ The single-channel representative-model matrix consolidating all four layers app
 | [[sources/zhao-2025-lightweight-transformer\|Zhao & Madhu 2025 (LCT-GAN)]] | 2025 | Backbone ordering / efficiency | Sweeps 8 temporal-spectral bottleneck orderings at matched MACs → FTF (freq-time-freq) is the knee; cross-axis parameter sharing + 1 s-capped causal attention yield 0.14 M params / 0.35 G MAC/s at PESQ 3.06 |
 | [[sources/fu-2026-one-model-many-latencies\|Fu et al. 2026 (Real-time RE-USE)]] | 2026 | Latency | Makes latency a runtime variable: 30 configurations (look-ahead 0–2 × exit depth 3–12) from one 3.7M-param TF-Mamba checkpoint; 40–80 ms algorithmic, 10–25 ms compute |
 | [[sources/zhang-2025-composite-predictive-generative\|Zhang, Yan & Li 2025 (PGUSE)]] | 2025 | Training paradigm + efficiency | Parallel predictive–generative USE: CSM branch + magnitude-domain BBED diffusion, gated interaction, output fusion ($\alpha=0.4$), predictive-initialized [[concepts/truncated-diffusion\|truncated diffusion]] (25 → 3 steps); WSJ0-UNI PESQ 3.53 at 5.1M params / 26.3 GMACs vs SGMSE+ 3.19 / 8.0 TMACs |
+| [[sources/zhou-2025-human-like-perception-attention\|Zhou et al. 2025 (HPANet)]] | 2025 | Backbone / efficiency | Brain-inspired [[concepts/top-down-attention\|top-down attention]]: each module used once (attention encoder + TAM multi-scale concentration + DAM gated top-down reconstruction); VBD PESQ 3.59 at 2.50M / 64.60 GFLOPs vs CMGAN 3.41 / 116 G; DNS-2020 PESQ 3.61; real-street MOS 4.37 |
 
 ## Insight 1: The Training Target Evolved from Pointwise Masks to Neighborhood Filters
 
@@ -211,6 +213,8 @@ DNN (2014) → LSTM (2017) → CRN/CED+LSTM (2018) → complex CRN/DCCRN (2020)
 - **SNN** ([[concepts/sse-net\|SSE-Net]]) is the energy-efficiency extreme: spike-native SE with a 62% lower power proxy than Spiking-FullSubNet.
 
 **Why Mamba/SSM wins in streaming**: parallel training via associative scan, long context that LSTMs handle poorly beyond ~100 steps, naturally causal, and small-state compute. This mirrors the linear-RNN replacement documented for joint multi-task SE in [[synthesis/joint-multitask-ultra-low-latency-se|Joint Multi-Task SE & Ultra-Low-Latency Paradigm]] (Insight 3).
+
+**Depth by differentiation, not repetition (Zhou et al. 2025).** The succession above swaps *which* module is stacked; [[sources/zhou-2025-human-like-perception-attention|HPANet]] questions the stacking itself. Borrowing the brain's [[concepts/top-down-attention|top-down perceptual hierarchy]] (TDANet lineage), it runs each module **once** — attention encoder (shallow global features), TAM (all downsampling scales pooled, summed, and concentrated by one TF-Conformer), DAM (top-down reconstruction with the global feature gating every lateral connection) — and reaches VBD PESQ 3.59 at 2.50M params / 64.60 GFLOPs, above four-block-stacked CMGAN (3.41 at 116 G) and TridentSE (3.47). The ablation localizes the gain: removing the multi-scale *concentration* (TAM) costs 0.15 PESQ, more than removing the encoder attention (0.10) or the top-down path (0.07) — i.e., what repetition was buying is chiefly a global aggregate, which one explicit module can supply. Caveats keep the claim scoped: CBAK 3.57 still trails CMGAN's 3.94 (stacked attention suppresses background intrusiveness better), and the design is non-causal. On real street recordings the hierarchy generalizes best in the comparison (subjective MOS 4.37 vs CMGAN 4.05, while time-domain TSTNN/MANNER fall *below the noisy input*).
 
 **Ordering is an axis, not a detail (Zhao & Madhu 2025).** The DPRNN lineage raised the question of *whether* to model both axes; [[sources/zhao-2025-lightweight-transformer|LCT-GAN]]'s ablation answers *in which order* and *how many stages*, at matched MACs and parameters: TT 2.18 → FF 2.34 → TF 2.55 → FT 2.57 → TFT 2.62 → **FTF 2.68** PESQ, with a fourth stage flat (TFTF 2.68, FTFT 2.69). Three findings that no other source in this corpus isolates: (i) frequency-first beats time-first at equal cost — the time stage should operate on spectrally coherent input; (ii) frequency modelling buys PESQ/STOI/SI-SDR/BAK while time modelling buys SIG, i.e. the two axes trade *different* perceptual errors, which is why neither alone suffices; (iii) three stages is the knee, so "more interleaving" is not a free quality knob. The block also shows the cheapest route to attention in a lightweight model is not operator substitution but **parameter sharing along the unmodelled axis** — the time transformer's GRU runs with frequency as the batch axis, cutting the CRUSE GRU bottleneck's parameters by 98% and MACs by 27%.
 

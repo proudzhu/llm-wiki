@@ -5,6 +5,7 @@ updated: 2026-11-27
 sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
 tags:
   - speech-enhancement
   - conformer
@@ -72,6 +73,7 @@ The default discriminator target is [[concepts/pesq|PESQ]]. **CMGAN-LLR** replac
 - **Super-resolution:** the additive complex-TF variant reports strong VCTK results, while removing complex refinement improves magnitude-only LSD but substantially reduces waveform SNR.
 - **Subjective evaluation:** CMGAN ranks first in DNSMOS on four test domains and finishes 0.81 MOS ahead of second-place PHASEN in a 25-participant, 10-sample listening test.
 - **As a baseline in diffusion-based USE (Zhang, Yan & Li 2025)**: on the multi-distortion WSJ0-UNI benchmark, [[concepts/pguse|PGUSE]] overtakes CMGAN on every metric (PESQ 3.53 vs 3.43, COVL 4.18 vs 4.06) despite CMGAN's PESQ discriminator — irreversible distortions (clipping, band limitation) exceed what regression + metric optimization can restore. On matched VBDMD denoising CMGAN still wins (3.38 vs 3.30), and on TIMIT-UNI its WER remains the reference that generative models struggle to match.
+- **As a baseline vs top-down attention (Zhou et al. 2025)**: [[concepts/hpanet|HPANet]] reuses CMGAN's TF-Conformer and time/magnitude/complex losses but runs each module once in a brain-inspired hierarchy — VBD PESQ 3.59 vs CMGAN 3.41 at 64.60 vs 116.08 GFLOPs, and real-street subjective MOS 4.37 vs 4.05. CMGAN keeps the CBAK edge (3.94 vs 3.57): deeper stacked attention still suppresses background intrusiveness better.
 
 ## Limitations
 
@@ -90,6 +92,7 @@ CMGAN is an offline architecture with no reported causal/streaming variant, FLOP
 - [[concepts/voicebank-demand|VoiceBank+DEMAND]]
 - [[concepts/speech-enhancement|Speech Enhancement]]
 - [[concepts/pguse|PGUSE]]
+- [[concepts/hpanet|HPANet]]
 
 ## Related Sources
 
@@ -97,3 +100,4 @@ CMGAN is an offline architecture with no reported causal/streaming variant, FLOP
 - [[sources/fu-2019-metricgan|Fu, Liao, Tsao & Lin 2019: MetricGAN]] — origin of the metric-surrogate discriminator
 - [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021: A Consolidated View of Loss Functions]] — origin of the power-compressed mixed-loss lineage
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — CMGAN as the strongest predictive baseline on WSJ0-UNI / VBDMD / TIMIT-UNI
+- [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — TF-Conformer/loss reuse without stacking; beats CMGAN on PESQ/COVL/MOS, trails on CBAK

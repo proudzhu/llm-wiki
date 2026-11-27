@@ -752,4 +752,5 @@
 | [[entities/thomas-hain\|Thomas Hain]] | University of Sheffield professor; speech recognition and speech technologies; co-author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
 | [[entities/stefan-goetze\|Stefan Goetze]] | Acoustic signal processing researcher (Sheffield); speech enhancement, dereverberation, robust ASR front-ends; senior author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
 | [[entities/xiaofei-li\|Xiaofei Li]] | Westlake University researcher; co-author of PGUSE, the parallel predictive-generative diffusion model for monaural universal speech enhancement | 2026-11-27 |
+| [[entities/hao-zhou\|Hao Zhou]] | CQUPT researcher; first author of HPANet, the brain-inspired top-down attention encoder-decoder for monaural speech enhancement | 2026-11-27 |
 

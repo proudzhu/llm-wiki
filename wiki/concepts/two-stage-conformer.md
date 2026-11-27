@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-11-27
 sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
+  - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
 tags:
   - speech-enhancement
   - conformer
@@ -56,13 +57,20 @@ Block depth is reported graphically rather than as a table. Moving from zero to 
 
 The TS-Conformer is a **dual-path factorization**, not a new attention primitive: its novelty lies in how standard Conformer blocks are reshaped and ordered inside CMGAN. The published model is non-causal because temporal attention can access the whole utterance; the ablations do not establish suitability for streaming enhancement.
 
+## Reuse Outside CMGAN (HPANet, Zhou et al. 2025)
+
+[[sources/zhou-2025-human-like-perception-attention|HPANet]] uses the TS-Conformer (as "TF-Conformer") **twice but never stacked**: once in the attention encoder for shallow global features, and once inside the top attention module to modulate the summed multi-scale features. Combined with the [[concepts/top-down-attention|top-down]] scale hierarchy this reaches VBD PESQ 3.59 at 64.60 GFLOPs — vs CMGAN's four stacked blocks at 116.08 GFLOPs for 3.41 — suggesting the factorized Conformer's benefit survives single-instance use when the surrounding architecture supplies the depth.
+
 ## Related Concepts
 
 - [[concepts/cmgan|CMGAN]] — the architecture using four TS-Conformer blocks
 - [[concepts/metricgan|MetricGAN]] — the training scheme paired with this backbone
 - [[concepts/complex-spectral-mapping|Complex Spectral Mapping]] — the magnitude/phase representation refined by the bottleneck
 - [[concepts/speech-enhancement|Speech Enhancement]]
+- [[concepts/hpanet|HPANet]] — single-instance TF-Conformer in encoder and TAM
+- [[concepts/top-down-attention|Top-Down Attention]]
 
 ## Related Sources
 
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — architecture definition, ordering ablation, and block-depth study
+- [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — TS-Conformer reused once per role (encoder + TAM) instead of four-block stacking
