@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-08-04
-updated: 2026-11-22
+updated: 2026-11-27
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
@@ -51,6 +51,7 @@ sources:
   - raw/papers/li-2024-dbccrn/full-text.md
   - raw/papers/abdulatif-2024-cmgan/full-text.md
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
+  - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
 tags:
   - speech-enhancement
   - single-channel
@@ -135,6 +136,7 @@ The single-channel representative-model matrix consolidating all four layers app
 | [[sources/laroche-2026-lisenet-embedded\|Laroche & Olsson 2026 (LiSenNet-NPU)]] | 2026 | Efficiency | NPU-redesigned LiSenNet for STM32N6: static int8 graph, int8 PESQ 3.01 at 4.83 ms/frame; operator set + streaming state as co-design axes |
 | [[sources/zhao-2025-lightweight-transformer\|Zhao & Madhu 2025 (LCT-GAN)]] | 2025 | Backbone ordering / efficiency | Sweeps 8 temporal-spectral bottleneck orderings at matched MACs → FTF (freq-time-freq) is the knee; cross-axis parameter sharing + 1 s-capped causal attention yield 0.14 M params / 0.35 G MAC/s at PESQ 3.06 |
 | [[sources/fu-2026-one-model-many-latencies\|Fu et al. 2026 (Real-time RE-USE)]] | 2026 | Latency | Makes latency a runtime variable: 30 configurations (look-ahead 0–2 × exit depth 3–12) from one 3.7M-param TF-Mamba checkpoint; 40–80 ms algorithmic, 10–25 ms compute |
+| [[sources/zhang-2025-composite-predictive-generative\|Zhang, Yan & Li 2025 (PGUSE)]] | 2025 | Training paradigm + efficiency | Parallel predictive–generative USE: CSM branch + magnitude-domain BBED diffusion, gated interaction, output fusion ($\alpha=0.4$), predictive-initialized [[concepts/truncated-diffusion\|truncated diffusion]] (25 → 3 steps); WSJ0-UNI PESQ 3.53 at 5.1M params / 26.3 GMACs vs SGMSE+ 3.19 / 8.0 TMACs |
 
 ## Insight 1: The Training Target Evolved from Pointwise Masks to Neighborhood Filters
 
@@ -315,6 +317,8 @@ The metric-surrogate branch's next revision attacked **surrogate coverage** rath
 | [[concepts/drifting-models\|DriftSE]] | 1 | 3.15 | Distributional equilibrium (no trajectory) |
 
 Yet **discriminative** [[concepts/semamba\|SEMamba]] + PCS still holds SOTA PESQ 3.69 — higher than every one-step generative method. The practical split is clear: **generative methods win on unseen-noise / generalization robustness** (they model the clean-speech distribution, not a mapping), while **discriminative methods win on latency and MACs** (single forward pass, no NFE budget). The two are converging via hybrid predictive + few-step refinement (Storm, Diffusion-GAN), but as of 2026 the discriminative frontier remains the quality leader on standard benchmarks.
+
+**The hybrid axis has a third topology.** [[sources/zhang-2025-composite-predictive-generative|PGUSE (Zhang, Yan & Li 2025)]] neither distills the trajectory (ROSE-CD, SBCTM) nor cascades a refiner after a predictor (StoRM): it trains a predictive CSM branch and a magnitude-domain BBED diffusion branch **in parallel**, gates predictive features into the score network, fuses the two magnitude outputs ($\alpha = 0.4$), and starts the reverse SDE from the predictive estimate ([[concepts/truncated-diffusion|truncated diffusion]]) — 3 steps, 26.3 GMACs, WSJ0-UNI PESQ **3.53**, above the best predictive baseline (CMGAN 3.43) and every generative one (SGMSE+ 3.19, StoRM 3.17, UNIVERSE++ 3.20) at ~1/300–1/600 their MACs. Two refinements to this insight's framing follow. First, the "discriminative still competes" claim is task-scoped: on multi-distortion USE with irreversible losses (clipping, band limitation, codec), the fused hybrid beats pure regression, while on matched VBDMD denoising CMGAN (3.38) still edges PGUSE (3.30) — generation pays exactly where conditioning cannot recover the information. Second, the *topology* of the hybrid matters under distribution shift: cascade StoRM falls below its own SGMSE+ base when trained on WSJ0-UNI and tested on VBDMD (2.37 vs 2.41), whereas parallel PGUSE leads all metrics (2.69) — predictive errors propagate through a cascade but are outvoted in a parallel fusion.
 
 [[sources/shetu-2026-generative-discriminative-comparison\|Shetu, Habets & Brendel 2026]] sharpen this picture with the first controlled training-paradigm comparison (14 models, ~1000-h DNS-derived data, matched high/low-SNR and mismatched conditions, the same NCSN++ backbone trained with diffusion, GAN, and discriminative objectives). Their findings split the "generative" category: **single-step GAN training is the robustness + efficiency sweet spot** — NCSN++ (GAN) beats every diffusion/flow/consistency model on PESQ, SI-SDR, and FwSegSNR in matched *and* mismatched low-SNR conditions, trains in ~250k steps vs ~400k for diffusion, peaks with 50 h of data vs ≥200 h, and costs 60–100× fewer GMACs than iterative diffusion — while diffusion's only wins are DNSMOS (a generative-quality proxy) and comparable ΔSI-SDR. The training objective, not the backbone, drives the gains; because noise-reduction SE is strongly conditioned on $\mathbf{y}$, the iterative generative machinery buys nothing measurable, and the authors expect diffusion to pay off only where conditioning is weak (synthesis, bandwidth extension). On the hallucination side (WER/CER/LPS), generative methods stay close to the noisy reference at moderate SNR but hallucinate below -7 dB — see [[concepts/speech-enhancement-hallucination\|Speech Enhancement Hallucination]] and [[concepts/generative-vs-discriminative-speech-enhancement\|Generative vs. Discriminative Speech Enhancement]].
 

@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-11-01
-updated: 2026-11-07
+updated: 2026-11-27
 sources:
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/laroche-2026-lisenet-embedded/full-text.md
+  - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
 tags:
   - neural-network-architecture
   - convolution
@@ -44,6 +45,9 @@ The same principle recurs across the lightweight-SE line with different mechanis
 | [[concepts/gtcrn|GTCRN]] | ERB Band Merging | First 65 bands (< 2 kHz) unaltered |
 | [[concepts/cofi-lite|CoFi-Lite]] | Dual coarse/fine paths | Dedicated high-resolution fine path below 2 kHz |
 | lightS4 ([[concepts/auditory-inspired-spectral-compressor|AISC]]) | 1.5 kHz perceptual split | Full-resolution low band |
+| [[concepts/pguse|PGUSE]] | Sub-band strided conv (stride 1 vs. 3) | Full resolution via stride 1 |
+
+[[sources/zhang-2025-composite-predictive-generative|PGUSE (Zhang, Yan & Li 2025)]] carries the scheme beyond lightweight SE into diffusion-based universal enhancement: both the predictive and generative branches use LiSenNet-style sub-band DS/US-Conv encoders/decoders. Its ablation confirms the perceptual prior at the 5.1 M-parameter scale — replacing sub-band Conv with a plain stride-2 convolution drops WSJ0-UNI PESQ 3.53 → 3.50 and WV-MOS 3.76 → 3.71.
 
 ## Related Concepts
 
@@ -52,8 +56,10 @@ The same principle recurs across the lightweight-SE line with different mechanis
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network (CRN)]]
 - [[concepts/erb-scale|ERB Scale]]
 - [[concepts/cofi-lite|CoFi-Lite]]
+- [[concepts/pguse|PGUSE]]
 
 ## Related Sources
 
 - [[sources/yan-2025-lisennet|Yan, Zhang, Fan, Zhou & Liu 2025: LiSenNet]]
 - [[sources/laroche-2026-lisenet-embedded|Laroche & Olsson 2026: Beyond Model Size]] — keeps LiSenNet's sub-band encoder/decoder (257 → 32 bins) intact through the NPU redesign; only the upsampling mechanism changes ([[concepts/sub-pixel-convolution|SP-Conv]] → transposed conv)
+- [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — sub-band DS/US-Conv in both branches of a predictive–generative diffusion USE model; ablation 3.53 → 3.50 PESQ without it

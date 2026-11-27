@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-11-01
-updated: 2026-11-07
+updated: 2026-11-27
 sources:
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/laroche-2026-lisenet-embedded/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
+  - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
 tags:
   - speech-enhancement
   - lightweight-model
@@ -51,6 +52,8 @@ On WSJ0+ESC50 (instantaneous-noise dataset), LiSenNet reaches RTF 0.028 on an In
 
 FastEnhancer (Ahn et al., ICASSP 2026) re-evaluates LiSenNet's position on a different axis — **real-world inference speed (RTF) rather than params/MACs**. In its Voicebank-Demand evaluation, the official LiSenNet is *not streamable* (input normalization + Griffin-Lim phase refinement); removing them to make a streaming variant costs PESQ 3.08 → 2.98 and SCOREQ 0.425 → 0.335. The streamable LiSenNet runs at RTF 0.034 (Xeon), while FastEnhancer-B (92k params, 262M MACs — more MACs than LiSenNet's 56M) reaches RTF 0.022 with PESQ 3.13 — i.e., FastEnhancer beats streamable LiSenNet on both speed and quality. LiSenNet remains a standard baseline, but its PESQ headline assumed non-streaming components.
 
+The same backbone also scales *up*: [[sources/zhang-2025-composite-predictive-generative|PGUSE (Zhang, Yan & Li 2025)]] extends the sub-band encoder/decoder and dual-path bottleneck (Bi-GRU → Bi-LSTM 128 + 4-head MHSA, keeping [[concepts/convglu|ConvGLU]]) into both branches of a 5.1 M-parameter predictive–generative diffusion model for [[concepts/universal-speech-enhancement|universal speech enhancement]] — evidence that the design is a general speech-native alternative to image-domain diffusion backbones (NCSN++), not only an ultra-lightweight trick.
+
 ## Related Concepts
 
 LiSenNet (2025) sits between GTCRN (2024, 23.7k params, 31.97M MACs/s, DNS3 PESQ 2.07) and CoFi-Lite (2026, 83.12k, 12.87M, DNS3 PESQ 2.16) on the efficiency frontier, and became a **standard baseline** for subsequent lightweight-SE work:
@@ -74,6 +77,7 @@ LiSenNet (2025) sits between GTCRN (2024, 23.7k params, 31.97M MACs/s, DNS3 PESQ
 - [[concepts/gtcrn|GTCRN]]
 - [[concepts/cofi-lite|CoFi-Lite]]
 - [[concepts/adaptcrn|AdaptCRN]]
+- [[concepts/pguse|PGUSE]] — the backbone scaled up into diffusion-based USE
 
 ## Related Sources
 
@@ -83,3 +87,4 @@ LiSenNet (2025) sits between GTCRN (2024, 23.7k params, 31.97M MACs/s, DNS3 PESQ
 - [[sources/zhao-2026-halo-half-frame-rate-adaptive-operator|Zhao et al. 2026: HALO]]
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — re-evaluates LiSenNet on the RTF axis; streamable variant costs PESQ 3.08 → 2.98
 - [[sources/laroche-2026-lisenet-embedded|Laroche & Olsson 2026: Beyond Model Size]] — NPU-compatible redesign ([[concepts/lisennet-npu|LiSenNet-NPU]]): int8 PESQ 2.93 → 3.01 at 4.83 ms/frame on the STM32N6
+- [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — LiSenNet backbone extended with attention (DPRA) for both branches of a predictive–generative diffusion USE model

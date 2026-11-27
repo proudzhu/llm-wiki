@@ -6671,3 +6671,15 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - [[synthesis/deep-speech-enhancement|Deep Speech Enhancement]] — Sources Synthesized row + Insight 7 paragraph (surrogate-coverage revision between MetricGAN+ 2021 and CMGAN 2022)
   - `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md` — 5 new rows, statistics recounted (1769 pages)
 - **Notes**: Fig. 1–3 SVGs are label-less layer fragments (arXiv splits diagram text into HTML); the source page documents the data flow via mermaid + spec tables instead of embedding them. Only Fig. 4 (spectrogram PNG) embedded. Discriminator pooling placement is internally inconsistent in the paper — flagged on the source page. Baseline (3.05 vs 3.15) and SEGAN-row (2.42 vs 2.16) discrepancies flagged rather than resolved.
+
+---
+
+## [2026-11-27] ingest | A Composite Predictive-Generative Approach to Monaural Universal Speech Enhancement (Zhang 2025)
+
+- **Source**: `raw/papers/zhang-2025-composite-predictive-generative/full-text.md` (arXiv 2505.24576 HTML; Zotero: CCPDT2VG)
+- **Authors**: Jie Zhang, Haoyin Yan, Xiaofei Li
+- **Published**: IEEE Transactions on Audio, Speech and Language Processing, 2025
+- **DOI**: 10.1109/TASLPRO.2025.3577387
+- **Summary**: PGUSE — parallel predictive (complex spectral mapping) + generative (magnitude-domain BBED score diffusion) universal SE with gated interaction, output fusion (alpha=0.4), and predictive-initialized truncated diffusion (25 -> 3 reverse steps); WSJ0-UNI PESQ 3.53 at 5.1M params / 26.3 GMACs, beating CMGAN (3.43) and SGMSE+ (3.19, 8.0 TMACs).
+- **Pages created**: `wiki/sources/zhang-2025-composite-predictive-generative.md`, `wiki/entities/xiaofei-li.md`, `wiki/concepts/pguse.md`, `wiki/concepts/truncated-diffusion.md`
+- **Pages updated**: `wiki/entities/jie-zhang.md` and `wiki/entities/haoyin-yan.md` (contribution bullets); `wiki/concepts/universal-speech-enhancement.md` (quality-side condition universality), `wiki/concepts/diffusion-models-for-speech.md` (predictive-initialized truncation section + VBDMD table row), `wiki/concepts/generative-vs-discriminative-speech-enhancement.md` (multi-distortion counterpoint), `wiki/concepts/complex-spectral-mapping.md` (PGUSE as phase provider), `wiki/concepts/sub-band-convolution.md` (diffusion-scale ablation), `wiki/concepts/convglu.md` (DPRA reuse), `wiki/concepts/lisennet.md` (backbone scaled up), `wiki/concepts/speech-enhancement-hallucination.md` (TIMIT-UNI WER evidence), `wiki/concepts/speech-super-resolution.md` (LFR + PESQ caveat), `wiki/concepts/cmgan.md` (baseline role); `wiki/synthesis/deep-speech-enhancement.md` (Insight 7 third hybrid topology + Sources Synthesized row); index files and statistics.

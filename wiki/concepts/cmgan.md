@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-11-27
 sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
+  - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
 tags:
   - speech-enhancement
   - conformer
@@ -70,6 +71,7 @@ The default discriminator target is [[concepts/pesq|PESQ]]. **CMGAN-LLR** replac
 - **Dereverberation:** PESQ-guided CMGAN gives the best average CD and FWSegSNR among the paper's compared systems; CMGAN-LLR instead improves SRMR, especially on real recordings.
 - **Super-resolution:** the additive complex-TF variant reports strong VCTK results, while removing complex refinement improves magnitude-only LSD but substantially reduces waveform SNR.
 - **Subjective evaluation:** CMGAN ranks first in DNSMOS on four test domains and finishes 0.81 MOS ahead of second-place PHASEN in a 25-participant, 10-sample listening test.
+- **As a baseline in diffusion-based USE (Zhang, Yan & Li 2025)**: on the multi-distortion WSJ0-UNI benchmark, [[concepts/pguse|PGUSE]] overtakes CMGAN on every metric (PESQ 3.53 vs 3.43, COVL 4.18 vs 4.06) despite CMGAN's PESQ discriminator — irreversible distortions (clipping, band limitation) exceed what regression + metric optimization can restore. On matched VBDMD denoising CMGAN still wins (3.38 vs 3.30), and on TIMIT-UNI its WER remains the reference that generative models struggle to match.
 
 ## Limitations
 
@@ -87,9 +89,11 @@ CMGAN is an offline architecture with no reported causal/streaming variant, FLOP
 - [[concepts/dereverberation|Dereverberation]]
 - [[concepts/voicebank-demand|VoiceBank+DEMAND]]
 - [[concepts/speech-enhancement|Speech Enhancement]]
+- [[concepts/pguse|PGUSE]]
 
 ## Related Sources
 
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — the TASLP journal extension and primary architecture reference
 - [[sources/fu-2019-metricgan|Fu, Liao, Tsao & Lin 2019: MetricGAN]] — origin of the metric-surrogate discriminator
 - [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021: A Consolidated View of Loss Functions]] — origin of the power-compressed mixed-loss lineage
+- [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — CMGAN as the strongest predictive baseline on WSJ0-UNI / VBDMD / TIMIT-UNI

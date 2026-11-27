@@ -757,6 +757,7 @@
 | [[entities/george-close\|George Close]] | University of Sheffield researcher; first author of MetricGAN+/- (EUSIPCO 2022), the de-generator extension widening MetricGAN's surrogate score coverage. | 2026-11-22 |
 | [[entities/thomas-hain\|Thomas Hain]] | University of Sheffield professor; speech recognition and speech technologies; co-author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
 | [[entities/stefan-goetze\|Stefan Goetze]] | Acoustic signal processing researcher (Sheffield); speech enhancement, dereverberation, robust ASR front-ends; senior author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
+| [[entities/xiaofei-li\|Xiaofei Li]] | Westlake University researcher; co-author of PGUSE, the parallel predictive-generative diffusion model for monaural universal speech enhancement | 2026-11-27 |
 
 ---
 
@@ -1448,6 +1449,8 @@
 | [[concepts/full-band-sub-band-fusion\|Full-Band and Sub-Band Fusion]] | SE paradigm combining per-bin temporal (sub-band) and per-frame spectral (full-band) modeling; FullSubNet lineage, reverberation advantage | 2026-11-22 |
 | [[concepts/convolutional-positional-encoding\|Convolutional Positional Encoding]] | Causal 1-D conv stack replacing Transformer positional encoding for SE; fixed additive PE measurably hurts (PESQ 2.429 vs 2.966 on DNS 2020) | 2026-11-22 |
 | [[concepts/metric-surrogate-de-generator\|Metric-Surrogate De-Generator]] | Third MetricGAN network trained toward a sub-perfect metric score w, manufacturing degraded speech so the metric surrogate observes sparsely populated score regions (MetricGAN+/-, Close et al. 2022). | 2026-11-22 |
+| [[concepts/pguse\|PGUSE]] | Parallel predictive (complex spectral mapping) + generative (magnitude-domain BBED diffusion) universal SE model with gated interaction, output fusion, and predictive-initialized truncated diffusion; WSJ0-UNI PESQ 3.53 at 5.1M params / 26.3 GMACs | 2026-11-27 |
+| [[concepts/truncated-diffusion\|Truncated Diffusion]] | Diffusion acceleration by starting the reverse process from a pre-generated estimate; PGUSE's score-based SDE adaptation reuses the predictive branch as pre-generator, cutting reverse steps 25 -> 3 with improved quality | 2026-11-27 |
 
 ---
 
@@ -1762,6 +1765,7 @@
 | [[sources/fu-2020-metricgan-post-processing\|Fu et al. 2020]] | MetricGAN becomes a general post-processing module: an L1-pre-trained causal Transformer with convolutional positional encoding is fine-tuned against a PESQ surrogate, gaining +0.13 PESQ at zero inference cost and beating the DNS 2020 NSNet baseline objectively and on P.808 MOS. | 2026-11-22 |
 | [[sources/fu-2021-metricgan-plus\|Fu et al. 2021]] | MetricGAN+ adds three training techniques to MetricGAN — noisy-speech discriminator targets, a load-bearing experience-replay buffer (0.2), and a per-frequency learnable sigmoid mask — lifting the unchanged BLSTM to PESQ 3.15 SOTA on VoiceBank+DEMAND; released in SpeechBrain. | 2026-11-22 |
 | [[sources/close-2022-metricgan-plus-minus\|Close, Hain & Goetze 2022]] | MetricGAN+/- adds a de-generator trained toward a sub-perfect metric score so the discriminator observes a wider score range: PESQ 3.05 to 3.22 on VoiceBank+DEMAND and better generalization to unseen CHiME-3 real/simulated data; refutes MetricGAN+'s replay-buffer saturation claim. | 2026-11-22 |
+| [[sources/zhang-2025-composite-predictive-generative\|Zhang, Yan & Li 2025]] | PGUSE is a universal speech enhancement (USE) model that runs a predictive branch (complex spectral mapping) and a generative branch (score-based diffusion in the magnitude STFT domain) in parallel, linked by a gated interaction module, and integrates them with two schemes: output fusion (weighted combination of the two magnitude estimates) and truncated diffusion (the reverse SDE starts from a state noised around the predictive estimate instead of the degraded signal, cutting reverse steps from 25 to 3). | 2026-11-27 |
 
 ---
 
@@ -1820,10 +1824,10 @@
 
 ## Statistics
 
-- **Total pages**: 1769
-- **Entities**: 747
-- **Concepts**: 682
-- **Sources**: 305
+- **Total pages**: 1773
+- **Entities**: 748
+- **Concepts**: 684
+- **Sources**: 306
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-11-22
+- **Last updated**: 2026-11-27

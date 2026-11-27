@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-09-03
-updated: 2026-09-03
+updated: 2026-11-27
 sources:
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
+  - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
 tags:
   - speech-enhancement
   - generative-models
@@ -28,14 +29,21 @@ tags:
 
 This aligns with the [[concepts/urgent-challenge|URGENT Challenge]] motivation for LPS-based hallucination scoring and with DiffVQE's reporting of LPS alongside quality metrics — hallucination is becoming a standard evaluation axis for generative SE.
 
+## Artifacts Under Multi-Distortion USE (Zhang, Yan & Li 2025)
+
+[[sources/zhang-2025-composite-predictive-generative|PGUSE]] measures the downstream-ASR face of hallucination on TIMIT-UNI (noise + reverb + clipping + codec distortions, WER via Squeezeformer): purely generative baselines (CDiffuSE, SGMSE+, UNIVERSE++) yield **higher WER than predictive CMGAN**, attributed to vocalizing artifacts and phonetic confusions when the observation is severely damaged. Two mitigations are quantified: cascade refinement (StoRM) corrects some artifacts and beats SGMSE+ on WER; PGUSE's *parallel* predictive–generative fusion attains the highest PESQ **and** a WER comparable to CMGAN — predictive anchoring suppresses hallucinated content without forfeiting generative reconstruction. Residual artifacts persist in high-frequency bands where small non-zero magnitude estimates pair with imprecise (predictive-branch) phase — the authors flag phase-unaware magnitude diffusion as the remaining hallucination source.
+
 ## Related Concepts
 
 - [[concepts/generative-vs-discriminative-speech-enhancement|Generative vs. Discriminative Speech Enhancement]]
 - [[concepts/urgent-challenge|URGENT Challenge]]
 - [[concepts/diffusion-models-for-speech|Diffusion Models for Speech Enhancement]]
 - [[concepts/one-step-generative-models|One-Step Generative Models]]
+- [[concepts/pguse|PGUSE]]
+- [[concepts/universal-speech-enhancement|Universal Speech Enhancement]]
 
 ## Related Sources
 
 - [[sources/shetu-2026-generative-discriminative-comparison|Shetu, Habets & Brendel 2026: Generative vs. Discriminative SE]]
 - [[sources/lugo-2026-diffvqe|Lugo et al. 2026: DiffVQE]] — reports LPS for single-step generative AEC + denoise
+- [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — WER-based artifact evidence on multi-distortion USE; parallel predictive anchoring keeps generative WER at predictive-model level

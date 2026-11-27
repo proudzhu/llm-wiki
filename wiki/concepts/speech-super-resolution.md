@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-11-27
 sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
+  - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
 tags:
   - speech-enhancement
   - super-resolution
@@ -61,6 +62,10 @@ CMGAN improves multi-speaker SNR over the best listed baseline by 2.3, 1.0, and 
 
 Removing the complex decoder and metric discriminator (**CMGAN-Mag.**) improves magnitude-only LSD but reduces SNR. At scale 2, for example, LSD$_e$ improves from 1.7 to 1.4 single-speaker while SNR falls from 24.7 to 22.2 dB. **LSD and waveform quality therefore measure different failure modes; optimizing magnitude alone can make the reconstructed signal worse.**
 
+## PESQ Is Not an SR Metric (PGUSE, Zhang et al. 2025)
+
+[[sources/zhang-2025-composite-predictive-generative|PGUSE]] evaluates 8 → 16 kHz extension on VBDMD-SR (Butterworth low-pass at 4 kHz) with models trained on multi-distortion WSJ0-UNI: LSD 2.16 / SSIM 0.87 / COVL 4.00, best among nine systems; with **lower-frequency replacement (LFR)** — reusing the observed low band instead of the model's reconstruction — LSD 2.03 / SSIM 0.88 / PESQ 4.09 / COVL 4.32. The pointed caveat: the *degraded* band-limited input scores the **highest PESQ of all rows (4.26)** because PESQ is dominated by low frequencies that every enhancement model perturbs. SR evaluation must therefore lean on LSD/SSIM (spectral structure) and composite MOS measures, with PESQ interpreted only alongside LFR.
+
 ## Related Concepts
 
 - [[concepts/cmgan|CMGAN]] — additive complex-TF residual implementation
@@ -68,7 +73,9 @@ Removing the complex decoder and metric discriminator (**CMGAN-Mag.**) improves 
 - [[concepts/complex-spectral-mapping|Complex Spectral Mapping]] — real/imaginary refinement and phase-aware reconstruction
 - [[concepts/mixed-magnitude-complex-loss|Mixed Magnitude-Complex Loss]] — the reconstruction objective retained for super-resolution
 - [[concepts/speech-enhancement|Speech Enhancement]]
+- [[concepts/pguse|PGUSE]] — diffusion-based SR within a universal SE model; LFR post-processing
 
 ## Related Sources
 
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — complex-TF additive-residual formulation and VCTK evaluation
+- [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — VBDMD-SR evaluation, LFR gains, and the degraded-input PESQ paradox

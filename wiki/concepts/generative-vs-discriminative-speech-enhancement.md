@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-09-03
-updated: 2026-11-22
+updated: 2026-11-27
 sources:
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
   - raw/papers/pascual-2017-segan/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
+  - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
 tags:
   - speech-enhancement
   - generative-models
@@ -50,12 +51,16 @@ The first controlled 14-model comparison (same NCSN++ backbone trained with diff
 
 Key insight: **the training objective, not the architecture, drives the gains** — the NCSN++ score-network backbone trained with a GAN objective (NCSN++ (GAN)) beats the same backbone trained as a diffusion model on nearly every metric at a fraction of the inference cost. Because SE benefits from strong conditioning on $\mathbf{y}$, the iterative generative machinery of diffusion offers no measurable complexity–performance advantage; generative methods are hypothesized to be more valuable for tasks that are inherently generative (speech synthesis, bandwidth extension) where such conditioning is absent.
 
+**Counterpoint from multi-distortion USE (Zhang, Yan & Li 2025)**: [[sources/zhang-2025-composite-predictive-generative|PGUSE]] shows the paradigms are complementary rather than competing when distortions include irreversible information loss (clipping, band limitation, codec artifacts). On WSJ0-UNI, a *parallel* jointly trained predictive + diffusion hybrid with output fusion reaches PESQ 3.53 — above the best predictive model (CMGAN 3.43) and far above pure diffusion (SGMSE+ 3.19) — at 26.3 GMACs. The metric split Shetu 2026 observe recurs: generative outputs win non-intrusive WV-MOS, predictive outputs win intrusive fidelity, and the fusion weight $\alpha$ traverses the trade-off (PESQ peaks at $\alpha = 0.5$, WV-MOS at $\alpha = 0$). On plain matched-condition denoising (VBDMD), however, predictive CMGAN (3.38) still beats PGUSE (3.30) — consistent with Shetu's finding that strong conditioning $\mathbf{y}$ leaves little for generation to add. The parallel design also fixes the cascade's mismatch fragility: StoRM degrades below its SGMSE+ base under WSJ0-UNI→VBDMD shift while PGUSE leads all metrics.
+
 ## Related Concepts
 
 - [[concepts/speech-enhancement|Speech Enhancement]]
 - [[concepts/diffusion-models-for-speech|Diffusion Models for Speech Enhancement]]
 - [[concepts/one-step-generative-models|One-Step Generative Models]]
 - [[concepts/speech-enhancement-hallucination|Speech Enhancement Hallucination]]
+- [[concepts/pguse|PGUSE]]
+- [[concepts/truncated-diffusion|Truncated Diffusion]]
 
 ## Related Sources
 
@@ -66,3 +71,4 @@ Key insight: **the training objective, not the architecture, drives the gains** 
 - [[sources/xu-2026-drifting-models-speech-enhancement|Xu et al. 2026: Drifting Models]] — one-step generative SE without trajectories
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — loss-over-architecture evidence at benchmark scale: the unchanged BLSTM magnitude-mask generator reaches PESQ 3.15 (vs 2.71 with MSE), beating attention-based (T-GSA 3.06) and phase-aware (DEMUCS 3.07, PHASEN 2.99) systems
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — robustness axis for the metric-surrogate branch: widening $D$'s score coverage improves unseen-environment performance (CHiME-3 real PESQ 1.54 → 1.76), though MG+ variants still drop CSIG/COVL below the noisy input on real data
+- [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — parallel predictive–generative hybrid; fusion-weight trade-off between intrusive fidelity and non-intrusive naturalness on multi-distortion USE

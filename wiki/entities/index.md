@@ -751,4 +751,5 @@
 | [[entities/george-close\|George Close]] | University of Sheffield researcher; first author of MetricGAN+/- (EUSIPCO 2022), the de-generator extension widening MetricGAN's surrogate score coverage. | 2026-11-22 |
 | [[entities/thomas-hain\|Thomas Hain]] | University of Sheffield professor; speech recognition and speech technologies; co-author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
 | [[entities/stefan-goetze\|Stefan Goetze]] | Acoustic signal processing researcher (Sheffield); speech enhancement, dereverberation, robust ASR front-ends; senior author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
+| [[entities/xiaofei-li\|Xiaofei Li]] | Westlake University researcher; co-author of PGUSE, the parallel predictive-generative diffusion model for monaural universal speech enhancement | 2026-11-27 |
 

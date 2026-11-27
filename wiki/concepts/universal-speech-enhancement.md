@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-11
-updated: 2026-11-11
+updated: 2026-11-27
 sources:
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
 tags:
   - speech-enhancement
   - universal-speech-enhancement
@@ -25,6 +26,8 @@ USE work differs along which axis of heterogeneity it unifies:
 | **Latency universality** | Real-time operating points (algorithmic + computational budget) | Multiple look-ahead settings, early exit, pruning at deploy time |
 
 The great majority of USE systems (VoiceFixer, score-based diffusion USE, MaskSR, FINALLY, AnyEnhance, Miipher-2, Sidon) unify only the *condition* axis, and do so with non-causal architectures — their latency is not a design variable. [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026]] argue this makes them inapplicable to real-time use, since conversational VoIP tolerates 50–150 ms and streaming ASR 100–200 ms, while a non-causal model's algorithmic latency is effectively unbounded.
+
+On the *quality* side of condition universality, [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025]] ([[concepts/pguse|PGUSE]]) combine a predictive complex-spectral-mapping branch with a magnitude-domain score-diffusion branch in parallel, fused at the output and initialized via [[concepts/truncated-diffusion|truncated diffusion]]: PESQ 3.53 on the multi-distortion WSJ0-UNI benchmark at 5.1 M params / 26.3 GMACs, beating both predictive (CMGAN 3.43) and generative (SGMSE+ 3.19, UNIVERSE++ 3.20) baselines. Like the systems above, PGUSE is non-causal — its universality is over conditions, not latency.
 
 ## The Latency Budget as a Universality Dimension
 
@@ -57,7 +60,10 @@ Depth and look-ahead are not interchangeable. Fu et al. measure that for percept
 - [[concepts/urgent-challenge|URGENT Challenge]]
 - [[concepts/speech-enhancement|Speech Enhancement]]
 - [[concepts/mamba|Mamba]]
+- [[concepts/pguse|PGUSE]]
+- [[concepts/diffusion-models-for-speech|Diffusion Models for Speech Enhancement]]
 
 ## Related Sources
 
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — introduces latency-universal USE: one checkpoint, 30 latency configurations
+- [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — condition-universal USE via parallel predictive–generative diffusion with output fusion and truncated sampling

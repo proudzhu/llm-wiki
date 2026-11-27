@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-01
-updated: 2026-11-01
+updated: 2026-11-27
 sources:
   - raw/papers/yan-2025-lisennet/full-text.md
+  - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
 tags:
   - neural-network-architecture
   - gated-network
@@ -34,6 +35,8 @@ LiSenNet's dual-path recurrent module uses small GRUs (hidden 24 temporal / 12 f
 
 Removing ConvGLU saves ~16% parameters and ~14% MACs but costs 0.09 PESQ — a favorable trade in favor of keeping it.
 
+[[sources/zhang-2025-composite-predictive-generative|PGUSE (Zhang, Yan & Li 2025)]] reuses ConvGLU as the channel mixer of its dual-path recurrent **attention** (DPRA) bottleneck at a much larger scale (Bi-LSTM 128 + 4-head MHSA, 5.1 M total params): removing it drops WSJ0-UNI PESQ 3.53 → 3.49 and CBAK 3.74 → 3.69, confirming the inter-channel aggregation benefit carries over from lightweight causal SE to non-causal diffusion-based USE.
+
 ## Relation to Other Channel-Mixing Gates
 
 - **GLU** (gated linear unit, Dauphin et al. 2017): $G(\mathbf{x}) = (\mathbf{x}\mathbf{W} + \mathbf{b}) \odot \sigma(\mathbf{x}\mathbf{V} + \mathbf{c})$ — ConvGLU replaces the second linear transform's global channel mixing with a depthwise convolution, making the gate locally aware.
@@ -47,7 +50,9 @@ Removing ConvGLU saves ~16% parameters and ~14% MACs but costs 0.09 PESQ — a f
 - [[concepts/depthwise-separable-convolution|Depthwise Separable Convolution]]
 - [[concepts/gated-recurrent-unit|Gated Recurrent Unit (GRU)]]
 - [[concepts/adaptive-convolution|Adaptive Convolution]]
+- [[concepts/pguse|PGUSE]]
 
 ## Related Sources
 
 - [[sources/yan-2025-lisennet|Yan, Zhang, Fan, Zhou & Liu 2025: LiSenNet]]
+- [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — ConvGLU in the DPRA bottleneck of a predictive–generative diffusion model; ablation −0.04 PESQ without it
