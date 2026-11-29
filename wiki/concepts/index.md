@@ -693,4 +693,8 @@
 | [[concepts/dparn\|DPARN]] | Dual-path attention-recurrent network (Hu et al. 2022): full-band 48 kHz DPCRN successor with intra-MHA + inter-LSTM and learnable SCM; 0.89M params, PESQ 2.92 VCTK+DEMAND | 2026-11-29 |
 | [[concepts/spectral-compression-mapping\|Spectral Compression Mapping (SCM)]] | Partially learnable frequency compression (Hu et al. 2022): sub-5 kHz identity frozen, high band trained from log-warped triangular init (601->256 bins), learnable random-init inverse | 2026-11-29 |
 | [[concepts/dpcrn\|DPCRN]] | Dual-path convolution recurrent network (Le et al. 2021): DPRNN transplanted to T-F domain (intra-frequency BiLSTM + inter-time LSTM) in a causal CRN codec; 0.8M params, 0 look-ahead, DNS-3 wideband scenario 3rd place; backbone of GTCRN/DPARN/AdaptCRN | 2026-11-29 |
+| [[concepts/dbmif\|DBMIF]] | Deep Balanced Multimodal Iterative Fusion (Wu et al. 2026): three-branch time-domain AC/BC generator with PQMF front-end, early DIAF fusion, CBGI skips and deep-equilibrium DBI bottleneck; architecture home for the model | 2026-11-29 |
+| [[concepts/diffvqe\|DiffVQE]] | Hybrid discriminative+generative AEC (Lugo et al. 2026): Cond DNN predictive estimate conditions a one-step diffusion Score DNN; first fully reproducible diffusion-based echo control; architecture home | 2026-11-29 |
+| [[concepts/hybridahs\|HybridAHS]] | FDKF + neural mask-estimation cascade for acoustic howling suppression (Zhang et al. 2024): HybridAHS_v2 recursive training and NeuralKalmanAHS variants; architecture home | 2026-11-29 |
+| [[concepts/ncsnpp-se\|NCSN++ (SE Backbone)]] | Score-network backbone shared by Shetu et al. 2026's 14-model generative-vs-discriminative SE comparison; architecture home with the backbone/inference mapping table | 2026-11-29 |
 
