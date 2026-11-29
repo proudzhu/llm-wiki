@@ -57,40 +57,9 @@ MetricGAN is proposed as a black-box method that keeps RL's freedom from metric 
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy magnitude spectrogram x<br/>(normalized, 257 bins)"]
-    Y["Clean reference y"]
-    S["Assigned score s (s = 1 for clean speech)"]
-    subgraph Gnet["G — mask estimator (BLSTM)"]
-        BL["2 x BiLSTM, 200 units each"]
-        FC["FC 300 LeakyReLU -> FC 257 sigmoid"]
-        MASK["Mask m in (0,1), floored at 0.05"]
-        BL --> FC --> MASK
-    end
-    X --> BL
-    MASK --> MUL["x ⊙ m"]
-    X --> MUL
-    MUL --> XH["Enhanced waveform (ISTFT, noisy phase)"]
-    subgraph Dnet["D — learned metric surrogate (4-layer 2-D CNN, 1-Lipschitz)"]
-        DC["Conv2D 15(5,5) -> 25(7,7) -> 40(9,9) -> 50(11,11)"]
-        GAP["2-D global average pooling -> 50-d"]
-        DFC["FC 50 -> FC 10 LeakyReLU -> FC 1 linear"]
-        DC --> GAP --> DFC
-    end
-    XH --> Dnet
-    Y --> Dnet
-    Dnet -->|"D(x̂, y) approximates Q(x̂, y)"| LOSS["L_D: pull D toward Q, D(y,y) toward 1"]
-    Dnet -->|"gradient signal"| GLOSS["L_G: push D(x̂, y) toward s"]
-    S --> GLOSS
-```
+Two networks trained alternately: the generator $G$ is a BLSTM mask estimator (2 bidirectional LSTM layers, 200 units each → FC 300 LeakyReLU → FC 257 sigmoid, mask floored at 0.05) taking the normalized 257-bin noisy magnitude spectrogram and emitting a mask multiplied with it (waveform via ISTFT with the noisy phase); the discriminator $D$ is a spectrally-normalized 4-layer 2-D CNN (15(5,5) → 25(7,7) → 40(9,9) → 50(11,11), global average pooling to 50 features, FC 50 → 10 → 1) that scores a spectrogram pair against the **clean** reference and outputs a scalar metric estimate in $[0,1]$. $G$ is trained purely by the surrogate gradient toward an assigned score $s$ — no per-T-F-bin target and no $L_p$ term. Trained on TIMIT (16 kHz); no parameter or latency accounting is reported.
 
-| Network | Structure | Input | Output | Training data | Role |
-|:--------|:----------|:------|:-------|:--------------|:-----|
-| **G** (generator) | [[concepts/bidirectional-lstm\|BLSTM]]: **2 bidirectional LSTM layers, 200 nodes each** → FC 300 LeakyReLU → FC 257 sigmoid (mask estimation). Mask floored at **0.05** to suppress musical noise, as in Koizumi et al. | Normalized **noisy magnitude spectrogram** (257 bins — the sigmoid width implies a 512-point FFT, which the paper does not state explicitly) | A **257-bin mask in (0,1)**, multiplied element-wise with the noisy magnitude spectrogram; waveform recovered by ISTFT with the noisy phase. The paper notes there is *no per-T-F-bin target* — the generator is trained only on the scalar metric objective | TIMIT (16 kHz, standard) | Estimates the T-F mask that maximizes the assigned metric score |
-| **D** (discriminator / metric surrogate) | 4 × 2-D conv, filter count and kernel: **15(5,5) → 25(7,7) → 40(9,9) → 50(11,11)**; **2-D global average pooling** to fix variable-length utterances at 50 features; FC 50 → FC 10 LeakyReLU → FC 1 linear. Constrained to be **1-Lipschitz by [[concepts/spectral-norm\|spectral normalization]]** | **A spectrogram pair** $(\cdot, \mathbf{y})$ — both the speech under test and the clean reference. Crucially the conditioning is the **clean** signal $\mathbf{y}$, not the noisy $\mathbf{x}$ as in CGAN, because $D$'s input must match $Q$'s | A single **scalar metric estimate** in $[0,1]$ | Same pairs as $G$ (real: $(\mathbf{y},\mathbf{y})$; generated: $(G(\mathbf{x}),\mathbf{y})$) | Acts as a **learned, differentiable stand-in for the metric**; its output is the training signal for $G$ |
-
-The 1-Lipschitz constraint is not inherited reflexively from WGAN: the paper's stated reason is that $D$ should be a **smooth** function of the spectrogram — "we do not want a small change in the input spectrogram [to] result in a significant difference to the estimated score" — and it separately reports that the constraint stabilizes $D$'s training.
+Full data-flow diagram and per-network specs: [[concepts/metricgan#MetricGAN (Fu et al. 2019)|MetricGAN concept page]].
 
 ### Training Losses
 

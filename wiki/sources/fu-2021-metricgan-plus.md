@@ -65,52 +65,11 @@ $\beta = 1.2$ lets the mask exceed 1 (the ideal magnitude mask can, per the phas
 
 **Plus one ablation-level change**: removing the input-spectrogram normalization used in the original MetricGAN (+0.09 PESQ on its own).
 
-![[raw/papers/fu-2021-metricgan-plus/figures/b28849f95bfe26bd590cfea9c71a6ea84673bac35ad3135f88c811398b5e3e89.jpg|Training flow of MetricGAN]]
-
-*Figure 1: Training flow of MetricGAN — the discriminator learns to approximate the metric $Q$ while the generator is pushed toward the assigned score; MetricGAN+ keeps this loop and adds noisy-speech targets and replayed historical samples to $D$'s training.*
-
-![[raw/papers/fu-2021-metricgan-plus/figures/26b7a55ce108748701af2a3ddec476c62efafc38181ff0130c47c4aa83051801.jpg|Sigmoid function with different alpha]]
-
-*Figure 2: Sigmoid function with different $\alpha$. Large $\alpha$ (red) saturates toward a binary mask; small $\alpha$ (green) overlaps the linear dotted line over a wider input range.*
-
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy magnitude spectrogram x<br/>(257 bins, no input normalization)"]
-    Y["Clean reference y"]
-    subgraph G["G — BLSTM mask estimator (unchanged from MetricGAN)"]
-        BL["2 x BiLSTM, 200 units each"]
-        FC["FC 300 LeakyReLU"]
-        LS["FC 257 learnable sigmoid<br/>(per-bin alpha, beta = 1.2)"]
-        FL["Mask floor 0.05"]
-        BL --> FC --> LS --> FL
-    end
-    X --> BL
-    FL --> MUL["x ⊙ m"]
-    X --> MUL
-    MUL --> XH["Enhanced magnitude -> waveform (noisy phase)"]
-    subgraph D["D — metric surrogate (spectrally normalized CNN)"]
-        DC["4 x Conv2D, 15 filters, kernel (5,5)"]
-        GAP["2-D global average pooling -> 15-d"]
-        DFC["FC 50 -> FC 10 LeakyReLU -> FC 1 linear"]
-        DC --> GAP --> DFC
-    end
-    XH --> D
-    Y --> D
-    X -->|"noisy-speech targets (new)"| D
-    BUF["Replay buffer: past G(x) + true scores Q'"] -->|"history_portion = 0.2"| D
-    MUL -->|"store (G(x), Q'(G(x),y))"| BUF
-    D -->|"L_D: regress Q' on clean, enhanced, noisy, replayed"| DLOSS["Discriminator loss"]
-    D -->|"L_G: push D(G(x),y) toward s = 1"| GLOSS["Generator loss"]
-```
+The generator backbone is deliberately unchanged from MetricGAN: 2 bidirectional LSTM layers (200 units each) → FC 300 LeakyReLU → FC 257 with the new [[concepts/learnable-sigmoid-mask|learnable sigmoid]] head ($\beta = 1.2$, per-bin learned $\alpha$), mask floored at 0.05; input is the **unnormalized** 257-bin noisy magnitude spectrogram, output a mask in $(0, 1.2)$ applied to it (ISTFT with noisy phase). The discriminator shrinks to a uniform spectrally-normalized CNN (4 × Conv2D 15 filters, 5×5 kernels, global pooling to 15 features, FC 50 → 10 → 1) fitted on clean, enhanced, **noisy**, and replayed historical speech (`history_portion` 0.2). Training alternates $G$/$D$ per epoch (`number_of_samples` = 100); the generator is trained from scratch on VoiceBank+DEMAND, purely against the PESQ surrogate.
 
-| Network | Structure | Input | Output | Training data | Role |
-|:--------|:----------|:------|:-------|:--------------|:-----|
-| **G** (generator) | [[concepts/bidirectional-lstm\|BLSTM]]: 2 bidirectional LSTM layers, 200 neurons each → FC 300 LeakyReLU → FC 257 **learnable-sigmoid** nodes ($\beta = 1.2$, per-bin $\alpha$). Mask floored at **0.05** to prevent musical noise (Koizumi et al.) | **Unnormalized noisy magnitude spectrogram**, 257 bins (512-point FFT implied by the bin count, not stated explicitly; frame rate/window not stated) | 257-bin mask in $(0, 1.2)$, floored at 0.05, multiplied with the noisy magnitude; waveform via ISTFT with noisy phase | VoiceBank+DEMAND train set (11,572 utterances, 28 speakers) | Mask estimator trained *only* by the surrogate gradient — no per-bin target |
-| **D** (discriminator / metric surrogate) | 4 × 2-D conv layers, **15 filters each, kernel (5,5)** → 2-D global average pooling (fixes variable-length utterances at 15 features) → FC 50 LeakyReLU → FC 10 LeakyReLU → FC 1 linear. **1-Lipschitz via [[concepts/spectral-norm\|spectral normalization]]** so small spectrogram changes cannot swing the estimated score | Spectrogram pairs $(\cdot, y)$: clean $(y,y)$, enhanced $(G(x),y)$, **noisy $(x,y)$** (new), and replayed historical enhanced speech | Scalar quality estimate in $[0,1]$ (normalized PESQ) | Same utterances as $G$ plus the replay buffer | Differentiable stand-in for PESQ; exists only at training time |
-
-Note the discriminator is **smaller and more uniform** than the original MetricGAN's (whose four conv layers grew 15→25→40→50 filters with growing kernels and pooled to 50 features); the paper lists "the structure of the discriminator can be further investigated" as future work. Training alternates $G$ and $D$ per epoch as in Algorithm 1; `number_of_samples` = 100 per epoch. The generator is trained from scratch (unlike the post-processing variant of [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020]]).
+Full data-flow diagram and per-network specs: [[concepts/metricgan#MetricGAN+ (Fu et al. 2021)|MetricGAN concept page]].
 
 ### Training Losses
 

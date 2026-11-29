@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-16
-updated: 2026-11-01
+updated: 2026-11-29
 sources:
   - raw/papers/luo-2022-band-split-rnn/full-text.md
   - raw/papers/zhang-2025-mbenet/full-text.md
@@ -27,6 +27,36 @@ Three modules operate on the complex STFT $\mathbf{X} \in \mathbb{C}^{F \times T
 3. **Mask estimation** — per-band layer norm + MLP (hidden $4N = 512$, tanh, GLU output) produces complex-valued T-F masks, merged into $\mathbf{M} \in \mathbb{C}^{F \times T}$; the target estimate is $\mathbf{S} = \mathbf{M} \odot \mathbf{X}$, inverted by iSTFT.
 
 One model is trained per stem (vocals, bass, drums, other) — MSS cast as source extraction.
+
+```mermaid
+flowchart TB
+    X["Mixture waveform, 44.1 kHz"] --> STFT["STFT, 2048/512, Hanning<br/>(F x T complex spectrogram)"]
+    STFT --> BS["Band split module<br/>K subbands, per-band LayerNorm + FC<br/>to N = 128"]
+    BS --> Z["Fullband feature Z (N x K x T)"]
+    Z --> SEQ["Sequence-level RNN x12<br/>(shared across bands, BLSTM 256, residual)"]
+    SEQ --> BAND["Band-level RNN x12<br/>(across K bands, BLSTM 256, residual)"]
+    BAND --> SEQ
+    BAND --> MASK["Mask estimation module<br/>per-band LayerNorm + MLP 512, tanh, GLU"]
+    MASK --> M["Complex T-F mask M (F x T)"]
+    STFT --> MUL["M * X"]
+    M --> MUL
+    MUL --> ISTFT["iSTFT"]
+    ISTFT --> OUT["Estimated target stem, 44.1 kHz"]
+```
+
+**BSRNN (per-stem model)**
+
+| Aspect | Specification |
+|--------|---------------|
+| Structure | Band split (per-band LayerNorm + FC → 128) → 12 × (sequence-level BLSTM(256) + band-level BLSTM(256), each group-norm + BLSTM + FC + residual) → per-band LayerNorm + MLP (hidden 512, tanh, GLU output) |
+| Input | Complex STFT of 44.1 kHz mixture, window 2048, hop 512, Hanning; split into K subbands (vocals/other: K = 41; bass: K = 30; drums: K = 55) |
+| Output | Complex-valued T-F mask per band → masked spectrogram → 44.1 kHz target stem waveform via iSTFT |
+| Training data | MUSDB18-HQ (supervised) + 1750 private unlabeled songs (finetuning) |
+| Role | Per-stem source extractor; four independent models per song (vocals, bass, drums, other) |
+
+![[raw/papers/luo-2022-band-split-rnn/figures/d60d5275510eae52c832124744005715f1c184b8120153d37d7fad7c953057fa.jpg|BSRNN architecture]]
+
+*Figure 1: (A) BSRNN pipeline — band split, band and sequence modeling, mask estimation modules. (B) Band split module design. (C) Band and sequence modeling module. (D) Mask estimation module.*
 
 ## Band-Split Schemes as Prior Knowledge
 

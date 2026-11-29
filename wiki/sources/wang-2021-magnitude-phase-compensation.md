@@ -81,34 +81,11 @@ $$\mathcal{L}_{\text{Phase}}=\|\text{Real}(|S|e^{j\angle(\hat{R}+j\hat{I})})-\te
 
 ### Model Structure, Inputs, and Outputs
 
-The paper is an analysis paper re-using established architectures rather than proposing a new one:
-
-```mermaid
-flowchart TB
-    subgraph A["Complex-domain separation (DenseUNet-TCN)"]
-        A1["Mixture RI components<br/>Real(Y), Imag(Y)"] --> A2["DenseUNet-TCN"]
-        A2 --> A3["Predicted RI components R-hat, I-hat"]
-        A3 --> A4["iSTFT re-synthesis"]
-        A4 --> A5["Estimated waveform s-hat"]
-    end
-    subgraph B["Magnitude-domain estimation (MSA / PSA)"]
-        B1["Mixture magnitude |Y|"] --> B2["DenseUNet-TCN"]
-        B2 --> B3["Estimated magnitude M-hat"]
-        B3 --> B4["Optional re-synthesis<br/>with mixture phase"]
-    end
-    subgraph C["Time-domain separation (Conv-TasNet)"]
-        C1["Mixture waveform y"] --> C2["Conv-TasNet"]
-        C2 --> C3["Estimated waveform s-hat"]
-    end
-```
-
-| Network | Structure | Input | Output | Training data | Role |
-|---------|-----------|-------|--------|----------------|------|
-| DenseUNet-TCN (CSM) | DenseUNet + TCN (Wang & Wang 2020) | Mixture RI components; 32/8 ms (WHAMR!) or 25/10 ms (SMS-WSJ) WL/HL STFT | Target RI components (2-channel), same frame rate | WHAMR! (16 kHz) / SMS-WSJ (8 kHz), target = direct sound | Complex spectral mapping; jointly models magnitude and phase |
-| DenseUNet-TCN (MSA/PSA) | Same as above | Mixture magnitude $\|Y\|$ | Estimated magnitude $\hat{M}$ | Same as above | Magnitude-domain baselines (MSA, PSA) |
-| Conv-TasNet | Temporal convolutional network (Luo & Mesgarani 2019) | Mixture waveform, 5/2.5 ms window/hop | Target waveform (one per speaker via PIT) | Same as above | Time-domain separation baseline |
+The paper is an analysis paper re-using established architectures rather than proposing a new one: DenseUNet-TCN (Wang & Wang 2020) for complex spectral mapping (mixture RI → target RI → iSTFT; 32/8 ms WL/HL STFT on WHAMR!, 25/10 ms on SMS-WSJ) and for the magnitude-domain baselines (MSA/PSA), and Conv-TasNet (Luo & Mesgarani 2019) as the time-domain baseline (raw waveform in/out, 5/2.5 ms window/hop).
 
 For speaker separation, losses are combined with [[concepts/permutation-invariant-training|permutation invariant training]]. The ASR backend is a Kaldi-based recognizer trained on single-speaker noisy-reverberant speech (25/10 ms WL/HL feature extraction).
+
+Full data-flow diagram and per-network specs: [[concepts/time-domain-speech-enhancement#Analysis Architectures (Wang et al. 2021)|Time-Domain Speech Enhancement concept page]].
 
 ### Training Losses
 

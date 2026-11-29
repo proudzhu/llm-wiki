@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-13
-updated: 2026-10-03
+updated: 2026-11-29
 sources:
   - raw/papers/tesch-2023-insights-deep-nonlinear-filters/full-text.md
   - raw/papers/wechsler-2024-neural-directional-filtering/full-text.md
@@ -67,11 +67,42 @@ The journal-style extension ([[sources/huang-2026-neural-directional-filtering|H
 
 ## Architecture
 
-The FT-JNF-based NDF architecture processes concatenated real/imaginary STFT coefficients $[B,T,F,2Q]$ through:
-1. **Frequency processing**: BiLSTM along frequency dimension
-2. **Temporal processing**: UniLSTM along time dimension
-3. **Mask estimation**: Linear layer with tanh activation producing complex mask
-4. **Signal reconstruction**: Mask applied to reference microphone signal
+The founding NDF system ([[sources/wechsler-2024-neural-directional-filtering|Wechsler et al. 2024]]) adopts the FT-JNF architecture of [[sources/tesch-2023-insights-deep-nonlinear-filters|Tesch & Gerkmann 2023]] (see [[concepts/joint-nonlinear-filtering|joint nonlinear filtering]]) due to its similarity with the directional filtering task. The real and imaginary parts of the $Q$ microphone STFT coefficients are stacked along the channel dimension and processed by a frequency-axis BiLSTM, then a causal (unidirectional) time-axis LSTM, then a linear layer with tanh activation that produces a complex-valued single-channel mask $\mathcal{M}[f,t]$. The mask is applied to the reference (center) microphone signal:
+
+$$
+\widehat{Z}_{\mathrm{VDM}}[f,t] = \mathcal{M}[f,t]\, Y_1[f,t].
+$$
+
+```mermaid
+flowchart TB
+    M["Microphone array (Q = 4 omnidirectional, STFT: 32 ms sqrt-Hann, 50% overlap, 16 kHz)"]
+    IN["Input features: stacked real/imag STFT coefficients [B, T, F, 2Q]"]
+    subgraph DNN["FT-JNF DNN (873K parameters, causal)"]
+        B1["BiLSTM along frequency axis (spectro-spatial modeling)"]
+        U1["UniLSTM along time axis (temporal modeling, frame-level causal)"]
+        L1["Linear layer + tanh activation"]
+    end
+    MASK["Complex-valued single-channel mask M[f, t]"]
+    REF["Reference microphone signal Y1[f, t] (array center)"]
+    MUL["Complex multiplication"]
+    OUT["VDM estimate: Z-hat_VDM[f, t] = M[f, t] * Y1[f, t]"]
+    M --> IN
+    IN --> B1
+    B1 --> U1
+    U1 --> L1
+    L1 --> MASK
+    MASK --> MUL
+    REF --> MUL
+    MUL --> OUT
+```
+
+| Spec | Value |
+|------|-------|
+| **Structure** | BiLSTM (frequency axis) → UniLSTM (time axis, causal) → linear layer + tanh; 873K parameters, independent of speaker count (depends only on input channels) |
+| **Input** | Real/imaginary STFT coefficients of $Q=4$ microphones stacked along channels, $[B,T,F,2Q]$; 32 ms frames, sqrt-Hann window, 50% overlap, 16 kHz sampling |
+| **Output** | Single-channel complex mask $\mathcal{M}[f,t]$ at STFT resolution; applied to reference mic $Y_1$ to yield the VDM estimate |
+| **Training data** | Simulated anechoic multi-speaker scenes from LibriSpeech (train-clean-360), 10,000 samples of 4 s, up to $N_{\mathrm{train}}$ concurrent speakers |
+| **Role** | Implicitly learns the directivity pattern $S[\vartheta]$; replaces explicit DOA estimation + gain application of parametric filtering |
 
 ## Related Concepts
 

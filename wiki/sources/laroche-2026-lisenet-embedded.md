@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-11-07
-updated: 2026-11-07
+updated: 2026-11-29
 sources:
   - raw/papers/laroche-2026-lisenet-embedded/full-text.md
   - https://doi.org/10.48550/arXiv.2609.29866
@@ -75,37 +75,9 @@ The final LiSenNet-NPU stacks three DPC blocks with dilations up to 16 (receptiv
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy waveform x"] --> STFT["STFT (512-sample window / 256-sample hop)"]
-    STFT --> MAG["Power-compressed magnitude (A_x)^0.3"]
-    STFT --> PD["Frequency & temporal phase derivatives Δf P_x, Δt P_x"]
-    MAG --> CAT["Concatenate"]
-    PD --> CAT
-    CAT --> SUB["Sub-band encoder: DS-Conv blocks ×3<br/>(progressive frequency reduction 257 → 32 bins)<br/>6 FIFO states"]
-    SUB --> DPC1["DPC block ×3<br/>frequency conv. mixer (k=11) + temporal TCM (dilated TCN)<br/>C = 24, 6 FIFO states/block"]
-    DPC1 --> DEC["Sub-band decoder: US-ConvTranspose–ReLU6 ×3 + Conv–BN–ReLU6<br/>(1×3, s_f = 3)"]
-    DEC --> MASK["Sigmoid two-gain mask"]
-    MASK --> MUL["⊗ apply gains to (A_x)^c"]
-    MUL --> ROOT["Root: (·)^(1/c)"]
-    ROOT --> ISTFT["iSTFT with noisy phase"]
-    ISTFT --> Y["Enhanced waveform ŷ"]
-    DPC1 -.->|"was: DPR (Bi-GRU + GRU) ×2 or ×3"| REPLACED["Replaced bottleneck"]
-    SUB -.->|"LayerNorm → BN, PReLU → ReLU6"| OPS["Operator substitutions"]
-```
+One NPU-compatible streaming network: power-compressed magnitude ($c=0.3$) + phase-derivative features per 16 ms frame (512-sample STFT window, 256-sample hop) → sub-band encoder (3 DS-Conv blocks, 257 → 32 frequency bins) → 3 DPC blocks (frequency depthwise-separable conv mixer k=11 + causal dilated TCN, C=24, dilations up to 16, RF 196 frames ≈ 3.1 s) → sub-band decoder (1×3 stride-3 transposed convs + ReLU6, "lim-ReLU6") → Sigmoid two-gain mask, de-compression, iSTFT with noisy phase. 46.2k params, 1.66 M MACs/frame, 45.0 KiB int8 weights, 154 KiB FIFO state across 25 tensors; 4.83 ms/frame (RTF 0.30) on Neural-ART. The temporal-GRU hybrid variant (GRU state as graph I/O instead of the TCN) trades quality for speed/memory: 45.6k params, 17 KiB state, 2.18 ms/frame at int8 PESQ 2.98.
 
-**LiSenNet-NPU (main SE network)**
-
-| Spec | Value |
-|------|-------|
-| **Structure** | Sub-band encoder (3 DS-Conv blocks, progressive frequency reduction 257 → 32 bins) → 3 DPC blocks (frequency depthwise-sep conv mixer k=11 + temporal causal dilated TCN with gating, C=24) → sub-band decoder (3 US-ConvTranspose–ReLU6, 1×3 stride-3 + Conv–BN–ReLU6) → Sigmoid two-gain mask; ReLU6 ("lim-ReLU6") in decoder |
-| **Input** | Power-compressed magnitude $(|\mathbf{X}|)^{0.3}$ concatenated with normalized frequency derivative of phase and normalized instantaneous-frequency deviation, per 16 ms frame (256-sample hop, 512-sample STFT window) |
-| **Output** | Two spectral gains (Sigmoid) per frame; applied to the compressed magnitude, de-compressed by $(\cdot)^{1/c}$, resynthesized via iSTFT with noisy phase — one 16 ms output frame per 16 ms input hop |
-| **Training data** | VoiceBank-DEMAND (16 kHz, original train/test partition), CMGAN recipe |
-| **Role** | NPU-compatible real-time magnitude-masking SE back-end |
-| **Size / cost** | 46.2k parameters, 1.66 M MACs/frame; 45.0 KiB int8 weights; 154 KiB FIFO state across 25 tensors; 4.83 ms/frame on Neural-ART |
-
-**Temporal-GRU hybrid variant** (deployment alternative): the TCN is swapped back for the GRU bottleneck (hidden state as graph input/output, affine transforms as dense ops) — 45.6k params, 17 KiB state, 2.18 ms/frame at int8 PESQ 2.98.
+Full data-flow diagram and per-network specs: [[concepts/lisennet-npu#Architecture|LiSenNet-NPU concept page]].
 
 ### Training Losses
 

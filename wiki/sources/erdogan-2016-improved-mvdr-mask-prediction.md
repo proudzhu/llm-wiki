@@ -82,39 +82,13 @@ so the masking choice also changes which microphone is selected as reference.
 
 ### Model Structure, Inputs, and Outputs
 
-The paper (5 pages, Interspeech) does not specify the LSTM layer sizes; the mask-prediction network follows the single-channel enhancement architecture line of Weninger et al. 2014 and Erdogan et al. 2015 [12, 13]. What is specified:
+Each of the $M$ microphone channels (6 on CHiME-3) is processed by the same single-channel LSTM mask-prediction network: log-Mel filterbank input (100 mel bins, no spatial features) → T-F mask $\hat{a}_{i,t,f} \in [0,1]$ per channel; the LSTM layer sizes are not specified in the paper (it follows the Weninger et al. 2014 / Erdogan et al. 2015 enhancement line). The per-channel masks are max-combined into a single mask whose complement weights the noise-SCM accumulation feeding the statistics-only Souden-form MVDR; an optional post-mask (minimum floor 0.3) is applied to the beamformed output. The network is trained on CHiME-3 single-channel (CH5) data only — it never sees multi-channel data.
 
-```mermaid
-flowchart TB
-    Y["Multi-channel noisy STFT Y_t,f<br/>(M = 6 mics, CHiME-3)"]
-    subgraph LSTM["Single-channel mask-prediction LSTM (shared weights, applied per channel)"]
-        IN["Log-Mel filterbank input<br/>(100 mel bins)"] --> NET["LSTM network"] --> MASK["T-F mask a_i,t,f in [0,1]"]
-    end
-    Y --> IN
-    MASK --> MAX["Max-combine across channels<br/>a_t,f = max_i a_i,t,f (single-mask)"]
-    Y --> NOISE["Noise estimate<br/>v_i,t,f = (1 - a_t,f) y_i,t,f"]
-    MAX --> NOISE
-    NOISE --> NC["Noise SCM Phi_noise(f)<br/>(Eq. 3, utterance-average)"]
-    Y --> OC["Noisy SCM Phi_noisy(f)<br/>(from measurements)"]
-    NC --> MVDR["Statistics-only MVDR (Eq. 1)<br/>Souden 2010 form, no steering vector"]
-    OC --> MVDR
-    MVDR --> REF["Reference mic selection<br/>max a posteriori expected SNR"]
-    REF --> BF["Beamformed signal x_t,f"]
-    BF --> PM["Optional post-mask<br/>(min floor 0.3 or direct)"]
-    PM --> OUT["Enhanced output"]
-```
+Full data-flow diagram and per-network specs: [[concepts/mask-based-beamforming#Single-Channel Mask-Prediction MVDR (Erdogan et al. 2016)|Mask-Based Beamforming concept page]].
 
-**Mask-prediction LSTM** spec:
+### Training Losses
 
-| Property | Value |
-|---|---|
-| Structure | LSTM (layer sizes not specified in this paper; follows [12, 13]) |
-| Input | Log-Mel filterbank energies, 100 mel bins, per channel (single-channel features only — no spatial features) |
-| Output | T-F mask $\hat{a}_{i,t,f} \in [0,1]$ at frame rate, per channel |
-| Training data | CHiME-3 single-channel (CH5) noisy/clean pairs only; applied to each of the 6 channels at test time |
-| Role | Predicts the speech proportion per T-F bin, whose complement weights the noise SCM accumulation — the network never sees multi-channel data |
-
-**Training losses.** The mask network is trained with the **magnitude spectrum approximation (MSA)** loss,
+The mask network is trained with the **magnitude spectrum approximation (MSA)** loss,
 
 $$
 D_{\mathrm{msa}}(\hat{a}) = (\hat{a}\,|\hat{y}| - |s|)^{2},
@@ -172,9 +146,6 @@ Key findings:
 - **Post-masking with a minimum floor (0.3) is best overall** — sharp zeros in the STFT domain introduce artifacts that hurt perceptual quality and ASR; a floor limits them while keeping most of the suppression.
 - The best configuration **beats WDAS beamforming on WER** (34.78 vs. 36.19 real-test) despite the mismatched AMI-trained recognizer.
 - SDR numbers across rows are not perfectly comparable: the reference microphone (hence the target signal) differs per masking choice.
-
-![[raw/papers/erdogan-2016-improved-mvdr-mask-prediction/figures/6068013af2a40c4d74c93ce19046839715d67eb01d39fae322e76296cad28c43.jpg|Fig. 1: System diagram illustrating the basic idea of using single-channel enhancement for beamforming]]
-*Figure 1: System diagram illustrating the basic idea of using single-channel enhancement for beamforming. Each microphone is enhanced by the same single-channel LSTM; masks drive the noise SCM of the MVDR beamformer, and a post-mask (minimum-floor limited) is applied to the beamformed output.*
 
 ## Key Contributions
 

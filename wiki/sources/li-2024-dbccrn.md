@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-29
 sources:
   - raw/papers/li-2024-dbccrn/full-text.md
   - https://doi.org/10.1016/j.csl.2024.101618
@@ -76,69 +76,9 @@ and OSI-SNR to $10\log_{10}\bigl(1/\sin^2\theta\bigr)$, where $\theta$ is the an
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy waveform x(t), 16 kHz, 1 s segments"] --> STFT["Conv-STFT front-end<br/>Hann 512, hop 128, FFT 512"]
-    STFT --> C["Complex spectrogram X(T,F), 257 bins"]
-    subgraph SB["Speech branch (encoder-decoder)"]
-        SE["5 complex conv blocks<br/>channels 16-32-64-128-256"] --> SL["Complex LSTM<br/>2 x LSTM, 1024 hidden units"] --> SD["5 complex deconv blocks + skips"]
-    end
-    subgraph NB["Noise branch (encoder-decoder)"]
-        NE["5 complex conv blocks<br/>channels 16-32-64-128-256"] --> NL["Complex LSTM<br/>2 x LSTM, 1024 hidden units"] --> ND["5 complex deconv blocks + skips"]
-    end
-    C --> SE
-    C --> NE
-    SE <-->|"bridge blocks (1x1 complex conv)"| NE
-    SL <-->|"bridge blocks"| NL
-    SD <-->|"bridge blocks"| ND
-    SE -.->|"conformer blocks (time + freq)"| SD
-    NE -.->|"conformer blocks"| ND
-    SD --> MS["Complex mask M_s"]
-    ND --> MN["Complex mask M_n"]
-    MS --> PS["S_hat = M_s * X"]
-    MN --> PN["N_hat = M_n * X"]
-    C --> PS
-    C --> PN
-    PS --> IS["iSTFT"] --> SH["Enhanced speech s_hat(t)"]
-    PN --> IN["iSTFT"] --> NH["Estimated noise n_hat(t)"]
-```
+Single jointly trained network, **8.31 M parameters**: 16 kHz noisy waveform → differentiable Conv-STFT (Hann 512-sample / 32 ms window, hop 128 / 8 ms, FFT 512 → 257 bins, 125 frames/s) → two mirrored complex encoder–decoder branches (speech and noise), each 5 complex conv blocks {16, 32, 64, 128, 256} → complex LSTM bottleneck (2 real LSTMs, 1024 hidden units each) → 5 complex deconv blocks with skips, coupled layer-by-layer by bidirectional 1×1 complex-conv bridge blocks and time+frequency conformer skip blocks → two complex masks multiplied with the noisy spectrogram → differentiable iSTFT → enhanced speech and estimated noise waveforms at 16 kHz. Both branches are trained jointly end-to-end with SA-SNR on both outputs; the noise branch and bridge interactions enforce orthogonality of the two estimates.
 
-![[raw/papers/li-2024-dbccrn/figures/df14b20e83e8ba7158caf15a7f03b9460d591b9350ef6df174bb010da24b49bf.jpg|DBCCRN architecture]]
-*Figure 3: DBCCRN architecture — two encoder–decoder branches coupled by bridge blocks.*
-
-**DBCCRN (single network, jointly trained, 8.31 M parameters):**
-
-| Aspect | Specification |
-|---|---|
-| Structure | Two mirrored encoder–decoder branches (speech, noise). Per branch: 5 complex conv blocks → complex LSTM bottleneck → 5 complex deconv blocks with skip connections; decoder channels 2× the corresponding encoder layer (skip concatenation). Encoder channels {16, 32, 64, 128, 256}; kernel [3,3], stride [2,1], padding [1,2] (freq, time). Complex conv block = complex conv + complex batch norm + complex PReLU. Complex LSTM = two real LSTMs (1024 hidden units each) combined via the complex-linear rule (Eq. 7). Bridge blocks: 1×1 complex conv coupling corresponding layers of the two branches. Conformer blocks connect corresponding encoder/decoder layers: two conformers per block (time and frequency axes), MHSA with 8 heads, linear layers expand/shrink features ×4, three complex conv layers shrink/enlarge the first feature dimension ×4 |
-| Input | Complex STFT of 16 kHz noisy waveform via differentiable Conv-STFT (conv layer, Choi et al. 2019): Hann window 512 samples (32 ms), hop 128 (8 ms), FFT 512 → 257 bins, 125 frames/s |
-| Output | Two complex masks multiplied with the noisy complex spectrogram → $\hat{S}$, $\hat{N}$ → differentiable iSTFT → enhanced speech and estimated noise waveforms at 16 kHz |
-| Training data | VoiceBank+DEMAND (11,572 train utterances, 28 speakers, 0/5/10/15 dB); separately DNS 2020 (100 h synthesized pairs, SNR uniform in −5…20 dB) |
-| Role | Simultaneous speech/noise estimation; the noise branch and bridge interactions enforce orthogonality of the two outputs |
-
-Complex arithmetic is realized with real operations: complex convolution couples four real convolutions,
-
-$$
-X \circledast W = (X_r * W_r - X_i * W_i) + i(X_r * W_i + X_i * W_r),
-$$
-
-complex PReLU applies PReLU to each part, and the complex LSTM combines four real LSTM passes:
-
-$$
-cLSTM_{out} = \bigl(LSTM_r(X_r) - LSTM_i(X_i)\bigr) + i\bigl(LSTM_i(X_r) + LSTM_r(X_i)\bigr).
-$$
-
-![[raw/papers/li-2024-dbccrn/figures/d8e2e10faf1a6cc0e06103e01acf78a114ec0bcaad2e9a38c8a78595b3ebacb8.jpg|Complex convolutional block]]
-*Figure 4: Complex convolutional block — four coupled real convolutions, complex BN, complex PReLU.*
-
-![[raw/papers/li-2024-dbccrn/figures/9342461d0d68cf0757ec9fee63e11d3b4554080ae4e5a01f6db26b96a9faa7fa.jpg|Complex LSTM block]]
-*Figure 5: Complex LSTM block — real/imaginary parts each modeled by an LSTM, outputs recombined.*
-
-![[raw/papers/li-2024-dbccrn/figures/427586bfe3587911e1b928b42ea5bb16e9068305d769a12bbbd96fd64f2116be.jpg|Bridge blocks]]
-*Figure 6: Bridge blocks — information flows both ways between the speech and noise branches.*
-
-![[raw/papers/li-2024-dbccrn/figures/9a43ece25657c51165716030185a0c5961eed4195e928f7b56086a4074352dff.jpg|Conformer block]]
-*Figure 7: Conformer block — local (conv) and global (MHSA) features along both time and frequency.*
+Full data-flow diagram and per-network specs: [[concepts/dbccrn#Architecture|DBCCRN concept page]].
 
 ### Training Losses
 

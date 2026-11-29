@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-09-15
-updated: 2026-11-15
+updated: 2026-11-29
 sources:
+  - raw/papers/li-2026-realtime-music-separation-dsp/full-text.md
   - raw/papers/kim-2021-kuielab-mdx-net/full-text.md
   - raw/papers/ronneberger-2015-u-net/full-text.md
 tags:
@@ -33,7 +34,26 @@ v2 is also trained with a time-domain $l_1$ loss (instead of v1's loss) and per-
 
 ## Causal/Streaming Specialization
 
+### Causal DSP Variant (Li et al. 2026)
+
 [[sources/li-2026-realtime-music-separation-dsp|Li et al. 2026]] deployed a causal TFC-TDF U-Net on a commercial audio DSP (SHARC-FX), with design choices dictated by streaming rather than accuracy:
+
+```mermaid
+flowchart TB
+    IN["Mixture audio, 44.1 kHz<br/>int samples"] --> STFT["STFT, n_fft 1024, hop 512,<br/>no centre padding (causal)"]
+    STFT --> CROP["Keep lowest F = 384 bins<br/>(0-16.5 kHz)"]
+    CROP --> UN["Causal TFC-TDF U-Net<br/>(depthwise-separable convs,<br/>left-padded in time, GRU recurrence)"]
+    UN --> MASK["Complex ratio mask M_t<br/>(S_bb = M_t ⊙ X_t)"]
+    UN --> LAT["Latent Z_t"]
+    LAT --> DFH["Deep-filter head<br/>(2× 3×3 conv, width 32, BN, ReLU,<br/>1×1 projection to S(2N+1))"]
+    DFH --> TAPS["Per-bin complex FIR taps W_k<br/>(N = P+Q+1 = 5) + gate G ∈ (0,1)"]
+    TAPS --> DFF["Deep filter on mixture spectrum<br/>S_df = Σ W_k ⊙ X_(t-k)"]
+    MASK --> BLEND["Blend: S = G ⊙ S_bb + (1-G) ⊙ S_df"]
+    DFF --> BLEND
+    BLEND --> HB["High band 16.5-22.05 kHz<br/>reconstructed via per-source gain"]
+    HB --> ISTFT["iSTFT (per source, S = 4 stems)"]
+    ISTFT --> OUT["Stem waveforms<br/>(vocals / drums / bass / other)"]
+```
 
 - All convolutions are **depthwise-separable** and **left-padded in time**, so frame $t$ depends only on past samples.
 - The input is the real-valued STFT ($n_{\mathrm{fft}}{=}1024$, hop 512, no centre padding); only the lowest $F{=}384$ bins (0–16.5 kHz) are processed, the high band being reconstructed via a per-source gain — the frequency crop is a compute dial, with MAC scaling linearly in $F$.
@@ -41,6 +61,30 @@ v2 is also trained with a time-domain $l_1$ loss (instead of v1's loss) and per-
 - The network emits a [[concepts/complex-ratio-mask|complex ratio mask]] on the input spectrum, so silence maps to exactly silence and the idle noise floor is zero by construction.
 
 Deployed sizes: 131 k parameters (501 kB float32) for the full-band variant; a slim $F{=}192$ variant runs at 129 k. Per-frame cost is tracked by the [[concepts/weight-reuse-factor|weight reuse factor]] $\rho \approx 140$–$348$ for this family, because frequency-axis convolution reuses each kernel across all $F$ bins every frame.
+
+**Backbone (causal TFC-TDF U-Net)**
+
+| Spec | Value |
+| --- | --- |
+| Structure | Causal TFC-TDF U-Net [RT-STT specialization of the Choi 2020 lineage]; all convolutions depthwise-separable and left-padded in time; recurrence is a GRU (×6 in the deployed model) |
+| Input | Real-valued STFT of the mixture, $n_{\mathrm{fft}}{=}1024$, hop $H{=}512$, no centre padding; lowest $F{=}384$ bins kept (0–16.5 kHz); $F{=}192$ (0–8.27 kHz) slim variant also reported — the crop is a compute dial, MAC scaling linearly in $F$ |
+| Output | Complex ratio mask $M_t$ per source and TF bin; $\hat{S}^{\mathrm{bb}}_t = M_t \odot X_t$; high band 16.5–22.05 kHz reconstructed by scaling the mixture's high band by a per-source gain from the top in-band bins |
+| Training data | MUSDB18-HQ training split, sources re-mixed across tracks |
+| Role | Separation backbone emitting masked spectrum estimates |
+| Size | Deployed model: 131 k parameters, 501 kB float32 weights; unconstrained full-band variant: 444 k |
+
+**Deep-filter head**
+
+| Spec | Value |
+| --- | --- |
+| Structure | Two 3×3 convolutions (width 32, BN, ReLU) + 1×1 projection to $S(2N{+}1)$ channels; taps shared across frequency by construction; real and imaginary parts each $\tanh$-bounded |
+| Input | Latent features $Z_t$ from the backbone |
+| Output | Per source and TF bin: complex FIR taps $W_k$, $k \in [-Q, P]$, order $N{=}P{+}Q{+}1{=}5$, $Q \in \{0,1,2\}$; gate $G \in (0,1)$ |
+| Training | Warm-started onto a converged backbone |
+| Size | 58.5 k parameters (+15.2% over the backbone) |
+| Role | Complex FIR filtering of the *mixture* spectrum, blended with the mask estimate: $\hat{S}_t = G \odot \hat{S}^{\mathrm{bb}}_t + (1-G) \odot \hat{S}^{\mathrm{df}}_t$, where $\hat{S}^{\mathrm{df}}_t = \sum_{k=-Q}^{P} W_k \odot X_{t-k}$ |
+
+The past/future tap split $P/Q$ is an explicit algorithmic latency control: $Q \cdot H/f_s = 11.6Q$ ms added latency.
 
 ## Related Concepts
 

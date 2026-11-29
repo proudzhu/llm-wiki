@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-09-12
-updated: 2026-09-12
+updated: 2026-11-29
 sources:
   - raw/papers/zhang-2021-adl-mvdr/full-text.md
   - https://arxiv.org/abs/2008.06994
@@ -56,76 +56,9 @@ where $\boldsymbol{v}$ is obtained by PCA on the speech covariance matrix $\math
 
 ### Model Structure, Inputs, and Outputs
 
-ADL-MVDR is a three-stage pipeline on a 15-channel mixture synchronized with a 180° camera: a Conv-TasNet-variant front-end estimates speech/noise complex ratio filters (cRF), from which **frame-level** covariance matrices are computed; two GRU-Nets then replace the matrix inversion and PCA to produce frame-wise MVDR weights.
+ADL-MVDR is a three-stage pipeline on a 15-channel mixture synchronized with a 180° camera: a Conv-TasNet-variant front-end (LPS + IPD + camera-DOA directional features; 512-point FFT, 32 ms Hann window, 16 ms step at 16 kHz) estimates 3×3 speech/noise complex ratio filters, from which **frame-level** covariance matrices are computed (center-mask normalization, no summation over time); GRU-Net$_{\boldsymbol{v}}$ (GRU 500/250 + FC 30) replaces the PCA to yield the steering vector and GRU-Net$_{\text{NN}}$ (GRU 500 + FC 450) replaces the matrix inversion, producing frame-wise MVDR weights applied to the mixture. All three networks are trained **jointly** end-to-end on a Si-SNR objective; the RNN replacement is precisely what makes joint training numerically stable where closed-form matrix operations required diagonal-loading heuristics.
 
-```mermaid
-flowchart TB
-    MIC["15-channel microphone array, 16 kHz<br/>(synchronized with 180-degree camera)"] --> FEAT["Feature extraction:<br/>IPD + LPS + DOA-derived directional feature (DF)"]
-    CAM["Camera: target-speaker face location<br/>-> rough DOA"] --> FEAT
-    FEAT --> FE["Conv-TasNet variant front-end:<br/>estimates speech / noise cRF filters F_S, F_N (3 x 3)"]
-    FE --> COV["Frame-level covariance matrices<br/>Phi_SS(t,f), Phi_NN(t,f)<br/>(center-mask normalization, no summation over time)"]
-    MIX["Multi-channel mixture Y(t,f)"] --> COV
-    COV -->|"Re/Im concatenated"| GV["GRU-Net_v: 2 GRU layers (500, 250)<br/>+ FC (30, linear)<br/>-> steering vector v(t,f)"]
-    COV -->|"Re/Im concatenated"| GN["GRU-Net_NN: GRU layers (500)<br/>+ FC (450, linear)<br/>-> inverse noise covariance Phi_NN^-1(t,f)"]
-    GV --> W["Frame-level MVDR weights<br/>h(t,f) = Phi_NN^-1 v / (v^H Phi_NN^-1 v)"]
-    GN --> W
-    W --> OUT["Enhanced speech:<br/>S-hat(t,f) = h^H(t,f) Y(t,f)"]
-```
-
-*Figure 1: Network structure of the ADL-MVDR beamformer. The cRF estimation (blue) and the ADL-MVDR blocks — estimation of $\boldsymbol{v}(t,f)$ and $\mathbf{\Phi}_{\text{NN}}^{-1}(t,f)$ (red) — are jointly trained; real and imaginary parts are reshaped and concatenated before entering the GRU networks.*
-
-![[raw/papers/zhang-2021-adl-mvdr/figures/fig1.png|ADL-MVDR network structure]]
-
-**Front-end filter estimator (Conv-TasNet variant)**
-
-| Spec | Value |
-|---|---|
-| **Structure** | Conv-TasNet variant [Luo & Mesgarani 2019] with audio encoding blocks; input features merged before encoding |
-| **Input** | Log-power spectra (LPS) + interaural phase difference (IPD) from the 15-channel mixture, plus a location-guided directional feature (DF) from the camera-estimated DOA; 512-point FFT, 32 ms Hann window, 16 ms step |
-| **Output** | Speech and noise complex ratio filters (cRF, 3×3) per T-F bin, applied to the mixture to estimate $\hat{\mathbf{S}}$ and $\hat{\mathbf{N}}$ |
-| **Training data** | Mandarin audio-visual YouTube corpus: 205,500 clips (~200 h), simulated 15-channel mixtures with indoor noises, T60 = 0.05–0.7 s |
-| **Role** | Produces the filter estimates from which the frame-level covariance matrices are computed |
-
-**GRU-Net$_{\boldsymbol{v}}$ (steering-vector estimator)**
-
-| Spec | Value |
-|---|---|
-| **Structure** | 2 GRU layers (hidden sizes 500 and 250, tanh) → FC layer (30 units, linear) |
-| **Input** | Real and imaginary parts of the frame-level speech covariance $\mathbf{\Phi}_{\text{SS}}(t,f)$, reshaped and concatenated ($2M^2 = 450$ real values per T-F bin) |
-| **Output** | Steering-vector estimate $\hat{\boldsymbol{v}}(t,f)$ — $2M = 30$ real values → $M = 15$ complex |
-| **Training data** | Same corpus, trained jointly end-to-end |
-| **Role** | Replaces the PCA (principal-eigenvector extraction) on $\mathbf{\Phi}_{\text{SS}}$ |
-
-**GRU-Net$_{\text{NN}}$ (inverse-covariance estimator)**
-
-| Spec | Value |
-|---|---|
-| **Structure** | Similar structure: GRU layers with 500 units → FC layer (450 units, linear) |
-| **Input** | Real and imaginary parts of the frame-level noise covariance $\mathbf{\Phi}_{\text{NN}}(t,f)$ |
-| **Output** | Inverse noise covariance $\hat{\mathbf{\Phi}}_{\text{NN}}^{-1}(t,f)$ — $2M^2 = 450$ real values → $15\times15$ complex |
-| **Training data** | Same corpus, trained jointly end-to-end |
-| **Role** | Replaces the matrix inversion of $\mathbf{\Phi}_{\text{NN}}$; exploiting the RNN's temporal structure, it recursively accumulates and updates the covariance over frames without heuristic updating factors |
-
-**cRF-based frame-level covariance estimation.** Instead of a per-bin complex ratio mask (cRM), a complex ratio filter ([[concepts/deep-filtering|deep filtering]] in Mack & Habets' terminology) is applied over a $(2K+1)\times(2L+1)$ neighborhood ($3\times3$, $K=L=1$):
-
-$$
-\hat{\mathbf{S}}_{\text{cRF}}(t,f)=\sum_{\tau_1=-L}^{L}\sum_{\tau_2=-K}^{K}\mathbf{F}_{\text{S}}(t+\tau_1,f+\tau_2)*\mathbf{Y}(t+\tau_1,f+\tau_2),
-$$
-
-and the frame-level speech covariance uses the center mask for normalization, deliberately **without summation over time** so frame-level temporal information is preserved:
-
-$$
-\mathbf{\Phi}_{\text{SS}}(t,f)=\frac{\hat{\mathbf{S}}_{\text{cRF}}(t,f)\hat{\mathbf{S}}_{\text{cRF}}^{H}(t,f)}{\sum_{t=1}^{T}\mathbf{M}_{\text{S}}^{H}(t,f)\mathbf{M}_{\text{S}}(t,f)}.
-$$
-
-The frame-level MVDR weights and output are then
-
-$$
-\mathbf{h}(t,f)=\frac{\hat{\mathbf{\Phi}}_{\text{NN}}^{-1}(t,f)\hat{\boldsymbol{v}}(t,f)}{\hat{\boldsymbol{v}}^{H}(t,f)\hat{\mathbf{\Phi}}_{\text{NN}}^{-1}(t,f)\hat{\boldsymbol{v}}(t,f)},\qquad
-\hat{S}_{\text{ADL-MVDR}}(t,f)=\mathbf{h}^{H}(t,f)\mathbf{Y}(t,f).
-$$
-
-Unlike Xiao et al. (CHiME 2016), who directly NN-learned beamforming weights and failed for lack of noise information, ADL-MVDR stays inside the mask-based MVDR framework and explicitly feeds the computed speech/noise covariances into the GRU-Nets.
+Full data-flow diagram and per-network specs: [[concepts/adl-mvdr#Architecture|ADL-MVDR concept page]].
 
 ### Training Losses
 

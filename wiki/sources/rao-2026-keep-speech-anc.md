@@ -48,9 +48,6 @@ The prior approach, DeepANC (Zhang & Wang 2021), replaces the control filter wit
 
 ### Overall System
 
-![[raw/papers/rao-2026-keep-speech-anc/figures/fig1-system-diagram.jpg|Figure 1: Schematic diagram of the proposed RSE-based KSANC framework]]
-*Figure 1: Schematic diagram of the proposed RSE-based KSANC framework using a headphone system.*
-
 A neural network enhances the reference signal. It takes the original reference $x_v(n)$ and the estimated noisy speech at the error microphone $\hat{d}_v(n)$ as inputs, where $d_v(n) = d(n) + v_e(n)$ and
 
 $$\hat{d}_v(n) = e(n) - \hat{s} \ast u(n), \tag{4}$$
@@ -67,40 +64,9 @@ The key design choice: the **control filter remains a conventional FIR filter** 
 
 ### Model Structure, Inputs, and Outputs
 
-![[raw/papers/rao-2026-keep-speech-anc/figures/fig2-network-architecture.jpg|Figure 2: The neural network architecture]]
-*Figure 2: The RSE network architecture — a modified WaveNet.*
+The RSE network $g_\phi$ is a modified WaveNet (causal convolution + tanh after the skip connections, replacing the 1×1 conv + ReLU): two raw 8 kHz time-domain inputs — the original reference $x_v(n)$ and the secondary-path-compensated error signal $\hat{d}_v(n)$ — pass an initial causal conv (kernel 32, 128 channels), 4 stacks × 12 layers (kernel 5), and a 3-conv output head (128 → 64 → 32 → 1), emitting one noise-only enhanced-reference sample per input sample (stride 1, causal padding, zero algorithmic delay). ≈9.53 M parameters, ≈38.12 GMACs per second of reference signal; the downstream control filter remains an RLS-adaptive FIR.
 
-```mermaid
-flowchart TB
-    XV["Original reference x_v(n) = x(n) + v_r(n)"] --> NNIN
-    E["Error signal e(n)"] --> EST["Secondary-path compensation<br/>d_hat_v(n) = e(n) − s_hat ∗ u(n)"]
-    EST --> NNIN
-    subgraph RSE["RSE network g_phi (modified WaveNet, causal, zero delay)"]
-        NNIN["Initial causal convolution<br/>(kernel 32, 128 channels)"]
-        STACK["4 stacks × 12 layers<br/>(128 channels, kernel 5)"]
-        SKIP["Skip connections →<br/>causal conv + tanh"]
-        HEAD["Output head: 3 causal convs<br/>128 → 64 → 32 → 1, kernels 5, 5, 256"]
-        NNIN --> STACK
-        STACK --> SKIP
-        SKIP --> HEAD
-    end
-    HEAD --> XHAT["Enhanced reference x_hat(n) — noise-only"]
-    XHAT --> W["Control filter w (RLS-adaptive FIR)"]
-    W --> U["Control signal u(n)"]
-    U --> S["Secondary path s"]
-    S --> Y["Anti-noise y(n)"]
-    Y --> E
-```
-
-| Spec | RSE network $g_\phi$ |
-|:-----|:---------------------|
-| **Structure** | Modified WaveNet: initial causal convolution (kernel 32, 128 channels) → 4 stacks × 12 layers (128 channels, kernel 5) → skip connections into a **causal** convolution (replacing WaveNet's 1×1 conv) with **tanh** activation (replacing ReLU) → output head of 3 causal convolutions (channels 128 → 64 → 32 → 1; kernels 5, 5, 256) |
-| **Input** | Two raw time-domain signals: original reference $x_v(n)$ and estimated error-microphone speech $\hat{d}_v(n)$; 8 kHz, one sample at a time (stride 1, causal padding → no additional algorithmic delay) |
-| **Output** | Enhanced reference $\hat{x}(n)$ — one output sample per input sample, speech-suppressed noise estimate |
-| **Training data** | Simulated ref/error mixtures via measured headphone impulse responses: 31 band-limited noise bands (0–4 kHz, bandwidths 250–4000 Hz) × LibriTTS speech (200 speakers, 3100 utterances of 10 s), talker at {270°, 0°, 90°}, noise at {0°, 90°, 180°, 270°}, SNR ∈ {−5, 5, 15} dB at the reference microphone |
-| **Training** | Adam, initial lr $5 \times 10^{-5}$, decayed ×0.9 every 10 epochs, 100 epochs |
-| **Size / cost** | ≈9.53 M parameters, ≈38.12 GMACs per second of reference signal |
-| **Role** | Suppress the speech component of the reference so the conventional FIR control filter cancels only noise (the KSANC enabler); the modifications after the skip connections reduced validation loss from $6.9 \times 10^{-5}$ to $5.9 \times 10^{-5}$ vs. the unmodified WaveNet |
+Full data-flow diagram and network spec: [[concepts/reference-signal-enhancement#Architecture|Reference Signal Enhancement concept page]].
 
 ### Training Losses
 

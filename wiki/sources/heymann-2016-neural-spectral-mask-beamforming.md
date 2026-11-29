@@ -61,31 +61,9 @@ restores a distortionless response toward the speaker; with perfect distortion r
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    Y["Multi-channel STFT magnitudes<br/>(K channels, 513 bins per frame)"] --> CH1["Channel-1 network"] & CH2["Channel-2 network"] & CHK["Channel-K network<br/>(shared weights)"]
-    subgraph NET["Mask network (BLSTM or FF), one instance per channel"]
-        IN["Single-frame magnitude spectrum y_t<br/>(513 values, one channel)"] --> L1["BLSTM 256 units (tanh)<br/>or FF 513 units (ReLU)"]
-        L1 --> L2["2 fully connected layers<br/>(513 units, ReLU) — BLSTM only"]
-        L2 --> OUT["Fully connected output layer<br/>(513 or 1026 units, sigmoid)<br/>→ speech/noise masks"]
-    end
-    CH1 & CH2 & CHK --> MED["Median across the K channels<br/>→ single speech mask M_X + noise mask M_N"]
-    MED --> PSD["Mask-weighted PSD accumulation (Eq. 3)<br/>→ Phi_XX, Phi_NN"]
-    Y --> BF
-    PSD --> BF["GEV beamformer (principal generalized<br/>eigenvector) + BAN post-filter<br/>→ beamformed signal Z(t)"]
-```
+Per-channel mask networks with shared weights — one instance per microphone — each see a single frame of one channel's 513-bin magnitude spectrum (no spatial features, hence array-geometry-independent training). Two variants: a BLSTM (256-unit tanh BLSTM → 2 fully-connected 513-unit ReLU layers → sigmoid output, dropout 0.5) and a tiny feed-forward network (one 513-unit ReLU hidden layer → sigmoid output, single-frame input). The output layer has 513 units (speech mask only, clean-speech-only training) or 1026 (speech + noise masks, noise-aware training). Per-channel masks are median-consolidated across channels and accumulate the speech/noise PSD matrices (unnormalized, Eq. 3) that drive the GEV+BAN or principal-component-steered MVDR beamformer.
 
-**Mask-estimation networks (two variants)**
-
-| Spec | BLSTM network | FF network |
-|---|---|---|
-| **Structure** | L1: BLSTM 256 units (tanh, dropout 0.5) → L2/L3: FF 513 units (ReLU, dropout 0.5) → L4: FF 513/1026 units (sigmoid) | L1: FF 513 units (ReLU, dropout 0.5) → L4: FF 513/1026 units (sigmoid) |
-| **Input** | Single frame of the spectral magnitude of one channel (513 values) | Same — no temporal context |
-| **Output** | Speech mask and (noise-aware training) noise mask, values in [0,1], 513 or 1026 units | Same |
-| **Training data** | CHiME-3 (noise-aware: simulated data with separated images; clean regime: clean speech only) | Same |
-| **Role** | Per-channel mask estimation for PSD accumulation feeding the beamformer | Low-complexity alternative demonstrating that a tiny network suffices |
-
-Output size 513 = single speech mask (clean-speech-only training); 1026 = speech + noise masks (noise-aware training).
+Full data-flow diagram and per-network specs: [[concepts/mask-based-beamforming#Per-Channel Mask Estimation (Heymann et al. 2016)|Mask-Based Beamforming concept page]].
 
 ### Training Losses
 
@@ -164,6 +142,7 @@ On the real evaluation set (the most important, real-world condition) the neural
 
 ## Related Concepts
 
+- [[concepts/mask-based-beamforming|Mask-Based Beamforming]] — the front-end family this paper co-founded; architecture home of its mask-estimation networks
 - [[concepts/hybrid-speech-enhancement|Hybrid Speech Enhancement]] — canonical Class-1 hybrid: DNN masks → PSD matrices → model-based beamformer
 - [[concepts/tf-mask-estimation|TF Mask Estimation]] — joint-frequency DNN masks vs. per-frequency parametric EM estimators; clean-speech-only training targets
 - [[concepts/spatial-covariance-matrix|Spatial Covariance Matrix]] — mask-weighted PSD accumulation (Eq. 3) with median-consolidated per-channel masks

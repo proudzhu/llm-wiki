@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-10-07
-updated: 2026-10-07
+updated: 2026-11-29
 sources:
   - raw/papers/ohlenbusch-2026-pas-se/full-text.md
 tags:
@@ -20,6 +20,52 @@ tags:
 ## Architecture
 
 The instantiation in the founding paper modifies the FT-JNF architecture (see [[concepts/joint-nonlinear-filtering|Joint Nonlinear Filtering]]): the magnitude-STFT inputs (OM + IM) are processed by an F-LSTM (512 units, frequency) and causal T-LSTM (128 units, time), producing a magnitude mask applied to the outer-microphone signal. A SpeakerBeam-style speaker encoder (learnable filterbank → 1-D conv block → temporal averaging → 128-dim embedding, 1.810M params) processes the enrollment utterance and conditions the main network multiplicatively on the F-LSTM output.
+
+![[raw/papers/ohlenbusch-2026-pas-se/figures/d4a5eac76dc139639295641e0e8362decd45ef0b5e8807a0a7ad4cfa648b55f6.png|PAS-SE system architecture based on FT-JNF with multiplicative speaker-encoder conditioning]]
+*Figure 1: PAS-SE system architecture based on FT-JNF. The system is personalized using multiplicative conditioning with a feature vector $\mathbf{e}$ obtained from an enrollment utterance $\tilde{Y}_{\text{enroll}}$.*
+
+```mermaid
+flowchart TB
+    subgraph main["FT-JNF enhancement network (SE: 1.384M / AS-SE: 1.386M params)"]
+        IN["Inputs: magnitude STFT of Y_o<br/>(+ Y_i for AS-SE/PAS-SE)<br/>32 ms window, 16 ms shift, sqrt-Hann, 16 kHz"]
+        FLSTM["F-LSTM, 512 hidden units<br/>unidirectional, frequency dimension"]
+        MUL["× (multiplicative conditioning)"]
+        TLSTM["T-LSTM, 128 hidden units<br/>causal, time dimension"]
+        LIN["Linear layer + tanh"]
+        OUT["Magnitude mask M(k,l)<br/>applied to Y_o: Ŝ_o = M · Y_o"]
+        IN --> FLSTM --> MUL --> TLSTM --> LIN --> OUT
+    end
+    subgraph enc["Speaker encoder branch (1.810M params, PSE/PAS-SE only)"]
+        ENR["Enrollment utterance Ỹ_enroll<br/>(OM or IM recording, same user)"]
+        FB["Learnable filterbank encoder"]
+        CONV["1-D convolutional block"]
+        AVG["Temporal averaging"]
+        EMB["128-dim speaker embedding e"]
+        DENSE["Dense layer<br/>(matches F-LSTM output dim)"]
+        ENR --> FB --> CONV --> AVG --> EMB --> DENSE
+    end
+    DENSE -->|"element-wise"| MUL
+```
+
+**FT-JNF enhancement network**
+
+| Spec | Value |
+|------|-------|
+| Structure | F-LSTM (512 units, frequency) → multiplicative conditioning (personalized variants) → causal T-LSTM (128 units, time) → linear layer → tanh |
+| Input | Magnitude STFT of OM signal (SE: 1.384M params); OM + IM magnitudes (AS-SE/PAS-SE: 1.386M params); 32 ms frame / 16 ms shift, sqrt-Hann analysis+synthesis, 16 kHz; per-channel mean-variance normalization from clean-speech training statistics |
+| Output | Magnitude mask $M(k,l)$ applied to noisy OM signal: $\hat{S}_o(k,l)=M(k,l)\cdot Y_o(k,l)$ — one mask value per TF bin, at the STFT frame rate (62.5 Hz) |
+| Training data | Vibravox `speech_clean` subset, ~33 h, 198 talkers; rigid earbud IM + close-talk OM; mixed with `speechless_noisy` noise and simulated interferers |
+| Role | Estimate a magnitude mask that suppresses noise and interferers while preserving the user's own voice at the OM |
+
+**Speaker encoder branch** (PSE / PAS-SE only)
+
+| Spec | Value |
+|------|-------|
+| Structure | Learnable filterbank encoder → 1-D convolutional block → temporal averaging → 128-dim embedding $\mathbf{e}$ → dense layer (dimension matched to F-LSTM output) |
+| Input | One disjoint enrollment utterance $\tilde{Y}_{\text{enroll}}$ from the same talker (recorded at OM or IM); time-domain waveform |
+| Output | 128-dim speaker embedding, multiplied element-wise with the F-LSTM output (multiplicative conditioning) |
+| Params | 1.810M (time-domain SpeakerBeam architecture, authors' Asteroid implementation) |
+| Role | Identify the target (device user) so the mask network can distinguish own voice from interfering talkers |
 
 ## Key Findings
 

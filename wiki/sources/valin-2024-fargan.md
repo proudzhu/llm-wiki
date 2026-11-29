@@ -102,68 +102,9 @@ Practical deployment requires reducing both operation count and **model size**: 
 
 ### Model Structure, Inputs, and Outputs
 
-Data flow at inference:
+Single generator model of two **jointly trained** networks (spectral pre-training, then adversarial fine-tuning with the spectral loss retained): 20-dim acoustic features at 100 Hz on 16 kHz audio (18 BFCCs + pitch period + voicing indicator) plus a 12-dim pitch embedding → frame conditioning network (FC → 3×1 conv → transposed conv, 4× up-sampling) → conditioning latent at the 2.5-ms rate (400 Hz) → subframe synthesis network (Conv 2×1 → GRU1–3 → FC → FC, tanh + GLU) with two autoregressive feedbacks (previous subframe; voicing-gated pitch prediction, both renormalized and fed to all layers) → one 2.5-ms (40-sample) subframe per pass in the pre-emphasized domain → de-emphasis $1/(1-0.85z^{-1})$ → 16 kHz speech. 820k parameters, 600 MFLOPS (0.8% of one i7-8565U core); 8-bit weights fit in under 1 MB. A bank of 6 log-magnitude-STFT discriminators supervises training only. Variants: FARGAN small (500k weights), no-pitch and no-AR ablations.
 
-```mermaid
-flowchart TB
-    AF["Acoustic features (100 Hz):<br/>18 BFCCs + pitch period + voicing indicator"] --> FCN
-    PE["12-dim pitch embedding<br/>(total input dim 32)"] --> FCN
-
-    subgraph FCN["Frame conditioning network — once per 10-ms frame"]
-        L1["fully-connected layer"] --> L2["3×1 convolution"] --> L3["transposed convolution (4× up-sampling)"]
-    end
-
-    L3 -->|"conditioning latent (2.5-ms rate)"| SSN
-    L3 --> GAIN
-
-    subgraph SSN["Subframe synthesis network — once per 2.5-ms (40-sample) subframe"]
-        CV["Conv 2×1"] --> R1["GRU1 (tanh + GLU)"] --> R2["GRU2 (tanh + GLU, skip)"] --> R3["GRU3 (tanh + GLU)"] --> FA["FC (tanh + GLU)"] --> FB["FC output layer"]
-        GAIN["gain: fully-connected neuron<br/>with exponential activation"]
-    end
-
-    FB --> SUBN["synthesized subframe<br/>(pre-emphasized domain)"]
-    SUBN --> DEEM["de-emphasis H(z) = 1/(1 − 0.85 z⁻¹)"]
-    DEEM --> OUT["16 kHz output speech"]
-
-    SUBN -.->|"delay: previous subframe,<br/>renormalized ÷ gain where used"| SSN
-    HIST["synthesis history x̂"] --> PRED["pitch prediction p(n):<br/>x̂(n−T), or x̂(n−2T) if T < N"]
-    PRED -.->|"renormalized, voicing gate,<br/>fed to all layers"| SSN
-```
-
-![[raw/papers/valin-2024-fargan/figures/fargan_subframe.svg|FARGAN subframe synthesis network with its two autoregressive feedback paths]]
-
-*Figure 2: Overview of the FARGAN subframe synthesis network. Multiple inputs to a layer denote concatenation. All gains are computed from a small fully-connected layer using the conditioning as input. The normalization operations apply the inverse of the gain corresponding to the frame where the signal is used.*
-
-**1. Frame conditioning network**
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | Fully-connected layer → 3×1 convolution → transposed convolution (4× up-sampling); exact widths not stated in the text |
-| **Input** | 32 dims per 10-ms frame: 20 acoustic features (18 BFCCs + pitch period + voicing indicator) + 12-dimensional pitch embedding, at 100 Hz on 16 kHz audio |
-| **Output** | Conditioning latent representation at the 2.5-ms subframe rate (400 Hz) |
-| **Training data** | 205 hours of 16 kHz speech, 9 TTS datasets, 900+ speakers, 34 languages and dialects |
-| **Role** | Converts slowly-varying acoustic features into a high-rate conditioning signal for the subframe network |
-
-**2. Subframe synthesis network**
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | Conv 2×1 → GRU1 → GRU2 (skip connection) → GRU3 → FC → FC → gain multiplication (per Fig. 2; widths not stated in text); every layer tanh, every layer except the output followed by a GLU; both autoregressive inputs additionally fed to all layers |
-| **Input** | Conditioning latent (2.5-ms rate) + renormalized previous subframe (40 samples) + renormalized, voicing-gated pitch prediction $p(n)$ (40 samples) |
-| **Output** | One 2.5-ms (40-sample) subframe of pre-emphasized speech per pass; de-emphasis filter $1/(1-0.85z^{-1})$ yields the 16 kHz output |
-| **Training data** | Same 205 hours as the conditioning network |
-| **Role** | The autoregressive generator: synthesizes each subframe from conditioning plus its own two feedback histories; trained adversarially (no teacher forcing) |
-
-**3. STFT discriminator bank** (training only — see Training Losses)
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | 6 log-magnitude-STFT discriminators $D_k$, each a 2D-CNN on spectrograms from size-$2^{k+5}$ STFTs (75% overlap), with frequency-axis strides and a 2D frequency positional sine-cosine embedding concatenated to every conv layer's input |
-| **Input** | Log-magnitude spectrograms of ground-truth and synthesized 60-frame sequences |
-| **Output** | Real/fake score per discriminator |
-| **Role** | Frequency-domain adversarial supervision; time-domain discriminators (multi-scale/multi-period) failed for this class of block-wise models |
-
-The two generator networks are trained **jointly** as one model (pre-training on the spectral loss, then adversarial fine-tuning with the spectral loss retained).
+Full data-flow diagram and per-network specs: [[concepts/fargan#Architecture|FARGAN concept page]].
 
 ### Training Losses
 

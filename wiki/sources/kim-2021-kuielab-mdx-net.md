@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-09-15
-updated: 2026-09-15
+updated: 2026-11-29
 sources:
   - raw/papers/kim-2021-kuielab-mdx-net/full-text.md
   - https://arxiv.org/abs/2111.12203
@@ -58,63 +58,11 @@ A pretrained time-domain Demucs (Défossez et al., 2021) is applied *without fin
 
 *Figure 1: Trained weight matrices of single-layered TDF blocks (from Choi 2021): each matrix captures the harmonic pattern (linear $y=\frac{\alpha}{\beta}x$ structure) of its target instrument.*
 
-![[raw/papers/kim-2021-kuielab-mdx-net/figures/fig2.png|TFC-TDF-U-Net v2 architecture]]
-
-*Figure 2: Architecture of TFC-TDF-U-Net v2.*
-
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Stereo mixture"] --> V["TFC-TDF-U-Net v2 (vocals, n_fft 6144)"]
-    X --> D["TFC-TDF-U-Net v2 (drums, n_fft 4096)"]
-    X --> B["TFC-TDF-U-Net v2 (bass, n_fft 16384)"]
-    X --> O["TFC-TDF-U-Net v2 (other, n_fft 8192)"]
-    V --> M["Mixer (single 1x1 conv)"]
-    D --> M
-    B --> M
-    O --> M
-    X --> M
-    M --> E1["Enhanced TF-branch stem estimates"]
-    X --> DM["Pretrained Demucs (frozen, time domain)"]
-    DM --> E2["TD-branch stem estimates"]
-    E1 --> BL["Weighted average (blending)"]
-    E2 --> BL
-    BL --> Y["Final stem estimates (vocals/drums/bass/other)"]
-```
+Six networks, all **trained separately** (Demucs used as-is): the stereo mixture feeds four independently trained TFC-TDF-U-Net v2 separators — one per stem, each on a source-specific frequency-cropped spectrogram (2048 bins × 256 frames, hop 1024; per-source $n_{\mathrm{fft}}$ 6144/4096/16384/8192 for vocals/drums/bass/other) — whose estimates plus the mixture pass through the Mixer (a single $1\times1$ conv) for cross-source refinement; a frozen pretrained time-domain Demucs forms the second stream, and the final per-stem estimate is the weighted average (blending) of the two streams' outputs.
 
-**TFC-TDF-U-Net v2 separation model** (×4, one per source, trained separately):
-
-| Property | Value |
-|---|---|
-| Structure | U-Net, 11 blocks, 3 convs per block; TFC-TDF blocks; multiplicative U-connections; channels scale by 32 per down/upsample |
-| TDF bottleneck $bn$ | 8 |
-| Input | Source-specific frequency-cropped mixture spectrogram: 2048 frequency bins × 256 STFT frames, hop size 1024, per-source $n_{\mathrm{fft}}$ (6144/4096/16384/8192 for vocals/drums/bass/other) |
-| Output | Estimated waveform of the single target source |
-| Training data | MUSDB18-HQ (86/14 train/validation split) + augmentation |
-| Role | Single-target spectrogram-domain separator; four instances cover the four stems |
-
-**Mixer**:
-
-| Property | Value |
-|---|---|
-| Structure | Single $1\times1$ convolution layer (shallow by design, due to challenge time limit) |
-| Input | Four independently estimated stems + mixture |
-| Output | Refined stem estimates (e.g., removes drum residuals from vocals) |
-| Training data | MUSDB18-HQ, separator weights frozen |
-| Role | Cross-source refinement exploiting the shared-mixture constraint |
-
-**Demucs branch** (pretrained, frozen — not trained by this paper):
-
-| Property | Value |
-|---|---|
-| Structure | Waveform-to-waveform U-Net (Défossez et al., 2021) |
-| Input | Stereo mixture waveform |
-| Output | Four stem estimates in the time domain |
-| Training data | Original Demucs release (no fine-tuning) |
-| Role | Time-domain stream; blended with TF branch by weighted average |
-
-The six networks (four separators + Mixer + pretrained Demucs) are all **trained separately**; Demucs is used as-is.
+Full data-flow diagram and per-network specs: [[concepts/kuielab-mdx-net#Architecture|KUIELab-MDX-Net concept page]].
 
 ### Training Losses
 

@@ -26,6 +26,30 @@ tags:
 - **Input**: Re/Im parts of the power-law compressed ($c=0.3$) noisy complex spectrogram, concatenated channel-wise (STFT 512 samples, 50% overlap).
 - **Output**: complex-valued ideal ratio mask in the compressed domain, applied then magnitude-decompressed; 32 ms algorithmic latency, frame-by-frame streaming.
 
+```mermaid
+flowchart TB
+    X["Noisy waveform<br/>STFT 512 / 50% overlap, sqrt-Hann"]
+    C["Power-law compression c=0.3<br/>concatenate Re & Im channel-wise"]
+    E["Causal conv encoder<br/>3 layers, Ch=64<br/>1-time-step buffer caches"]
+    B1["Spectral MHA block<br/>(frequency axis)"]
+    B2["Temporal GRU block<br/>(time axis)"]
+    D["Causal conv decoder<br/>3 layers (symmetric)"]
+    M["Compressed-domain complex mask<br/>M_c(k, l)"]
+    R["Masking + magnitude decompression<br/>enhanced waveform, 32 ms latency"]
+    X --> C --> E
+    E --> B1 --> B2
+    B2 -->|"x3 interleaved blocks"| B1
+    B2 --> D --> M --> R
+```
+
+| Spec | HyST-Net |
+|------|----------|
+| **Structure** | U-Net; 3-layer causal conv encoder–decoder (FTF-Net-identical config); bottleneck = 3 interleaved spectral (MHA)–temporal (GRU) blocks; $Ch = 64$ |
+| **Input** | Re/Im parts of the power-law compressed ($c=0.3$) noisy complex spectrogram $X(k,l)$, concatenated channel-wise; STFT window 512 samples, 50% overlap (16 kHz wideband) |
+| **Output** | Complex-valued ideal ratio mask $\widehat{M}_c(k,l)$ in the compressed domain: $\widehat{M}_c = \lvert S\rvert^c e^{j\phi_S} / (\lvert X\rvert^c e^{j\phi_X} + \gamma)$; applied to $X$ then magnitude-decompressed; 32 ms algorithmic latency, frame-by-frame streaming |
+| **Training data** | DNS Challenge: 140 h synthesised wideband speech, SNRs −5 to 20 dB |
+| **Role** | Lightweight backbone for evaluating the proposed loss functions under realistic streaming constraints |
+
 ## Efficiency (DNS Challenge, strict frame-by-frame CPU streaming)
 
 | Model | MACs [M/s] | Params [M] | RTF | PESQ |

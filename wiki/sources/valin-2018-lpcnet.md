@@ -62,63 +62,11 @@ where $a_{k}$ are the $M$-th order LPC coefficients for the current frame. The p
 
 The network inputs are the previously sampled excitation $e_{t-1}$, the past signal $s_{t-1}$, and the prediction $p$ (indexed $p_{t-1}$ in Eq. 2, described as the *current* prediction $p_t$ in the prose). Open-loop synthesis based only on $e_{t-1}$ produces bad-quality speech, so $s_{t-1}$ and the prediction are kept as inputs. The synthesized sample is reconstructed as $s_t = p_t + e_t$.
 
-![[raw/papers/valin-2018-lpcnet/figures/overview.svg|LPCNet architecture: frame-rate network (left) and sample-rate network (right)]]
-
-*Figure 1: Overview of the LPCNet algorithm. The left part of the network (yellow) is computed once per frame and its result is held constant throughout the frame for the sample-rate network on the right (blue). The compute-prediction block predicts the sample at time $t$ from previous samples and the linear prediction coefficients. The de-emphasis filter is applied to the output $s_t$.*
-
 ### Model Structure, Inputs, and Outputs
 
-The model splits into a **frame-rate network** (once per 10-ms frame) and a **sample-rate network** (16 kHz), mirroring the two time scales of speech. Data flow at inference:
+The model splits into a **frame-rate network** (computed once per 10-ms frame: 2 conv 3×1 layers with a 5-frame receptive field — two ahead, two back — plus residual and 2 fully-connected layers, producing a 128-dim conditioning vector from the 20 features: 18 Bark cepstral coefficients + pitch period + pitch correlation at 100 Hz) and a **sample-rate network** (16 kHz: block-sparse $\mathrm{GRU_{A}}$ of 384 units at density 0.1 → dense $\mathrm{GRU_{B}}$ of 16 units → [[concepts/dual-fc-layer|DualFC]] → softmax over 256 $\mu$-law excitation levels). Per sample, the network consumes $\mu$-law embeddings of $e_{t-1}$, $s_{t-1}$, $p_{t-1}$ plus per-frame precomputed gate contributions; the sampled excitation yields $s_t = p_t + e_t$, de-emphasized to 16 kHz speech. The LPC coefficients come from the conditioning cepstrum itself (PSD → autocorrelation → Levinson-Durbin), so no extra side information is needed. Total compute ≈2.8 GFLOPS — real-time on a single Apple A8 core or 20% of a 2.4 GHz Broadwell core; trained jointly as one model on 4 hours of NTT multi-lingual speech.
 
-```mermaid
-flowchart TB
-    F["Conditioning features (100 Hz):<br/>18 Bark-scale cepstral coefficients<br/>+ pitch period + pitch correlation"] --> FR
-    F --> LPCA
-    SP["Past samples s (16 kHz,<br/>pre-emphasized domain)"] --> LPCA
-
-    LPCA["LPC analysis (once per frame):<br/>cepstrum → PSD → autocorrelation<br/>→ Levinson-Durbin → coefficients a_k"] --> PRED["Compute prediction<br/>p_t = Σ a_k · s_(t−k)"]
-
-    subgraph FRN["Frame-rate network (computed once per 10-ms frame)"]
-        FR["2 × conv 3×1<br/>(receptive field: 5 frames,<br/>2 ahead + 2 back)"] --> RES["add residual connection"] --> FC["2 fully-connected layers"] --> FV["128-dim conditioning vector f"]
-    end
-
-    subgraph SRN["Sample-rate network (16 kHz)"]
-        EMB["μ-law embedding lookups<br/>for e_(t−1), s_(t−1), p_(t−1)"] --> GA["GRU_A (block-sparse, 16×1 blocks)<br/>N_A = 384 units, density d = 0.1"] --> GB["GRU_B (dense)<br/>N_B = 16 units"] --> DF["DualFC layer"] --> SM["softmax → P(e_t)<br/>over 256 μ-law levels"]
-    end
-
-    FV -->|"g = U·f precomputed<br/>once per frame"| GA
-    PRED --> EMB
-    SP --> EMB
-    SM --> SMP["Sampling with temperature c(g_p)<br/>and threshold T = 0.002"]
-    SMP --> SUM["s_t = p_t + e_t"]
-    PRED --> SUM
-    SUM --> DEEM["De-emphasis filter<br/>D(z) = 1/(1 − 0.85 z⁻¹)"]
-    DEEM --> OUT["Synthesized 16 kHz speech"]
-    OUT -.->|"autoregressive feedback<br/>(next sample)"| SP
-    SMP -.->|"sampled excitation e_t<br/>feeds next step"| EMB
-```
-
-**1. Frame-rate network**
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | 2 convolutional layers with 3×1 filters (receptive field of 5 frames: two frames ahead, two back) → output added to a residual connection → 2 fully-connected layers |
-| **Input** | 20 features per 10-ms frame: 18 [[concepts/bark-scale-spectral-features\|Bark-scale]] cepstral coefficients + pitch period + pitch correlation, at 100 Hz |
-| **Output** | 128-dimensional conditioning vector $\mathbf{f}$, held constant for the duration of each frame |
-| **Training data** | 4 hours of speech, NTT Multi-Lingual Speech Database for Telephonometry (21 languages), test speakers excluded |
-| **Role** | Converts the slowly-varying acoustic features into a per-frame conditioning vector for the sample-rate network |
-
-**2. Sample-rate network**
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | $\mathrm{GRU_{A}}$ (block-sparse, 16×1 non-zero blocks + diagonal terms, $N_A = 384$ units at density $d = 0.1$; evaluated at 192/384/640) → $\mathrm{GRU_{B}}$ (dense, $N_B = 16$) → [[concepts/dual-fc-layer\|DualFC]] → softmax |
-| **Input** | $\mu$-law embeddings of $e_{t-1}$, $s_{t-1}$, $p_{t-1}$ (256 levels each) + per-frame contributions $\mathbf{g}^{(\cdot)} = \mathbf{U}^{(\cdot)}\mathbf{f}$, at 16 kHz |
-| **Output** | Probability distribution $P(e_t)$ over 256 $\mu$-law excitation levels, one per 16 kHz sample; the sampled $e_t$ yields $s_t = p_t + e_t$, de-emphasized to produce the output signal |
-| **Training data** | Same 4 hours as the frame-rate network |
-| **Role** | Autoregressively models the spectrally flat excitation; the LPC filter (not learned) supplies the spectral envelope |
-
-The two rates are bridged by precomputing, once per frame, the products $\mathbf{g}^{(\cdot)} = \mathbf{U}^{(\cdot)}\mathbf{f}$ — the contribution of the conditioning vector to every GRU gate — so the per-sample cost of the conditioning input is a single vector add.
+Full data-flow diagram and per-network specs: [[concepts/lpcnet#Architecture|LPCNet concept page]].
 
 ### Pre-emphasis and Quantization
 

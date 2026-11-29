@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-29
 sources:
   - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
   - https://doi.org/10.1109/LSP.2025.3558690
@@ -38,53 +38,11 @@ Representation: STFT magnitude $X_m$ and phase $X_p$ are concatenated to $X_{mp}
 
 ## Methodology
 
-![[raw/papers/zhou-2025-human-like-perception-attention/figures/7663d055720de9fab9d0d7f35a4a3df329215e0217d055167f684a3a51c2f69c.jpg|HPANet overall structure]]
-
-*Figure 1: HPANet — attention encoder → three downsampling layers → PAM (TAM aggregates multi-scale features; DAM reconstructs top-down) → magnitude and phase decoders → iSTFT.*
-
-![[raw/papers/zhou-2025-human-like-perception-attention/figures/8eaf1bdcfe188fa296772c93e1b5c1098679dda5951fff74a8a6df623286564a.jpg|TAM and DAM structure]]
-
-*Figure 2: TAM (average-pool group → sum → TF-Conformer) and DAM (gated lateral compensation + progressive top-down reconstruction).*
-
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy waveform (16 kHz)"] --> STFT["STFT: Hann 400, hop 100<br/>magnitude + phase concat (2 x M x N)"]
-    STFT --> AE
-    subgraph AE["Attention encoder (once)"]
-        C1["Conv2D block x2<br/>(Conv2D + LayerNorm + ReLU)"] --> DN["DenseNet: 4 dilated convs<br/>(multi-scale features)"]
-        DN --> TSC["TF-Conformer (two-stage,<br/>from CMGAN): shallow global info"]
-    end
-    AE -->|"X_E = F_0"| DS["3x DS layers: Conv2D + InstanceNorm<br/>F_i at (T x F)/2^i, i = 1..3"]
-    DS --> TAM
-    subgraph PAM["Perception Attention Module"]
-        subgraph TAM["Top Attention Module (higher-cortex analog)"]
-            AP["AvgPool each scale to (T x F)/8, sum"] --> TC["TF-Conformer modulates summed features<br/>-> global F_TA"]
-        end
-        TAM -->|"F_TA"| GATE["Top-down gating per scale:<br/>F_hat_i = Sigmoid(upsample(IN(Conv2D(F_TA)))) * f1(F_i)"]
-        GATE --> DAM["DAM (top-down reconstruction):<br/>T_hat_i = F_hat_i + f1(T_hat_(i-1))<br/>f1 = Conv2D + IN + ReLU"]
-    end
-    DS -->|"lateral F_i"| GATE
-    DAM -->|"F_DA (shape of X_E)"| DEC
-    subgraph DEC["Dual decoders (MP-SENet style)"]
-        MD["Magnitude decoder -> mask<br/>applied to noisy magnitude"]
-        PD["Phase decoder -> phase spectrum"]
-    end
-    MD --> ISTFT["iSTFT"]
-    PD --> ISTFT
-    ISTFT --> OUT["Enhanced waveform"]
-```
+Single end-to-end network: STFT magnitude + phase concatenation (2-channel $M \times N$; FFT/window 400, hop 100 at 16 kHz — 25 ms window, 6.25 ms hop) → attention encoder (2 Conv blocks + dilated DenseNet + one TS-Conformer) → 3 DS layers (Conv2D + InstanceNorm, halving $T \times F$ each) → PAM (TAM aggregates all scales into one global feature; DAM reconstructs top-down with gated lateral compensation) → magnitude decoder (mask applied to noisy magnitude) + phase decoder → iSTFT back to waveform. Each attention module is used exactly once — no recursive stacking. 2.50 M parameters / 64.60 GFLOPs.
 
-| Spec | Value |
-|---|---|
-| Structure | Attention encoder (2 Conv blocks + dilated DenseNet + one [[concepts/two-stage-conformer|TS-Conformer]]) → 3 DS layers (Conv2D + InstanceNorm, halving T×F each) → PAM (TAM: avg-pool group + sum + one TF-Conformer; DAM: 3 gated top-down steps) → magnitude + phase decoders |
-| Input | STFT magnitude + phase, 2-channel $M \times N$; FFT/window 400, hop 100 at 16 kHz (25 ms window, 6.25 ms hop, 160 frames/s) |
-| Output | Magnitude mask (applied to noisy magnitude) + directly decoded phase; waveform via iSTFT |
-| Key property | **No recursive module stacking** — each attention module appears once; depth comes from the scale hierarchy, not repetition |
-| Parameters / FLOPs | 2.50 M / 64.60 G |
-| Training data | VoiceBank+DEMAND (11,572 clips, 28 speakers); DNS-2020 3,000 h generated; EARS-WHAM (107 speakers) |
-| Role of each part | Encoder = early global perception ("after the ears"); TAM = higher-cortex concentrated attention; DAM = feedback-modulated progressive reconstruction |
+Full data-flow diagram and per-network specs: [[concepts/hpanet#Architecture|HPANet concept page]].
 
 ### Top-down gating and reconstruction
 

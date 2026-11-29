@@ -43,35 +43,9 @@ In the founding NDF study ([[sources/wechsler-2024-neural-directional-filtering|
 
 ### Model Structure, Inputs, and Outputs
 
-The architecture is the FT-JNF-based spatially selective filter ([[concepts/joint-nonlinear-filtering|JNF-SSF]], [[concepts/spatially-selective-nonlinear-filter|SSF]]) of Tesch & Gerkmann, extended with a steering mechanism (Figure 1):
+Single network (873 K parameters) based on the FT-JNF spatially selective filter ([[concepts/joint-nonlinear-filtering|JNF-SSF]], [[concepts/spatially-selective-nonlinear-filter|SSF]]) of Tesch & Gerkmann, extended with a steering mechanism: real/imag STFT of $Q=4$ microphone signals ($[B,T,F,8]$; 32 ms sqrt-Hann, 50% overlap, 16 kHz) → F-BiLSTM (256 units) whose forward/backward initial states are set per time frame from a one-hot steering-direction embedding → causal T-UniLSTM (128 units) → linear + tanh → single-channel complex mask applied to the center reference microphone, iSTFT to the steered VDM output. One model is trained per target pattern order (1st/3rd/6th); the steering direction is free at inference, including mid-recording changes.
 
-```mermaid
-flowchart TB
-    M["Microphone array (Q=4: center mic + 3-mic UCA, 3 cm diameter)"] --> STFT["STFT (32 ms sqrt-Hann, 50% overlap, 16 kHz)"]
-    STFT --> RI["Real/imag stacking [B,T,F,2Q]"]
-    TH["Steering direction θs"] --> OH["One-hot encoding (M = 360°/ϑ classes)"]
-    OH --> LIN["Linear layer"]
-    RI --> FB["F-BiLSTM (256 units, frequency axis)"]
-    LIN -->|"forward/backward initial states, per time frame"| FB
-    FB --> TU["T-UniLSTM (128 units, causal, time axis)"]
-    TU --> MASK["Linear + tanh → complex mask M_θs[f,t]"]
-    STFT --> REF["Reference microphone Y1 (center mic)"]
-    MASK --> MUL["Masking: Ẑ = M·Y1"]
-    REF --> MUL
-    MUL --> ISTFT["iSTFT → steerable VDM output"]
-```
-
-![[raw/papers/huang-2025-steerable-neural-directional-filtering/figures/fig1-architecture.png|FT-JNF based neural directional filtering with the steering mechanism]]
-
-*Figure 1: FT-JNF based neural directional filtering with the steering mechanism. The steering direction is one-hot encoded and injected as the initial states of the F-BiLSTM.*
-
-| Spec | Value |
-|------|-------|
-| **Structure** | Input $[B,T,F,2Q]$ → F-BiLSTM (256 hidden units, spectro-spatial modelling) → T-UniLSTM (128 units, temporal, frame-level causal) → linear + tanh → complex mask $\mathcal{M}_{\theta_s}[f,t]$. Steering branch: one-hot($\theta_s$) → linear layer → forward/backward initial states of the F-BiLSTM per time frame (conditioning scheme of Tesch & Gerkmann 2023). 873K parameters total. |
-| **Input** | Real + imaginary STFT parts of $Q=4$ microphone signals, $[B,T,F,8]$; 32 ms frames, square-root Hann window, 50% overlap at 16 kHz. Conditioning: one-hot steering direction over $M = 360°/\vartheta$ classes. |
-| **Output** | Single-channel complex mask $\mathcal{M}_{\theta_s}[f,t]$ at STFT rate, applied to the center reference microphone: $\hat{Z}_{\theta_s}[f,t] = \mathcal{M}_{\theta_s}[f,t]\,Y_1[f,t]$. |
-| **Training data** | LibriSpeech train-clean-360; mixtures of up to 3 concurrent speakers; 11,520 acoustic scenes × 72 steering targets; anechoic ATFs simulated with the Habets RIR generator (reflection order 0). |
-| **Role** | Steerable VDM reconstruction: one model renders the learned directivity pattern steered to any direction requested at inference. |
+Full data-flow diagram, architecture figure, and network spec: [[concepts/steerable-neural-directional-filtering#Architecture|SNDF concept page]].
 
 ### Training Losses
 

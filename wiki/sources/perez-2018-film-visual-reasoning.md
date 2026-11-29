@@ -50,48 +50,13 @@ For CNNs this modulates the per-feature-map distribution of activations, agnosti
 
 The single function that predicts the $(\boldsymbol{\gamma}, \boldsymbol{\beta})$ vectors for all FiLM layers is called the **FiLM generator**; the network being modulated is the **FiLM-ed network**. FiLM generalizes Conditional Normalization (Conditional Instance Norm for stylization, Dynamic Layer Norm for ASR, Conditional Batch Norm for VQA), which replace the affine parameters of normalization layers with learned functions of conditioning input. Prior CN work had never examined whether the affine transform must follow normalization; this paper shows it need not.
 
-![[raw/papers/perez-2018-film-visual-reasoning/figures/fig3.png|The FiLM generator (left), FiLM-ed network (middle), and residual block architecture (right)]]
-
-*Figure 3: The FiLM generator (left), FiLM-ed network (middle), and residual block architecture (right) of the model.*
+Architecture figure (Fig. 3 — FiLM generator, FiLM-ed network, residual block): [[concepts/film-layer#Architecture|FiLM concept page]].
 
 ### Model Structure, Inputs, and Outputs
 
-The model consists of a linguistic pipeline (FiLM generator) and a visual pipeline (FiLM-ed network), trained end-to-end from image-question-answer triplets only.
+Two pipelines trained **jointly end-to-end** from image-question-answer triplets only: the linguistic pipeline (FiLM generator) encodes the question word sequence with a [[concepts/gated-recurrent-unit|GRU]] (4096 hidden units over 200-d word embeddings), whose final state is projected to one 128-dim $(\gamma,\beta)$ pair per FiLM layer ($\gamma = 1+\Delta\gamma$ for identity initialization); the visual pipeline (FiLM-ed network) maps a 224×224 image to 128×14×14 feature maps (from-scratch CNN or frozen ResNet-101 conv4 features + learned 3×3 conv), passes them through 4 FiLM-ed residual blocks with coordinate feature maps, and classifies a softmax distribution over 28 CLEVR answers (1×1 conv → global max-pool → 2-layer MLP). The question influences vision solely through feature-wise affine modulation — no attention, no concatenation fusion.
 
-```mermaid
-flowchart TB
-    Q["Question (word sequence)"] --> EMB["Word embeddings, 200-d"]
-    EMB --> GRU["GRU, 4096 hidden units (question encoder)"]
-    GRU --> PROJ["Affine projections -> (gamma-n, beta-n) per ResBlock n"]
-    IMG["224x224 RGB image (raw pixels or ResNet-101 conv4 features)"] --> FEAT["Feature extractor: 128 x 14x14 maps<br/>(from-scratch CNN 4 layers 4x4 kernels, or frozen ResNet-101 conv4 + learned 3x3 conv)"]
-    PROJ --> RB1
-    FEAT --> RB1["FiLM-ed ResBlock 1 (128 maps, 1x1 conv -> 3x3 conv, coord maps concatenated)"]
-    RB1 --> RB2["FiLM-ed ResBlock 2 ... 4 (identical)"]
-    RB2 --> RB3["FiLM-ed ResBlock 3"]
-    RB3 --> RB4["FiLM-ed ResBlock 4"]
-    RB4 --> CLS["Classifier: 1x1 conv -> 512 maps, global max-pool, 2-layer MLP (1024 hidden), softmax"]
-    CLS --> A["Answer distribution over 28 answers"]
-```
-
-**FiLM generator (linguistic pipeline) specification:**
-
-| Property | Value |
-|----------|-------|
-| **Structure** | GRU with 4096 hidden units over learned 200-d word embeddings; final hidden state = question embedding; per ResBlock $n$, affine projections predict $(\boldsymbol{\gamma}^{n}_{i,\cdot}, \boldsymbol{\beta}^{n}_{i,\cdot})$ |
-| **Input** | Question word sequence (CLEVR questions up to 40+ words) |
-| **Output** | $(\boldsymbol{\gamma}, \boldsymbol{\beta})$ pairs — one 128-dim pair per FiLM layer (4 ResBlocks ⇒ 4 pairs); $\gamma$ implemented as $1 + \Delta\gamma$ to avoid zeroing activations/gradients at init |
-| **Training data** | CLEVR training set (700K image-question-answer-program tuples); only triplets used, no programs, no data augmentation |
-| **Role** | Converts the question into per-layer, per-feature-map scale/shift parameters that steer the visual pipeline |
-
-**FiLM-ed network (visual pipeline) specification:**
-
-| Property | Value |
-|----------|-------|
-| **Structure** | 128 feature maps throughout; 4 FiLM-ed residual blocks, each: 1×1 conv → (FiLM applied to output) → 3×3 conv → ReLU; batch-norm parameters of layers immediately preceding FiLM turned off; two coordinate feature maps (relative x/y position, scaled −1 to 1) concatenated to ResBlock inputs and classifier input; classifier = 1×1 conv to 512 maps → global max-pooling → 2-layer MLP with 1024 hidden units → softmax over 28 answers |
-| **Input** | Image, resized 224×224: either raw pixels (from-scratch CNN: 4 layers, 128 4×4 kernels, ReLU, batch norm) or fixed pre-trained ResNet-101 conv4 features + a learned 3×3 conv layer |
-| **Output** | Softmax distribution over 28 CLEVR answers, one per question |
-| **Training data** | CLEVR (same as above); 80 epochs max, early stopping on validation accuracy |
-| **Role** | Extracts and reasons over image features, modulated per-feature-map by the question-derived $(\gamma, \beta)$ |
+Full data-flow diagram and per-network specs: [[concepts/film-layer#Architecture|FiLM Layer concept page]].
 
 ### Training Losses
 

@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-09-03
-updated: 2026-09-03
+updated: 2026-11-29
 sources:
   - raw/papers/li-2020-residual-noise-control/full-text.md
   - https://doi.org/10.3390/app10082894
@@ -90,37 +90,9 @@ is *identical* to the generalized Wiener gain of Inoue et al. 2011, which had be
 
 ### Model Structure, Inputs, and Outputs
 
-The enhancement network is a **causal U-Net** estimating a T-F gain function.
+The enhancement network is a **causal U-Net** estimating a T-F gain function: noisy 16 kHz waveform → 320-point STFT (20 ms Hamming window, 10 ms hop) → 161-bin magnitude spectra → 5-block conv encoder (2-D kernel (2,3), stride (1,2), channels 16→32→64→128→256, each conv + BN + ELU, causal along time) → mirrored 5-block deconv decoder with encoder skip concatenations → sigmoid gain mask $M_l(k) \in (0,1)$ applied to the noisy spectrum (iSTFT for the time-domain losses). 0.59 M trainable parameters; the topology follows Kolbæk et al. 2019 (speech separation), applied here to magnitude-masking SE.
 
-```mermaid
-flowchart TB
-    XIN["Noisy waveform x(n), 16 kHz"] --> STFT["STFT (320-pt, 20 ms Hamming, 10 ms hop)"]
-    STFT --> MAG["Magnitude spectra |X_l(k)|, 161 bins"]
-    MAG --> UN["Causal U-Net, 0.59 M params"]
-    subgraph UNET["Causal U-Net (5-block encoder-decoder)"]
-        ENC["Encoder: 5 conv blocks, 2D kernel (2,3),<br/>stride (1,2), channels 16-32-64-128-256,<br/>each conv + BN + ELU"]
-        ENC --> BOT["Bottleneck: 256 x T x 4"]
-        BOT --> DEC["Decoder: 5 deconv blocks, channels 128-64-32-16-1,<br/>skip concatenations from encoder"]
-    end
-    UN --- UNET
-    UN --> SIG["Sigmoid gain mask M_l(k) in (0,1)"]
-    SIG --> APP["Enhanced spectrum = M x X"]
-    APP --> ISTFT["iSTFT (needed for time-domain losses)"]
-    ISTFT --> OUT["Enhanced speech"]
-```
-
-| Property | Value |
-|----------|-------|
-| Structure | 5 conv encoder blocks + 5 deconv decoder blocks; 2-D convolution (kernel (2,3) along time and frequency), stride (1,2); channels 16→32→64→128→256 (encoder), 128→64→32→16→1 (decoder); each block = conv + batch normalization + ELU; skip connections concatenate encoder features into the decoder; causal along the time axis (only past frames) for real-time processing; output layer sigmoid |
-| Input | Noisy magnitude spectra, 161 bins/frame (320-point STFT of 16 kHz signal, 20 ms Hamming window, 10 ms overlap) |
-| Output | Estimated gain (mask) $M_l(k) \in (0,1)$ per T-F bin via sigmoid, applied to the noisy spectrum |
-| Training data | TIMIT: 1000 train + 200 validation clean utterances, each mixed with 2 of 125 noise types at 5 SNR levels (−5…15 dB, 5 dB steps) → 10,000 training / 2,000 validation noisy-clean pairs |
-| Role | Single-network supervised SE front-end for voice communication; trained under the generalized loss with residual noise control |
-
-The U-Net follows the topology of Kolbæk et al. 2019 (speech separation); it is applied here to magnitude-masking SE. Layer-by-layer tensor sizes (Channels × TimeStep × Feat) are given in Table 1 of the paper, e.g. encoder `1×T×161 → 16×T×80 → 32×T×39 → 64×T×19 → 128×T×9 → 256×T×4` and the mirrored decoder back to `1×T×161`.
-
-![[raw/papers/li-2020-residual-noise-control/figures/b16b13136d2773a92a8a040a73bf9fce259b079cf20d21004943d431a353ef59.jpg|Causal U-Net architecture for T-F gain estimation]]
-*Figure 1: Network architecture. Input is the noisy magnitude spectra and output is the estimated gain functions; T is the timestep length within a minibatch. Tensor sizes in (Channels, TimeStep, Feat) format.*
+Full data-flow diagram and per-network specs: [[concepts/u-net#Causal U-Net for T-F Gain Estimation (Li et al. 2020)|U-Net concept page]].
 
 ### Training Losses
 
@@ -205,6 +177,7 @@ The GL-trained model recovers speech while *preserving the character of the back
 ## Related Concepts
 
 - [[concepts/generalized-loss-function|Generalized Loss Function]]
+- [[concepts/u-net|U-Net]] — the encoder–decoder topology of the enhancement network (causal SE instance documented on the concept page)
 - [[concepts/noise-attenuation-control|Noise Attenuation Control]]
 - [[concepts/speech-distortion-constrained-noise-reduction|Speech-Distortion-Constrained Noise Reduction]]
 - [[concepts/parametric-multi-channel-wiener-filter|Parametric Multi-Channel Wiener Filter (PMWF)]]

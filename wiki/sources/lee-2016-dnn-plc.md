@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-10-23
-updated: 2026-10-23
+updated: 2026-11-29
 sources:
   - raw/papers/lee-2016-dnn-plc/full-text.md
   - https://doi.org/10.1109/TASLP.2015.2509780
@@ -72,42 +72,9 @@ Feature extraction (Figure 2a): each 20 ms frame is analyzed by a 512-point DFT 
 
 ### Model Structure, Inputs, and Outputs
 
-Both networks are feed-forward DNNs initialized by RBM pre-training (Figure 3): a Gaussian-Bernoulli RBM on the real-valued input, stacked Bernoulli-Bernoulli RBMs above, sigmoid hidden activations, linear outputs. Features are normalized to zero mean and unit variance. Training: 50 pre-training epochs per hidden layer, 200 fine-tuning epochs, mini-batch back-propagation.
+Two **separately trained** feed-forward DNNs (one for log-power spectra, one for phase), each with 4 hidden layers × 2048 sigmoid nodes and linear outputs, initialized by RBM pre-training (Gaussian-Bernoulli RBM on the real-valued input, stacked Bernoulli-Bernoulli RBMs above; features normalized to zero mean/unit variance). Input: 11 previous good frames × 257-dim LPS or phase (512-point DFT, Hamming window, 20 ms frames at 16 kHz); output: the missing frame's 257-dim LPS or phase, recombined as $\hat{X}^f(k) = e^{\hat{X}^l(k)/2} e^{j \angle \hat{X}^f(k)}$, IDFT'd, and cross-faded (roll-off $\alpha = 3$) into the decoded stream; for burst losses the estimated features are re-fed recursively. The two networks are separate because strongly-correlated LPS and weakly-correlated phase interfere when estimated jointly. The proposed PLC has **no algorithmic delay**; its complexity is dominated by $D_I \cdot N_H + L \cdot N_H^2 + N_H \cdot D_O$ multiplications (input/output dims $D_I, D_O$; $N_H$ hidden nodes, $L$ hidden layers), reducible by ~40% via node pruning without performance loss.
 
-![[raw/papers/lee-2016-dnn-plc/figures/d9b092c603862bfd60baa690a549d7835d4d96e30b0fbc62fd250ea9984275b9.jpg|Structure of the proposed DNN training]]
-
-*Figure 3: The structure of the proposed DNN training.*
-
-```mermaid
-flowchart TB
-    A["Received good frames<br/>(20 ms, decoded AMR-WB)"] --> B["STFT<br/>512-point DFT, Hamming window"]
-    B --> C["Log-power spectra<br/>11 frames x 257-dim"]
-    B --> D["Phases<br/>11 frames x 257-dim"]
-    C --> E["DNN-LPS<br/>4 hidden layers x 2048"]
-    D --> F["DNN-phase<br/>4 hidden layers x 2048"]
-    E --> G["Estimated LPS<br/>of missing frame"]
-    F --> H["Estimated phase<br/>of missing frame"]
-    G --> I["Spectrum reconstruction<br/>exp(LPS/2) x exp(j phase)"]
-    H --> I
-    I --> J["IDFT"]
-    J --> K["Cross-fading<br/>roll-off alpha = 3"]
-    K --> L["Concealed output frame"]
-    L -.->|"burst: estimated features re-fed<br/>as input for next missing frame"| A
-```
-
-**DNN-LPS** (log-power spectra network):
-
-| Property | Value |
-|----------|-------|
-| Structure | Feed-forward DNN, $L$ hidden layers (1–4 tested; 4 best) × 2048 nodes; Gaussian-Bernoulli RBM input layer + stacked Bernoulli-Bernoulli RBMs; sigmoid hidden activations, linear output |
-| Input | 11 previous frames × 257-dim log-power spectra (512-point DFT, Hamming window, 20 ms frames at 16 kHz = 320 samples + 192 zero-padding), zero-mean/unit-variance normalized |
-| Output | 257-dim log-power spectra of the target (missing) frame |
-| Training data | 7,560 Korean utterances (8.4 h), clean signals encoded and decoded by AMR-WB |
-| Role | Regresses the spectral envelope of the missing frame from the preceding good frames |
-
-**DNN-phase** (phase network): identical structure, input, output (phases instead of LPS), and training data. Trained *separately* from DNN-LPS because the strongly-correlated LPS and weakly-correlated phase interfere when estimated by a single network.
-
-The proposed PLC has **no algorithmic delay**; its complexity is dominated by $D_I \cdot N_H + L \cdot N_H^2 + N_H \cdot D_O$ multiplications (input/output dims $D_I, D_O$; $N_H$ hidden nodes, $L$ hidden layers), reducible by ~40% via node pruning without performance loss.
+Full data-flow diagram, training-structure figure, and per-network specs: [[concepts/dnn-regression-plc#Architecture|DNN Regression PLC concept page]].
 
 ### Training Losses
 

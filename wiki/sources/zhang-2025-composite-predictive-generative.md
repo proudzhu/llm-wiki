@@ -58,10 +58,6 @@ PGUSE uses BBED with $k = 2.6$, $c = 0.51$, $T = 0.999$, and Euler-Maruyama disc
 
 ## Methodology
 
-![[raw/papers/zhang-2025-composite-predictive-generative/figures/fig1.png|PGUSE architecture]]
-
-*Figure 2: (a) PGUSE — predictive branch (top) and generative branch (bottom) linked by the interaction module; (b) sub-band DS/US-Conv block; (c) sub-band Conv (from LiSenNet); (d) DPRA module with frequency/temporal reshaping and channel mixing; (e) interaction module filtering predictive features to assist score estimation.*
-
 ### Design choices
 
 - **Diffusion in the magnitude STFT domain**, not waveform or complex STFT. The magnitude spectrum has clear structure (formants) amenable to Gaussian-noise score estimation; the complex spectrum is full of unstructured textures that hinder denoising. Negative coefficients produced by additive diffusion noise are clipped to zero after reverse diffusion. Ablation: diffusing RI components instead ("Complex") drops PESQ 3.53 → 3.27.
@@ -70,44 +66,11 @@ PGUSE uses BBED with $k = 2.6$, $c = 0.51$, $T = 0.999$, and Euler-Maruyama disc
 
 ### Model Structure, Inputs, and Outputs
 
-Both branches share (almost) the same encoder–bottleneck–decoder architecture, extended from [[concepts/lisennet|LiSenNet]] with attention. At inference the predictive branch runs **once**; its bottleneck features $\mathbf{h}^{pred}$ are reused at every reverse step of the generative branch.
-
-```mermaid
-flowchart TB
-    Y["Degraded waveform y (16 kHz)"] --> STFT["STFT: Hann 512 (32 ms), hop 192 (12 ms)<br/>amplitude transform beta1=beta2=0.3"]
-    STFT -->|"Y_r, Y_i, Y_m (3 channels)"| PRED
-    STFT -->|"Y_m (degraded magnitude)"| NOISE
-    subgraph PRED["Predictive branch (2.3M params, runs once)"]
-        PE["Encoder: Conv + sub-band DS-Conv<br/>channels 16/32/48/64"] --> PB["DPRA bottleneck<br/>Bi-LSTM 128 + MHSA 4 heads + ConvGLU"]
-        PB --> PD["Decoder: US-Conv + Conv<br/>channels 48/32/16/2"]
-    end
-    PD -->|"X_r_pred, X_i_pred"| MAG["Magnitude sqrt(X_r^2 + X_i^2)<br/>phase Arctan2(X_i, X_r)"]
-    PB -->|"h_pred (not detached in training)"| INT
-    MAG -->|"X_m_pred"| NOISE["Truncated start state<br/>X_Trs = mu(X_m_pred, Y_m, T_rs) + sigma(T_rs) Z<br/>T_rs = 0.12"]
-    NOISE --> GEN
-    subgraph GEN["Generative branch (score model, 3 reverse steps)"]
-        GE["Encoder + Fourier time embedding t_emb"] --> GB["DPRA bottleneck"]
-        GB --> INT["Interaction module<br/>M = Sigmoid(LN(Conv2D(h_gen, h_pred, t_emb)))<br/>h_out = h_gen + M ⊗ h_pred"]
-        INT --> GD["Decoder: channels 48/32/16/1<br/>score s_theta(X_t, Y_m, t)"]
-    end
-    GD -->|"Euler-Maruyama reverse SDE (BBED)"| GEN
-    GEN -->|"X_m_gen = Clip(X_mean, 0, inf)"| FUSE["Output fusion<br/>X_m = 0.4 X_m_pred + 0.6 X_m_gen"]
-    MAG --> FUSE
-    FUSE --> ISTFT["Combine with predictive phase, inverse transform, iSTFT"]
-    ISTFT --> OUT["Enhanced waveform"]
-```
-
-| Spec | Predictive branch ($P_\theta$) | Generative branch ($G_\theta$) |
-|---|---|---|
-| Structure | Encoder Conv/DS-Conv {16, 32, 48, 64} → DPRA bottleneck → decoder US-Conv/Conv {48, 32, 16, 2}; Conv block = Conv2D + channel LayerNorm + PReLU; skip connections concatenate encoder outputs into decoder inputs | Same, decoder ends in 1 channel; Fourier time embeddings of $t$ added before LayerNorm (only branch with time dependence) |
-| Bottleneck (DPRA) | Frequency modeling (reshape $BK \times F' \times C$) then temporal modeling ($BF' \times K \times C$); each = LayerNorm → Bi-LSTM (128 hidden) → MHSA (4 heads) → residual; ConvGLU channel mixer (linear + depthwise conv + Mish) | Same DPRA, plus interaction module injecting filtered $\mathbf{h}^{pred}$ |
-| Input | 3-channel real-valued $[\mathbf{Y}_r, \mathbf{Y}_i, \mathbf{Y}_m]$, $K \times 257$ compressed STFT (frame rate ≈ 83.3 Hz at 16 kHz) | Diffusion state $\mathbf{X}_t$ (magnitude domain) + $\mathbf{h}^{pred}$ + $t_{emb}$; end state $\mathbf{Y} = \mathbf{Y}_m$ |
-| Output | Clean RI estimate $\hat{\mathbf{X}}_r^{pred}, \hat{\mathbf{X}}_i^{pred}$ (per TF bin) | Score $s_\theta$ per TF bin, per reverse step |
-| Frequency handling | [[concepts/sub-band-convolution|Sub-band DS/US-Conv]]: DS blocks halve the frequency axis; low band stride 1, high band stride 3 (US: sub-pixel conv factor 3); time axis untouched | Same |
-| Role | Direct complex-spectrum regression + phase provider + diffusion initializer | Plausible-sample generation compensating irreversible information loss |
-| Training data | Jointly trained on WSJ0-UNI (or VBDMD for matched denoising); $\mathbf{h}^{pred}$ **not detached**, so score-loss gradients flow back into the predictive branch | Same batch, same step |
+Both branches share (almost) the same encoder–bottleneck–decoder architecture, extended from [[concepts/lisennet|LiSenNet]] with attention. The predictive branch maps the 3-channel compressed STFT $[\mathbf{Y}_r, \mathbf{Y}_i, \mathbf{Y}_m]$ (Hann 512 / hop 192, 16 kHz, ≈83.3 Hz frame rate) through encoder Conv/DS-Conv {16,32,48,64} → DPRA bottleneck (Bi-LSTM 128 + 4-head MHSA + ConvGLU) → decoder {48,32,16,2} to clean RI components; the generative branch runs a BBED score model in the magnitude domain (same skeleton, 1-channel decoder, Fourier time embeddings), conditioned on the predictive bottleneck features through a gated interaction module. At inference the predictive branch runs **once**; its bottleneck features $\mathbf{h}^{pred}$ are reused at every reverse step. The two magnitude estimates are fused ($\alpha = 0.4$) and re-synthesized with the predictive phase via iSTFT.
 
 Parameters/complexity (Table II): predictive branch alone (PGUSE-P) 2.3 M / 5.8 GMACs; full PGUSE 5.1 M; generative branch at 25 steps (PGUSE-G/F) 177.3 GMACs; with truncated diffusion at 3 steps (PGUSE-T/PGUSE) **26.3 GMACs**.
+
+Full data-flow diagram and per-branch specs: [[concepts/pguse#Architecture|PGUSE concept page]].
 
 ### Output fusion
 

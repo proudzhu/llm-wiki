@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-10-24
-updated: 2026-10-24
+updated: 2026-11-29
 sources:
   - raw/papers/mezza-2024-hybrid-plc/full-text.md
   - https://doi.org/10.1109/OJSP.2023.3343318
@@ -86,48 +86,9 @@ The main configuration uses $p=128$ (also benchmarked standalone against $p=32$ 
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Past context x<br/>(N samples, causal)"] --> AR & NN
+The neural branch $f_\theta$ is a 416 k-parameter causal fully-convolutional encoder–bottleneck–decoder (4 + 4 dilated residual blocks around 6 GLU bottleneck blocks, TF-GAN style): the $N$-sample past context padded with $M'$ zeros maps to $N+M'$ time-domain samples, of which the first $N$ are discarded, leaving $M'=400$ residual samples (25% overshoot over the $M=320$-sample / 10 ms packet at 32 kHz). These are faded in over $K=16$ samples and added to the forecast of an online-fitted $\mathrm{AR}(128)$ predictor (autocorrelation + Levinson–Durbin on a 100 ms window, diagonal loading $\mu=10^{-3}$). The branches are **not trained together**: the AR coefficients are re-fitted per packet with no training, while $f_\theta$ is trained offline against the linear predictor's residual. Inference costs 8.1 ms per 10 ms packet on a laptop CPU (unoptimized Python/PyTorch) — real-time at 32 kHz, with the fewest parameters of any deep model in the comparison.
 
-    subgraph ARB["Linear branch (online, per packet)"]
-        AR["Autocorrelation on 100 ms window<br/>+ diagonal loading (mu = 1e-3)"] --> LEV["Levinson-Durbin solve<br/>AR(p=128)"] --> YAR["y_AR: M-prime samples<br/>(smooth short-term continuation)"]
-    end
-
-    subgraph NNB["Neural branch f_theta (trained offline)"]
-        NN["Input: context x padded with<br/>M-prime zeros (N + M-prime samples)"] --> ENC["Encoder: 4 dilated residual blocks<br/>8, 16, 32, 64 filters<br/>max-pool downsample x2"] --> BOT["Bottleneck: 6 GLU blocks<br/>dilation 1, 2, 4, 8, 16, 32"] --> DEC["Decoder: 4 dilated residual blocks<br/>64, 32, 16, 8 filters<br/>nearest-neighbour upsample x2"] --> HEAD["PW conv + tanh"]
-    end
-
-    HEAD -->|"N + M-prime samples;<br/>first N discarded"| F["f_theta(x): M-prime residual samples"]
-    ENV["Fade-in envelope v<br/>(0 to 1 over K = 16 samples)"] --> MUL
-    F --> MUL["Hadamard product v * f_theta(x)"]
-    MUL --> ADD["Sum: y_hat = y_AR + v * f_theta(x)"]
-    YAR --> ADD
-    ADD --> CF["Linear cross-fade over M-prime > M<br/>with next received packet"]
-    CF --> OUT["Concealed packet (M = 320 samples, 10 ms at 32 kHz)"]
-```
-
-**1. Neural branch $f_\theta$ — feed-forward residual predictor**
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | Fully-convolutional causal **information bottleneck** model (TF-GAN style, Wang et al. 2021). Encoder $E=4$ and decoder $D=4$ **dilated residual blocks**; each block = skip connection + 1D conv with no dilation + two conv stacks with dilation 2 and 4 + batch norm + LeakyReLU ($\alpha=0.2$). Encoder filter counts 8, 16, 32, 64 (kernel 11) with max-pooling downsampling ×2; decoder 64, 32, 16, 8 (kernel 7) with nearest-neighbour upsampling ×2. Bottleneck = $B=6$ **bottleneck GLU blocks**: input stack (pointwise conv, 32 channels, dilation 1, BN) → GLU (kernel 11) → output stack (pointwise conv, 64 channels, dilation 1, BN), plus a residual shortcut and PReLU. GLU dilation grows exponentially, $2^{j-1}$ for $j=1,\dots,B$. Output: pointwise conv + $\tanh$ |
-| **Input** | $\tilde{\mathbf{x}}=[y[k-N],\dots,y[k-1],0,\dots,0]^{T}$ — the $N$-sample valid context with $M'$ zeros appended. Training uses 8-packet sequences (80 ms at 10 ms/packet) with the last packet zeroed. $N$ is a free parameter traded against compute |
-| **Output** | $N+M'$ time-domain samples; the first $N$ are discarded at inference, leaving $M'$ residual samples $f_\theta(\mathbf{x})$ for the branch sum |
-| **Training data** | ~28 h of MAESTRO piano recordings, 32 kHz mono, resampled/downmixed; no amplitude normalization (robustness to silence and level changes). 100 000 training sequences |
-| **Role** | Predicts the non-white residual term $\varepsilon[n]$ of the linear model in a nonlinear, frame-wise manner, extending accuracy past the few samples the AR predictor can forecast well |
-
-**2. Linear branch $\mathrm{AR}(p)$ — online, untrained**
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | Order-$p$ all-pole predictor, $p=128$ in the proposed configuration ($p\in\{32,64,128\}$ benchmarked standalone) |
-| **Input** | Sliding 100 ms window of received audio, hop 10 ms |
-| **Output** | $M'$ linearly forecast samples $\mathbf{y}_{\mathrm{AR}}$ |
-| **Fitting** | Autocorrelation method + Levinson–Durbin, with diagonal loading $\mu=10^{-3}$ on the zeroth autocorrelation coefficient |
-| **Role** | Provides an accurate and *smooth* continuation of the first samples of the loss and carries the quasi-harmonic (all-pole) structure of sustained instrumental notes; the neural branch only refines the residual |
-
-The two branches are **not trained together**: the AR coefficients are re-fitted online per packet (no training at all), while $f_\theta$ is trained offline against the residual of the linear predictor.
+Full data-flow diagram and per-branch specs: [[concepts/parcnet#Architecture|PARCnet concept page]].
 
 ### Training Losses
 

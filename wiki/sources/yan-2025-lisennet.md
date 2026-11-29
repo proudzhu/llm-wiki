@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-11-01
-updated: 2026-11-01
+updated: 2026-11-29
 sources:
   - raw/papers/yan-2025-lisennet/full-text.md
   - https://doi.org/10.1109/ICASSP49660.2025.10888272
@@ -35,10 +35,6 @@ Given the noisy waveform $\mathbf{x} \in \mathbb{R}^L$, the goal is to recover t
 The model estimates the **enhanced magnitude** $\hat{\mathbf{A}}_y$; the output spectrum combines it with a GLA-refined phase, and the waveform is reconstructed via iSTFT.
 
 ## Methodology
-
-![[raw/papers/yan-2025-lisennet/figures/7d480109446234b5f2498e03a91897dc419101d70a76e7e091ebc295d6c9ac16.jpg|LiSenNet framework]]
-
-*Figure 1: (a) The LiSenNet framework — STFT magnitude and phase-difference features feed a sub-band Conv encoder-decoder with a dual-path recurrent bottleneck; (b) an example of sub-band DS-Conv and sub-band US-Conv (low frequencies keep stride 1, high frequencies are strided 3× so the net frequency-axis rate is halved); (c) the DPR module (frequency Bi-GRU + temporal unidirectional GRU + ConvGLU channel mixer); (d) the optional noise detector on 64-dim Mel spectrogram features.*
 
 ### Model Input
 
@@ -91,45 +87,9 @@ For instantaneous/short-duration noise, running the SE module continuously waste
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy waveform x ∈ R^L"] --> STFT["STFT (Hann 512 / hop 256)"]
-    STFT --> MAG["Power-compressed magnitude (A_x)^0.3"]
-    STFT --> PD["Baseband phase differences Δf P_x, Δt P_x"]
-    MAG --> CAT["Concatenation (2F features)"]
-    PD --> CAT
-    CAT --> SUB["Sub-band encoder: 4 DS-Conv blocks<br/>(low band stride 1, high band stride 3)"]
-    SUB --> DPR["DPR module ×2<br/>(freq Bi-GRU + temporal uni-GRU + ConvGLU)"]
-    DPR --> DEC["Sub-band decoder: 4 US-Conv blocks<br/>(SP-Conv2d ×3 high band) + LSigmoid mask"]
-    DEC --> MASK["Enhanced magnitude (Â_y = A_x ⊙ M)"]
-    GLA["GLA phase refinement (k = 2)"] --> ISTFT["iSTFT"]
-    MASK --> GLA
-    STFT -->|noisy phase P_x| GLA
-    ISTFT --> Y["Enhanced waveform ŷ"]
-```
+Single magnitude-mask network: STFT (Hann 512 / hop 256, 32 ms window / 16 ms hop) → power-compressed magnitude ($c=0.3$) concatenated with frequency and baseband temporal phase differences → 4 sub-band DS-Conv encoder blocks (channels {4, 8, 12, 16}; low band stride 1, high band stride 3) → DPR ×2 (frequency Bi-GRU hidden 12 + temporal uni-GRU hidden 24 + ConvGLU) → 4 sub-band US-Conv decoder blocks (channels {12, 8, 4, 1}) + LSigmoid mask → enhanced magnitude, GLA-refined phase (k=2), iSTFT. 37k params, 56M MACs/s. The optional noise detector (conv blocks {4, 8, 16, 32} on 64-dim Mel features, per-frame binary decision) adds 18k params and gates the back-end, cutting compute to 15–70M MACs/s depending on the noise proportion.
 
-**LiSenNet (main SE network)**
-
-| Spec | Value |
-|------|-------|
-| **Structure** | 4 DS-Conv encoder blocks (Conv2d + LayerNorm + PReLU; channels {4, 8, 12, 16}) → DPR × 2 → 4 US-Conv decoder blocks (channels {12, 8, 4, 1}) + LSigmoid |
-| **DPR internals** | Frequency path: Bi-GRU (hidden 12); temporal path: unidirectional GRU (hidden 24); ConvGLU = linear + depthwise conv + Mish |
-| **Input** | Power-compressed magnitude ($c = 0.3$) concatenated with frequency and baseband temporal phase differences, at 16 ms hop (62.5 frames/s), 32 ms Hann window |
-| **Output** | T-F mask (LSigmoid) → enhanced magnitude, one frame per 16 ms |
-| **Training data** | VoiceBank+DEMAND (28 speakers / 11,572 training utterances, 16 kHz); noise detector on WSJ0+ESC50 |
-| **Role** | Magnitude-mask SE back-end |
-| **Size / cost** | 37k params, 56M MACs/s |
-
-**Noise detector (optional front-end)**
-
-| Spec | Value |
-|------|-------|
-| **Structure** | Conv blocks with channels {4, 8, 16, 32} on 64-dim Mel spectrogram; Sigmoid output |
-| **Input** | 64-dimensional Mel spectrogram of the noisy signal |
-| **Output** | Per-frame binary noise decision (0 = clean, 1 = noisy) at 16 ms frame rate |
-| **Training data** | WSJ0+ESC50 (14.2 h train / 0.7 h test; 4-s clips containing 0.5–2 s of noise, SNR −10 to 5 dB) |
-| **Role** | Gate: only noisy frames are sent to the SE back-end |
-| **Size / cost** | +18k params on top of LiSenNet; 15–70M MACs/s total depending on noise proportion |
+Full data-flow diagram and per-network specs: [[concepts/lisennet#Architecture|LiSenNet concept page]].
 
 ### Training Losses
 

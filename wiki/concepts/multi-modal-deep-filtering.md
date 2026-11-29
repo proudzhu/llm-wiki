@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-11-29
 sources:
   - raw/papers/wang-2025-multi-modal-deep-filtering-bc/full-text.md
 tags:
@@ -14,6 +14,82 @@ tags:
 # Multi-Modal Deep Filtering
 
 **Multi-modal deep filtering** extends [[concepts/deep-filtering|deep filtering]] from a per-bin temporal filter over one input spectrum to a **multi-input filter bank whose coefficients are the modality weights**. Instead of fusing modalities in a feature space (concatenation, attention, gating) and then filtering, the filter itself accepts every modality's spectrum and learns a separate coefficient set per modality — so the fusion is expressed as part of the linear-combination structure of the enhancement filter.
+
+## Architecture
+
+![[raw/papers/wang-2025-multi-modal-deep-filtering-bc/figures/ec1ed3c9d92ce4be03dc2766c0da1ea1580b610d04485eaf5a3b8c4478cc90aa.jpg|Structure of MDFNet with GGRU and GFC blocks]]
+
+*Figure 2: Diagram of the MDFNet structure — encoder with grouped GRU (GGRU) temporal modeling, an ERB decoder producing high-frequency gains, and a deep-filtering decoder producing low-frequency filter coefficients.*
+
+```mermaid
+flowchart TB
+    subgraph IN["Inputs (16 kHz, synchronized AC + BC)"]
+        AC["Noisy AC complex spectrum Y_AC"]
+        BC["BC complex spectrum Y_BC"]
+        ERBAC["ERB features of AC"]
+        ERBBC["ERB features of BC"]
+        AC --> ERBAC
+        BC --> ERBBC
+    end
+
+    subgraph ENC["Encoder (UNet-like, depthwise separable)"]
+        E1["4 conv modules on ERB features (both modalities)"]
+        E2["2 conv modules on complex features (both modalities)"]
+        FUSE["Addition fusion + FC layer for dimensional consistency"]
+        GRU["Multiple grouped GRUs (GGRU) for temporal context"]
+        ERBAC --> E1
+        ERBBC --> E1
+        AC --> E2
+        BC --> E2
+        E1 --> FUSE
+        E2 --> FUSE
+        FUSE --> GRU
+    end
+
+    subgraph ERBDEC["ERB decoder"]
+        G1["Grouped GRU"]
+        T1["Transposed conv upsample modules"]
+        SK1["1x1 conv skip connections from encoder"]
+        G1 --> T1
+        SK1 --> T1
+    end
+
+    subgraph DFDEC["Deep-filtering decoder"]
+        G2["Grouped GRUs + grouped FC (GFC)"]
+        SK2["Skip connections from complex-domain AC + BC features"]
+        G2 --> SK2
+    end
+
+    GRU --> G1
+    GRU --> G2
+
+    T1 --> GH["High-band gains g"]
+    GH --> APP1["Apply gain to noisy AC only"]
+    SK2 --> COEF["Low-band DF coefficients c_a, c_b"]
+    COEF --> APP2["Filter AC and BC spectra jointly over D frames"]
+    APP1 --> CAT["Concatenate low + high band complex spectra"]
+    APP2 --> CAT
+    CAT --> ISTFT["Inverse STFT -> enhanced speech"]
+```
+
+MDFNet has three components: a shared **encoder** (UNet-like, [[concepts/depthwise-separable-convolution|depthwise separable convolutions]]), an **ERB decoder**, and a **deep-filtering decoder**.
+
+- The encoder processes **ERB features of both modalities** through **four convolutional modules** and the **complex-domain features of both modalities** through **two convolutional modules**. The transformed maps are fused by **addition**, with a fully-connected layer inserted to reconcile dimensional mismatches before the add.
+- The fused features pass through **multiple GRUs** for temporal-context modeling, producing the encoder output. To cut parameters, both the FC layers and the GRUs use **grouping** ([[concepts/grouped-recurrent-neural-network|grouped RNN]] / grouped FC — the paper's GGRU and GFC).
+- The **ERB decoder** repeats a grouped-GRU temporal modeling step, then upsamples with **transposed convolution** modules; **1×1 convolutional skip connections** link encoder to ERB decoder.
+- The **deep-filtering decoder** also uses grouped GRUs plus grouped FC layers for temporal modeling, and receives **skip connections from the complex-domain input features of both modalities** — justified by the observation that BC's low-frequency structure is preserved, so raw complex features are informative for coefficient estimation.
+
+**Network spec (paper states the module counts and the conv kernel; layer widths, filter order $D$, split frequency, and the ERB band count are not reported):**
+
+| Aspect | Specification |
+|--------|---------------|
+| **Structure** | UNet-like encoder; 4 conv modules on ERB features (both modalities), 2 conv modules on complex-domain features (both modalities); addition fusion with an FC layer for dimension matching; multiple grouped GRUs; ERB decoder (grouped GRU + transposed conv, 1×1 conv skips); deep-filtering decoder (grouped GRU + grouped FC, skips from complex-domain inputs) |
+| **Convolution detail** | Every conv module contains a depthwise separable convolution: depthwise kernel 1×3 (frequency axis only), pointwise 1×1 with **64 channels** — feature transformation happens *solely along frequency* |
+| **Input** | Complex spectra of noisy AC and synchronized BC speech plus their ERB-band features; 16 kHz sampling; STFT parameters not stated in the paper |
+| **Output** | Per frame: high-band ERB-band gains (applied to the AC spectrum) and low-band complex deep-filtering coefficients $\mathbf{c}^a, \mathbf{c}^b$ (applied to both spectra); concatenated into the enhanced complex spectrum and inverse-transformed |
+| **Training data** | ABCS corpus (100 Mandarin speakers; 80 train / 10 val / 10 test); AC noise from MUSAN and NOISEX-92; SNR ∈ [−15, 5] dB |
+| **Training config** | 30 epochs, AdamW, batch 128, initial LR $1\times10^{-3}$ halved after 4 stagnant epochs, early stopping at 8 stagnant epochs |
+| **Role** | Single model that performs both high-frequency gain enhancement (AC-only) and low-frequency BC/AC deep filtering, producing one enhanced complex spectrum per frame |
 
 ## Formulation
 

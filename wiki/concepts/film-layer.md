@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-23
-updated: 2026-10-26
+updated: 2026-11-29
 sources:
   - raw/papers/perez-2018-film-visual-reasoning/full-text.md
   - raw/papers/zmolikova-2023-neural-target-speech-extraction-overview/full-text.md
@@ -22,6 +22,49 @@ tags:
 # FiLM Layer
 
 **Feature-wise Linear Modulation (FiLM)** is a conditioning mechanism that modulates intermediate feature maps of a neural network using learned scaling and bias parameters. Originally proposed for visual reasoning tasks ([[sources/perez-2018-film-visual-reasoning|Perez et al. 2018]]), FiLM layers enable flexible conditioning of deep networks on auxiliary information without architectural changes to the base model.
+
+## Architecture
+
+The reference FiLM model ([[sources/perez-2018-film-visual-reasoning|Perez et al. 2018]]) consists of a linguistic pipeline (FiLM generator) and a visual pipeline (FiLM-ed network), trained end-to-end from image-question-answer triplets only.
+
+```mermaid
+flowchart TB
+    Q["Question (word sequence)"] --> EMB["Word embeddings, 200-d"]
+    EMB --> GRU["GRU, 4096 hidden units (question encoder)"]
+    GRU --> PROJ["Affine projections -> (gamma-n, beta-n) per ResBlock n"]
+    IMG["224x224 RGB image (raw pixels or ResNet-101 conv4 features)"] --> FEAT["Feature extractor: 128 x 14x14 maps<br/>(from-scratch CNN 4 layers 4x4 kernels, or frozen ResNet-101 conv4 + learned 3x3 conv)"]
+    PROJ --> RB1
+    FEAT --> RB1["FiLM-ed ResBlock 1 (128 maps, 1x1 conv -> 3x3 conv, coord maps concatenated)"]
+    RB1 --> RB2["FiLM-ed ResBlock 2 ... 4 (identical)"]
+    RB2 --> RB3["FiLM-ed ResBlock 3"]
+    RB3 --> RB4["FiLM-ed ResBlock 4"]
+    RB4 --> CLS["Classifier: 1x1 conv -> 512 maps, global max-pool, 2-layer MLP (1024 hidden), softmax"]
+    CLS --> A["Answer distribution over 28 answers"]
+```
+
+![[raw/papers/perez-2018-film-visual-reasoning/figures/fig3.png|The FiLM generator (left), FiLM-ed network (middle), and residual block architecture (right)]]
+
+*Figure 3: The FiLM generator (left), FiLM-ed network (middle), and residual block architecture (right) of the model.*
+
+**FiLM generator (linguistic pipeline) specification:**
+
+| Property | Value |
+|----------|-------|
+| **Structure** | GRU with 4096 hidden units over learned 200-d word embeddings; final hidden state = question embedding; per ResBlock $n$, affine projections predict $(\boldsymbol{\gamma}^{n}_{i,\cdot}, \boldsymbol{\beta}^{n}_{i,\cdot})$ |
+| **Input** | Question word sequence (CLEVR questions up to 40+ words) |
+| **Output** | $(\boldsymbol{\gamma}, \boldsymbol{\beta})$ pairs — one 128-dim pair per FiLM layer (4 ResBlocks ⇒ 4 pairs); $\gamma$ implemented as $1 + \Delta\gamma$ to avoid zeroing activations/gradients at init |
+| **Training data** | CLEVR training set (700K image-question-answer-program tuples); only triplets used, no programs, no data augmentation |
+| **Role** | Converts the question into per-layer, per-feature-map scale/shift parameters that steer the visual pipeline |
+
+**FiLM-ed network (visual pipeline) specification:**
+
+| Property | Value |
+|----------|-------|
+| **Structure** | 128 feature maps throughout; 4 FiLM-ed residual blocks, each: 1×1 conv → (FiLM applied to output) → 3×3 conv → ReLU; batch-norm parameters of layers immediately preceding FiLM turned off; two coordinate feature maps (relative x/y position, scaled −1 to 1) concatenated to ResBlock inputs and classifier input; classifier = 1×1 conv to 512 maps → global max-pooling → 2-layer MLP with 1024 hidden units → softmax over 28 answers |
+| **Input** | Image, resized 224×224: either raw pixels (from-scratch CNN: 4 layers, 128 4×4 kernels, ReLU, batch norm) or fixed pre-trained ResNet-101 conv4 features + a learned 3×3 conv layer |
+| **Output** | Softmax distribution over 28 CLEVR answers, one per question |
+| **Training data** | CLEVR (same as above); 80 epochs max, early stopping on validation accuracy |
+| **Role** | Extracts and reasons over image features, modulated per-feature-map by the question-derived $(\gamma, \beta)$ |
 
 ## Formulation
 

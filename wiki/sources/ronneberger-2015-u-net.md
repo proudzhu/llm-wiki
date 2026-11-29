@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-11-15
-updated: 2026-11-15
+updated: 2026-11-29
 sources:
   - raw/papers/ronneberger-2015-u-net/full-text.md
   - https://doi.org/10.1007/978-3-319-24574-4_28
@@ -45,53 +45,9 @@ The paper's target is a network that produces the full segmentation map in one f
 
 ### Model Structure, Inputs, and Outputs
 
-The architecture is a contracting path (left) and an expansive path (right); the two are connected at every resolution by a copy-and-crop of the contracting feature maps into the expanding feature maps. No fully connected layers, only *valid* (unpadded) convolutions, hence the segmentation map covers only pixels whose full context is inside the input tile.
+Single dense-prediction network, 23 convolutional layers, no fully connected layers: a 572×572 one-channel input tile → contracting path of 4 levels of [2× conv 3×3 (valid) + ReLU] (channels 64 → 128 → 256 → 512), each followed by 2×2 max-pool → 1024-channel bottleneck → symmetric expansive path of [2×2 up-convolution] + [concatenation with the cropped contracting feature map] + [2× conv 3×3 + ReLU] (512 → 256 → 128 → 64) → final 1×1 conv to $K$ classes with pixel-wise softmax → 388×388 label map (the 184-pixel border loss is the price of valid convolutions), stitched into whole-image maps by the [[concepts/overlap-tile-strategy|overlap-tile strategy]]. Only valid (unpadded) convolutions are used, so each skip tensor is copied and cropped to the matching spatial size; the wide upsampling path lets context propagate to high-resolution layers. Training cost ~10 hours on one NVIDIA Titan GPU (6 GB).
 
-![[raw/papers/ronneberger-2015-u-net/figures/u-net-illustration-correct-scale2.svg|U-Net architecture]]
-
-*Figure 1: U-Net architecture (example for 32×32 pixels in the lowest resolution). Each blue box is a multi-channel feature map; channel count on top, x-y size at the lower-left edge; white boxes are copied feature maps; arrows are the operations.*
-
-```mermaid
-flowchart TB
-    IN["Input tile 572×572, 1 channel"]
-    IN --> C1["Level 1: 2× conv3×3 + ReLU<br/>64 ch, 570×570"]
-    C1 -->|"skip copy"| S1["concat 64 ch"]
-    C1 --> P1["maxpool 2×2"]
-    P1 --> C2["Level 2: 2× conv3×3 + ReLU<br/>128 ch, 280×280"]
-    C2 -->|"skip copy"| S2["concat 128 ch"]
-    C2 --> P2["maxpool 2×2"]
-    P2 --> C3["Level 3: 2× conv3×3 + ReLU<br/>256 ch, 136×136"]
-    C3 -->|"skip copy"| S3["concat 256 ch"]
-    C3 --> P3["maxpool 2×2"]
-    P3 --> C4["Level 4: 2× conv3×3 + ReLU<br/>512 ch, 64×64"]
-    C4 -->|"skip copy"| S4["concat 512 ch"]
-    C4 --> P4["maxpool 2×2"]
-    P4 --> C5["Level 5 (bottleneck): 2× conv3×3 + ReLU<br/>1024 ch, 28×28"]
-    C5 --> U5["up-conv 2×2 → 512 ch, 56×56"]
-    U5 --> S4
-    S4 --> D4["2× conv3×3 + ReLU → 512 ch, 52×52"]
-    D4 --> U4["up-conv 2×2 → 256 ch, 104×104"]
-    U4 --> S3
-    S3 --> D3["2× conv3×3 + ReLU → 256 ch, 100×100"]
-    D3 --> U3["up-conv 2×2 → 128 ch, 200×200"]
-    U3 --> S2
-    S2 --> D2["2× conv3×3 + ReLU → 128 ch, 196×196"]
-    D2 --> U2["up-conv 2×2 → 64 ch, 392×392"]
-    U2 --> S1
-    S1 --> D1["2× conv3×3 + ReLU → 64 ch, 388×388"]
-    D1 --> OUT["1×1 conv → K channels<br/>pixel-wise softmax → 388×388 label map"]
-```
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | 23 convolutional layers. Contracting path: 4 levels of [2× conv 3×3 (valid) + ReLU] followed by 2×2 max-pool stride 2; channels 64 → 128 → 256 → 512, bottleneck 1024. Expansive path: [2×2 up-convolution halving channels] + [concat with the cropped contracting feature map] + [2× conv 3×3 + ReLU]; channels 512 → 256 → 128 → 64. Final 1×1 conv maps 64 components to K classes. ReLU everywhere except the softmax output; dropout at the end of the contracting path. |
-| **Input** | Image tile, 1 channel, tiled so every 2×2 pooling sees an even x- and y-size (the paper's example is 572×572). |
-| **Output** | Per-pixel class posterior over $K$ classes, 388×388 for a 572×572 input (the 184-pixel border loss is the price of valid convolutions), integrated into a whole-image map by the [[concepts/overlap-tile-strategy|overlap-tile strategy]]. |
-| **Training data** | ISBI 2012 EM challenge: 30 images of 512×512 (Drosophila first instar larva VNC, serial-section TEM). ISBI cell tracking: PhC-U373 (35 partially annotated images), DIC-HeLa (20 partially annotated images). |
-| **Training cost** | ~10 hours on one NVIDIA Titan GPU (6 GB). |
-| **Role** | The entire model — a single dense-prediction network that replaces patch-wise classification for segmentation. |
-
-Two design choices carry the architecture: (i) the **large number of feature channels in the upsampling path**, which lets context propagate to higher-resolution layers instead of being squeezed into a thin decoder; and (ii) **copy-and-concatenate skip connections**, so the decoder receives high-resolution detail it could not otherwise reconstruct after pooling. Because only valid convolutions are used, each skip tensor is *cropped* to the matching spatial size before concatenation.
+Full data-flow diagram and per-network specs: [[concepts/u-net#Architecture|U-Net concept page]].
 
 ### Training Losses
 

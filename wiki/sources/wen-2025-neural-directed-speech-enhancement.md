@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-09-16
-updated: 2026-09-16
+updated: 2026-11-29
 sources:
   - raw/papers/wen-2025-neural-directed-speech-enhancement/full-text.md
   - https://doi.org/10.1109/ICASSP49660.2025.10889345
@@ -58,44 +58,9 @@ The network receives the frequency-domain representations of both raw microphone
 
 ### Model Structure, Inputs, and Outputs
 
-The [[concepts/cdunet|CDUNet]] is a convolutional U-Net that integrates beamforming outputs into a causal encoder–decoder with skip connections.
+CDUNet is a causal convolutional U-Net with **74.4K parameters** (vs. ~1M for JNF): a 10-channel frequency-domain input — magnitude and phase of the 2 raw microphone signals plus magnitude and phase of the 3 beamformer outputs (target angle and two edge angles; STFT window 512, hop 256) → 3 Conv2D encoder blocks → DPRNN-style bottleneck (frequency sequence layer + LSTM) → 3 ConvTrans2D decoder blocks with CBAM attention in the decoder and on the skip connections → TF mask applied to the **near microphone channel** (the mic closer to the target direction), then inverse STFT. Unidirectional in time for real-time on-device streaming.
 
-```mermaid
-flowchart TB
-    subgraph Inputs
-        MIC["Raw 2-mic STFT<br/>(magnitude + phase, 4 ch)"]
-        BF["Beamformer outputs at target and edge angles<br/>(magnitude + phase, 6 ch)"]
-        W["Target angle and enhancement width"]
-    end
-    subgraph CDUNet["CDUNet (74.4K params, causal)"]
-        ENC["Encoder: 3 Conv2D blocks"]
-        SEQ["Bottleneck: frequency sequence layer + LSTM<br/>(DPRNN-style)"]
-        DEC["Decoder: 3 ConvTrans2D blocks + CBAM attention<br/>(also on skip connections)"]
-        ENC --> SEQ --> DEC
-    end
-    subgraph Output
-        MASK["TF mask"]
-        NEAR["Near-mic selection<br/>(mic closer to target angle)"]
-        ISTFT["Mask applied to near channel, inverse STFT"]
-    end
-    W -->|"steers beamformer"| BF
-    MIC --> ENC
-    BF --> ENC
-    DEC --> MASK
-    MIC --> NEAR
-    MASK --> ISTFT
-    NEAR --> ISTFT
-    ISTFT --> ENH["Enhanced speech"]
-```
-
-| Component | Specification |
-|:----------|:--------------|
-| **Structure** | Encoder: 3 Conv2D blocks → bottleneck: frequency sequence layer + LSTM layer following the [[concepts/dprnn|DPRNN]] framework → decoder: 3 ConvTrans2D blocks; [[concepts/attention-mechanism|CBAM]] (channel + spatial attention) applied in decoder and skip connections to recalibrate TF feature maps; causal (unidirectional in time) |
-| **Input** | 10-channel frequency-domain input: magnitude and phase of the 2 raw microphone signals plus magnitude and phase of the 3 beamformer outputs (target angle, two edge angles); STFT window 512, hop 256 |
-| **Output** | TF mask applied to the **near microphone channel** (the mic closer to the target direction: channel 1 if $\varphi_{target} < 90^\circ$, else channel 2), then inverse STFT |
-| **Training data** | 250,000 simulated mixtures per dataset from LibriSpeech + internal corpora (see Experimental Setup) |
-| **Role** | Non-linear spatial filter flexibly steered to the target direction with a tunable enhancement region |
-| **Parameters** | **74.4K** (vs. ~1M for JNF) |
+Full data-flow diagram and per-network specs: [[concepts/triple-steering-spatial-selection#Architecture|Triple-Steering Spatial Selection concept page]].
 
 ### Training Losses
 
@@ -178,10 +143,6 @@ CDUNet gives the lowest WER at both SNRs, confirming that the quality gains tran
 - Evaluation is on simulated dual-microphone data (LibriSpeech + internal corpora); no real-recorded validation is reported.
 - When target and interferer are co-located (90°), all methods including CDUNet fall back toward noisy-speech PESQ — spatial-only separation cannot resolve overlapping directions.
 - Loss coefficients $\alpha_1$, $\alpha_2$ and exact optimizer settings are not stated.
-
-![[raw/papers/wen-2025-neural-directed-speech-enhancement/figures/fig1.png|CDUNet architecture]]
-
-*Figure 1: Illustration of the CDUNet architecture. The beamformer output incorporates both the target direction and the width input, capturing the spatial-area information crucial for enhancement. $\varphi_{width}$ denotes the extent of the target region to be enhanced, and $\varphi_{target}$ specifies the orientation of the target speaker. The "Near Mic. Selection" operation selects the microphone signal closer to the target speaker.*
 
 ## Related Concepts
 

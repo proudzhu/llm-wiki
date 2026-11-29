@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-10-23
-updated: 2026-10-24
+updated: 2026-11-29
 sources:
   - raw/papers/lee-2016-dnn-plc/full-text.md
   - raw/papers/nguyen-2023-predictive-plc/full-text.md
@@ -17,6 +17,43 @@ tags:
 # DNN Regression PLC
 
 **DNN regression PLC** conceals lost speech packets by training a feed-forward deep neural network to *regress* the acoustic features of a missing frame from the features of the preceding correctly received frames. Introduced by [[sources/lee-2016-dnn-plc|Lee & Chang 2016]] — the earliest application of DNN regression to [[concepts/packet-loss-concealment|packet loss concealment]] — it treats PLC as a frame-to-frame feature prediction problem rather than a generative synthesis problem.
+
+## Architecture
+
+Both networks are feed-forward DNNs initialized by RBM pre-training (Figure 3): a Gaussian-Bernoulli RBM on the real-valued input, stacked Bernoulli-Bernoulli RBMs above, sigmoid hidden activations, linear outputs. Features are normalized to zero mean and unit variance. Training: 50 pre-training epochs per hidden layer, 200 fine-tuning epochs, mini-batch back-propagation.
+
+![[raw/papers/lee-2016-dnn-plc/figures/d9b092c603862bfd60baa690a549d7835d4d96e30b0fbc62fd250ea9984275b9.jpg|Structure of the proposed DNN training]]
+
+*Figure 3: The structure of the proposed DNN training.*
+
+```mermaid
+flowchart TB
+    A["Received good frames<br/>(20 ms, decoded AMR-WB)"] --> B["STFT<br/>512-point DFT, Hamming window"]
+    B --> C["Log-power spectra<br/>11 frames x 257-dim"]
+    B --> D["Phases<br/>11 frames x 257-dim"]
+    C --> E["DNN-LPS<br/>4 hidden layers x 2048"]
+    D --> F["DNN-phase<br/>4 hidden layers x 2048"]
+    E --> G["Estimated LPS<br/>of missing frame"]
+    F --> H["Estimated phase<br/>of missing frame"]
+    G --> I["Spectrum reconstruction<br/>exp(LPS/2) x exp(j phase)"]
+    H --> I
+    I --> J["IDFT"]
+    J --> K["Cross-fading<br/>roll-off alpha = 3"]
+    K --> L["Concealed output frame"]
+    L -.->|"burst: estimated features re-fed<br/>as input for next missing frame"| A
+```
+
+**DNN-LPS** (log-power spectra network):
+
+| Property | Value |
+|----------|-------|
+| Structure | Feed-forward DNN, $L$ hidden layers (1–4 tested; 4 best) × 2048 nodes; Gaussian-Bernoulli RBM input layer + stacked Bernoulli-Bernoulli RBMs; sigmoid hidden activations, linear output |
+| Input | 11 previous frames × 257-dim log-power spectra (512-point DFT, Hamming window, 20 ms frames at 16 kHz = 320 samples + 192 zero-padding), zero-mean/unit-variance normalized |
+| Output | 257-dim log-power spectra of the target (missing) frame |
+| Training data | 7,560 Korean utterances (8.4 h), clean signals encoded and decoded by AMR-WB |
+| Role | Regresses the spectral envelope of the missing frame from the preceding good frames |
+
+**DNN-phase** (phase network): identical structure, input, output (phases instead of LPS), and training data. Trained *separately* from DNN-LPS because the strongly-correlated LPS and weakly-correlated phase interfere when estimated by a single network.
 
 ## Key Formulations
 

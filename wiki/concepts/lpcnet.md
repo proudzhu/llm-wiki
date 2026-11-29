@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-08-14
-updated: 2026-10-24
+updated: 2026-11-29
 sources:
   - raw/papers/valin-2022-real-time-plc/full-text.md
   - raw/papers/valin-2018-lpcnet/full-text.md
@@ -25,17 +25,129 @@ tags:
 
 ## Architecture
 
-- **Frame-rate network** — operates at 100 Hz on acoustic feature vectors. The original LPCNet uses two 3×1 convolutional layers (receptive field of 5 frames: two *ahead* of the synthesized frame, two back), whose output is added to a residual connection and passed through two fully-connected layers, producing a **128-dimensional conditioning vector** $\mathbf{f}$ that is held constant throughout each 10-ms frame. The two-frame look-ahead improves synthesis quality at the cost of 25 ms added algorithmic latency; for real-time / packet-loss-concealment use, a strictly causal variant (no look-ahead) is used.
-- **Sample-rate network** — autoregressively generates 16 kHz samples of the *excitation* (prediction residual), not the speech signal itself. Inputs per sample are $\mu$-law embeddings of the previous excitation $e_{t-1}$, the past signal $s_{t-1}$, and the LPC prediction $p_{t-1}$, plus the per-frame contributions $\mathbf{g}^{(\cdot)}=\mathbf{U}^{(\cdot)}\mathbf{f}$ precomputed once per frame. The main GRU ($\mathrm{GRU_{A}}$: 384 units in the original, [[concepts/structured-sparsity|block-sparse]] with 16×1 blocks at 10% density) feeds a small dense $\mathrm{GRU_{B}}$ (16 units) in place of the fully-connected layer, then a [[concepts/dual-fc-layer|DualFC]] layer and a softmax over 256 $\mu$-law levels produce $P(e_t)$. The sample is reconstructed as $s_t = p_t + e_t$ and passed through the de-emphasis filter $D(z)=1/(1-0.85z^{-1})$. The improved low-complexity variant (Valin, Isik, Smaragdis & Krishnaswamy, ICASSP 2022) reduces the $\mathrm{GRU_{A}}$ to 640 units at 15% density while meeting real-time constraints on a laptop CPU.
-- **LPC filter** — the predictor $p_t=\sum_k a_k s_{t-k}$ is computed each frame from the 18-band Bark cepstrum (→ PSD → auto-correlation → Levinson-Durbin), so the all-pole synthesis filter carries the entire spectral envelope — see [[concepts/linear-prediction|Linear Prediction]].
+### Base LPCNet (Valin & Skoglund 2018)
 
-### Acoustic Features
+The model splits into a **frame-rate network** (once per 10-ms frame) and a **sample-rate network** (16 kHz), mirroring the two time scales of speech. Data flow at inference:
+
+![[raw/papers/valin-2018-lpcnet/figures/overview.svg|LPCNet architecture: frame-rate network (left) and sample-rate network (right)]]
+
+*Figure 1: Overview of the LPCNet algorithm. The left part of the network (yellow) is computed once per frame and its result is held constant throughout the frame for the sample-rate network on the right (blue). The compute-prediction block predicts the sample at time $t$ from previous samples and the linear prediction coefficients. The de-emphasis filter is applied to the output $s_t$.*
+
+```mermaid
+flowchart TB
+    F["Conditioning features (100 Hz):<br/>18 Bark-scale cepstral coefficients<br/>+ pitch period + pitch correlation"] --> FR
+    F --> LPCA
+    SP["Past samples s (16 kHz,<br/>pre-emphasized domain)"] --> LPCA
+
+    LPCA["LPC analysis (once per frame):<br/>cepstrum → PSD → autocorrelation<br/>→ Levinson-Durbin → coefficients a_k"] --> PRED["Compute prediction<br/>p_t = Σ a_k · s_(t−k)"]
+
+    subgraph FRN["Frame-rate network (computed once per 10-ms frame)"]
+        FR["2 × conv 3×1<br/>(receptive field: 5 frames,<br/>2 ahead + 2 back)"] --> RES["add residual connection"] --> FC["2 fully-connected layers"] --> FV["128-dim conditioning vector f"]
+    end
+
+    subgraph SRN["Sample-rate network (16 kHz)"]
+        EMB["μ-law embedding lookups<br/>for e_(t−1), s_(t−1), p_(t−1)"] --> GA["GRU_A (block-sparse, 16×1 blocks)<br/>N_A = 384 units, density d = 0.1"] --> GB["GRU_B (dense)<br/>N_B = 16 units"] --> DF["DualFC layer"] --> SM["softmax → P(e_t)<br/>over 256 μ-law levels"]
+    end
+
+    FV -->|"g = U·f precomputed<br/>once per frame"| GA
+    PRED --> EMB
+    SP --> EMB
+    SM --> SMP["Sampling with temperature c(g_p)<br/>and threshold T = 0.002"]
+    SMP --> SUM["s_t = p_t + e_t"]
+    PRED --> SUM
+    SUM --> DEEM["De-emphasis filter<br/>D(z) = 1/(1 − 0.85 z⁻¹)"]
+    DEEM --> OUT["Synthesized 16 kHz speech"]
+    OUT -.->|"autoregressive feedback<br/>(next sample)"| SP
+    SMP -.->|"sampled excitation e_t<br/>feeds next step"| EMB
+```
+
+**1. Frame-rate network**
+
+| Item | Specification |
+|------|---------------|
+| **Structure** | 2 convolutional layers with 3×1 filters (receptive field of 5 frames: two frames ahead, two back) → output added to a residual connection → 2 fully-connected layers |
+| **Input** | 20 features per 10-ms frame: 18 [[concepts/bark-scale-spectral-features\|Bark-scale]] cepstral coefficients + pitch period + pitch correlation, at 100 Hz |
+| **Output** | 128-dimensional conditioning vector $\mathbf{f}$, held constant for the duration of each frame |
+| **Training data** | 4 hours of speech, NTT Multi-Lingual Speech Database for Telephonometry (21 languages), test speakers excluded |
+| **Role** | Converts the slowly-varying acoustic features into a per-frame conditioning vector for the sample-rate network |
+
+The two-frame look-ahead improves synthesis quality at the cost of 25 ms added algorithmic latency; for real-time / packet-loss-concealment use, a strictly causal variant (no look-ahead) is used.
+
+**2. Sample-rate network**
+
+| Item | Specification |
+|------|---------------|
+| **Structure** | $\mathrm{GRU_{A}}$ (block-sparse, 16×1 non-zero blocks + diagonal terms, $N_A = 384$ units at density $d = 0.1$; evaluated at 192/384/640) → $\mathrm{GRU_{B}}$ (dense, $N_B = 16$) → [[concepts/dual-fc-layer\|DualFC]] → softmax |
+| **Input** | $\mu$-law embeddings of $e_{t-1}$, $s_{t-1}$, $p_{t-1}$ (256 levels each) + per-frame contributions $\mathbf{g}^{(\cdot)} = \mathbf{U}^{(\cdot)}\mathbf{f}$, at 16 kHz |
+| **Output** | Probability distribution $P(e_t)$ over 256 $\mu$-law excitation levels, one per 16 kHz sample; the sampled $e_t$ yields $s_t = p_t + e_t$, de-emphasized to produce the output signal |
+| **Training data** | Same 4 hours as the frame-rate network |
+| **Role** | Autoregressively models the spectrally flat excitation; the LPC filter (not learned) supplies the spectral envelope |
+
+The two rates are bridged by precomputing, once per frame, the products $\mathbf{g}^{(\cdot)} = \mathbf{U}^{(\cdot)}\mathbf{f}$ — the contribution of the conditioning vector to every GRU gate — so the per-sample cost of the conditioning input is a single vector add. The main GRU uses [[concepts/structured-sparsity|structured sparsity]] (16×1 blocks at 10% density); the small dense $\mathrm{GRU_{B}}$ takes the place of WaveRNN's fully-connected layer.
+
+**3. LPC filter**
+
+The predictor $p_t=\sum_k a_k s_{t-k}$ is computed each frame from the 18-band Bark cepstrum (→ PSD → auto-correlation → Levinson-Durbin), so the all-pole synthesis filter carries the entire spectral envelope — see [[concepts/linear-prediction|Linear Prediction]]. No additional information needs to be transmitted (coding) or synthesized (TTS).
+
+#### Acoustic Features
 
 Each 10-ms synthesized speech segment corresponds to the center of a 20-ms analysis window (5 ms algorithmic delay). The feature vector per frame contains:
 
 - **18 Bark-frequency cepstral coefficients (BFCCs)** — a [[concepts/bark-scale-spectral-features|Bark-scale]] cepstral representation of the spectral envelope
 - **Pitch period** (always present, even for unvoiced frames — hence noisy)
 - **Pitch correlation** (a periodicity measure; cf. [[concepts/pitch-coherence|pitch coherence]] in PercepNet)
+
+### PLC Pipeline (Valin et al. 2022)
+
+In [[sources/valin-2022-real-time-plc|Valin et al. 2022]] LPCNet is the generative backbone of a hybrid PLC system: the system cascades two networks. During loss, data flows: known Burg/LPCNet features → prediction RNN → predicted feature vector → LPCNet → synthesized 16 kHz samples.
+
+The improved low-complexity variant (Valin, Isik, Smaragdis & Krishnaswamy, ICASSP 2022) reduces $\mathrm{GRU_{A}}$ to 640 units at 15% density while meeting real-time constraints on a laptop CPU.
+
+```mermaid
+flowchart TB
+    A["LPCNet feature vector<br/>(known, or zeros during loss)"] --> R1
+    B["Binary 'lost' flag"] --> R1
+    C["Burg cepstral coefficients<br/>(two 5-ms half-frames)"] --> R1
+
+    subgraph RNN["Feature prediction RNN (predictive model)"]
+        R1["Input FC layer<br/>(256 units)"] --> R2["2 x GRU<br/>(512 units)"] --> R3["Output FC layer"]
+    end
+
+    R3 -->|"Predicted feature vector:<br/>18 BFCCs + pitch period + pitch correlation"| V1
+    A -->|"known features, no loss"| V1
+
+    subgraph LPCNET["LPCNet vocoder (generative model)"]
+        V1["Frame-rate network (100 Hz)<br/>causal features"] --> V2["Sample-rate network<br/>(GRU-A: 640 units, 15% density)"]
+    end
+
+    V2 -->|"previous synthesized samples<br/>(autoregressive feedback)"| V2
+    V2 --> OUT["Synthesized 16 kHz speech samples<br/>(middle 10 ms of each 20-ms window)"]
+    OUT --> X["Cross-fade & resynchronization<br/>with received audio (causal / non-causal)"]
+```
+
+**Frame-type behavior**: on known frames ($K$) the LPCNet features bypass the prediction (the RNN merely updates its state, output discarded) and drive LPCNet directly; on lost frames ($U_{0}$, $U$) the RNN's predicted features replace the unavailable computed features.
+
+**1. Feature prediction RNN (predictive model)**
+
+| Item | Specification |
+|------|---------------|
+| **Structure** | 256-unit fully-connected input layer → 2 GRUs (512 units each) → fully-connected output layer |
+| **Input (per 10-ms frame)** | LPCNet feature vector — the known feature vector, or a vector of zeros during loss — plus a binary "lost" flag (appended because known features could theoretically be all zeros), plus Burg-derived cepstral coefficients from the two 5-ms half-frames (Section 3.2) |
+| **Output** | Predicted LPCNet feature vector: 18 BFCCs + pitch period + pitch correlation |
+| **Training data** | The 205 hours used for the vocoder + 64 hours of PLC-challenge-organizer training speech |
+| **Role** | Long-term control: keeps the synthesized spectral trajectory plausible, countering autoregressive drift |
+
+**2. LPCNet vocoder (generative model)**
+
+| Item | Specification |
+|------|---------------|
+| **Structure** | Frame-rate network (100 Hz, causal features) + sample-rate network (autoregressive); improved low-complexity variant [16] with $\mathrm{GRU_{A}}$ = 640 units at 15% density |
+| **Input** | Feature vectors (known or predicted) at 10-ms intervals + previously synthesized 16 kHz samples (autoregressive conditioning) |
+| **Output** | 16 kHz speech samples — the middle 10 ms of each 20-ms analysis window |
+| **Training data** | 205 hours of 16 kHz speech from 9 TTS corpora (900+ speakers, 34 languages/dialects), trained as in [16] with explicit sign randomization of each sequence so the algorithm is polarity-invariant |
+| **Role** | Short-time creativity: synthesizes natural-sounding samples consistent with the conditioning features |
+
+The two networks are trained **separately**: the vocoder is trained first (as in [16]), then the prediction RNN is trained with perceptual losses ([[sources/valin-2022-real-time-plc#Training Losses|source page]]) to predict the features the vocoder expects.
 
 ## Efficiency Techniques
 

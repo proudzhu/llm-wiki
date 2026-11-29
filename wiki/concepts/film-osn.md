@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-20
-updated: 2026-09-20
+updated: 2026-11-29
 sources:
   - raw/papers/uphaus-2026-directivity-low-latency/full-text.md
 tags:
@@ -27,6 +27,34 @@ tags:
 - **Output**: linear layer → 2-channel complex STFT estimate → iSTFT → binaural left/right time-domain signals (the anechoic direct-path signals weighted by the directivity pattern).
 
 Parameters: 700k (SpatialNet-small configuration with $L$ reduced for complexity; FiLM output reduced from 512 to 96 channels).
+
+![[raw/papers/uphaus-2026-directivity-low-latency/figures/fig1.png|FiLM-OSN architecture]]
+
+*Figure 1: FiLM-OSN architecture for neural directional beamforming.*
+
+```mermaid
+flowchart TB
+    M["BTE array: Q = 4 mics (2 per device, binaural)"] --> ST["STFT: sqrt-Hann window 8 ms, hop 2 ms"]
+    ST --> IN["Input features: Re and Im concatenated, 2Q = 8 dims per TF bin"]
+    DP["Directivity pattern vector (72-dim, 5 deg spacing)"] --> FL["FiLM layer: linear map to C = 96 channels"]
+    IN --> CB["Cross-band block x L = 4<br/>(2 frequency-conv modules + full-band linear, per time frame)"]
+    CB --> NB["Narrow-band block<br/>(Mamba SSM + time-conv module, C-prime = 196, per frequency bin)"]
+    FL --> NB
+    NB --> OUT["Linear layer: 2-channel complex STFT estimate"]
+    OUT --> IST["iSTFT"]
+    IST --> L["Left-ear signal (target z-left)"]
+    IST --> R["Right-ear signal (target z-right)"]
+```
+
+**FiLM-OSN network specification:**
+
+| Property | Value |
+|----------|-------|
+| **Structure** | $L=4$ interleaved blocks of [cross-band block → FiLM → narrow-band block], each with output $F\times T\times C$, $C=96$ (SpatialNet-small parameters, FiLM output reduced 512→96); cross-band = 2 frequency-convolution modules + 1 full-band linear module (per time frame); narrow-band = Mamba SSM + time-convolutional module (channel width $C'=196$, per frequency bin); final linear layer → 2-channel STFT |
+| **Input** | Complex STFT coefficients of 4 mics, $\sqrt{\mathrm{Hann}}$ window 8 ms / hop 2 ms; real+imag concatenated ($2Q=8$ features per TF bin); plus a 72-dimensional directivity-pattern vector (5° intervals) fed to the FiLM layer |
+| **Output** | 2-channel (binaural left/right) complex STFT estimate → iSTFT → time-domain signals; total latency 10 ms (8 ms algorithmic + ≤ 2 ms processing for a 2 ms hop) |
+| **Training data** | Simulated 5-speaker scenes from WSJ0 speech and 19 BTE hearing-aid-related transfer functions (HARTFs), 6000/1200/600 BRIRs × 5 directivity patterns each |
+| **Role** | Single low-latency network performing binaural neural directional filtering with inference-time-steerable directivity |
 
 ## Why OSN rather than FT-JNF for low latency
 

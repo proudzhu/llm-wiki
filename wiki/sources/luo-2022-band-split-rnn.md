@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-09-16
-updated: 2026-09-16
+updated: 2026-11-29
 sources:
   - raw/papers/luo-2022-band-split-rnn/full-text.md
   - https://arxiv.org/abs/2209.15174
@@ -49,31 +49,9 @@ Each subband feature of the final output $\mathbf{Q}$ passes through its own lay
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Mixture waveform, 44.1 kHz"] --> STFT["STFT, 2048/512, Hanning<br/>(F x T complex spectrogram)"]
-    STFT --> BS["Band split module<br/>K subbands, per-band LayerNorm + FC<br/>to N = 128"]
-    BS --> Z["Fullband feature Z (N x K x T)"]
-    Z --> SEQ["Sequence-level RNN x12<br/>(shared across bands, BLSTM 256, residual)"]
-    SEQ --> BAND["Band-level RNN x12<br/>(across K bands, BLSTM 256, residual)"]
-    BAND --> SEQ
-    BAND --> MASK["Mask estimation module<br/>per-band LayerNorm + MLP 512, tanh, GLU"]
-    MASK --> M["Complex T-F mask M (F x T)"]
-    STFT --> MUL["M * X"]
-    M --> MUL
-    MUL --> ISTFT["iSTFT"]
-    ISTFT --> OUT["Estimated target stem, 44.1 kHz"]
-```
+Per-stem model at 44.1 kHz: complex STFT (2048-point Hanning window, 512 hop) → band split into $K$ instrument-specific subbands (vocals/other $K=41$, bass $K=30$, drums $K=55$), each with its own LayerNorm + FC to a shared feature dimension $N=128$ → 12 interleaved sequence-level / band-level residual BLSTM modules (hidden 256; group-norm + BLSTM + FC + residual each) → per-band LayerNorm + MLP (hidden 512, tanh, GLU output) emitting complex T-F masks, merged, multiplied with the mixture spectrogram and iSTFT back to the 44.1 kHz target stem. Four independent models (vocals, bass, drums, other), each trained separately on MUSDB18-HQ, optionally finetuned semi-supervised on 1750 unlabeled songs.
 
-**BSRNN (per-stem model)**
-
-| Aspect | Specification |
-|--------|---------------|
-| Structure | Band split (per-band LayerNorm + FC → 128) → 12 × (sequence-level BLSTM(256) + band-level BLSTM(256), each group-norm + BLSTM + FC + residual) → per-band LayerNorm + MLP (hidden 512, tanh, GLU output) |
-| Input | Complex STFT of 44.1 kHz mixture, window 2048, hop 512, Hanning; split into K subbands (vocals/other: K = 41; bass: K = 30; drums: K = 55) |
-| Output | Complex-valued T-F mask per band → masked spectrogram → 44.1 kHz target stem waveform via iSTFT |
-| Training data | MUSDB18-HQ (supervised) + 1750 private unlabeled songs (finetuning) |
-| Role | Per-stem source extractor; four independent models per song (vocals, bass, drums, other) |
+Full data-flow diagram and per-network specs: [[concepts/band-split-rnn#Architecture|Band-Split RNN concept page]].
 
 ### Training Losses
 
@@ -120,9 +98,6 @@ Given the supervised model $P$ on labeled set $\mathcal{L}$ (MUSDB18-HQ) and unl
 (cSDR columns: Hybrid Demucs vocals 8.13/8.04, drums 8.24/8.58, bass 8.76/8.67, other 5.59/5.59; full per-stem cSDR values in Table III of the paper.)
 
 BSRNN trained only on MUSDB18-HQ beats all MDX-Challenge systems on vocals (+1.1 dB over KUIELab-MDX-Net), drums, and other; it is slightly worse on bass, which the authors attribute to the energy-rescaling augmentation suiting bass poorly and the band-split scheme needing refinement in the low/mid frequencies. Finetuning improves every track, with ~1 dB cSDR gains on bass (7.22 → 8.16 HQ) and drums (9.01 → 10.15 HQ).
-
-![[raw/papers/luo-2022-band-split-rnn/figures/d60d5275510eae52c832124744005715f1c184b8120153d37d7fad7c953057fa.jpg|BSRNN architecture]]
-*Figure 1: (A) BSRNN pipeline — band split, band and sequence modeling, mask estimation modules. (B) Band split module design. (C) Band and sequence modeling module. (D) Mask estimation module.*
 
 ![[raw/papers/luo-2022-band-split-rnn/figures/ef5fe6258b80482f0e850b6492d4536c12c3957d819b82b60f6dc6a21b1e9971.jpg|Semi-supervised data sampling pipeline]]
 *Figure 2: Semi-supervised data sampling pipeline for model finetuning.*

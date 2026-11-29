@@ -45,48 +45,9 @@ The target is the SHARC-FX (ADSP-21835): 1 GHz, 512 kB L1, 2 MB on-chip L2. Peak
 
 ### Model Structure, Inputs, and Outputs
 
-The system is a causal TFC-TDF U-Net backbone (RT-STT lineage) operating on the real-valued STFT of the mixture, with a deep-filter head blended against a complex ratio mask output.
+Two-stage system: a causal TFC-TDF U-Net backbone (RT-STT lineage; depthwise-separable convs left-padded in time, 6 GRUs; 131 k params deployed, 444 k unconstrained full-band) maps the real-valued mixture STFT ($n_{\mathrm{fft}}{=}1024$, hop 512, lowest 384 bins, 44.1 kHz → 86.1 frames/s) to a per-source complex ratio mask; a gated deep-filter head (58.5 k params, warm-started onto the converged backbone) emits 5-tap complex FIR filters on the mixture spectrum plus a per-bin gate blending the two estimates. The past/future tap split adds $11.6Q$ ms of algorithmic latency. The deployed model runs in 10.43 ms of the 11.6 ms per-frame deadline on a SHARC-FX DSP (1.89 of 2.07 sustained GMAC/s), reaching 4.70 dB cSDR on MUSDB18-HQ.
 
-```mermaid
-flowchart TB
-    IN["Mixture audio, 44.1 kHz<br/>int samples"] --> STFT["STFT, n_fft 1024, hop 512,<br/>no centre padding (causal)"]
-    STFT --> CROP["Keep lowest F = 384 bins<br/>(0-16.5 kHz)"]
-    CROP --> UN["Causal TFC-TDF U-Net<br/>(depthwise-separable convs,<br/>left-padded in time, GRU recurrence)"]
-    UN --> MASK["Complex ratio mask M_t<br/>(S_bb = M_t ⊙ X_t)"]
-    UN --> LAT["Latent Z_t"]
-    LAT --> DFH["Deep-filter head<br/>(2× 3×3 conv, width 32, BN, ReLU,<br/>1×1 projection to S(2N+1))"]
-    DFH --> TAPS["Per-bin complex FIR taps W_k<br/>(N = P+Q+1 = 5) + gate G ∈ (0,1)"]
-    TAPS --> DFF["Deep filter on mixture spectrum<br/>S_df = Σ W_k ⊙ X_(t-k)"]
-    MASK --> BLEND["Blend: S = G ⊙ S_bb + (1-G) ⊙ S_df"]
-    DFF --> BLEND
-    BLEND --> HB["High band 16.5-22.05 kHz<br/>reconstructed via per-source gain"]
-    HB --> ISTFT["iSTFT (per source, S = 4 stems)"]
-    ISTFT --> OUT["Stem waveforms<br/>(vocals / drums / bass / other)"]
-```
-
-**Backbone (causal TFC-TDF U-Net)**
-
-| Spec | Value |
-| --- | --- |
-| Structure | Causal TFC-TDF U-Net [RT-STT specialization of the Choi 2020 lineage]; all convolutions depthwise-separable and left-padded in time; recurrence is a GRU (×6 in the deployed model) |
-| Input | Real-valued STFT of the mixture, $n_{\mathrm{fft}}{=}1024$, hop $H{=}512$, no centre padding; lowest $F{=}384$ bins kept (0–16.5 kHz); $F{=}192$ (0–8.27 kHz) slim variant also reported — the crop is a compute dial, MAC scaling linearly in $F$ |
-| Output | Complex ratio mask $M_t$ per source and TF bin; $\hat{S}^{\mathrm{bb}}_t = M_t \odot X_t$; high band 16.5–22.05 kHz reconstructed by scaling the mixture's high band by a per-source gain from the top in-band bins |
-| Training data | MUSDB18-HQ training split, sources re-mixed across tracks |
-| Role | Separation backbone emitting masked spectrum estimates |
-| Size | Deployed model: 131 k parameters, 501 kB float32 weights; unconstrained full-band variant: 444 k |
-
-**Deep-filter head**
-
-| Spec | Value |
-| --- | --- |
-| Structure | Two 3×3 convolutions (width 32, BN, ReLU) + 1×1 projection to $S(2N{+}1)$ channels; taps shared across frequency by construction; real and imaginary parts each $\tanh$-bounded |
-| Input | Latent features $Z_t$ from the backbone |
-| Output | Per source and TF bin: complex FIR taps $W_k$, $k \in [-Q, P]$, order $N{=}P{+}Q{+}1{=}5$, $Q \in \{0,1,2\}$; gate $G \in (0,1)$ |
-| Training | Warm-started onto a converged backbone |
-| Size | 58.5 k parameters (+15.2% over the backbone) |
-| Role | Complex FIR filtering of the *mixture* spectrum, blended with the mask estimate: $\hat{S}_t = G \odot \hat{S}^{\mathrm{bb}}_t + (1-G) \odot \hat{S}^{\mathrm{df}}_t$, where $\hat{S}^{\mathrm{df}}_t = \sum_{k=-Q}^{P} W_k \odot X_{t-k}$ |
-
-Two design choices are dictated by streaming rather than accuracy. (i) The recurrence is a GRU, whose state $h_t = (1-z_t)h_{t-1} + z_t\tilde{h}_t$ is a convex combination of bounded terms and stays in $[-1,1]$ by construction, whereas an LSTM cell state is an unbounded running sum: streaming two trained checkpoints for 120 s, the LSTM state grows from 399 to 962 (still rising, no plateau) while the GRU sits at exactly 1.00. An unbounded state eventually saturates downstream activations, forcing periodic resets that reintroduce buffering latency. (ii) The mask output maps silence to exactly silence, so the idle noise floor is zero by construction; because the deep filter also reads the mixture, it too maps silence to silence. The past/future tap split $P/Q$ is an explicit algorithmic latency control: $Q \cdot H/f_s = 11.6Q$ ms added latency.
+Full data-flow diagram and per-network specs: [[concepts/tfc-tdf-unet#Causal DSP Variant (Li et al. 2026)|TFC-TDF U-Net concept page]].
 
 ### Training on Continuous Context
 

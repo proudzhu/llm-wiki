@@ -56,38 +56,9 @@ which reduces to the anechoic direct-path form $Z[f,t]=\sum_n \Lambda(\theta_n)\
 
 ### Model Structure, Inputs, and Outputs
 
-Two architectures are used (Figure 2): the **FT-JNF** backbone ([[concepts/joint-nonlinear-filtering|joint nonlinear filtering]] of Tesch & Gerkmann 2023) for static patterns, and the proposed **FiLM-JNF** for continuously steerable patterns. In FiLM-JNF the steering angle is embedded with a sinusoidal encoding ($d_{\mathrm{emb}}=72$, as in transformer positional encodings but applied to the continuous angle) and injected through a [[concepts/film-layer|FiLM]] layer between the frequency BiLSTM and the time UniLSTM.
+Two single-network architectures: the **FT-JNF** backbone ([[concepts/joint-nonlinear-filtering|joint nonlinear filtering]] of Tesch & Gerkmann 2023) for static patterns, and the proposed **FiLM-JNF** for continuously steerable patterns. Data flow: 4-microphone array (center mic + 3-mic UCA, 3 cm diameter) → STFT (32 ms sqrt-Hann, 50% overlap, 16 kHz) → real/imag channel stacking → frequency BiLSTM (256 units) → [FiLM-JNF only: [[concepts/film-layer|FiLM]] layer conditioned on a sinusoidal embedding ($d_{\mathrm{emb}}=72$) of the continuous steering angle] → causal time UniLSTM (128 units) → linear + tanh complex mask applied to the center reference microphone → iSTFT to the VDM output. FT-JNF: 874 K params, 14.116 GMACs/s, RTF 0.706; FiLM-JNF: 948 K params, 14.121 GMACs/s, RTF 0.740 (ONNX, MacBook Pro M2). Both: 32 ms algorithmic latency, no look-ahead.
 
-```mermaid
-flowchart TB
-    M["Microphone array (Q=4: center mic + 3-mic UCA, 3 cm diameter)"] --> STFT["STFT (32 ms sqrt-Hann, 50% overlap, 16 kHz)"]
-    STFT --> RI["Real/imag stacking along channels"]
-    RI --> FB["F-BiLSTM (256 hidden units, frequency axis)"]
-    FB --> FL["FiLM layer: y = α ⊙ x + β"]
-    TH["Steering angle θs (radians, continuous)"] --> SIN["Sinusoidal angle embedding (d = 72)"]
-    SIN --> LIN["Two linear layers → per-feature affine α, β (dim 512)"]
-    LIN --> FL
-    FL --> TU["T-UniLSTM (128 units, causal, time axis)"]
-    TU --> MASK["Linear + tanh → complex mask M[f,t]"]
-    STFT --> REF["Reference microphone Y1 (center mic)"]
-    MASK --> MUL["Masking: Ẑ = M · Y1"]
-    REF --> MUL
-    MUL --> ISTFT["iSTFT → steerable VDM output"]
-```
-
-![[raw/papers/huang-2026-neural-directional-filtering/figures/fig1.png|DNN architecture for neural directional filtering]]
-
-*Figure 2: DNN architecture for NDF — FT-JNF for a static steering direction (left) and the proposed FiLM-JNF for continuous steering (right).*
-
-| Spec | FT-JNF (static) | FiLM-JNF (steerable) |
-|------|-----------------|----------------------|
-| **Structure** | F-BiLSTM (256 units, frequency axis) → T-UniLSTM (128 units, causal) → linear + tanh → complex mask | Same, with a FiLM conditioning layer ($\mathbf{y}=\boldsymbol{\alpha}\odot\mathbf{x}+\boldsymbol{\beta}$, dims $[B,512]$, shared across time and frequency) inserted between F-BiLSTM and T-UniLSTM |
-| **Input** | Real/imag STFT parts of $Q=4$ mics; 32 ms sqrt-Hann, 50% overlap, 16 kHz | Same, plus steering angle $\theta_{\mathrm{s}}$ (continuous, radians) |
-| **Conditioning** | none (pattern fixed at training) | sinusoidal angle embedding $\mathbf{e}_{\theta_s}\in\mathbb{R}^{72}$ → two linear layers → $\boldsymbol{\alpha},\boldsymbol{\beta}\in\mathbb{R}^{512}$ |
-| **Output** | complex mask $\mathcal{M}[f,t]$ applied to the center reference microphone | same, mask $\mathcal{M}_{\theta_s}[f,t]$ follows the requested steering direction |
-| **Complexity** | 874 K params, 3.33 MB, 14.116 GMACs/s, RTF 0.706 (ONNX, MacBook Pro M2) | 948 K params, 3.62 MB, 14.121 GMACs/s, RTF 0.740 |
-| **Latency** | 32 ms algorithmic (window length, causal UniLSTM) | 32 ms |
-| **Role** | static-pattern VDM reconstruction | continuously steerable VDM reconstruction |
+Full data-flow diagram and per-network specs: [[concepts/film-jnf#Architecture|FiLM-JNF concept page]].
 
 ### Training Losses
 

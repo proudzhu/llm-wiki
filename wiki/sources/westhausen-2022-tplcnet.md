@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-10-24
-updated: 2026-10-24
+updated: 2026-11-29
 sources:
   - raw/papers/westhausen-2022-tplcnet/full-text.md
   - https://arxiv.org/abs/2204.01300
@@ -55,61 +55,9 @@ The system operates on non-overlapping 10 ms frames (160 samples at 16 kHz). The
 
 ### Model Structure, Inputs, and Outputs
 
-General architecture inspired by NSnet2 ([Braun & Tashev 2020](https://doi.org/10.1007/978-3-030-60636-8_8)) and the time-domain convolutional recurrent network of Lin et al. (ICASSP 2021), adapted to a seq2one task working entirely in the time domain. The first FC layer maps time-domain frames to a non-negative feature space, following the TasNet approach.
+Single network in three size configurations (Small/Medium/Large), invoked only at loss time: a context buffer of 6 non-overlapping 10 ms time-domain frames (160 samples each, 16 kHz, optionally containing previously predicted frames) → per-frame FC encoding (512 units, ReLU, mapping to a non-negative feature space following TasNet) → FC embedding (128/256/512) → two zero-padded Conv1D layers (kernels 4 and 2) → two bidirectional GRU layers (64/128/256 units) whose final hidden state feeds two FC mapping layers (512) → linear FC decoding to one 320-sample (2×10 ms) frame, Hann-windowed and overlap-added into the output stream. Complexity per 10 ms frame: Small 2.96 M MACs / 0.57 ms, Medium 7.85 M / 1.41 ms, Large 26.18 M / 3.95 ms (Intel i5-7267U); an FF-baseline variant replaces Conv1D+BGRU with flatten + 3×FC-512 (2.49 M MACs / 0.47 ms). The topology adapts NSNet2 ([Braun & Tashev 2020](https://doi.org/10.1007/978-3-030-60636-8_8)) and the time-domain convolutional recurrent network of Lin et al. (ICASSP 2021) to the seq2one task.
 
-```mermaid
-flowchart TB
-    CB["Context buffer (n = 6 frames x 10 ms<br/>each 160 samples at 16 kHz)"]
-    FE["FC encoding (512 units, ReLU)<br/>per frame -> non-negative feature space"]
-    FEMB["FC embedding (S:128 / M:256 / L:512, Leaky-ReLU)"]
-    C1["Conv1D (kernel 4, S:128 / M:256 / L:512, Leaky-ReLU)<br/>zero-padded, sequence length preserved"]
-    C2["Conv1D (kernel 2, S:128 / M:256 / L:512, Leaky-ReLU)<br/>zero-padded, sequence length preserved"]
-    B1["BGRU 1 (S:64 / M:128 / L:256 units)"]
-    B2["BGRU 2 (S:64 / M:128 / L:256 units)"]
-    H["Final hidden state of BGRU 2"]
-    FM1["FC mapping 1 (512, Leaky-ReLU)"]
-    FM2["FC mapping 2 (512, Leaky-ReLU)"]
-    FD["FC decoding (320 units, no activation)"]
-    O["320 predicted samples = 2 x 10 ms frame<br/>(Hann-windowed, overlap-added -> current 10 ms output)"]
-
-    CB --> FE
-    FE --> FEMB
-    FEMB --> C1
-    C1 --> C2
-    C2 --> B1
-    B1 --> B2
-    B2 --> H
-    H --> FM1
-    FM1 --> FM2
-    FM2 --> FD
-    FD --> O
-    O -.->|"current output frame<br/>written back to buffer"| CB
-```
-
-**tPLCnet (the dPLC model)** — single network, three size configurations:
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | Per frame: FC encoding 512 (ReLU) → FC embedding (128/256/512 for S/M/L, Leaky-ReLU); then along the buffer sequence: Conv1D k=4 → Conv1D k=2 (128/256/512, Leaky-ReLU, zero-padded) → BGRU 1 → BGRU 2 (64/128/256 units each); final hidden state → FC mapping 1 (512) → FC mapping 2 (512, both Leaky-ReLU) → FC decoding 320 (no activation). FF-baseline variant replaces Conv1D+BGRU with flatten + 3×FC-512 Leaky-ReLU |
-| **Input** | Context buffer of $n$ = 6 non-overlapping 10 ms time-domain frames (160 samples each, 16 kHz), optionally containing previously predicted frames; level-normalized speech (training sampled at $-26 \pm 10$ dB) |
-| **Output** | One 320-sample (2×10 ms) time-domain frame per loss event, Hann-windowed and overlap-added to produce the current 10 ms output |
-| **Complexity** | Small 2.96 M MACs / 0.57 ms per 10 ms frame; Medium 7.85 M / 1.41 ms; Large 26.18 M / 3.95 ms (Intel i5-7267U dual-core @ 3.1 GHz); FF-baseline 2.49 M / 0.47 ms |
-| **Training data** | 64 h of open-source (podcast) speech + real packet-loss traces from the Interspeech 2022 Audio Deep PLC Challenge |
-| **Role** | Frame predictor invoked **on demand** at loss time only — no continuous inference |
-
-**Per-configuration layer widths (Table 1)**:
-
-| Layer | Small | Medium | Large |
-|-------|-------|--------|-------|
-| FC encoding | 512 | 512 | 512 |
-| FC embedding | 128 | 256 | 512 |
-| Conv1×4 | 128 | 256 | 512 |
-| Conv1×2 | 128 | 256 | 512 |
-| BGRU 1 | 64 | 128 | 256 |
-| BGRU 2 | 64 | 128 | 256 |
-| FC mapping 1 | 512 | 512 | 512 |
-| FC mapping 2 | 512 | 512 | 512 |
-| FC decoding | 320 | 320 | 320 |
+Full data-flow diagram and per-network specs: [[concepts/tplcnet#Architecture|tPLCnet concept page]].
 
 ### Training Losses
 

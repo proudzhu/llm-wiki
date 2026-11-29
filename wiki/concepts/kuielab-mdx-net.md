@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-09-15
-updated: 2026-09-16
+updated: 2026-11-29
 sources:
   - raw/papers/luo-2022-band-split-rnn/full-text.md
+  - raw/papers/kim-2021-kuielab-mdx-net/full-text.md
 tags:
   - music-source-separation
   - neural-networks
@@ -24,6 +25,60 @@ The system comprises six networks, all trained separately:
 - **Fusion**: per-source weighted average of the two streams' estimates (*blending*, Uhlich et al. 2017).
 
 The three TFC-TDF-U-Net v2 efficiency modifications (multiplicative instead of concatenative U-connections, removal of all non-U skip connections, channel scaling of 32 per down/upsampling layer) cut parameters with negligible quality loss relative to v1.
+
+![[raw/papers/kim-2021-kuielab-mdx-net/figures/fig2.png|TFC-TDF-U-Net v2 architecture]]
+
+*Figure 2: Architecture of TFC-TDF-U-Net v2.*
+
+```mermaid
+flowchart TB
+    X["Stereo mixture"] --> V["TFC-TDF-U-Net v2 (vocals, n_fft 6144)"]
+    X --> D["TFC-TDF-U-Net v2 (drums, n_fft 4096)"]
+    X --> B["TFC-TDF-U-Net v2 (bass, n_fft 16384)"]
+    X --> O["TFC-TDF-U-Net v2 (other, n_fft 8192)"]
+    V --> M["Mixer (single 1x1 conv)"]
+    D --> M
+    B --> M
+    O --> M
+    X --> M
+    M --> E1["Enhanced TF-branch stem estimates"]
+    X --> DM["Pretrained Demucs (frozen, time domain)"]
+    DM --> E2["TD-branch stem estimates"]
+    E1 --> BL["Weighted average (blending)"]
+    E2 --> BL
+    BL --> Y["Final stem estimates (vocals/drums/bass/other)"]
+```
+
+**TFC-TDF-U-Net v2 separation model** (×4, one per source, trained separately):
+
+| Property | Value |
+|---|---|
+| Structure | U-Net, 11 blocks, 3 convs per block; TFC-TDF blocks; multiplicative U-connections; channels scale by 32 per down/upsample |
+| TDF bottleneck $bn$ | 8 |
+| Input | Source-specific frequency-cropped mixture spectrogram: 2048 frequency bins × 256 STFT frames, hop size 1024, per-source $n_{\mathrm{fft}}$ (6144/4096/16384/8192 for vocals/drums/bass/other) |
+| Output | Estimated waveform of the single target source |
+| Training data | MUSDB18-HQ (86/14 train/validation split) + augmentation |
+| Role | Single-target spectrogram-domain separator; four instances cover the four stems |
+
+**Mixer**:
+
+| Property | Value |
+|---|---|
+| Structure | Single $1\times1$ convolution layer (shallow by design, due to challenge time limit) |
+| Input | Four independently estimated stems + mixture |
+| Output | Refined stem estimates (e.g., removes drum residuals from vocals) |
+| Training data | MUSDB18-HQ, separator weights frozen |
+| Role | Cross-source refinement exploiting the shared-mixture constraint |
+
+**Demucs branch** (pretrained, frozen — not trained by this paper):
+
+| Property | Value |
+|---|---|
+| Structure | Waveform-to-waveform U-Net (Défossez et al., 2021) |
+| Input | Stereo mixture waveform |
+| Output | Four stem estimates in the time domain |
+| Training data | Original Demucs release (no fine-tuning) |
+| Role | Time-domain stream; blended with TF branch by weighted average |
 
 ## Results
 

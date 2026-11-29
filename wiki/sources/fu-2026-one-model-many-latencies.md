@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-11-11
-updated: 2026-11-11
+updated: 2026-11-29
 sources:
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
   - https://doi.org/10.48550/arXiv.2606.25621
@@ -60,9 +60,7 @@ The motivation is explicitly that requirement (3) is often measured under *offli
 
 Padding is the natural knob (a kernel-3 conv with left/right padding $(2,0)$, $(1,1)$, $(0,2)$ gives 0, 1, 2 look-ahead frames), but convolution is translation equivariant, $f(T(x)) = T(f(x))$, so *one* layer asked to serve all three padding configurations cannot specialize — the paper attributes learning inefficiency to this. Instead it instantiates **parallel convolutional layers, one per look-ahead setting**, inspired by mixture-of-experts: at each training step one branch is sampled to build the computational graph, but there is **no learned router** — the user picks the branch from the latency budget. This is the mechanism documented on [[concepts/parallel-look-ahead-convolutions|Parallel Look-Ahead Convolutions]].
 
-![[raw/papers/fu-2026-one-model-many-latencies/figures/fig2.png|One-for-all architecture: parallel look-ahead conv branches and early-exit depths]]
-
-*Figure 2: The proposed one-for-all model enables adjustable algorithmic latency through configurable look-ahead frames and computational latency via early exit. Orange arrows = low-latency path; green arrows = high-latency path.*
+The one-for-all architecture figure (parallel look-ahead conv branches + early-exit depths) is documented on the [[concepts/early-exit-speech-enhancement#Architecture|Early-Exit Speech Enhancement concept page]].
 
 ### Adjustable computational latency: early exit + two-stage training
 
@@ -79,33 +77,9 @@ The result keeps intermediate exits in a similar representation space while lett
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy waveform<br/>(8–48 kHz)"] --> STFT["SFI-STFT<br/>40 ms window / 20 ms hop"]
-    STFT --> SEL{"look-ahead branch<br/>(user-selected)"}
-    SEL -->|"Conv LA=0"| C0["Parallel conv branch 0<br/>40 ms algorithmic latency"]
-    SEL -->|"Conv LA=1"| C1["Parallel conv branch 1<br/>60 ms"]
-    SEL -->|"Conv LA=2"| C2["Parallel conv branch 2<br/>80 ms"]
-    C0 --> ENC["Encoder"]
-    C1 --> ENC
-    C2 --> ENC
-    ENC --> M["TF-Mamba stack<br/>unidirectional, 4–12 layers"]
-    M --> EX{"exit depth<br/>(user-selected)"}
-    EX -->|"layer 4"| D4["Decoder (exit 4)<br/>2.0M params / 10.09 ms"]
-    EX -->|"layer 8"| D8["Decoder (exit 8)<br/>2.9M params / 18.31 ms"]
-    EX -->|"layer 12"| D12["Decoder (exit 12)<br/>3.7M params / 25.05 ms"]
-    D4 --> OUT["Magnitude + phase<br/>→ iSTFT → enhanced waveform"]
-    D8 --> OUT
-    D12 --> OUT
-```
+Single streaming network, USEMamba / RE-USE lineage: noisy waveform at any of 7 sampling rates (8–48 kHz) → **SFI-STFT** (window/hop scale with the sampling rate so time durations stay 40 ms / 20 ms) → user-selected parallel conv branch (look-ahead 0/1/2 → 40/60/80 ms algorithmic latency) → causal conv encoder → unidirectional TF-Mamba stack (up to 12 layers) → user-selected exit depth → magnitude + phase decoders → iSTFT. Exit 4: **2.0M params / 19.15 GMAC/s / 10.09 ms** compute; exit 8: 2.9M / 25.41 G / 18.31 ms; exit 12: 3.7M / 31.67 G / 25.05 ms (online per-frame measurement on an A100, 16 kHz input — exit 12 violates the 20 ms hop, RTF 1.25). One checkpoint covers 30 configurations (10 exits × 3 look-aheads); deployment prunes to the selected branch and depth. Trained on the URGENT 2025 multi-condition corpus (5 languages, 7 sampling rates, 7 degradation types).
 
-| Property | Specification |
-|---|---|
-| **Structure** | USEMamba / RE-USE lineage: causal conv encoder → 12 TF-Mamba blocks (unidirectional Mamba over time + frequency) → magnitude and phase decoders. Causal convolutions replace standard convolutions; bidirectional Mamba replaced by the unidirectional variant; instance norm replaced by channel-wise layer norm. A parallel-conv bank (one branch per look-ahead setting) sits in front of the encoder. Maximum depth 12 layers |
-| **Input** | Streaming STFT frames via **sampling-frequency-independent (SFI) STFT**: FFT window and hop scale with the input sampling rate so the *time* durations stay fixed at 40 ms / 20 ms for every sampling rate (8, 16, 22.05, 24, 32, 44.1, 48 kHz), guaranteeing an integer bin count |
-| **Output** | Enhanced magnitude and phase at the same frame rate, converted by iSTFT to waveform samples; emitted either per frame (streaming) or per utterance |
-| **Training data** | URGENT 2025 challenge corpus: multi-condition recordings in five languages (English, German, French, Spanish, Chinese), seven sampling rates, additive noise + RIRs; seven degradation types (noise, reverberation, clipping, bandwidth limitation, codec artifacts, packet loss, wind noise) |
-| **Role** | A single one-for-all enhancer: pick the conv branch from the algorithmic-latency budget and the exit layer from the remaining compute budget (Section II requirement 3) |
+Full data-flow diagram, architecture figure, and network spec table: [[concepts/early-exit-speech-enhancement#Architecture|Early-Exit Speech Enhancement concept page]].
 
 ### Training Losses
 

@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-20
-updated: 2026-10-11
+updated: 2026-11-29
 sources:
   - raw/papers/heymann-2016-neural-spectral-mask-beamforming/full-text.md
   - raw/papers/erdogan-2016-improved-mvdr-mask-prediction/full-text.md
@@ -21,6 +21,51 @@ tags:
 # Neural Beamforming
 
 **Neural beamforming** refers to the use of deep neural networks to learn beamforming weights directly from data, as opposed to using predetermined beamformers (e.g., MVDR, NLCMV) that rely on explicit signal models and environmental assumptions. Neural beamformers are trained end-to-end and can adapt to complex, real-world acoustic conditions.
+
+## Architecture
+
+### Mask-Based MVDR Front-End (Boeddeker et al. 2018)
+
+The mask-estimation network of [[sources/boeddeker-2018-neural-mask-beamforming|Boeddeker et al. 2018]] runs once per microphone channel; the $K$ per-channel speech/noise mask pairs are consolidated by a median operation and weight the SCM accumulation feeding MVDR+BAN (or GEV+BAN + group-delay normalization) beamforming:
+
+![[raw/papers/boeddeker-2018-neural-mask-beamforming/figures/b0f36c72d1b79b5e636a001ed2429a481c07f39e600ff789cbd2b82f22a7f6a2.jpg|Fig. 1: Block diagram of the neural mask-based beamformer]]
+
+*Figure 1: Block diagram of the neural mask-based beamformer. SCM: spatial covariance matrix; BF: beamforming. Each channel is processed by its own mask network; the K per-channel mask pairs are consolidated by a median operation.*
+
+```mermaid
+flowchart TB
+    Y["Multi-channel STFT Y(f,t)<br/>(K microphones, 513 bins)"] --> NN
+    subgraph NN["Mask-estimation NN (run per microphone channel)"]
+        SPL["Splice magnitude spectrum<br/>with ±3 neighboring frames"] --> NRM["Utterance-based batch normalization<br/>(per-frequency stats over the utterance,<br/>learned gamma and beta)"]
+        NRM --> LSTM["Unidirectional LSTM<br/>(513 units)"]
+        LSTM --> FC["2 fully connected layers<br/>(513 units, ReLU)"]
+        FC --> OUTL["Fully connected output layer<br/>(1026 units, sigmoid)"]
+    end
+    OUTL -->|"K speech/noise mask pairs"| MED["Median over the K channels<br/>→ single speech mask + single noise mask"]
+    MED --> SCM["Mask-weighted SCM estimation<br/>(Eq. 1) → Phi_XX, Phi_NN"]
+    SCM --> BF["Beamforming coefficients w_f<br/>(MVDR+BAN or GEV+BAN+group delay norm)"]
+    Y --> BF
+    BF --> XHAT["Beamformed signal X-hat(f,t) → iSTFT → ASR"]
+```
+
+**Mask-estimation neural network**
+
+| Spec | Value |
+|---|---|
+| **Structure** | Input splice (±3 frames) → utterance-based batch normalization layer → unidirectional LSTM (513 units) → 2 fully connected layers (513 units, ReLU) → fully connected output layer (1026 units, sigmoid) |
+| **Input** | Observed magnitude spectrum of one microphone channel, spliced with the ±3 neighboring frames; frame size 1024 samples, frame shift 256 samples (513 frequency bins) |
+| **Output** | Per-frame speech and noise masks (values in [0,1], interpreted as speech/noise presence probabilities); run once per channel, the K per-channel masks consolidated per T-F bin by a **median** operation |
+| **Normalization** | Utterance-based batch normalization: $y_{f,t} = \gamma\,\tilde{x}_{f,t} + \beta$ with $\tilde{x}_{f,t} = (x_{f,t} - \mu_f)/\sigma_f$ and $\mu_f, \sigma_f^2$ computed over the whole utterance (requires seeing the entire utterance; replaced by online schemes for online operation) |
+| **Training data** | CHiME-3 simulated training data; CNTK framework. Larger training sets had little impact on recognition accuracy |
+| **Role** | Predicts the T-F masks that weight the SCM accumulation feeding the beamformer |
+
+**Acoustic models (downstream, frozen during front-end training)**
+
+| Spec | Value |
+|---|---|
+| **Near-field AM** | LSTM acoustic model trained on 3.4K hours of Microsoft Cortana traffic |
+| **Far-field AM** | Teacher-student adaptation of the near-field model: the near-field model provides soft senone posterior targets on the clean data, and the student model trains on the reverberation+noise-corrupted counterpart |
+| **Role** | Two downstream ASR back-ends probing whether beamforming gains depend on the acoustic model |
 
 ## Motivation
 

@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-11-29
 sources:
   - raw/papers/veluri-2023-semantic-hearing/full-text.md
   - https://doi.org/10.1145/3586183.3606779
@@ -57,45 +57,9 @@ For streaming inference, audio arrives in chunks of $KL$ samples ($K$ strides of
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    S["Binaural input s<br/>(2 x T samples, 44.1 kHz, 10 ms chunks)"] --> C1["Input 1D conv<br/>(kernel >= L, stride L)"]
-    C1 --> X["Joint latent representation x<br/>(D x T/L, both ears)"]
-    X --> MUL["Element-wise multiplication<br/>y = x * m"]
-    MUL --> C2["1D transposed conv<br/>(stride L)"]
-    C2 --> OUT["Binaural output<br/>(2 x T, target sounds only)"]
+Single end-to-end network on time-domain binaural audio at 44.1 kHz, streamed in chunks of $KL=416$ samples (~9.4 ms; $K=13$, stride $L=32$, 0.7 ms input-conv lookahead): an input 1D conv maps both ears into one joint latent representation ($D\times T/L$), a modified-Waveformer mask estimator (10-layer dilated-causal-conv encoder + label-conditioned transformer decoder, one-hot query over 20 classes) produces a per-chunk latent mask, and a transposed conv reconstructs the binaural output with targets only. $D=128$: 0.52 M params, 240 MFLOPS, 6.56 ms runtime per 10 ms chunk on an iPhone 11; $D=256$: 1.74 M params, 12.54 ms. Algorithmic latency ≈10.1 ms (tunable down to 1.4 ms), end-to-end ~20 ms. Trained on 100k synthesized binaural mixtures (HRTF + BRIR synthesis), no target-hardware recordings.
 
-    subgraph MASK["Mask estimation network (modified Waveformer)"]
-        X --> ENC["Encoder: 10 dilated causal conv layers<br/>(kernel 3, dilations 2^0 to 2^9)<br/>Fast WaveNet streaming, context 2046 strides"]
-        ENC --> EK["Encoded chunk e_k"]
-        Q["One-hot query q (Nc = 20 classes)"] --> LIN["Linear embedding layer<br/>label embedding l (D)"]
-        EK --> COND["Conditioned representation l * e"]
-        COND --> DEC["Transformer decoder<br/>self-attention + cross-attention + FFN"]
-        EK --> DEC
-        DEC --> MASKOUT["Mask m_k (D x K)"]
-    end
-
-    MASKOUT --> MUL
-```
-
-**Mask estimation network (modified Waveformer) spec**
-
-| Property | Value |
-|----------|-------|
-| **Structure** | Encoder–decoder. Encoder: stack of 10 dilated causal convolution layers, kernel size 3, dilation factors $\{2^0, \ldots, 2^9\}$ (Wavenet-style), streamed via the Fast Wavenet dynamic-programming algorithm (reuses intermediate results; encoder context $\xi_k$ of 2046 strides). Decoder: standard transformer decoder (Vaswani et al. 2017) — self-attention on the label-conditioned representation $\{l \cdot e_{k-1}, l \cdot e_k\}$, cross-attention with the unconditioned encoded representation $\{e_{k-1}, e_k\}$, feed-forward block with residual connections. Unlike the original Waveformer, encoder and decoder share the same dimensionality $D$, eliminating the projection layers and long residual connection. |
-| **Input** | Latent representation $x_k \in \mathbb{R}^{D \times K}$ of the current chunk + encoder context $\xi_k$; one-hot query $q$ for the target class, embedded via a linear layer into $l \in \mathbb{R}^D$. |
-| **Output** | Mask $m_k \in \mathbb{R}^{D \times K}$ for the current chunk; decoder context is the previous chunk's encoded representation. |
-| **Sizes** | $D = 128$: 0.52 M params, 240 MFLOPS. $D = 256$: 1.74 M params. (Vanilla Waveformer across two mics: 357 MFLOPS.) |
-| **Role** | Estimates the latent-space mask that selects the target sound class from the binaural mixture. |
-
-**Full system spec**
-
-| Property | Value |
-|----------|-------|
-| **Input** | Binaural audio, 44.1 kHz, chunks of $KL = 416$ samples (9.4 ms) with $K = 13$, stride $L = 32$; input-conv lookahead $L = 32$ samples (0.7 ms). Algorithmic latency ≈ 10.1 ms; end-to-end system latency ~20 ms. |
-| **Output** | Binaural target-sound audio, one chunk per inference step (< 10 ms), 20 selectable sound classes. |
-| **Training data** | 100 k synthesized 6 s binaural mixtures (10 k test / 1 k val) — no recordings from the target hardware. |
-| **Role** | On-device real-time programming of the acoustic scene on a noise-canceling headset + smartphone. |
+Full data-flow diagram and per-network specs: [[concepts/binaural-target-sound-extraction#Architecture (Veluri et al. 2023)|Binaural Target Sound Extraction concept page]].
 
 ### Training for real-world generalization
 
@@ -197,11 +161,10 @@ The dual-channel framework matches parallel/single-channel SI-SNRi at ~50% of th
 ![[raw/papers/veluri-2023-semantic-hearing/figures/ec20ca896cbc7283fabd7c53895fadc65b0d5d3769e38b0806ebe157a30dcb15.jpg|Semantic hearing system architecture, part 2]]
 *Figure 2: Semantic hearing architecture — binaural input captured at a wired noise-canceling headset, processed by the sound-extraction network on a phone, and played back in real time with targets kept and interference suppressed.*
 
+Network architecture figure (Fig. 6): [[concepts/binaural-target-sound-extraction#Architecture (Veluri et al. 2023)|concept page]].
+
 ![[raw/papers/veluri-2023-semantic-hearing/figures/bc9db782681406f70dc9df8c7f0a00d3a83e9df99ac8515173490ac906270a2c.jpg|Latency components in binaural target sound extraction]]
 *Figure 5: System requirements — components contributing to end-to-end latency: microphone buffers, network processing, and playback.*
-
-![[raw/papers/veluri-2023-semantic-hearing/figures/dfd312fe1d1bb484883e8f5b8cea6ab6d72794d1ff78f94c12c11832b65978e5.jpg|Binaural target sound extraction network architecture]]
-*Figure 6: Network architecture — (a) high-level binaural extraction framework with latent-space masking driven by the query vector; (b) dilated-causal-convolution encoder; (c) transformer decoder conditioned on the label embedding.*
 
 ![[raw/papers/veluri-2023-semantic-hearing/figures/7fd9401cd204ff53271acac8572ed35620c055ad6a3b97b39f38c8ae74233656.jpg|In-the-wild MOS results]]
 ![[raw/papers/veluri-2023-semantic-hearing/figures/e73eb4b68e4b648ee33e8770158ba19aa6d5432fe9fbdc6de1d991409055a835.jpg|In-the-wild noise suppression results]]

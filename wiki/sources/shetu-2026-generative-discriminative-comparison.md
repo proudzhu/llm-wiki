@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-09-03
-updated: 2026-09-03
+updated: 2026-11-29
 sources:
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
   - https://arxiv.org/abs/2606.02913
@@ -83,48 +83,9 @@ $$
 
 ### Model Structure, Inputs, and Outputs
 
-All models operate on time-domain signals of $L$ samples (transformations preserve signal dimensions), conditioned on the noisy signal $\mathbf{y}$; the NCSN++ backbone (originally a score network) is reused across three training objectives — diffusion, GAN, and discriminative — to isolate the effect of the training paradigm from the architecture. The paper does not re-derive the individual architectures (DCCRN, GCRN, CMGAN, etc.); it trains the published architectures under the two SNR regimes.
+All 14 models operate on time-domain signals of $L$ samples (transformations preserve signal dimensions), conditioned on the noisy signal $\mathbf{y}$. The study's architectural control is the **NCSN++ backbone** (originally a score network), reused unchanged across three training objectives — diffusion, GAN, and discriminative regression — to isolate the effect of the training paradigm from the architecture; the remaining models (DCCRN, GCRN, CMGAN, NoCoGAN, DisCoGAN, SGMSE+, BBED, SToRM, GALDSE, FlowSE, SEBridge) are the published architectures trained under the two SNR regimes, not re-derived. Single-step paradigms (discriminative, GAN) evaluate the network once per utterance; diffusion/flow variants re-evaluate it 30–50 times (SEBridge: 1 step), which dominates their GMACs budget.
 
-```mermaid
-flowchart TB
-    Y["Noisy speech y (time-domain, DNS-Challenge mixtures, SNR in [-25,0] or [-5,30] dB)"]
-    subgraph DISC["Discriminative models (single-step regression)"]
-        D1["DCCRN, GCRN (mask-level losses)"]
-        D2["NoCoGAN (D), NCSN++ (D) (reconstruction loss)"]
-    end
-    subgraph GAN["GAN-based models (single-step adversarial)"]
-        G1["NoCoGAN, DisCoGAN, CMGAN"]
-        G2["NCSN++ (GAN)"]
-    end
-    subgraph DIFF["Diffusion / flow / consistency models"]
-        F1["SGMSE+ 30 steps, SToRM 50 steps, BBED"]
-        F2["GALDSE (x0-prediction), FlowSE (OT flow), SEBridge (consistency, 1 step)"]
-    end
-    Y --> DISC
-    Y --> GAN
-    Y --> DIFF
-    DISC --> X["Enhanced speech (time-domain, same length as y)"]
-    GAN --> X
-    DIFF --> X
-    X --> E["Evaluation: PESQ, SI-SDR, FwSegSNR, SCOREQ, DNSMOS; WER, CER, LPS (Whisper base + JiWER); GMACs and parameter count"]
-```
-
-| Model | Paradigm | Backbone | Inference | Notes |
-|-------|----------|----------|-----------|-------|
-| DCCRN | Discriminative | complex CRN | single step | mask-based, widely deployed baseline |
-| GCRN | Discriminative | gated CRN | single step | complex spectral mapping |
-| NoCoGAN (D) | Discriminative | NoCoGAN generator | single step | GAN architecture trained with reconstruction loss only |
-| NCSN++ (D) | Discriminative | NCSN++ | single step | diffusion backbone, regression objective |
-| NoCoGAN | GAN | NoCoGAN generator | single step | latent-feature conditioning (Shetu et al. 2026 TASLP) |
-| DisCoGAN | GAN | DisCoGAN generator | single step | discriminative conditioning GAN |
-| CMGAN | GAN | Conformer metric GAN | single step | conformer-based metric GAN |
-| NCSN++ (GAN) | GAN | NCSN++ | single step | diffusion backbone, GAN objective |
-| SGMSE+ | Diffusion (score matching) | NCSN++ | 30 steps | SDE-based SE |
-| BBED | Diffusion (score matching) | NCSN++ | iterative | prior-mismatch-reduced SDE |
-| SToRM | Diffusion (stochastic regeneration) | predictive + diffusion | 50 steps | hybrid regeneration |
-| GALDSE | Diffusion ($\mathbf{x}_{0}$-prediction) | lightweight diffusion | iterative | guided anisotropic lightweight diffusion |
-| FlowSE | Flow matching | NCSN++ | few steps | OT-conditional flow |
-| SEBridge | Consistency model | NCSN++ | 1 step | Brownian-bridge consistency |
+Full data-flow diagram and per-model backbone/inference table: [[concepts/ncsnpp-se#Architecture|NCSN++ (SE) concept page]].
 
 ### Training Losses
 
@@ -228,6 +189,7 @@ Iterative diffusion methods dominate the complexity budget: SGMSE+ (30 steps) an
 
 ## Related Concepts
 
+- [[concepts/ncsnpp-se|NCSN++ (Speech Enhancement Backbone)]] — the shared backbone of the controlled comparison
 - [[concepts/generative-vs-discriminative-speech-enhancement|Generative vs. Discriminative Speech Enhancement]]
 - [[concepts/speech-enhancement-hallucination|Speech Enhancement Hallucination]]
 - [[concepts/diffusion-models-for-speech|Diffusion Models for Speech Enhancement]]

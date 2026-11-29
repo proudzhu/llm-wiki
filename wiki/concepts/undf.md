@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-10-26
-updated: 2026-10-26
+updated: 2026-11-29
 sources:
   - raw/papers/huang-2026-undf-configurable-directivity/full-text.md
 tags:
@@ -24,6 +24,39 @@ The progression of the NDF family's inference-time configurability:
 | SNDF (Huang et al. 2025) | fixed at training | free (one-hot conditioning) | fixed |
 | UNDF (this) | **user-defined** | **user-defined** | **user-defined** |
 | FiLM-JNF steering (journal paper) | fixed shape per model | free (continuous sinusoidal embedding) | fixed |
+
+## Architecture
+
+Two DNN architectures (both adaptations of the [[concepts/joint-nonlinear-filtering|FT-JNF]] backbone of Tesch & Gerkmann 2023) are compared. The real/imaginary STFT parts of the $Q$ microphone signals are stacked along channels ($[B,T,F,2Q]$), reshaped to $[B\times T,F,2Q]$, and processed by a BiLSTM with the **frequency** axis as the recurrent sequence. The conditioning pattern is sampled uniformly at $L=72$ angles over $[0,2\pi]$ (pattern input vector $[B,L]$).
+
+```mermaid
+flowchart TB
+    M["Microphone array (Q=4: center mic + 3-mic UCA, 3 cm diameter)"] --> STFT["STFT — real/imag stacked along channels"]
+    STFT --> FB["F-BiLSTM (frequency axis as sequence)"]
+    PAT["User-defined pattern vector Λ (L=72 samples over 0–2π)"] --> PV["PV-JNF: linear layer → BiLSTM initial states"]
+    PAT --> FL["FiLM-JNF: two linear layers → per-feature affine α, β (dim 512)"]
+    FB --> TU["T-UniLSTM (causal, time axis)"]
+    FL --> TU
+    TU --> MASK["Linear + tanh → complex mask M[f,t]"]
+    STFT --> REF["Reference microphone Y1"]
+    MASK --> MUL["Masking: Ẑ = M · Y1"]
+    REF --> MUL
+    MUL --> ISTFT["iSTFT → output with the user-defined directivity"]
+```
+
+![[raw/papers/huang-2026-undf-configurable-directivity/figures/architectures.png|Proposed DNN architectures]]
+
+*Figure 1 (Huang et al. 2026): Proposed DNN architectures. Left: PV-JNF, incorporating the pattern vector as the conditioning input (linear layer → BiLSTM initial states, adapted from the SSF framework of Tesch & Gerkmann 2023). Right: FiLM-JNF, integrating FiLM conditioning between the frequency BiLSTM and the time UniLSTM.*
+
+| Spec | PV-JNF | FiLM-JNF |
+|------|--------|----------|
+| **Structure** | FT-JNF backbone; pattern vector → linear layer → initial states of the F-BiLSTM (per time step) | FT-JNF backbone; pattern vector → two linear layers → per-feature affine parameters $\boldsymbol{\alpha},\boldsymbol{\beta}\in\mathbb{R}^{512}$; FiLM modulation $\mathbf{y}=\boldsymbol{\alpha}\odot\mathbf{x}+\boldsymbol{\beta}$ between F-BiLSTM and T-UniLSTM, shared across time and frequency |
+| **Input** | Real/imag STFT parts of $Q=4$ mics, $[B,T,F,8]$; pattern vector $[B,72]$ | Same |
+| **Output** | complex-valued single-channel mask $\mathcal{M}[f,t]$; $\widehat{Z}[f,t]=\mathcal{M}[f,t]\,Y_{1}[f,t]$ | same |
+| **Conditioning mechanism** | initial-state injection (one linear layer) | FiLM affine modulation (two linear layers) |
+| **Role** | baseline conditioning variant (SSF-style) | proposed conditioning — generalizes to unseen patterns |
+
+Both architectures are **causal** (conditioning is applied to every frame), so pattern changes are reflected immediately in the output.
 
 ## Signal Model
 

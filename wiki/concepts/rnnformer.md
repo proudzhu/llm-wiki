@@ -20,6 +20,53 @@ tags:
 
 **RNNFormer** is the dual-path bottleneck block of [[sources/ahn-2026-fastenhancer|FastEnhancer]] (Ahn, Han, Woo & Kim, ICASSP 2026): each block pairs a **time-axis GRU** sub-block with a **frequency-axis multi-head self-attention (MHSA)** sub-block. The name encodes the hybrid — an RNN half and a Transformer half — and the design encodes a claim about the two STFT axes: *temporal dependencies are best modeled recurrently (for streaming), while spectral dependencies are best modeled with global attention (because harmonics and spectral structure are non-sequential).*
 
+## Architecture
+
+FastEnhancer ([[sources/ahn-2026-fastenhancer|Ahn et al. 2026]]) wraps K RNNFormer blocks in a speed-optimized convolutional encoder–decoder with fixed linear filterbank/interpolation bridges:
+
+```mermaid
+flowchart TB
+    X["Noisy speech x (16 kHz)"] --> STFT["STFT<br/>(N_fft=512, hop H)"]
+    STFT --> PC["Power compression<br/>X_c = |X|^0.3 · e^(j∠X)"]
+    PC --> ENC["Conv encoder-decoder<br/>(2ch RI → C1, freq N_fft/2 → N_fft/8)"]
+    ENC --> PRE["Pre-RNNFormer net<br/>(fixed linear filterbank N_fft/8 → F,<br/>1×1 conv C1 → C2)"]
+    PRE --> RNNF["K × RNNFormer blocks<br/>(time GRU + freq MHSA)"]
+    RNNF --> POST["Post-RNNFormer net<br/>(linear interpolation F → N_fft/8,<br/>conv C2 → C1)"]
+    POST --> DEC["Conv decoder<br/>(transposed conv, skip connections)"]
+    DEC --> MASK["2-channel mask M"]
+    MASK --> APPLY["Ŷ_c = M ⊙ X_c<br/>power decompression |Ŷ_c|^(1/c)"]
+    APPLY --> ISTFT["iSTFT → enhanced speech ŷ"]
+
+    subgraph RNNF_detail["RNNFormer block (×K)"]
+        GRU["Time-axis GRU block<br/>(unidirectional GRU + conv + BN + residual)"]
+        MHSA["Frequency-axis MHSA block<br/>(4-head self-attention + conv + BN + residual)"]
+        GRU --> MHSA
+    end
+    RNNF -.-> RNNF_detail
+```
+
+**FastEnhancer (single network) spec**:
+
+| Property | Value |
+|----------|-------|
+| **Structure** | Encoder-decoder with K RNNFormer blocks: pre-encoder strided conv (2→C₁, freq ÷4) → L encoder blocks → pre-RNNFormer (fixed linear filterbank + conv) → K × [time-GRU block + freq-MHSA block] → post-RNNFormer (fixed linear interpolation + conv) → L decoder blocks → post-decoder transposed conv; skip connections; weight norm + SiLU throughout; BN fused at inference |
+| **Input** | Power-compressed complex spectrogram $X_c = |X|^{0.3} e^{j\angle X}$ interpreted as 2-channel real/imag tensor at $N_{fft}/2$ frequencies (highest bin discarded), STFT with $N_{fft}=512$, hop $H$; five model sizes T/B/S/M/L |
+| **Output** | 2-channel mask M; enhanced compressed spectrogram $\hat{Y}_c = M \odot X_c$ → decompression $\hat{Y} = |\hat{Y}_c|^{1/c} e^{j\angle\hat{Y}_c}$ → zero-pad highest bin → iSTFT → enhanced speech $\hat{y}$, frame-by-frame streaming |
+| **Training data** | Voicebank-Demand, 16 kHz, 2-second random segments |
+| **Role** | Streaming monaural speech enhancement (noise suppression) |
+
+**Model configurations (Table 1)**:
+
+| Size | H (hop) | L | K | C₁ | C₂ | F |
+|------|---------|---|---|----|----|----|
+| Tiny (T) | 256 | 2 | 2 | 24 | 20 | 16 |
+| Base (B) | 256 | 2 | 3 | 48 | 36 | 24 |
+| Small (S) | 256 | 3 | 3 | 64 | 48 | 36 |
+| Medium (M) | 160 | 3 | 4 | 96 | 72 | 48 |
+| Large (L) | 100 | 4 | 5 | 128 | 96 | 64 |
+
+Note the hop sizes: T/B/S use 256 samples (16 ms), M uses 160 (10 ms), L uses 100 (6.25 ms) — **larger models trade hop (more frames) for smaller per-frame frequency resolution**, a family-level knob that shapes the RTF/quality trade-off.
+
 ## Structure
 
 Each RNNFormer block contains two residual sub-blocks:

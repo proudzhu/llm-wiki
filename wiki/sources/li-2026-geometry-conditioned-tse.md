@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-10-25
-updated: 2026-10-25
+updated: 2026-11-29
 sources:
   - raw/papers/li-2026-geometry-conditioned-tse/full-text.md
   - https://arxiv.org/abs/2610.29778
@@ -33,8 +33,6 @@ tags:
 ## Summary
 
 Follow-up to the [[concepts/geometry-conditioned-ssf|GC-SSF]] of Li, Middelberg & Doclo: instead of conditioning on abstract sinusoidal [[concepts/doa-microphone-positional-encoding|positional encodings]] (MPE), this paper feeds the geometry-conditioning branch of the GCSSF two explicit spatial features derived from acoustic propagation principles — the **target steering vector** (TSV, capturing inter-microphone phase differences) and a **GCC-PHAT spatial mask** (quantifying target presence per time-frequency bin). Both features outperform the MPE baseline across all metrics on random and circular arrays, with the TSV yielding the best results (+1.66 dB SI-SDR, +0.31 PESQ over GCSSF-MPE on random arrays); the advantage is maintained for target DOA errors up to 20°.
-
-![[raw/papers/li-2026-geometry-conditioned-tse/figures/fig1.png|Figure 1: GCSSF system using different features for array geometry conditioning. The gray block highlights the computation of the three features (P_MPE, P_TSV, P_Mask); the features are encoded and integrated via a FiLM layer.]]
 
 ## Problem Formulation
 
@@ -78,47 +76,9 @@ When the target dominates a TF bin, the aligned channels are in phase and $I(k,l
 
 ### Model Structure, Inputs, and Outputs
 
-The system is the [[concepts/geometry-conditioned-ssf|GC-SSF]] of the predecessor paper with the conditioning feature swapped; the extraction branch is identical to the baseline [[concepts/spatially-selective-nonlinear-filter|SSF]]. Data flow at inference:
+The system is the [[concepts/geometry-conditioned-ssf|GC-SSF]] of the predecessor paper with the conditioning feature swapped; the extraction branch is identical to the baseline [[concepts/spatially-selective-nonlinear-filter|SSF]]. One jointly-trained network: 5-mic multichannel STFT (16 kHz, 512-sample frames ≈ 32 ms, 50% overlap, sqrt-Hann) → F-LSTM (spatial + spectral encoding, conditioned on target DOA) → intermediate features FiLM-modulated by the geometry-conditioning branch → T-LSTM → linear layer → complex mask applied to the reference microphone (iSTFT + overlap-add). The conditioning branch encodes $\mathbf{P}_{\text{TSV}}$ or $\mathbf{P}_{\text{Mask}}$ through 3 Conv1d layers (output channels 64/512/1024; the GCSSF-MPE baseline uses 64/1024/514, matched for comparable parameter count) into FiLM parameters injected after the F-LSTM.
 
-```mermaid
-flowchart TB
-    subgraph EXTRACT["Extraction branch (baseline SSF backbone)"]
-        Y["Multichannel STFT Y(k,l): M=5 mics, 512-pt frames, 50% overlap"] --> FLSTM["F-LSTM: spatial + spectral encoding, conditioned on target DOA"]
-        FLSTM --> MID["Intermediate feature maps"]
-        MID --> TLSTM["T-LSTM: temporal modelling"]
-        TLSTM --> LIN["Linear layer"]
-        LIN --> MASK["Complex mask M(k,l)"]
-    end
-    subgraph GEO["Geometry-conditioning branch"]
-        FEAT["Conditioning feature: P_MPE, P_TSV, or P_Mask"] --> ENC["Encoder: 3 Conv1d layers (output ch. 64 / 512 / 1024)"]
-        ENC --> FILM["FiLM parameters W, B"]
-    end
-    DOA["Array geometry (d_m, phi_m) + target DOA theta (+ observed Y for P_Mask)"] --> FEAT
-    FILM -- "FiLM modulation after F-LSTM" --> MID
-    MASK --> APPLY["Apply mask to reference mic: X1_hat = M(k,l) Y1(k,l)"]
-    Y --> APPLY
-    APPLY --> OUT["Estimated reverberant target speech (iSTFT + overlap-add)"]
-```
-
-**Extraction branch (SSF backbone)**:
-
-| Spec | Value |
-|:-----|:------|
-| **Structure** | F-LSTM (frequency-domain, spatial + spectral encoding) → T-LSTM (temporal modelling) → linear layer → complex-valued mask $\mathcal{M}(k,l)$ |
-| **Input** | Multichannel STFT coefficients $\mathbf{Y}(k,l) \in \mathbb{C}^{5 \times K \times L}$ ($M=5$ microphones, 16 kHz, 512-sample frames ≈ 32 ms, 50% overlap, sqrt-Hann window); target DOA $\theta$ as conditioning input to the F-LSTM |
-| **Output** | Single-channel complex mask $\mathcal{M}(k,l)$ applied to the reference microphone signal |
-| **Training data** | 30 h WSJ0 random-array mixtures (2–6 speakers + diffuse noise, Pyroomacoustics simulation) |
-| **Role** | Core spatial filtering network — jointly processes spatial, spectral, and temporal information |
-
-**Geometry-conditioning branch** (this paper's contribution is the input feature):
-
-| Spec | Value |
-|:-----|:------|
-| **Structure** | Feature computation (gray block in Fig. 1) → encoder: 3 Conv1d layers, output channels 64 / 512 / 1024 (for $\mathbf{P}_{\text{TSV}}$ and $\mathbf{P}_{\text{Mask}}$); the GCSSF-MPE baseline instead uses 64 / 1024 / 514 with MPE hyperparameters $\sigma = 4$, $Q = 514$ — matched so all systems have a comparable parameter count |
-| **Input** | $\mathbf{P}_{\text{TSV}} \in \mathbb{C}^{B \times M \times K}$ (conjugate steering vectors stacked over frequency), or $\mathbf{P}_{\text{Mask}} \in \mathbb{R}^{BL \times 1 \times K}$ (GCC-PHAT spatial mask per frame), or $\mathbf{P}_{\text{MPE}} \in \mathbb{R}^{Q \times (M+1)}$ (baseline) |
-| **Output** | FiLM parameters modulating the intermediate representations after the F-LSTM |
-| **Training data** | Same 30 h WSJ0 random-array mixtures (jointly trained with the backbone) |
-| **Role** | Injects array geometry + target DOA (and, for the Mask, observed-signal evidence) so one model generalises across array geometries |
+Full data-flow diagram and per-network specs: [[concepts/geometry-conditioned-ssf#Architecture|GC-SSF concept page]].
 
 ### Training Losses
 

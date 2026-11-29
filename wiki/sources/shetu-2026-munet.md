@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-08-31
-updated: 2026-09-02
+updated: 2026-11-29
 sources:
   - raw/papers/shetu-2026-munet/full-text.md
   - https://doi.org/10.48550/arXiv.2608.21155
@@ -48,39 +48,9 @@ $$\widetilde{\mathbf{X}}_{\mathrm{m}}=\sqrt{\widetilde{\mathbf{X}}_{\mathrm{r}}^
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy STFT X (257 bins, sqrt-Hann 32 ms)"]
-    X --> PRE["Input Preprocessing<br/>power-law compression α=0.3<br/>→ magnitude X̃_m + phase X̃_p"]
-    PRE --> FR["Hybrid Feature Reorientation<br/>C-SubFR (2 subbands × 43 bins)<br/>+ C-SamFR (factor 6) → R^(F=43, C=8)"]
-    FR --> CONV["Conv Block<br/>4 layers × 32 filters, kernel (1,3)<br/>stride-2 freq. downsample in last 3 → R^(32×6)"]
-    CONV --> PW1["Pointwise Conv (24 filters)<br/>→ flatten → 144-dim"]
-    PW1 --> GRU["Shared Subband GRU<br/>2 subbands × shared 64-unit GRU<br/>→ 128-dim latent h"]
-    GRU --> SLP["Shared Linear Projection<br/>4 overlapping segments of h (len 40)<br/>shared W ∈ R^(64×40) + sigmoid<br/>→ concat → mask M̃_m ∈ R^256"]
-    SLP --> IFC["Intermediate Feature Computation<br/>Y_r = M̃_m·cos(X̃_p), Y_i = M̃_m·sin(X̃_p)<br/>concat → C-SubFR → R^(64×8)"]
-    IFC --> CNN["Stage-2 CNN<br/>2 conv layers × 32 filters<br/>+ pointwise conv (8 channels)"]
-    CNN --> CRM["CRM-Multiplication<br/>+ power-law decompression"]
-    X --> IFC
-    CRM --> S["Enhanced speech ŝ (16 kHz samples,<br/>frame-by-frame overlap-add)"]
-```
+Single end-to-end network, two stages: 16 kHz noisy speech → STFT (square-root Hann 32 ms analysis, 257 bins) → [[concepts/power-law-compression|power-law compressed]] ($\alpha=0.3$) magnitude + phase → hybrid C-SubFR/C-SamFR feature reorientation → 4-layer conv block (32 filters) + pointwise conv → shared subband GRU (2 subbands, 64 hidden units) → shared linear projection → 256-dim magnitude mask (stage 1); the mask-derived intermediate real/imag features are refined by a 2-layer stage-2 CNN into a [[concepts/complex-ratio-mask|complex ratio mask]], applied to the noisy spectrum, power-law decompressed, and overlap-added with a shorter Hann synthesis window back to 16 kHz speech. 46 K parameters, 28 MMACs, 90 KB static memory; algorithmic latency 4–16 ms governed by the synthesis window; fully int8-quantizable. Standard (not depthwise separable) convolutions and the weight-shared GRU/projection blocks are the DSP- and parameter-efficiency choices; ablation variants replace the shared GRU with shared causal self-attention (μNet V2) or shared gated convolution (μNet V3).
 
-**Network spec — μNet (single network, two-stage)**
-
-| Spec | Value |
-|------|-------|
-| **Structure** | Stage 1: hybrid C-SubFR + C-SamFR reorientation → 4-layer conv block (32 filters, kernel (1,3), stride-2 frequency downsampling in last 3 layers, BN + ReLU) → pointwise conv (24 filters) → flatten (144-dim) → shared subband GRU (2 subbands, 64 hidden units) → shared linear projection (4 overlapping segments of length 40 from index ranges [0,40], [24,64], [56,96], [88,128]; shared $\mathbf{W}\in\mathbb{R}^{64\times 40}$, sigmoid) → concat to 256-dim magnitude mask. Stage 2: 2-layer CNN (32 filters) + pointwise conv (8 channels) → CRM-multiplication + power-law decompression |
-| **Input** | Power-law compressed magnitude $\widetilde{\mathbf{X}}_{\mathrm{m}}$ and phase $\widetilde{\mathbf{X}}_{\mathrm{p}}$ from the STFT of the 16 kHz noisy signal; square-root Hann analysis window of 32 ms; reoriented feature set $\widetilde{\mathbf{X}}_{c}\in\mathbb{R}^{B\times T\times 43\times 8}$ |
-| **Output** | Complex ratio mask applied to the noisy spectrum; enhanced time-domain speech $\hat{\mathbf{s}}$ via overlap-add with a shorter Hann synthesis window (asymmetric window pair); purely frame-by-frame processing |
-| **Training data** | ~1000 h noisy mixtures from the Interspeech 2020 DNS Challenge dataset, 16 kHz, SNR ∈ [−10, 30] dB; 50% of training/validation data convolved with randomly selected RIRs; augmentation: random low-pass filtering, upsampling, varying STFT windows |
-| **Role** | Single end-to-end denoiser for embedded DSP deployment; 46 K parameters, 28 MMACs, 90 KB static memory |
-
-**Key architectural choices:**
-
-- **Standard convolutions instead of depthwise separable** (as in original ULCNet): depthwise separable convolutions reduce theoretical parameter count but suffer from poor hardware utilization on consumer DSPs due to fragmented memory access patterns; standard convolutions optimize embedded implementation and quantization support.
-- **Shared subband GRU**: the 144-dim flattened features are split into 2 subbands processed by a GRU with **shared weights** (64 hidden units), learning common temporal dynamics across subbands and significantly reducing parameter count → 128-dim latent $\mathbf{h}$.
-- **Shared linear projection with overlapping sliding windows**: $\mathbf{h}$ is partitioned into 4 overlapping segments $\mathbf{h}_k$ of length 40; each segment passes the *same* linear layer $\mathbf{m}_{k}=\sigma(\mathbf{W}\mathbf{h}_{k}+\mathbf{b})$ with $\mathbf{W}\in\mathbb{R}^{64\times 40}$; the projections $\mathbf{m}_{k}\in\mathbb{R}^{64}$ are concatenated into $\widetilde{\mathbf{M}}_{\mathrm{m}}\in\mathbb{R}^{256}$, ensuring spectral consistency during upsampling.
-- **Low-latency asymmetric window pair**: Hann analysis window + shorter Hann synthesis window, so overall algorithmic latency is primarily determined by the synthesis window length in the overlap-add; latencies down to 4 ms with modest degradation.
-- **Hybrid feature reorientation**: combines [[concepts/channel-wise-feature-reorientation|channel-wise subband feature reorientation]] (C-SubFR, 2 subbands × 43 bins emphasizing perceptually significant low frequencies) with channel-wise sampling-based feature reorientation (C-SamFR, sampling factor 6 across non-contiguous bins → 6 sub-sampled feature sets of dimension 43) to capture both local and global spectral dependencies.
+Full data-flow diagram and per-network specs: [[concepts/munet#Architecture|μNet concept page]].
 
 ### Training Losses
 

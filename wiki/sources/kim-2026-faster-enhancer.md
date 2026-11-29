@@ -71,33 +71,9 @@ The runtime contract is deliberately narrow:
 
 ### Model Structure, Inputs, and Outputs
 
-The ported model is FastEnhancer-Medium, retrained on nothing; the runtime below is the contribution.
+The ported model is FastEnhancer-Medium, retrained on nothing; the runtime below is the contribution. End to end: 320 samples (6.67 ms) of 48 kHz noisy speech per call → 1024-pt STFT with $|X|^{0.3}$ magnitude compression → per-frame activation quantization → strided conv encoder ($k=8$ stem + three $k=3$ blocks, 96 channels) → four GRU + four-head-attention blocks (72 channels, fused per tier) → mirrored decoder → fused dequantization → complex mask → 320 enhanced samples per call, with a 704-sample (14.67 ms) fixed alignment delay and no look-ahead. 511,754 parameters (q8 blob 565,108 bytes); single 432,384-byte state structure; one of six int8 GEMM tiers selected at initialization. Training-free: no calibration set, activation ranges recomputed per frame.
 
-```mermaid
-flowchart TB
-    IN["Noisy speech x (48 kHz)<br/>320 samples = 6.67 ms per call"] --> STFT["STFT (1024-pt, Hann)<br/>window computed in double, narrowed once"]
-    STFT --> PC["Magnitude compression<br/>|X|^0.3"]
-    PC --> Q["Per-frame activation quantization<br/>per-tensor asymmetric uint8, shifted by -128<br/>range recomputed each frame (no calibration set)"]
-    Q --> ENC["Strided conv encoder<br/>k=8 stem + three k=3 blocks, 96 channels<br/>k=3 convs via Winograd F(2,3)"]
-    ENC --> GRU["4 × RNNFormer-style blocks<br/>GRU + four-head attention, 72 channels<br/>fused single kernel per tier"]
-    GRU --> DEC["Mirrored decoder<br/>fp16 cross-stage state"]
-    DEC --> DEQ["Fused dequantization epilogue<br/>zeropoint folded via precomputed row sums"]
-    DEQ --> MASK["Complex mask M"]
-    MASK --> OUT["Enhanced speech (48 kHz)<br/>320 samples per call<br/>+704-sample fixed alignment delay"]
-    GRU -->|"fp16 state h (only state<br/>surviving the call)"| GRU
-```
-
-**faster-enhancer.c runtime spec**:
-
-| Property | Value |
-|----------|-------|
-| **Structure** | Six int8 GEMM tiers compiled into one binary, one selected at initialization: ARM NEON, DOTPROD, I8MM; x86 AVX2, AVX-VNNI, AVX-512 VNNI. Fixed shapes; compile-time alignment assertions delete every scalar remainder path |
-| **Input** | 320 samples (6.67 ms) of 48 kHz audio per call |
-| **Output** | 320 enhanced samples per call; 704-sample (14.67 ms) fixed alignment delay, no look-ahead |
-| **State** | 432,384-byte single structure, allocated once; GRU hidden state and long-lived cross-stage state in fp16 (IEEE binary16) |
-| **Weights** | 511,754 parameters, q8 blob 565,108 bytes; per-output-row symmetric int8 with one fp32 scale per row |
-| **Training data** | None — training-free port of the FastEnhancer-Medium 48 kHz weights (activation ranges recomputed per frame, so no calibration set) |
-| **Role** | Deployment runtime for streaming monaural speech enhancement on commodity CPUs |
+Full data-flow diagram and per-network specs: [[concepts/faster-enhancer-c#Architecture|faster-enhancer.c concept page]].
 
 ### The [−127, 127] Clamp
 

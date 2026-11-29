@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-10-22
-updated: 2026-10-22
+updated: 2026-11-29
 sources:
   - raw/papers/yuan-2026-open-ear-anc-smart-glasses/full-text.md
   - https://doi.org/10.48550/arXiv.2604.05519
@@ -51,53 +51,13 @@ with filtered-reference autocorrelation $\bm{\Upphi}_{\mathbf{rr}}=\mathcal{E}\{
 
 ## Methodology
 
-![[raw/papers/yuan-2026-open-ear-anc-smart-glasses/figures/fig2.png|System architecture: dual pipeline, neural network, and hybrid partitioned convolution]]
-*Figure 2: System architecture. (a) Dual-pipeline design: CPU neural network estimates ANC filters; DSP generates anti-noise. (b) Network: STFT → IPD/ILD/reference features → U-Net with SE blocks and LSTM bottleneck, conditioned on the secondary path via FiLM. (c) Hybrid partitioned convolution on the DSP: direct time-domain segment + frequency-domain partitioned segments.*
-
 The system separates two timescales onto two processors: (i) **estimating** how sound propagates to the ear (varies over hundreds of ms) runs on the CPU as a neural network; (ii) **applying** the filters sample-by-sample (sub-millisecond budget) runs on a dedicated DSP. Noise diffracts around the head, producing correlated measurements at frame microphones and the ear; because the rigid frame fixes the geometry, these correlations — encoded as [[concepts/virtual-in-ear-sensing|virtual in-ear sensing]] — can be learned from spatial cues and generalize to unseen users and environments.
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    MIC["8 frame MEMS microphones (22050 Hz)"] --> AFC["Feedback cancellation: subtract y[n-1] * g_m (256-tap FIR per mic)"]
-    AFC --> DEC["Decimate to 8820 Hz"]
-    DEC --> STFT["STFT (size 1024, hop 256)"]
-    STFT --> FEAT["Feature extractor: reference Re/Im (2) + IPD (6) + ILD (3) = 11 channels"]
-    FEAT --> ENC["U-Net encoder: 7 Conv2d layers + SE-block skips"]
-    ENC --> LSTM["LSTM bottleneck (hidden 128)"]
-    SP["Secondary path estimate s-hat (1024-tap FIR)"] --> MLP["FFT to 1026-dim, MLP [256,128] to 128-dim embedding"]
-    MLP --> FILM["FiLM generator (gamma, beta)"]
-    FILM -->|"gamma * h + beta"| LSTM
-    LSTM --> DECD["U-Net decoder (transposed convs, SE skips)"]
-    DECD --> FREQ["8-channel frequency-domain filters, averaged over STFT frames"]
-    FREQ --> SHAPE["Half-cosine taper + zero-pad to 2048 taps + IFFT"]
-    SHAPE --> FIR["4 x 2048-tap time-domain FIR filters per ear"]
-    FIR -->|"UDP every 200 ms"| DSP["Bela DSP: hybrid partitioned convolution (block B = 128)"]
-    AFC --> DSP
-    DSP --> SPK["Open-ear speaker: anti-noise + desired audio, 113 us end-to-end"]
-```
+Per ear side, a single filter-estimation network replaces the missing error microphone: 2 s of the 4 per-side frame-microphone signals (decimated 22050 → 8820 Hz, STFT 1024/256) are converted to 11-channel features (reference Re/Im + IPD sin/cos + ILD) and pass a U-Net (7-layer Conv2d encoder with SE-block skips, mirrored transposed-conv decoder) whose LSTM bottleneck (hidden 128) is FiLM-conditioned on a 128-dim embedding of the estimated 1024-tap secondary path (real-FFT → MLP [256, 128]). The decoder emits 8-channel frequency-domain filters, averaged over frames, tapered and zero-padded to **4 × 2048-tap FIR filters per ear**, shipped over UDP every 200 ms to the Bela DSP. 4.2M parameters, 5.3G MACs per inference (Small 1.1M / 1.4G; Large 9.4M / 11.8G); user adaptation is ~512 bytes of stored secondary path rather than retraining. The two networks (filter estimator + secondary-path encoder) are trained jointly in two stages (mannequin pre-training, human fine-tuning).
 
-**Filter-estimation network** (per ear side):
-
-| Spec | Value |
-|------|-------|
-| Structure | U-Net encoder–decoder with skip connections. Encoder: 7 Conv2d layers, channel progression [32, 64, 64, 128, 128, 256, 256], kernel (5, 2), stride (2, 1), batch norm + PReLU. Squeeze-and-excitation blocks (reduction ratio 4) on every skip. Bottleneck: single-layer unidirectional LSTM, hidden 128. Decoder: mirrored transposed convolutions. Final conv projects to $2M = 8$ channels (real + imaginary parts of the frequency-domain filter per microphone). |
-| Input | $L_N = 2$ s of the 4 per-side microphone signals, decimated from 22050 Hz to 8820 Hz; STFT (1024/256, 513 bins); features per TF frame: reference-spectrogram Re/Im (2 ch) + interchannel phase difference sin/cos for 3 non-reference mics (6 ch) + interchannel level difference (3 ch) = **11 channels** |
-| Output | Per STFT frame: 8-channel frequency-domain filter; per-frame estimates averaged over time, tapered (half-cosine, top 12.5% bins), zero-padded to $L_C = 2048$ taps at 22050 Hz, IFFT + 10% tail fade-out → **4 time-domain FIR filters (2048 taps) per ear**, applied to the next 200 ms of audio |
-| Training data | Stage 1: 24 h mannequin-head recordings (5 rooms, 2 positions, 36 azimuths, up to 3 noise sources, in-ear ground truth). Stage 2: fine-tune on human recordings (16 participants, 12 environments, 3 cross-validated groups) |
-| Role | Estimates the ANC control filters that map frame microphones to the anti-noise waveform — replacing the in-ear error microphone |
-
-**Secondary-path encoder (FiLM conditioning)**:
-
-| Spec | Value |
-|------|-------|
-| Structure | Real-FFT of the 1024-tap secondary-path impulse response → concatenated Re/Im of 513 bins (1026-dim) → MLP with hidden dims [256, 128] → 128-dim embedding → FiLM generator producing $(\gamma, \beta)$ |
-| Input | Estimated secondary path $\hat{s}[n]$: user-specific (ESS calibration) or population-averaged fallback |
-| Output | Affine parameters modulating the LSTM bottleneck as $\gamma \odot \mathbf{h} + \beta$ — user adaptation **without retraining** (~512 bytes per user vs ~16 MB for full fine-tuning) |
-| Role | Conditions filter estimation on each user's speaker-to-ear acoustics |
-
-Network size: **4.2M parameters, 5.3G MACs per inference** (Small variant 1.1M / 1.4G; Large 9.4M / 11.8G). Deployment: PyTorch → ONNX opset 17, ONNX Runtime with ARM NEON on Raspberry Pi 5; STFT reimplemented as Conv1d filter banks, complex arithmetic split into real/imag paths, secondary-path FFT fused into the first MLP matrix, IFFT replaced by a precomputed inverse-DFT matrix.
+Full data-flow diagram and per-network specs: [[concepts/open-ear-headphones#Architecture|Open-Ear Headphones concept page]].
 
 ### Training Losses
 

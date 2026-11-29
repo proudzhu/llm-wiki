@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-09-12
-updated: 2026-09-12
+updated: 2026-11-29
 sources:
   - raw/papers/heitkaemper-2025-bcs-speech-enhancement-earbuds/full-text.txt
   - https://doi.org/10.1109/ICASSP49660.2025.10889416
@@ -57,50 +57,9 @@ The enhancer (Fig. 1 in the paper) combines three block types: non-trainable (ST
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    subgraph Earbud["Earbud sensors (16 kHz)"]
-        MIC["Air mic y<sub>t</sub> (single channel)"]
-        ACC["Accelerometer b<sub>t</sub> (BCS)"]
-    end
-    subgraph Enhancer["BCS-guided enhancer (trained in this work)"]
-        DS["Downsample + anti-aliasing filter<br/>to 2·f<sub>max</sub><sup>BCS</sup> (non-trainable)"]
-        STFT2["BCS STFT<br/>(size 512·f<sub>max</sub>/8 kHz)"]
-        FF["FF upscaling projection<br/>(finetuning-only)"]
-        STFT1["ACS STFT<br/>(32 ms / 16 ms, size 512)"]
-        CONCAT["Concatenate (early fusion)"]
-        CONF["Conformer layer"]
-        MASK["FF + Sigmoid → mask M&#770;<sub>ℓ,f</sub>"]
-        ISTFT["iSTFT → x&#770;<sub>t</sub>"]
-    end
-    subgraph Gate["VAD gate (pretrained, frozen)"]
-        VAD["VAD on BCS"]
-        SW{"Speech in<br/>keyword BCS?"}
-    end
-    ASR["ASR (pretrained, frozen)"]
-    MIC --> STFT1 --> CONCAT
-    ACC --> DS --> STFT2 --> FF --> CONCAT
-    CONCAT --> CONF --> MASK --> ISTFT
-    ACC --> VAD --> SW
-    ISTFT --> SW
-    STFT1 --> SW
-    SW -->|"yes"| ASR
-    SW -->|"no: bypass enhancer"| ASR
-```
+Single-channel ACS (16 kHz; STFT 32 ms window / 16 ms shift, size 512) is fused by concatenation (early fusion) with the accelerometer BCS after anti-aliasing downsampling to $2f^{BCS}_{\max}$ (deployed at 500 Hz → 6.25% of the original transmission bandwidth), a size-scaled BCS STFT and a learned FF upscaling projection back to the full bin count. A Conformer layer + FF/sigmoid estimates a ratio mask on the ACS STFT (16 ms hop); iSTFT yields the enhanced 16 kHz waveform. A pretrained VAD on the keyword BCS gates the output — with no detected speech activity the unprocessed ACS bypasses the enhancer — and a pretrained streaming ASR consumes the result; VAD and ASR stay frozen. Only the enhancement network is trained (Conformer pretrained on ~50k h simulated data; the FF upscaling projection is added finetuning-only on ~6 h of real earbud recordings); RTF 0.01 on a single Xeon core.
 
-**Enhancement network** (the only trained network):
-
-| Aspect | Specification |
-|--------|---------------|
-| **Structure** | BCS path: anti-aliasing downsampling → STFT → FF projection upscaling band-limited BCS to the original number of frequency bins. ACS path: STFT (window 32 ms, shift 16 ms, size 512). Fusion: concatenation (early fusion as in Wang et al. 2022). Processing: a Conformer layer, then FF with sigmoid activation estimating the ratio mask; mask applied to ACS STFT, iSTFT to waveform. |
-| **Input** | Single-channel ACS at 16 kHz; BCS at 16 kHz downsampled to $2 f^{BCS}_{\max}$ (BCS STFT size reduced by factor $8\,\text{kHz}/f^{BCS}_{\max}$, same 32 ms / 16 ms window and shift) |
-| **Output** | Ratio mask $\hat{M}_{\ell,f}$ at the ACS STFT frame rate (16 ms hop); enhanced waveform $\hat{x}_t$ at 16 kHz via iSTFT |
-| **Training data** | Pretraining: ~50k hours (LibriSpeech 281k utts, segmented Librivox 18M utts of 3–15 s, 1.9M vendor utterances) with simulated reverberation, noise, and multi-talker; simulated BCS by low-pass filtering reverberant speech. Finetuning: ~6 hours / 5k utterances / 45 speakers of real earbud recordings. |
-| **Role** | Streaming mask-based enhancer that uses the (band-limited) BCS as target-speaker guidance to clean the ACS prior to ASR |
-
-**VAD gate** (pretrained [Bijwadia et al. 2022], unchanged): a neural VAD designed for ACS is applied to the BCS; if no speech activity is detected in the keyword BCS, the unprocessed ACS is sent to ASR instead of the enhanced output. Applied to the keyword BCS, this also reduces latency. Highly correlated with the authors' subjective assessment of speech presence in the BCS.
-
-**ASR** (pretrained [Sainath et al. 2021], unchanged): streaming on-device-style recognition model; the enhancer is optimized directly for its accuracy via the ASR-loss.
+Full data-flow diagram and per-network specs: [[concepts/bcs-guided-speech-enhancement#Architecture|BCS-Guided Speech Enhancement concept page]].
 
 ### Training Losses
 

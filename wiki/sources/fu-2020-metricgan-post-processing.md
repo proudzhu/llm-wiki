@@ -51,54 +51,9 @@ $$\mathrm{Attention}(Q_h, K_h, V_h) = \mathrm{softmax}\Big(M + \frac{Q_h K_h^{T}
 
 ### Model Structure, Inputs, and Outputs
 
-Two networks, trained **sequentially** (not jointly): the Transformer generator is pre-trained with $L_1$ until convergence; then the Quality-Net discriminator and the generator alternate MetricGAN updates as a fine-tuning stage. The discriminator exists only at training time — deployment is the generator alone.
+Two networks, trained **sequentially** (not jointly): the generator — a causal Transformer (4 causal 1-D conv layers replacing positional encoding, then $N$ masked-MHSA attention blocks with 8 heads × 64 dim, final FC 257 ReLU; 5,953,920 parameters, 0.256 ms/frame on a quad-core i5) mapping $\log(1+x)$-compressed 257-bin magnitude spectrograms (32 ms Hamming / 16 ms hop, 16 kHz) to enhanced magnitudes resynthesized with the noisy phase — is pre-trained with $L_1$ until convergence; then it alternates MetricGAN updates with a spectrally-normalized 4-layer CNN Quality-Net discriminator (PESQ surrogate, training-time only). Deployment is the generator alone, at unchanged parameters and inference time.
 
-```mermaid
-flowchart TB
-    X["Noisy waveform (16 kHz)"] --> STFT["STFT: 32 ms Hamming window,<br/>16 ms hop → 257 magnitude bins"]
-    STFT --> LOG["log1p compression: log(1+x)"]
-    subgraph G["Generator: causal Transformer (5.95 M params)"]
-        C1["1-D causal conv (1024, k3, s1)"] --> C2["1-D causal conv (512, k3, s1)"]
-        C2 --> C3["1-D causal conv (128, k3, s1)"]
-        C3 --> C4["1-D causal conv (256, k3, s1)"]
-        C4 --> B["N attention blocks:<br/>masked MHSA (8 heads × 64 dim) → FC 256 → dropout 0.1 → Add&Norm<br/>→ FC 512 → LeakyReLU → FC 256 → dropout 0.1 → Add&Norm"]
-        B --> OUT["FC 257, ReLU"]
-    end
-    LOG --> C1
-    OUT --> ISTFT["Inverse STFT + overlap-add<br/>(noisy phase reused)"]
-    ISTFT --> Y["Enhanced waveform (16 kHz)"]
-    subgraph D["Discriminator: Quality-Net CNN (training only)"]
-        DC["2-D convs: 15×(5,5) → 25×(7,7) → 40×(9,9) → 50×(11,11)<br/>spectral normalization (1-Lipschitz)"] --> GAP["2-D global average pooling → 50-dim"]
-        GAP --> FC["FC 50 LeakyReLU → FC 10 LeakyReLU → FC 1 linear"]
-    end
-    OUT -.->|"estimated score D(Ĝ(x), y)"| DC
-    CLEAN["Clean reference spectrogram"] -.-> DC
-```
-
-**Generator — causal Transformer with 1-D convolutional encoding**
-
-| Aspect | Specification |
-|:--|:--|
-| Structure | 4 causal 1-D convs (output channels, kernel, stride): (1024, 3, 1) → (512, 3, 1) → (128, 3, 1) → (256, 3, 1); then $N$ attention blocks ($N$ not stated), each = masked MHSA (8 heads, 64 dim/head) → FC 256 → dropout 0.1 → residual Add & Norm, then FC 512 → LeakyReLU → FC 256 → dropout 0.1 → residual Add & Norm; final FC 257 with ReLU. Encoder-only — the seq2seq decoder is dropped since input/output lengths match. Layer-norm moments computed **only across the channel dimension** to preserve causality |
-| Positional information | No positional encoding; the causal conv stack injects relative location information. Future frames excluded by the $-\infty$ upper-triangular attention mask |
-| Input | $\log(1+x)$-compressed 257-bin magnitude spectrogram; STFT 32 ms Hamming window / 16 ms hop at 16 kHz (62.5 frames/s) |
-| Output | Enhanced 257-bin magnitude spectrum per frame (ReLU); waveform via inverse STFT + overlap-add with the **noisy phase** |
-| Training data | 10,000 utterances randomly drawn from the DNS Challenge 2020 default synthetic mixture configuration |
-| Complexity | 5,953,920 parameters; 0.256 ms/frame on an Intel Core i5 quad-core 2.4 GHz CPU (32 ms frame ⇒ real-time with large margin) |
-| Role | The enhancement model; pre-trained with $L_1$, then fine-tuned as the MetricGAN generator |
-
-**Discriminator — Quality-Net CNN (PESQ surrogate)**
-
-| Aspect | Specification |
-|:--|:--|
-| Structure | Four 2-D conv layers (filters, kernel): [15, (5,5)], [25, (7,7)], [40, (9,9)], [50, (11,11)]; 2-D global average pooling → fixed 50-dim feature (handles variable-length input); FC layers of 50 LeakyReLU → 10 LeakyReLU → 1 linear node |
-| Constraint | Spectral normalization on the weights ⇒ 1-Lipschitz, so the surrogate is a *smooth* function of the spectrogram (see [[concepts/spectral-norm|Spectral Norm]]) |
-| Input | Pair (spectrogram to score, clean reference spectrogram); targets are normalized PESQ values $Q' \in [0,1]$, with $(y,y) \mapsto 1$ |
-| Output | Scalar estimated quality score |
-| Training data | Same DNS pairs plus generator outputs, scored by the true PESQ function each iteration |
-| Role | Differentiable stand-in for PESQ during fine-tuning; discarded at inference |
-
-This CNN discriminator differs from the original MetricGAN's BLSTM discriminator and from the original Quality-Net (a BLSTM non-intrusive assessor, Interspeech 2018) — the name is reused for the CNN quality regressor of the learned-loss line (Fu et al., SPL 2019).
+Full data-flow diagram and per-network specs: [[concepts/metricgan#Post-Processing Variant (Fu et al. 2020)|MetricGAN concept page]].
 
 ### Training Losses
 
@@ -108,14 +63,6 @@ Two stages, no combined objective:
 2. **Fine-tuning (alternating)** — discriminator: $L_D$ above (regression onto true normalized PESQ, clean pair anchored at 1); generator: $L_G$ above with assigned score $s=1$, **no reconstruction term**. The stable-training techniques are those of Kawanaka et al. (ICASSP 2020); the paper does not itemize which subset it adopted. PESQ rises by a further ≈0.13 (Figure 3).
 
 Because fine-tuning only changes weights, parameter count and per-frame inference time are identical before and after — the score gain is free at deployment.
-
-![[raw/papers/fu-2020-metricgan-post-processing/figures/29edc4aa5f101f5cc2363009abac8322bc603ed9212953d86d2d9526aa2dd5f4.jpg|Proposed Transformer architecture with 1-D convolutional encoding]]
-
-*Figure 1: Proposed Transformer architecture with 1-D convolutional encoding. 1-D Conv is (output channels, kernel size, stride); FC (output channels) is a fully connected layer; Add and Norm are residual connections followed by layer normalization; each MHSA layer has 8 heads and 64 dimensions per head.*
-
-![[raw/papers/fu-2020-metricgan-post-processing/figures/1764698e3f649246fb8dcf06af793d64e57133968bb9c5ce8074b473a987fd49.jpg|Flow chart of MetricGAN training]]
-
-*Figure 2: Flow chart of MetricGAN training (alternating discriminator/generator updates during fine-tuning).*
 
 ## Experimental Setup
 

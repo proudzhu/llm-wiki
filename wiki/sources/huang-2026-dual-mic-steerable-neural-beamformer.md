@@ -48,30 +48,9 @@ $$
 
 ### Model Structure, Inputs, and Outputs
 
-The architecture is the [[concepts/spatially-selective-nonlinear-filter|JNF-SSF]] of Tesch & Gerkmann (2023), extended with one decisive modification: the single-channel complex mask of the output layer is replaced by a **vector of $Q=2$ complex beamforming weights** per frequency, applied to all microphone signals (rather than masking one reference channel) — enabling the network to act as a true beamformer that exploits the limited spatial degrees of freedom of a dual-microphone array.
+Single network based on the [[concepts/spatially-selective-nonlinear-filter|JNF-SSF]] of Tesch & Gerkmann (2023), with the output layer's single-channel complex mask replaced by a **vector of $Q=2$ complex beamforming weights** per frequency applied to all microphone signals: real/imag STFT of the two microphone signals ($[B,T,F,4]$, 4 s samples) → frequency BiLSTM (initialized per time frame from a one-hot steering embedding over 36 classes, 5° resolution, 0°–180°) → time UniLSTM (frequency as batch dimension) → linear + tanh → complex weights, applied as $\mathbf{w}^H_{\theta_s}(f)\,\mathbf{y}(f,t)$ and iSTFT back to the steered output. Trained on LibriSpeech with 1440 source-array setups × 36 steering targets; STFT settings follow NDF (Wechsler et al. 2024).
 
-```mermaid
-flowchart TB
-    M["Dual-mic array (2 omni, 3 cm spacing)"] --> STFT["STFT"]
-    STFT --> RI["Real/imag stacking [B,T,F,4]"]
-    TH["Steering direction θs (one-hot)"] --> LIN["Linear layer"]
-    RI --> FB["BiLSTM (frequency axis)"]
-    LIN -->|"initial states per time frame"| FB
-    FB --> TU["UniLSTM (time axis, frequency as batch dim)"]
-    TU --> W["Linear + tanh → complex weights w_θs(f)"]
-    STFT --> Y["Mic signals y(f,t)"]
-    W --> MUL["Beamforming: Ẑ = w^H(f) · y(f,t)"]
-    Y --> MUL
-    MUL --> ISTFT["iSTFT → output"]
-```
-
-| Spec | Value |
-|------|-------|
-| **Structure** | Input $[B,T,F,4]$ → BiLSTM along frequency (instantaneous spectro-spatial modelling) → UniLSTM along time (frequency treated as batch dimension, all frequencies modelled independently) → linear layer with tanh activation → complex beamforming weights $\mathbf{w}_{\theta_{\mathrm{s}}}(f)$. Steering branch: one-hot($\theta_{\mathrm{s}}$) → linear layer → embedding used to initialize the LSTM states for each time frame. |
-| **Input** | Real + imaginary STFT parts of the 2 microphone signals, $[B,T,F,4]$; 4 s samples. Conditioning: one-hot steering direction over $M = 36$ classes (5° resolution, 0°–180°). |
-| **Output** | Two complex weights per frequency $f$, $\mathbf{w}_{\theta_{\mathrm{s}}}(f)$, applied as $\widehat{Z}_{\theta_{\mathrm{s}}}(f,t)=\mathbf{w}_{\theta_{\mathrm{s}}}^{H}(f)\,\mathbf{y}(f,t)$ — one beamformed output signal per steering direction. |
-| **Training data** | LibriSpeech train-clean-360 (train) / dev-clean (validation); 1440 random source-array setups on a semicircle × 36 steering targets; test on EARS; 30 dB SNR sensor noise. |
-| **Role** | Steerable high-order differential beamforming: renders the learned DMA beampattern steered to any $\theta_{\mathrm{s}} \in [0°, 180°]$ at inference from only two microphones. |
+Full data-flow diagram and network spec: [[concepts/steerable-ldma#Neural Differential Beamformer (Huang & Habets 2026)|Steerable LDMA concept page]].
 
 ### Training Losses
 

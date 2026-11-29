@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-05-23
-updated: 2026-10-25
+updated: 2026-11-29
 sources:
   - raw/papers/li-2026-geometry-conditioned-ssanc/full-text.txt
   - https://arxiv.org/abs/2605.18442
@@ -32,8 +32,6 @@ tags:
 
 Proposes a **geometry-conditioned spatially selective non-linear filter (GC-SSF)** for [[concepts/target-speaker-extraction|target speaker extraction]] that generalises across different microphone array geometries. A [[concepts/film-layer|FiLM]]-based conditioning branch, driven by a novel **DOA-Microphone Positional Encoding (DOA-MPE)** feature, modulates the intermediate feature maps of the baseline [[concepts/spatially-selective-nonlinear-filter|SSF]] to capture the spatial relationship between microphone positions and the target speaker. Trained on random arrays, the GC-SSF outperforms baselines on all evaluated geometries (circular, ULA, random) while maintaining high spatial selectivity.
 
-![[raw/papers/li-2026-geometry-conditioned-ssanc/figures/system.png|Figure 1: Overview of the proposed GC-SSF. White blocks are the baseline SSF architecture; gray blocks are the geometry-conditioning branch, integrated via a FiLM layer at one of three points of injection (POI 1, 2, or 3).]]
-
 ## Problem Formulation
 
 The baseline [[concepts/spatially-selective-nonlinear-filter|SSF]] (Tesch & Gerkmann 2024) estimates a complex-valued mask $\mathcal{M}(f,t)$ applied to the reference microphone signal:
@@ -48,50 +46,9 @@ where $Y_1(f,t)$ is the noisy speech at the reference microphone and $\hat{X}_1(
 
 ### Model Structure, Inputs, and Outputs
 
-The GC-SSF is a single jointly-trained system: the baseline SSF backbone plus a lightweight geometry-conditioning branch (Figure 1). Data flow at inference:
+The GC-SSF is a single jointly-trained system: the baseline SSF backbone plus a lightweight geometry-conditioning branch. Data flow: 4-mic multichannel STFT (16 kHz, 512-sample frames, 50% overlap, sqrt-Hann) → bidirectional F-LSTM (spatial + spectral encoding, weight-shared across time; cell state initialised from a 180-dim one-hot target-DOA vector, 2° resolution) → intermediate feature maps FiLM-modulated by the conditioning branch → T-LSTM (temporal modelling per frequency bin) → linear layer → complex mask applied to the reference microphone (iSTFT + overlap-add). The conditioning branch encodes the parameter-free DOA-MPE feature ($K=514$, $\alpha=7$, $\sigma=4$) through 3 Conv1d layers (kernel 5, LeakyReLU) into time-invariant FiLM parameters $\mathbf{W}, \mathbf{B}$, injected at one of three points of injection (best: POI 2); Conv1d strides $(1,1,1)$ for POIs 1–2 and $(2,2,1)$ for POI 3 match the injected feature-map dimensions. Backbone and conditioning branch are trained jointly end-to-end.
 
-```mermaid
-flowchart TB
-    subgraph SSF["Baseline SSF backbone"]
-        Y["Multi-channel STFT Y(f,t): M=4 mics, 512-pt frames, 50% overlap"] --> FLSTM["F-LSTM (bidirectional): spatial + spectral encoding, weight-shared across time"]
-        FLSTM --> MID["Intermediate feature maps O(t)"]
-        MID --> TLSTM["T-LSTM: temporal modelling per frequency bin"]
-        TLSTM --> LIN["Linear layer"]
-        LIN --> MASK["Complex mask M(f,t)"]
-    end
-    subgraph COND["Geometry-conditioning branch"]
-        GEOM["Array geometry: mic polar coords (phi_m, d_m) + target DOA theta"] --> MPE["DOA-MPE positional encoding (sinusoidal, parameter-free, K=514)"]
-        MPE --> ENC["Encoder: 3 Conv1d layers (kernel 5, LeakyReLU)"]
-        ENC --> WB["FiLM parameters W, B (time-invariant)"]
-    end
-    DOA["Target DOA theta: 180-dim one-hot (2 deg resolution)"] -- "initialises F-LSTM cell state" --> FLSTM
-    WB -- "FiLM: W * O(t) + B at one of three POIs" --> MID
-    MASK --> APPLY["Apply to reference mic: X1_hat = M(f,t) Y1(f,t)"]
-    Y --> APPLY
-    APPLY --> OUT["Estimated reverberant target speech (iSTFT + overlap-add)"]
-```
-
-**Baseline SSF backbone** (architecture of Tesch & Gerkmann 2024, [8]):
-
-| Spec | Value |
-|:-----|:------|
-| **Structure** | F-LSTM (bidirectional, spatial/spectral encoding, weight-shared across time) → T-LSTM (temporal modelling) → linear layer → complex-valued mask $\mathcal{M}(f,t)$ |
-| **Input** | Multi-channel STFT coefficients $\mathbf{Y}(f,t) \in \mathbb{C}^{4 \times F \times T}$ ($M=4$ microphones, 16 kHz, 512-sample frames, 50% overlap, sqrt-Hann window); DOA conditioning via 180-dim one-hot vector (2° resolution) projected to F-LSTM cell state |
-| **Output** | Single-channel complex mask $\mathcal{M}(f,t)$, one value per TF bin, applied to the reference microphone signal |
-| **Training data** | 30 h WSJ0 mixtures (3 s utterances), Pyroomacoustics simulation |
-| **Role** | Core spatial filtering network — estimates the mask that extracts the target speaker |
-
-**Geometry-conditioning branch** (proposed):
-
-| Spec | Value |
-|:-----|:------|
-| **Structure** | DOA-MPE positional encoding (parameter-free) → encoder: 3 Conv1d layers (kernel size 5, LeakyReLU; 64/128 output channels, final layer $2M$ channels for POI 1 or $2F$ for POIs 2–3) |
-| **Input** | Array geometry (microphone polar coordinates $(\varphi_m, d_m)$ relative to the array centroid) + target DOA $\theta$, encoded as $\mathbf{P}_{\text{DOA-MPE}} \in \mathbb{R}^{K \times (M+1)}$, $K=514$, $\alpha=7$, $\sigma=4$ |
-| **Output** | Time-invariant FiLM parameters: scaling matrix $\mathbf{W}$ and bias $\mathbf{B}$, dimensions matching the injected feature map |
-| **Training data** | Same 30 h WSJ0 random-array mixtures as the backbone (jointly trained) |
-| **Role** | Encodes geometry context so one model generalises across circular, ULA, and random arrays |
-
-The conditioning parameters are **time-invariant** because array geometry and target DOA are assumed static. Conv1d strides are $(1,1,1)$ for POIs 1–2 and $(2,2,1)$ for POI 3 so the encoder output matches the injected feature map dimensions. Backbone and conditioning branch are trained **jointly** end-to-end.
+Full data-flow diagram and per-network specs: [[concepts/geometry-conditioned-ssf#Architecture|GC-SSF concept page]].
 
 ### Geometry-Conditioning Branch
 

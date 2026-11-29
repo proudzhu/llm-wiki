@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-21
-updated: 2026-09-21
+updated: 2026-11-29
 sources:
   - raw/papers/yang-2026-direction-preserving-anc/full-text.txt
 tags:
@@ -17,6 +17,44 @@ tags:
 **Direction-preserving active noise control (DP-ANC)** attenuates noise arriving from directions *other than* a specified desired direction while preserving the sound that naturally arrives *from* that direction. Unlike hear-through reproduction, the desired physical sound is never captured and re-played — it simply passes through undisturbed because the control filters generate (nearly) no secondary response to it.
 
 Introduced and named by [[sources/yang-2026-direction-preserving-anc|Yang et al. 2026]], which realize it with a direction-conditioned control-filter estimation network.
+
+## Architecture
+
+The estimation network $\hat{\mathbf{W}} = \mathcal{F}_\Theta(\mathbf{X}, \theta_d) \in \mathbb{R}^{K \times L_w}$ maps a mixed-reference observation and the desired direction to the complete FIR control-filter bank. At runtime the estimated filters feed a **conventional feedforward ANC path**: $y(n) = \sum_k \hat{\mathbf{w}}_k^T \mathbf{x}_k(n)$. Neither separated components nor the noise direction are needed at deployment.
+
+```mermaid
+flowchart TB
+    subgraph IN["Inputs (0.5 s observation)"]
+        X["K reference signals x1..xK (8 kHz)"]
+        TH["User-specified desired direction θd"]
+    end
+    X --> STFT["STFT: 256-pt, hop 64<br/>stack Re/Im -> 2K x 129 x T"]
+    TH --> CE["Periodic code [cosθd, sinθd]"]
+    CE --> DE["Direction encoder E_d<br/>Linear-SiLU 2->32 -> 32"]
+    STFT --> B1["Conv3x3 s2-BN-FiLM-ReLU, C=16"]
+    DE -->|"FiLM head A_1"| B1
+    B1 --> B2["Conv3x3 s2-BN-FiLM-ReLU, C=32"]
+    DE -->|"FiLM head A_2"| B2
+    B2 --> B3["Conv3x3 s2-BN-FiLM-ReLU, C=64"]
+    DE -->|"FiLM head A_3"| B3
+    B3 --> POOL["Adaptive avg pool 8x4<br/>flatten -> 2048"]
+    POOL --> DEC["Decoder: Linear-LN-ReLU-Dropout 2048->256<br/>Linear 256 -> 2*nf*K"]
+    DEC --> IFFT["De-normalize, Hermitian completion,<br/>256-pt IFFT -> K FIR filters (Lw=256)"]
+    IFFT --> FF["Feedforward ANC control (sample rate)<br/>y = Σ wk * xk via secondary path"]
+```
+
+**Estimation network spec** (main configuration, 956,540 parameters total):
+
+| Stage | Structure | Input | Output | Role |
+|:------|:----------|:------|:-------|:-----|
+| STFT front-end | 256-point transform, hop 64 | $K$ time-domain reference channels, 0.5 s | $\mathbf{X}_{\mathrm{in}} \in \mathbb{R}^{2K \times 129 \times T}$ (Re/Im stacked) | Preserve inter-microphone phase for directional discrimination |
+| Direction encoder $E_d$ | Linear–SiLU 2→32; Linear–SiLU 32→32 (≈3.3k + 1.1k params) | Periodic code $\mathbf{c}(\theta_d) = [\cos\theta_d, \sin\theta_d]^T$ | $\mathbf{z}_\theta \in \mathbb{R}^{32}$ | Embed the desired direction |
+| Acoustic encoder | 3 × (Conv 3×3 stride 2 → BN → FiLM → ReLU), $C_\ell$ = 16/32/64 (2.8k/6.8k/22.8k params incl. FiLM heads) | $\mathbf{X}_{\mathrm{in}}$ | pooled 64×8×4 → flatten $\mathbf{z}_x \in \mathbb{R}^{2048}$ | Extract spatial-spectral structure of the mixture |
+| FiLM heads $A_\ell$ | per-block linear maps $\mathbf{z}_\theta \mapsto (\gamma_\ell, \beta_\ell) \in \mathbb{R}^{C_\ell} \times \mathbb{R}^{C_\ell}$, zero-initialized | $\mathbf{z}_\theta$ | channel-wise scale/bias, broadcast over freq–time | Condition each conv block on the desired direction: $h_\ell = \mathrm{ReLU}[(1+\gamma_\ell)\odot u_\ell + \beta_\ell]$ |
+| Decoder $D_w$ | Linear–LN–ReLU–Dropout($p$=0.15) 2048→256 (525k); Linear 256→$2 n_f K$ (398k) | $\mathbf{z}_x$ | normalized Re/Im coefficients of $K$ one-sided spectra | Produce all filter coefficients |
+| Reconstruction | de-normalization, Hermitian completion, 256-pt IFFT | $2 n_f K$ coefficients | $\hat{\mathbf{w}}_k \in \mathbb{R}^{256}$, $k=1..K$ | Time-domain FIR bank, no truncation |
+
+Frequency-domain estimation is only a **compact filter parameterization**; runtime control is time-domain feedforward convolution. The adaptive pooling lets the same model accept different observation durations. DOA estimation is not part of the network — the desired direction is an external input.
 
 ## Cancellation–Preservation Objective
 

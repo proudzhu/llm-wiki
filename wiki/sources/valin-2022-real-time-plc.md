@@ -62,53 +62,9 @@ A separate **predictive RNN** (1 fully-connected input layer, 2 GRUs of 512 unit
 
 ### Model Structure, Inputs, and Outputs
 
-The system cascades two networks. During loss, data flows: known Burg/LPCNet features → prediction RNN → predicted feature vector → LPCNet → synthesized 16 kHz samples.
+The system cascades two networks. During loss, data flows: known Burg/LPCNet features → prediction RNN (256-unit FC input → 2 × 512-unit GRUs → FC output) → predicted feature vector (18 BFCCs + pitch period + pitch correlation) → LPCNet (causal frame-rate network at 100 Hz + sample-rate network with $\mathrm{GRU_{A}}$ = 640 units at 15% density) → synthesized 16 kHz samples (the middle 10 ms of each 20-ms window). On known frames the computed features bypass the prediction RNN and drive LPCNet directly. The two networks are trained **separately**: the vocoder first on 205 hours of 16 kHz TTS-corpus speech with sign randomization, then the prediction RNN on those 205 hours plus 64 challenge hours with the perceptual losses below. Steady-state cost is 1.34–1.38 ms per 10-ms frame (13–14% of one i7-10810U core), worst case 2.58 ms; the prediction RNN contributes <20% of total complexity.
 
-```mermaid
-flowchart TB
-    A["LPCNet feature vector<br/>(known, or zeros during loss)"] --> R1
-    B["Binary 'lost' flag"] --> R1
-    C["Burg cepstral coefficients<br/>(two 5-ms half-frames)"] --> R1
-
-    subgraph RNN["Feature prediction RNN (predictive model)"]
-        R1["Input FC layer<br/>(256 units)"] --> R2["2 x GRU<br/>(512 units)"] --> R3["Output FC layer"]
-    end
-
-    R3 -->|"Predicted feature vector:<br/>18 BFCCs + pitch period + pitch correlation"| V1
-    A -->|"known features, no loss"| V1
-
-    subgraph LPCNET["LPCNet vocoder (generative model)"]
-        V1["Frame-rate network (100 Hz)<br/>causal features"] --> V2["Sample-rate network<br/>(GRU-A: 640 units, 15% density)"]
-    end
-
-    V2 -->|"previous synthesized samples<br/>(autoregressive feedback)"| V2
-    V2 --> OUT["Synthesized 16 kHz speech samples<br/>(middle 10 ms of each 20-ms window)"]
-    OUT --> X["Cross-fade & resynchronization<br/>with received audio (causal / non-causal)"]
-```
-
-**Frame-type behavior**: on known frames ($K$) the LPCNet features bypass the prediction (the RNN merely updates its state, output discarded) and drive LPCNet directly; on lost frames ($U_{0}$, $U$) the RNN's predicted features replace the unavailable computed features.
-
-**1. Feature prediction RNN (predictive model)**
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | 256-unit fully-connected input layer → 2 GRUs (512 units each) → fully-connected output layer |
-| **Input (per 10-ms frame)** | LPCNet feature vector — the known feature vector, or a vector of zeros during loss — plus a binary "lost" flag (appended because known features could theoretically be all zeros), plus Burg-derived cepstral coefficients from the two 5-ms half-frames (Section 3.2) |
-| **Output** | Predicted LPCNet feature vector: 18 BFCCs + pitch period + pitch correlation |
-| **Training data** | The 205 hours used for the vocoder + 64 hours of PLC-challenge-organizer training speech |
-| **Role** | Long-term control: keeps the synthesized spectral trajectory plausible, countering autoregressive drift |
-
-**2. LPCNet vocoder (generative model)**
-
-| Item | Specification |
-|------|---------------|
-| **Structure** | Frame-rate network (100 Hz, causal features) + sample-rate network (autoregressive); improved low-complexity variant [16] with $\mathrm{GRU_{A}}$ = 640 units at 15% density |
-| **Input** | Feature vectors (known or predicted) at 10-ms intervals + previously synthesized 16 kHz samples (autoregressive conditioning) |
-| **Output** | 16 kHz speech samples — the middle 10 ms of each 20-ms analysis window |
-| **Training data** | 205 hours of 16 kHz speech from 9 TTS corpora (900+ speakers, 34 languages/dialects), trained as in [16] with explicit sign randomization of each sequence so the algorithm is polarity-invariant |
-| **Role** | Short-time creativity: synthesizes natural-sounding samples consistent with the conditioning features |
-
-The two networks are trained **separately**: the vocoder is trained first (as in [16]), then the prediction RNN is trained with the perceptual losses below to predict the features the vocoder expects.
+Full data-flow diagram and per-network specs: [[concepts/lpcnet#Architecture|LPCNet concept page]].
 
 ### Training Losses
 

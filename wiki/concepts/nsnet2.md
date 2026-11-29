@@ -30,6 +30,37 @@ The NSNet2 topology alternates **fully-connected (FC) layers** and **gated recur
 
 The architecture is fully causal (streaming-friendly) and uses only dense + recurrent operations — no convolutions. This makes it significantly easier to deploy on resource-constrained DSPs and microcontrollers than convolutional alternatives.
 
+### 2.8 M FF+GRU Gain Predictor (Braun & Tashev 2021)
+
+The controlled loss-comparison variant of [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021]] instantiates the template at 2.8 M trainable parameters:
+
+```mermaid
+flowchart LR
+    IN["Input frame"] --> STFT["STFT (512, sqrt-Hann 32 ms, hop 16 ms)"]
+    STFT -->|"255 bins (DC and Nyquist dropped)"| LOG["log pow: log10(|X|^2 + eps) + online mean/var norm"]
+    LOG --> E["FF 400 (ReLU)"]
+    E --> G1["GRU 400"]
+    G1 --> G2["GRU 400"]
+    G2 --> D1["FF 600 (ReLU)"]
+    D1 --> D2["FF 600 (ReLU)"]
+    D2 --> OUT["FF 255 (sigmoid)"]
+    OUT -->|"filter G(k,l) in [0,1]"| MUL["multiply"]
+    STFT -->|"noisy complex spectrum X"| MUL
+    MUL --> ISTFT["iSTFT"] --> OUTF["Output frame"]
+```
+
+| Item | Specification |
+|:---|:---|
+| **Structure** | FF 400 (ReLU) → GRU 400 → GRU 400 → FF 600 (ReLU) → FF 600 (ReLU) → FF 255 (sigmoid); 2.8 M trainable parameters |
+| **Input** | $\log_{10}(|X(k,\ell)|^2+\epsilon)$ with online mean/variance normalization; 255 bins per frame (0th and Nyquist omitted), frame-by-frame |
+| **Framing** | STFT size 512, 32 ms square-root Hann window, 16 ms hop |
+| **Output** | One real-valued gain $G(k,\ell)\in[0,1]$ per bin, multiplied onto the noisy complex spectrum, iSTFT → enhanced frame |
+| **Causality** | Online frame-by-frame, no look-ahead; the architecture is chosen to meet real-time constraints with moderate complexity |
+| **Training data** | CHiME-2 WSJ-20k: 7138 / 2418 / 1998 utterances train/valid/test, binaural reverberant speech with in-room noise, mixed at −6…9 dB SNR |
+| **Role** | Isolates the loss function as the single experimental variable — the network capacity, features, and schedule are held fixed across all 19 loss configurations |
+
+The architecture follows the "core architecture" of Wisdom et al. 2019 (differentiable consistency constraints). It is a *mask/gain* predictor, not a complex-spectrum mapper, which is what makes the phase-aware-loss question non-trivial: every complex loss is applied to $\widehat{S}=GX$, whose phase is by construction the noisy phase — so any phase-aware term can only act through the magnitude of $G$.
+
 ## Role in Hybrid AEC Postfilters
 
 NSNet2-style backbones are the basis for several [[concepts/percepnet-style-neural-post-filter\|Percepnet-style neural postfilters]] in hybrid AEC pipelines, including:

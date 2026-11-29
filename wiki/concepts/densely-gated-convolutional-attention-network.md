@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-16
-updated: 2026-11-08
+updated: 2026-11-29
 sources:
   - wiki/sources/kuang-2024-lightweight-speech-enhancement-bone-air.md
   - wiki/sources/kuang-2025-low-complexity-bc-speech-enhancement.md
@@ -61,6 +61,94 @@ Instead of simple concatenation or PWConv-based skip-connections, DenGCAN uses [
 
 #### Squeezed Conformer (sConformer) Bottleneck
 A lightweight variant of Conformer that uses self-attention to model long-term temporal dependencies. The sConformer can flexibly use future context frames, offering a trade-off between latency and performance. Removing sConformer (replacing with LSTM) causes a 0.114 average wb-PESQ drop.
+
+### Two-Step Sub-Band + Full-Band Model (Kuang et al. 2025)
+
+The same group's successor ([[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025]]) replaces the dense-block cRM backbone with a [[concepts/sub-band-full-band-architecture|sub-band + full-band architecture]]: two lightweight encoder-decoder sets (small ERB pair + large spectral pair) sharing a grouped-sConformer bottleneck, estimating ERB sub-band gains + deep-filtering coefficients in a coarse-then-fine cascade.
+
+![[raw/papers/kuang-2025-low-complexity-bc-speech-enhancement/figures/44c587a96f264fab666b11a000bea31881c0eeda76088dc7c08c0a8642abed5d.jpg|Structural diagram of the proposed model]]
+*Figure 4: Structural diagram of the proposed model — ERB feature extractors, iAFF fusion modules, and the backbone network with separate ERB and spectral encoder-decoder sets.*
+
+```mermaid
+flowchart TB
+    subgraph INPUT["STFT inputs (512-pt, 50% overlap, 16 kHz)"]
+        AC["AC spectrogram y_AC<br/>(257 bins, complex)"]
+        BC["BC spectrogram y_BC<br/>(257 bins, complex)"]
+    end
+
+    subgraph ERBFEAT["ERB feature extraction"]
+        EAC["e_AC (32 ERB energies)"]
+        EBC["e_BC (32 ERB energies)"]
+        AC --> EAC
+        BC --> EBC
+    end
+
+    subgraph EARLY["Early iAFF fusion"]
+        EAFF["iAFF(e_AC, e_BC) → e_AF = cat(fused, e_AC, e_BC)"]
+        YAFF["iAFF(y_AC, y_BC) → y_AF = cat(fused, y_AC)"]
+        EAC --> EAFF
+        EBC --> EAFF
+        AC --> YAFF
+        BC --> YAFF
+    end
+
+    subgraph SMALL["Small ERB encoder-decoder set"]
+        E1["E_erb1: 3 conv blocks (36→33→15→6 freq, 12 ch)"]
+        E2["E_erb2: 3 conv blocks (36→33→15→6 freq, 12 ch)"]
+        MIDAFF["iAFF (intermediate fusion) → h_erb"]
+        DERB["D_erb: 3 deconv blocks (6→15→33→36, 12 ch) + AG skips"]
+        EAFF --> E1
+        EBC --> E2
+        E1 --> MIDAFF
+        E2 --> MIDAFF
+        MIDAFF --> DERB
+    end
+
+    subgraph LARGE["Large spectral encoder-decoder set"]
+        ESPEC["E_spec: 5 conv blocks (257→127→62→30→14→6 freq, 12 ch)"]
+        DSPEC["D_spec: 5 deconv blocks (6→14→30→62→127→257, 6 ch) + PWConv skips"]
+        ESPEC --> DSPEC
+    end
+    YAFF --> ESPEC
+
+    subgraph BOTTLE["Bottleneck: 3 grouped sConformers"]
+        SC1["sConformer (shared, T×144)"]
+        SC2["sConformer_ERB (T×72)"]
+        SC3["sConformer_Spec (T×72)"]
+    end
+    MIDAFF --> SC1
+    ESPEC --> SC1
+    SC1 --> SC2
+    SC1 --> SC3
+    SC2 --> DERB
+    SC3 --> DSPEC
+
+    DERB --> G["ERB gains g ∈ R^32<br/>(→ W g applied to y_AC)"]
+    DSPEC --> C["Deep-filtering coeffs C ∈ C^257×3<br/>(applied to gain-enhanced spectrogram)"]
+    G --> DF["Two-step output Ŝ: ERB gain then deep filtering"]
+    C --> DF
+```
+
+**Backbone network spec (from paper Table 1):**
+
+| Component | Structure (input → output, channels × frames × freq) | Role |
+|-----------|--------------------------------------------------------|------|
+| $\mathcal{E}_{erb1}$ | 3×T×36 → 12×T×33 → 12×T×15 → 12×T×6 (kernels (2,4) then (1,4); strides 1 then (2,1)) | Encode fused ERB features $\mathbf{e}_{AF}$ |
+| $\mathcal{E}_{erb2}$ | 1×T×36 → 12×T×33 → 12×T×15 → 12×T×6 | Encode BC-only ERB features $\mathbf{e}_{BC}$ |
+| $\mathcal{E}_{spec}$ | 4×T×257 → 12×T×127 → 12×T×62 → 12×T×30 → 12×T×14 → 12×T×6 | Encode fused full-band features $\mathbf{y}_{AF}$ |
+| Bottleneck | sConformer (T×144) → {sConformer_ERB (T×72), sConformer_Spec (T×72)}, 4 groups + channel shuffle | Model temporal dependencies |
+| $\mathcal{D}_{erb}$ | 24×T×6 → 12×T×15 → 12×T×33 → 1×T×36, AG skip-connections | Estimate 32 ERB gains |
+| $\mathcal{D}_{spec}$ | 24×T×6 → 12×T×14 → 12×T×30 → 12×T×62 → 12×T×127 → 6×T×257, PWConv skip-connections | Estimate N=3 deep-filtering coefficients per TF bin |
+
+Key architectural choices for complexity control:
+
+- **HardSwish activation** in conv blocks instead of ReLU — in low-dimensional embedding spaces ReLU causes information loss (per MobileNetV2/V3 findings); HardSwish is better suited to models with lower convolutional channels.
+- **Depthwise separable convolutions** replace standard convolutions in decoders.
+- **sConformer grouping** (4 groups, channel shuffle between layers).
+- The last layer of $\mathcal{D}_{spec}$ outputs $2 \times N = 6$ channels — the real/imaginary parts of the $N$-order deep-filtering coefficients.
+- **Inputs**: 512-point FFT ($F = 257$) with 50% overlap (32 ms window / 16 ms hop at 16 kHz); ERB features use $B = 32$ bands; deep filtering order $N = 3$. Model is causal.
+- **Outputs**: 32 sub-band gains per frame (interpolated to 257 bins via $\mathbf{W}$) and 257×3 complex deep-filtering coefficients per frame.
+- **Training data**: ~200 h training / 25 h validation / 25 h test synthesized from the A4BS corpus (109 Mandarin speakers; 87 train / 22 split val-test), SNR ∈ [−15, 5] dB.
 
 ## Key Properties
 

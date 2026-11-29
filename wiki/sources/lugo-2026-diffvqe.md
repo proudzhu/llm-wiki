@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-08-15
-updated: 2026-11-11
+updated: 2026-11-29
 sources:
   - raw/papers/lugo-2026-diffvqe/full-text.md
   - https://doi.org/10.48550/arXiv.2605.08189
@@ -86,64 +86,11 @@ Karras et al. **preconditioning** (unit-variance inputs/targets + skip connectio
 
 Cond DNN and Score DNN share a U-Net backbone built from strided **DSBlock**/**USBlock** pairs (kernel $k_{\mathrm{T}} \times k_{\mathrm{F}}$, output channels $C_{\mathrm{out}}$, strides $s_{\mathrm{T}} \times s_{\mathrm{F}}$). Key changes vs. EffDiffSE: (1) no strided (transposed) convolution in the first/last U-Net layer; (2) an additional DSBlock/USBlock pair to match down-/upsampling; (3) **sub-pixel convolutions replace transposed convolutions** to alleviate aliasing; (4) early fusion of the far-end reference with the mic signal. Channels $\{11,16,23,33,50\}$ (base) and $\{11,15,21,29,40\}$ (small).
 
-![[raw/papers/lugo-2026-diffvqe/figures/fig1.png|Cond and Score DNN topology]]
-*Figure 2: Cond and Score DNN topology (red: Cond-specific, blue: Score-specific), details in Fig. 3.*
-
-![[raw/papers/lugo-2026-diffvqe/figures/fig2.png|Building blocks]]
-*Figure 3: Building blocks of the Cond/Score DNNs: DSBlock/USBlock with sub-pixel upsampling.*
-
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Far-end reference x(n)<br/>(16 kHz)"]
-    Y["Microphone signal y(n)<br/>(16 kHz)"]
-    X --> STFTX["STFT<br/>frame 512, hop 128, sqrt-Hann<br/>257 bins padded to 260"]
-    Y --> STFTY["STFT<br/>frame 512, hop 128, sqrt-Hann<br/>257 bins padded to 260"]
-    STFTX --> CAT["Early fusion<br/>concat X and Y on channel axis"]
-    STFTY --> CAT
-    CAT --> COND
+Two networks sharing a U-Net backbone, trained **jointly** (not staged) under one total loss: far-end reference and microphone STFT frames (frame 512, hop 128, square-root Hann, 16 kHz, 257 bins padded to 260 → 125 frames/s) are concatenated on the channel axis (early fusion) and fed to the discriminative **Cond DNN** (channel widths {11,16,23,33,50}; DiffVQE-S: {11,15,21,29,40}), which outputs the first near-end estimate $\hat{\mathbf{S}}^{\mathrm{cond}}$ plus the condition $\mathbf{C}$; the **Score DNN** (same backbone, Karras preconditioning) performs a single Langevin refinement step (NFE = 1) from $\mathbf{S}_{T} = \hat{\mathbf{S}}^{\mathrm{cond}} + \sigma_{T}\mathbf{Z}$, and iSTFT returns the enhanced 16 kHz near-end waveform. DiffVQE: 5.13M params / 5.37G FLOPS / RTF 0.185; DiffVQE-S: 3.43M / 4.32G / 0.172 — ~10–13% of the retrained DeepVQE's 42.24G FLOPS. Non-causal. The Cond DNN's estimate enters the Score DNN through $\mathbf{S}_{T}$, so the CCMSE term on $\hat{\mathbf{S}}^{\mathrm{cond}}$ and the term on $\hat{\mathbf{S}}$ back-propagate through both networks.
 
-    subgraph COND["Cond DNN (discriminative)"]
-        CU["U-Net encoder<br/>DSBlocks (3x5), stride (1x2)<br/>channels 11-16-23-33-50"]
-        CD["U-Net decoder<br/>USBlocks with sub-pixel upsampling"]
-        CU --> CD
-    end
-
-    COND --> OUT1["First estimate S_cond_hat<br/>+ condition C"]
-    OUT1 --> NOISE["S_T = S_cond_hat + sigma_T * Z<br/>variance-exploding schedule"]
-    NOISE --> SCORE
-
-    subgraph SCORE["Score DNN (generative)"]
-        SU["Same U-Net backbone as Cond DNN<br/>(different input/output heads)<br/>Karras preconditioning:<br/>unit-variance in/out + skip"]
-    end
-
-    SCORE --> S0["Score S_theta(S_T | sigma_T, C)"]
-    S0 --> UPD["S_hat = S_T + sigma_T^2 * S_theta<br/>single Langevin step (NFE = 1)"]
-    UPD --> ISTFT["iSTFT to time domain<br/>enhanced near-end s_hat(n)"]
-```
-
-**Cond DNN spec**:
-
-| Property | Value |
-|----------|-------|
-| **Structure** | U-Net encoder/decoder of alternating `DSBlock(k_T×k_F, C_out)/s_T×s_F` and `USBlock` pairs; kernel $3\times5$ (time × frequency), stride $(1,2)$; channel widths $\{11,16,23,33,50\}$ (base) / $\{11,15,21,29,40\}$ (small); no strided conv in the first/last layer, one extra DSBlock/USBlock pair vs. EffDiffSE, transposed convs replaced by **sub-pixel convolutions**; activation functions not stated in the paper |
-| **Input** | Complex STFT frames of the far-end reference $\mathbf{X}\in\mathbb{C}^{260\times L}$ **concatenated with** the microphone signal $\mathbf{Y}$ (early fusion) — 260 bins (257 padded), frame 512, hop 128 at 16 kHz → 125 frames/s (8 ms hop) |
-| **Output** | First near-end estimate $\hat{\mathbf{S}}^{\mathrm{cond}}$ (one complex spectrum per frame, same 260-bin grid) **plus** the conditioning tensor $\mathbf{C}$ consumed by the Score DNN |
-| **Training data** | ~623 h of synthetic AEC mixtures (URGENT 2025 speech/noise ≈600 h + ICASSP 2023 AEC Challenge synthetic set ≈23 h, 8,500 samples) |
-| **Role** | Discriminative echo-and-noise suppression: consumes the far-end reference so echo removal happens here, leaving only refinement to the generative stage |
-
-**Score DNN spec**:
-
-| Property | Value |
-|----------|-------|
-| **Structure** | Same U-Net family as the Cond DNN (Score-specific input/output heads); **Karras preconditioning** — inputs and targets modulated to unit variance around $\sigma_{\tilde{t}}$, plus a skip connection that adds the scaled noisy input, keeping Score-DNN errors from being amplified |
-| **Input** | Noisy state $\mathbf{S}_{T} = \hat{\mathbf{S}}^{\mathrm{cond}} + \sigma_{T}\mathbf{Z}$, the noise level $\sigma_{T}$ (a scalar injected as conditioning), and the speech condition $\mathbf{C}$ from the Cond DNN |
-| **Output** | The score $\mathbf{S}_{\theta}(\mathbf{S}_{T}\mid\sigma_{T},\mathbf{C})$, i.e. an estimate of $-\mathbf{Z}/\sigma_{T}$; combined by one Langevin step into the final complex spectrum $\hat{\mathbf{S}}$, then iSTFT to a 16 kHz waveform |
-| **Training data** | Same $\sim$623 h mixture set, trained jointly with the Cond DNN under one total loss |
-| **Role** | Generative refinement: one reverse-diffusion step that restores fine spectral detail the discriminative estimate lacks (the source of the PESQ/ESTOI/LPS gains) |
-
-Both networks train **jointly** (not staged) under the single objective below: the Cond DNN's estimate enters the Score DNN through $\mathbf{S}_{T}$, so the CCMSE term on $\hat{\mathbf{S}}^{\mathrm{cond}}$ and the term on $\hat{\mathbf{S}}$ back-propagate through both networks.
+Full data-flow diagram and per-network specs: [[concepts/diffvqe#Architecture|DiffVQE concept page]].
 
 ### Training Losses
 
@@ -213,6 +160,7 @@ The same pattern generalizes to the blind AEC Challenge 2023 test set — DeepVQ
 ## Related Concepts
 
 - [[concepts/acoustic-echo-cancellation|Acoustic Echo Cancellation (AEC)]]
+- [[concepts/diffvqe|DiffVQE]] — the architecture itself (concept page)
 - [[concepts/diffusion-models-for-speech|Diffusion Models for Speech Enhancement]]
 - [[concepts/one-step-generative-models|One-Step Generative Models]]
 - [[concepts/urgent-challenge|URGENT Challenge]]

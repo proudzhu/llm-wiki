@@ -56,53 +56,9 @@ The generator ("LCT") is a predictive U-Net: a **3-layer causal convolutional en
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy waveform x(n)<br/>STFT 512, 50% overlap → X(k,l)"]
-    C["Power-law compression c=0.3<br/>|X(k,l)|^c"]
-    subgraph GEN["LCT generator (predictive, U-Net)"]
-        E["Causal conv encoder<br/>3 layers, Ch = 16/32/64<br/>k=(2,3), s=(1,2)"]
-        subgraph BOT["FTF bottleneck"]
-            F1["1st Frequency Transformer<br/>Bi-GRU + MHA<br/>params shared across frames"]
-            T1["Time Transformer<br/>GRU shared across frequency<br/>+ trapezoidal-masked causal MHA<br/>context ≤ 1 s"]
-            F2["2nd Frequency Transformer<br/>Bi-GRU + MHA<br/>params shared across frames"]
-        end
-        D["Causal deconv decoder<br/>3 layers, Ch = 32/16/1"]
-        M["Mask IRM_c(k,l) → 1/c<br/>linear-domain mask"]
-        F1 --> T1 --> F2
-        E --> F1
-        F2 --> D --> M
-    end
-    S["s(n) (clean)"]
-    subgraph DIS["Discriminators (training only)"]
-        MP["Multi-Period Discriminator"]
-        MS["Multi-Scale Discriminator"]
-    end
-    X --> C --> E
-    M --> R["Mask × phase of X → iSTFT"]
-    R --> Y["ŝ(n), 16 kHz"]
-    Y --> MP
-    Y --> MS
-    S --> MP
-    S --> MS
-```
+Single predictive generator (LCT) trained adversarially against two waveform discriminators (multi-period + multi-scale; training-only, no inference cost). Data flow: 16 kHz noisy waveform → STFT (512, 50% overlap) → power-law compression $c=0.3$ of the magnitude → 3-layer causal conv encoder (16/32/64 channels) → **FTF bottleneck** (frequency → time → frequency transformers; GRU shared across frequency in the time stage, frequency-stage weights shared across frames; trapezoidal causal mask caps attention at 1 s) → 3-layer decoder (32/16/1) with point-wise-conv skips → compressed-domain real IRM, exponentiated by $1/c$ and applied with the noisy phase → iSTFT. 0.14 M parameters, 0.35 G MAC/s; 32 ms algorithmic latency fully causal, 48 ms with one look-ahead frame. The FTF stack cuts MACs by 27% and parameters by 98% versus CRUSE's conventional GRU bottleneck.
 
-| Spec | LCT-GAN generator |
-|------|-------------------|
-| **Structure** | U-Net, 3-layer causal conv encoder ($3{\times}3$ convs, channels 16/32/64, kernel $(2,3)$, stride $(1,2)$) → FTF bottleneck (3 transformers) → 3-layer decoder (32/16/1); point-wise-conv skip connections; leaky ReLU $\alpha=0.03$ |
-| **Bottleneck** | 1st frequency transformer → time transformer → 2nd frequency transformer. Each has an RNN block (Bi-GRU for the frequency transformers, uni-directional GRU for the time transformer) and an MHA block (4 heads), each preceded by pre-norm LayerNorm and wrapped in residuals. Grouped GRUs with grouping factor 4; GRU hidden size = input channel count ($Ch=64$) |
-| **Input** | Compressed noisy magnitude $\lvert X(k,l)\rvert^{c}$, $c=0.3$; STFT window 512 samples, 50% overlap, 16 kHz |
-| **Output** | Compressed-domain real-valued mask $\widehat{\mathrm{IRM}}_c(k,l)$, exponentiated by $1/c$ and applied to $X(k,l)$ with the noisy phase; 32 ms algorithmic latency fully causal, 48 ms with one frame look-ahead |
-| **Training data** | VoiceBank+DEMAND; DNS3 140 h synthesised wide-band (SNR −5…20 dB) |
-| **Role** | Predictive denoiser; the discriminators shape its training only |
-
-**Parameter sharing** is the load-bearing idea. Conventional GRUs flatten frequency into the feature dimension, so GRU cost grows quadratically with feature size. Here the time transformer applies **one GRU shared across all frequency bins** (tensor laid out as $(B\!\cdot\!F, T, C)$, i.e. frequency becomes the batch axis), while global spectral context is supplied by the surrounding frequency transformers whose weights are shared across all frames. Relative to the conventional GRU bottleneck of CRUSE (Braun et al. 2021), the FTF stack cuts **MACs by 27% and parameters by 98%**.
-
-![[raw/papers/zhao-2025-lightweight-transformer/figures/fig2.png|Fig. 2]]
-
-*Figure 2: The "ladder-shaped" information flow of the FTF bottleneck. The 1st frequency transformer exchanges information across frequency within each previous frame; the causal time transformer propagates it forward to the current frame; the 2nd frequency transformer re-exchanges the updated information across frequency, so every TF bin (marked ✕) has seen global context in both dimensions.*
-
-**Trapezoidal causal masking**: the time transformer's MHA uses a causal mask that additionally caps the attention window at 1 s of context — a trapezoid rather than the usual lower triangle. Causality is preserved, and the cost of an attention layer stops growing with utterance length, which is what makes an attention block affordable in a streaming model at all.
+Full data-flow diagram and per-network specs: [[concepts/ftf-transformer#Architecture|FTF Transformer concept page]].
 
 ### Training Losses
 

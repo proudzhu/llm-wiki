@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-10-11
-updated: 2026-10-11
+updated: 2026-11-29
 sources:
   - raw/papers/boeddeker-2018-neural-mask-beamforming/full-text.md
   - https://doi.org/10.1109/ICASSP.2018.8461669
@@ -52,9 +52,6 @@ $$
 
 from which beamforming coefficients $\mathbf{w}_f$ are derived for the output $\hat{\mathbf{X}}_{f,t} = \mathbf{w}_f^{\mathrm{H}} \mathbf{Y}_{f,t}$.
 
-![[raw/papers/boeddeker-2018-neural-mask-beamforming/figures/b0f36c72d1b79b5e636a001ed2429a481c07f39e600ff789cbd2b82f22a7f6a2.jpg|Fig. 1: Block diagram of the neural mask-based beamformer]]
-*Figure 1: Block diagram of the neural mask-based beamformer. SCM: spatial covariance matrix; BF: beamforming. Each channel is processed by its own mask network; the K per-channel mask pairs are consolidated by a median operation.*
-
 Two beamformers are considered:
 
 - **[[concepts/gev-beamformer|GEV beamformer]]**: $\mathbf{w}_f$ maximizes the output SNR, computed as the principal generalized eigenvector of the speech/noise SCM pair. Normalization filters compensate for the arbitrary response: **Blind Analytic Normalization (BAN)** (magnitude) and group delay normalization (phase).
@@ -62,40 +59,9 @@ Two beamformers are considered:
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    Y["Multi-channel STFT Y(f,t)<br/>(K microphones, 513 bins)"] --> NN
-    subgraph NN["Mask-estimation NN (run per microphone channel)"]
-        SPL["Splice magnitude spectrum<br/>with ±3 neighboring frames"] --> NRM["Utterance-based batch normalization<br/>(per-frequency stats over the utterance,<br/>learned gamma and beta)"]
-        NRM --> LSTM["Unidirectional LSTM<br/>(513 units)"]
-        LSTM --> FC["2 fully connected layers<br/>(513 units, ReLU)"]
-        FC --> OUTL["Fully connected output layer<br/>(1026 units, sigmoid)"]
-    end
-    OUTL -->|"K speech/noise mask pairs"| MED["Median over the K channels<br/>→ single speech mask + single noise mask"]
-    MED --> SCM["Mask-weighted SCM estimation<br/>(Eq. 1) → Phi_XX, Phi_NN"]
-    SCM --> BF["Beamforming coefficients w_f<br/>(MVDR+BAN or GEV+BAN+group delay norm)"]
-    Y --> BF
-    BF --> XHAT["Beamformed signal X-hat(f,t) → iSTFT → ASR"]
-```
+The front-end is a single mask-estimation network run once per microphone channel: the magnitude spectrum spliced with ±3 neighboring frames (1024-sample frames, 256-sample shift, 513 bins) passes utterance-based batch normalization → a unidirectional LSTM (513 units) → two fully connected layers (513 units, ReLU) → a sigmoid output layer (1026 units) producing per-bin speech/noise masks; the $K$ per-channel mask pairs are consolidated by a median and weight the SCM accumulation feeding MVDR+BAN (or GEV+BAN with group-delay normalization). The mask network is trained on CHiME-3 simulated data (CNTK); larger training sets had little impact on recognition accuracy. Two frozen downstream LSTM acoustic models probe the front-end: a near-field model trained on 3.4K hours of Cortana traffic and its teacher-student far-field adaptation. For online operation, the utterance-level normalization and SCM accumulation are replaced by the frame-level and segment-level schemes below.
 
-**Mask-estimation neural network**
-
-| Spec | Value |
-|---|---|
-| **Structure** | Input splice (±3 frames) → utterance-based batch normalization layer → unidirectional LSTM (513 units) → 2 fully connected layers (513 units, ReLU) → fully connected output layer (1026 units, sigmoid) |
-| **Input** | Observed magnitude spectrum of one microphone channel, spliced with the ±3 neighboring frames; frame size 1024 samples, frame shift 256 samples (513 frequency bins) |
-| **Output** | Per-frame speech and noise masks (values in [0,1], interpreted as speech/noise presence probabilities); run once per channel, the K per-channel masks consolidated per T-F bin by a **median** operation |
-| **Normalization** | Utterance-based batch normalization: $y_{f,t} = \gamma\,\tilde{x}_{f,t} + \beta$ with $\tilde{x}_{f,t} = (x_{f,t} - \mu_f)/\sigma_f$ and $\mu_f, \sigma_f^2$ computed over the whole utterance (requires seeing the entire utterance; replaced by online schemes for online operation) |
-| **Training data** | CHiME-3 simulated training data; CNTK framework. Larger training sets had little impact on recognition accuracy |
-| **Role** | Predicts the T-F masks that weight the SCM accumulation feeding the beamformer |
-
-**Acoustic models (downstream, frozen during front-end training)**
-
-| Spec | Value |
-|---|---|
-| **Near-field AM** | LSTM acoustic model trained on 3.4K hours of Microsoft Cortana traffic |
-| **Far-field AM** | Teacher-student adaptation of the near-field model: the near-field model provides soft senone posterior targets on the clean data, and the student model trains on the reverberation+noise-corrupted counterpart |
-| **Role** | Two downstream ASR back-ends probing whether beamforming gains depend on the acoustic model |
+Full data-flow diagram and per-network specs: [[concepts/neural-beamforming#Mask-Based MVDR Front-End (Boeddeker et al. 2018)|Neural Beamforming concept page]].
 
 ### Training Losses
 

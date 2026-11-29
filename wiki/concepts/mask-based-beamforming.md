@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-10-11
-updated: 2026-10-11
+updated: 2026-11-29
 sources:
   - raw/papers/erdogan-2016-improved-mvdr-mask-prediction/full-text.md
   - raw/papers/heymann-2016-neural-spectral-mask-beamforming/full-text.md
@@ -18,6 +18,75 @@ tags:
 # Mask-Based Beamforming
 
 **Mask-based beamforming** uses predicted time-frequency masks — classically from single-channel neural networks — to estimate the speech and noise [[concepts/spatial-covariance-matrix|spatial covariance matrices]] that a model-based beamformer ([[concepts/mvdr-beamformer|MVDR]] or [[concepts/gev-beamformer|GEV]]) requires. Instead of predicting the beamformer weights directly, the network predicts *statistics*; the beamformer formula stays model-based. This makes it the canonical Class-1 [[concepts/hybrid-speech-enhancement|hybrid speech enhancement]] design and the front-end family that dominated the CHiME challenges from 2016 on.
+
+## Architecture
+
+### Single-Channel Mask-Prediction MVDR (Erdogan et al. 2016)
+
+[[sources/erdogan-2016-improved-mvdr-mask-prediction|Erdogan et al. 2016]] enhance each microphone signal separately with the same single-channel LSTM network; the predicted masks steer the statistics-only MVDR via the noise SCM. The paper (5 pages, Interspeech) does not specify the LSTM layer sizes; the mask-prediction network follows the single-channel enhancement architecture line of Weninger et al. 2014 and Erdogan et al. 2015.
+
+![[raw/papers/erdogan-2016-improved-mvdr-mask-prediction/figures/6068013af2a40c4d74c93ce19046839715d67eb01d39fae322e76296cad28c43.jpg|Fig. 1: System diagram illustrating the basic idea of using single-channel enhancement for beamforming]]
+*Figure 1: System diagram illustrating the basic idea of using single-channel enhancement for beamforming. Each microphone is enhanced by the same single-channel LSTM; masks drive the noise SCM of the MVDR beamformer, and a post-mask (minimum-floor limited) is applied to the beamformed output.*
+
+```mermaid
+flowchart TB
+    Y["Multi-channel noisy STFT Y_t,f<br/>(M = 6 mics, CHiME-3)"]
+    subgraph LSTM["Single-channel mask-prediction LSTM (shared weights, applied per channel)"]
+        IN["Log-Mel filterbank input<br/>(100 mel bins)"] --> NET["LSTM network"] --> MASK["T-F mask a_i,t,f in [0,1]"]
+    end
+    Y --> IN
+    MASK --> MAX["Max-combine across channels<br/>a_t,f = max_i a_i,t,f (single-mask)"]
+    Y --> NOISE["Noise estimate<br/>v_i,t,f = (1 - a_t,f) y_i,t,f"]
+    MAX --> NOISE
+    NOISE --> NC["Noise SCM Phi_noise(f)<br/>(Eq. 3, utterance-average)"]
+    Y --> OC["Noisy SCM Phi_noisy(f)<br/>(from measurements)"]
+    NC --> MVDR["Statistics-only MVDR (Eq. 1)<br/>Souden 2010 form, no steering vector"]
+    OC --> MVDR
+    MVDR --> REF["Reference mic selection<br/>max a posteriori expected SNR"]
+    REF --> BF["Beamformed signal x_t,f"]
+    BF --> PM["Optional post-mask<br/>(min floor 0.3 or direct)"]
+    PM --> OUT["Enhanced output"]
+```
+
+**Mask-prediction LSTM** spec:
+
+| Property | Value |
+|---|---|
+| Structure | LSTM (layer sizes not specified in this paper; follows [12, 13]) |
+| Input | Log-Mel filterbank energies, 100 mel bins, per channel (single-channel features only — no spatial features) |
+| Output | T-F mask $\hat{a}_{i,t,f} \in [0,1]$ at frame rate, per channel |
+| Training data | CHiME-3 single-channel (CH5) noisy/clean pairs only; applied to each of the 6 channels at test time |
+| Role | Predicts the speech proportion per T-F bin, whose complement weights the noise SCM accumulation — the network never sees multi-channel data |
+
+### Per-Channel Mask Estimation (Heymann et al. 2016)
+
+[[sources/heymann-2016-neural-spectral-mask-beamforming|Heymann et al. 2016]] use multiple neural networks with shared weights — one per microphone channel — each seeing a single frame of one channel's spectral magnitude (no spatial information, which makes training independent of array geometry and channel count). Per-channel masks are condensed to a single speech mask and noise mask by a **median** across channels; the condensed masks accumulate the (unnormalized) speech/noise PSD matrices driving GEV+BAN or principal-component-steered MVDR.
+
+```mermaid
+flowchart TB
+    Y["Multi-channel STFT magnitudes<br/>(K channels, 513 bins per frame)"] --> CH1["Channel-1 network"] & CH2["Channel-2 network"] & CHK["Channel-K network<br/>(shared weights)"]
+    subgraph NET["Mask network (BLSTM or FF), one instance per channel"]
+        IN["Single-frame magnitude spectrum y_t<br/>(513 values, one channel)"] --> L1["BLSTM 256 units (tanh)<br/>or FF 513 units (ReLU)"]
+        L1 --> L2["2 fully connected layers<br/>(513 units, ReLU) — BLSTM only"]
+        L2 --> OUT["Fully connected output layer<br/>(513 or 1026 units, sigmoid)<br/>→ speech/noise masks"]
+    end
+    CH1 & CH2 & CHK --> MED["Median across the K channels<br/>→ single speech mask M_X + noise mask M_N"]
+    MED --> PSD["Mask-weighted PSD accumulation (Eq. 3)<br/>→ Phi_XX, Phi_NN"]
+    Y --> BF
+    PSD --> BF["GEV beamformer (principal generalized<br/>eigenvector) + BAN post-filter<br/>→ beamformed signal Z(t)"]
+```
+
+**Mask-estimation networks (two variants)**
+
+| Spec | BLSTM network | FF network |
+|---|---|---|
+| **Structure** | L1: BLSTM 256 units (tanh, dropout 0.5) → L2/L3: FF 513 units (ReLU, dropout 0.5) → L4: FF 513/1026 units (sigmoid) | L1: FF 513 units (ReLU, dropout 0.5) → L4: FF 513/1026 units (sigmoid) |
+| **Input** | Single frame of the spectral magnitude of one channel (513 values) | Same — no temporal context |
+| **Output** | Speech mask and (noise-aware training) noise mask, values in [0,1], 513 or 1026 units | Same |
+| **Training data** | CHiME-3 (noise-aware: simulated data with separated images; clean regime: clean speech only) | Same |
+| **Role** | Per-channel mask estimation for PSD accumulation feeding the beamformer | Low-complexity alternative demonstrating that a tiny network suffices |
+
+Output size 513 = single speech mask (clean-speech-only training); 1026 = speech + noise masks (noise-aware training).
 
 ## Origins
 

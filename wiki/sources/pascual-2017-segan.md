@@ -47,41 +47,9 @@ Inference-time requirements the design targets: no causality requirement (no rec
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    subgraph Gnet["G — enhancer (encoder-decoder, fully convolutional)"]
-        ENC["Encoder: 11 strided conv1d blocks (k=31, stride 2) + PReLU<br/>16384x1 -> 8x1024"]
-        TV["Thought vector c (8x1024)"]
-        Z["Latent z ~ N(0,I), 8x1024"]
-        DEC["Decoder: mirrored transposed conv1d + PReLU<br/>8x2048 -> 16384x1"]
-        ENC --> TV
-        TV --> CAT["Concatenate [c; z]"]
-        Z --> CAT
-        CAT --> DEC
-    end
-    X["Noisy chunk x-tilde (16384 samples, 16 kHz)"] --> ENC
-    X --> SKIP["Skip connections: each encoder map -> homologous decoder map"]
-    SKIP --> DEC
-    DEC --> OUT["Enhanced chunk x-hat (16384 samples)"]
-    OUT --> DFILE["Overlap-add over the utterance (test: no overlap, slide window)"]
-    subgraph Dnet["D — critic (training only)"]
-        DIN["Two-channel input: (x-tilde, x) real pair / (x-tilde, x-hat) fake pair"]
-        DST["Encoder-stack conv1d + virtual batch-norm + LeakyReLU(0.3)<br/>-> final 1x1 conv, 1 filter -> scalar"]
-        DIN --> DST
-    end
-    X --> DIN
-    CLEAN["Clean chunk x"] --> DIN
-    OUT --> DIN
-    DST -.->|"adversarial gradient (D frozen)"| Gnet
-    CLEAN -.->|"lambda * L1 on samples"| Gnet
-```
+Two networks, jointly trained (alternating adversarial updates): the generator G is a fully convolutional 22-layer strided-conv1d encoder–decoder (filter width 31, stride 2, PReLU, no dense layers) mapping a 16384-sample (~1 s, 16 kHz) noisy chunk plus an $8{\times}1024$ latent $\mathbf{z}$ to an enhanced chunk, with encoder→decoder skip connections; the discriminator D reuses G's encoder stack as a two-channel (noisy, clean/enhanced) classifier and is discarded at inference. Test inference slides the ~1 s window with no overlap; no recursion or causality constraint. The paper reports no parameter count (~58 M is an external estimate from Pandey & Wang 2019).
 
-| Network | Structure | Input | Output | Training data | Role |
-|:--------|:----------|:------|:-------|:--------------|:-----|
-| **G** (generator / enhancer) | Fully convolutional auto-encoder, **22 1-D strided-conv layers**, filter width **31**, stride $N=2$, PReLU activations, no dense layers. Encoder feature-map widths (samples × maps): $16384{\times}1$, $8192{\times}16$, $4096{\times}32$, $2048{\times}32$, $1024{\times}64$, $512{\times}64$, $256{\times}128$, $128{\times}128$, $64{\times}256$, $32{\times}256$, $16{\times}512$, $8{\times}1024$; the decoder mirrors widths and filter counts, and its maps double because skips and $z$ are concatenated | Noisy waveform chunk $\tilde{\mathbf{x}}$ (16384 samples = ~1 s at 16 kHz) **and** latent $\mathbf{z}\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ of dimension $8{\times}1024$ | Enhanced chunk $\hat{\mathbf{x}}=G(\mathbf{z},\tilde{\mathbf{x}})$, 16384 raw samples at 16 kHz | Trained on chunks of the noisy Voice Bank + DEMAND training set (28 speakers, 40 conditions) | Performs the enhancement; the adversarial term gives it a distribution-matching (rather than conditional-mean) objective, the $L_1$ term anchors it to the clean reference |
-| **D** (discriminator / critic) | Same 1-D conv stack as G's encoder, in classification topology: conv1d + **virtual batch-norm** + LeakyReLU ($\alpha=0.3$); final layer is a **1×1 conv with one filter** (stride 1, no downsampling) instead of a dense layer — cutting that component from $8{\times}1024 = 8192$ to 8 parameters while making the channel merge learnable | **Two channels of 16384 samples**: real pair $(\tilde{\mathbf{x}},\mathbf{x})$, fake pair $(\tilde{\mathbf{x}},\hat{\mathbf{x}})$ | Scalar real/fake score per input pair | Same training data (real pairs from the corpus, fake pairs generated on the fly) | Provides the adversarial training signal; discarded at inference |
-
-Strided convolutions replace pooling because they proved more stable for GAN training. Skip connections pass fine-grained waveform information (phase, alignment) around the compression bottleneck and improve gradient flow; "thought vector" $\mathbf{c}$ is the paper's name for the bottleneck activation.
+Full data-flow diagram and per-network specs: [[concepts/segan#Architecture|SEGAN concept page]].
 
 ### Training Losses
 
