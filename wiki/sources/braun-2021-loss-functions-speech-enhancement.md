@@ -173,3 +173,4 @@ PESQ is the selection metric throughout, which the paper does not treat as neutr
 ## Related Sources
 
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — a direct downstream instance of $c=0.3$ compression and the mixed magnitude/complex objective: $\mathcal L_{TF}=0.7\mathcal L_{Mag}+0.3\mathcal L_{RI}$, augmented with waveform $L_1$ and a PESQ-surrogate adversarial term.
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — companion ICASSP 2021 paper adopting this study's winning compressed mixture ($c=0.3$, $\lambda=0.3$) + level normalization as the fixed recipe for the NSnet2/CRUSE architecture-efficiency comparison

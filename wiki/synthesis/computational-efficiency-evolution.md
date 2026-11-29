@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-04-12
-updated: 2026-11-08
+updated: 2026-11-29
 sources:
   - raw/papers/benslimane-2026-rt-tango-binaural-speech-enhancement/full-text.md
   - raw/papers/liu-2024-lightweight-dl-survey/full-text.md
@@ -23,6 +23,7 @@ sources:
   - raw/papers/kuang-2025-low-complexity-bc-speech-enhancement/full-text.md
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - lightweight-speech-enhancement
   - computational-complexity
@@ -247,6 +248,8 @@ Read against §5.3, the contrast is the useful datum: DBMIF costs **~64× Kuang 
 
 Yuan et al. (2026) showed that a neural network + DSP hybrid pipeline achieves competitive NR (9.6-11.2 dB) with 113 μs DSP latency. But the neural component (200ms update cycle) is too slow for real-time adaptation. The next frontier may be **learned controllers that are compiled to efficient DSP code** — combining the expressiveness of neural networks with the latency of hand-optimized filters.
 
+The SE-side evidence for this open question is already quantitative: [[sources/braun-2021-cruse|Braun et al. 2021 (CRUSE)]] measure a classical stationarity-based noise suppressor at ~0.12 MOS improvement for a few **thousand** MACs — quality-per-MAC no neural model in their comparison approaches, even the efficient CRUSE4-128-1xGRU4 (ΔMOS 0.38 at 4.3 M MACs/frame, 0.3 ms on an i7). Their near-linear MACs–MOS law says neural quality buys compute proportionally; closing the quality-per-compute gap to classical DSP is flagged as the open problem, and the 2020s lightweight line (axes above) is the field's incremental answer.
+
 ---
 
 ## 6. Memory Bottlenecks in Temporal Processing
@@ -317,6 +320,7 @@ As we move toward multi-modal platforms (e.g., ANC + awareness + gaze-guided inp
 - [[concepts/lisennet-npu|LiSenNet-NPU]] — MCU-NPU operator-compatibility axis: static int8 graph, RTF 0.30 on STM32N6 Neural-ART (tenth Pareto axis)
 - [[concepts/mcu-npu-deployment|MCU NPU Deployment]] — the operator-set constraint of MCU NPUs (Ethos-U, Neural-ART)
 - [[concepts/stateful-streaming-inference|Stateful Streaming Inference]] — FIFO state vs. RF recomputation: 200× MACs, state-exceeds-weights trade-off
+- [[concepts/cruse|CRUSE]] — early grouped-GRU + add-skip efficiency point; the linear MACs–MOS law and the classical-DSP quality-per-MAC gap
 
 ## Related Sources
 
@@ -340,4 +344,5 @@ As we move toward multi-modal platforms (e.g., ANC + awareness + gaze-guided inp
 - [[sources/benslimane-2026-rt-tango-binaural-speech-enhancement|Benslimane, Chouteau, Poreba, Auzanneau, Szczepanski, Chersi & Serizel 2026: RT-Tango]]
 - [[sources/liu-2024-lightweight-dl-survey|Liu, Galindo, Xie, Wong, Shuai, Li & Cheng 2024: Lightweight Deep Learning for Resource-Constrained Environments]]
 - [[sources/fu-2026-one-model-many-latencies|Fu, Chao, Yang, Huang, Jukić, Tsao & Wang 2026: One Model, Many Latencies]] — twelfth axis: latency-target amortization, one checkpoint covering 30 (exit depth × look-ahead) configurations at 2.0–3.7M params; 12-block config exceeds RTF 1 at a 20 ms hop
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — the linear MACs–MOS law on real recordings; parallel-GRU grouping and 1×1-conv add-skips as line-breaking modifications; classical suppressors still win quality-per-MAC
 

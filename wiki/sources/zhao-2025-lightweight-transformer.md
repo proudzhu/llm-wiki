@@ -174,3 +174,7 @@ The variance collapse on BAK (±0.09 vs ±0.19–0.27) is the more interesting n
 
 - [[synthesis/deep-speech-enhancement|Deep Speech Enhancement]]
 - [[synthesis/joint-multitask-ultra-low-latency-se|Joint Multitask Ultra-Low-Latency Speech Enhancement]]
+
+## Related Sources
+
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — the CRUSE GRU bottleneck this paper's FTF stack is benchmarked against (−27% MACs, −98% params), and the origin of the compressed magnitude+complex spectral loss extended here to multiple resolutions

@@ -8,6 +8,7 @@ sources:
   - raw/papers/wang-2025-multi-modal-deep-filtering-bc/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - neural-network
   - recurrent
@@ -72,6 +73,10 @@ What is distinctive is the *combination*: grouped FC layers are less common than
 
 [[sources/tan-2020-gcrn|Tan & Wang 2020]]'s [[concepts/gcrn|GCRN]] is an early SE adopter of Gao et al.'s grouping strategy: the two 1024-unit LSTM layers at the CRN bottleneck are grouped with a parameter-free representation-rearrangement layer between them. The $G$-sweep is unusually flat — $G \in \{1,2,4,8\}$ stays within ~0.9 pp STOI / 0.02 PESQ at every test SNR — while parameters fall 18.16 M → 9.77 M → 5.58 M → 3.48 M and per-frame FMAs 32.21 M → 17.53 M. At $G>4$ the GCRN matches the Fu et al. CNN's parameter count at much lower compute. This predates the GTCRN/TANGO grouped-RNN line and shows grouping was already quality-neutral in 2020 when applied to a full-band flattened-feature LSTM (as opposed to later per-band or dual-path groupings).
 
+## Parallel GRU Grouping in CRUSE (Braun et al. 2021)
+
+[[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021]]'s [[concepts/cruse|CRUSE]] adopts GCRN's grouping for a **GRU** bottleneck and supplies the cleanest width-vs-grouping tradeoff data: quality scales monotonically with the bottleneck RNN width $R$, but RNN cost scales $R^2$ — so the flattened encoder output is reshaped into $P$ equal-length vectors fed through $P$ **disconnected** GRUs and reshaped back to the decoder channels, preserving the forward information flow at ~$1/P$ recurrent cost. The $P$-sweep on CRUSE4-128-1xGRU$P$ shows **$P=2$ and $P=4$ give significantly better MACs–MOS tradeoffs than $P=1$**, and the grouped variants (with add-skips) are what break out of the paper's otherwise linear MACs–MOS relation. A practical bonus: the disconnected groups can execute in parallel.
+
 ## Relationship to Other Grouped Architectures
 
 - [[concepts/gtcrn|GTCRN]] applies grouped RNN within a Dual-Path RNN (G-DPRNN) bottleneck, splitting features and hidden states into 2 groups.
@@ -107,3 +112,4 @@ What is distinctive is the *combination*: grouped FC layers are less common than
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: Multi-Modal Deep-Filtering-Based Speech Enhancement via BC Speech]] — grouped GRU + grouped FC on a fused BC/AC feature stream; grouping factor unreported
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — $G=4$ grouped GRUs inside the FTF transformer, combined with cross-frequency parameter sharing (27% MACs / 98% parameters vs the CRUSE GRU bottleneck)
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — early SE adopter of Gao et al. grouping: flat G-sweep (1/2/4/8) on the full-band LSTM bottleneck, 18.16 M → 3.48 M params at no quality cost
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — CRUSE's $P$-parallel-GRU sweep ($P=2,4$ beat $P=1$) and the linear MACs–MOS law the grouped variants escape

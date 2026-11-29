@@ -6767,3 +6767,16 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - `wiki/sources/tan-2018-convolutional-recurrent-network-speech-enhancement.md`, `wiki/sources/pandey-2019-cnn-speech-enhancement-time-domain.md`, `wiki/sources/liu-2021-igcrn.md`, `wiki/sources/liu-2023-iccrn.md`, `wiki/sources/le-2021-dpcrn.md`, `wiki/sources/zhao-2024-sicrn.md` — reciprocal Related Sources links
   - `wiki/index.md`, `wiki/sources/index.md`, `wiki/concepts/index.md` — new rows; statistics recounted (1793 pages)
 - **Note**: Fig. 7 complexity values transcribed from the printed bar labels (params 17.58/4.74/18.16/9.77/5.58/3.48 M; FMAs 25.27/35.17/32.21/23.82/19.63/17.53 M per frame). MinerU mis-paired Fig. 7/8/9 panel crops with captions; panels re-identified visually before embedding.
+
+---
+
+## [2026-11-29] ingest | Towards Efficient Models for Real-Time Deep Noise Suppression (Braun et al. 2021)
+
+- **Source**: `raw/papers/braun-2021-cruse/full-text.md` (arXiv HTML 2101.09249v2; Zotero: TGNXFKTB)
+- **Authors**: Sebastian Braun, Hannes Gamper, Chandan K.A. Reddy, Ivan Tashev (Microsoft Research)
+- **Published**: ICASSP 2021, pp. 656–660
+- **DOI**: 10.1109/ICASSP39728.2021.9413580
+- **Summary**: Efficient real-time noise suppression under a compute budget — CRUSE (single-GRU CRN U-Net, P-parallel GRU grouping, add-skips with 1×1 convs) at ~4–5× fewer MACs than prior CRNs; near-linear MACs–MOS law on real recordings via DNSMOS; reverberation-shaped ~1000 h training pipeline.
+- **Pages created**: `wiki/sources/braun-2021-cruse.md`, `wiki/concepts/cruse.md` (full architecture docs: figure, mermaid, spec table, naming scheme), `wiki/concepts/dnsmos.md`, `wiki/entities/hannes-gamper.md`, `wiki/entities/chandan-k-a-reddy.md`
+- **Pages updated**: `wiki/entities/sebastian-braun.md`, `wiki/entities/ivan-tashev.md` (contribution bullets); `wiki/concepts/nsnet2.md` (CRUSE comparison section), `wiki/concepts/convolutional-recurrent-network.md` (CRUSE entry), `wiki/concepts/grouped-recurrent-neural-network.md` (parallel-GRU sweep section), `wiki/concepts/gated-recurrent-unit.md`, `wiki/concepts/stft-consistency.md`, `wiki/concepts/complex-compressed-mse.md`, `wiki/concepts/dns-challenge.md`, `wiki/concepts/speech-enhancement.md`; `wiki/concepts/ftf-transformer.md`, `wiki/concepts/hyst-net.md`, `wiki/concepts/dprnn.md`, `wiki/concepts/rnnformer.md` (existing CRUSE mentions now link the concept/source pages); `wiki/sources/tan-2018-convolutional-recurrent-network-speech-enhancement.md`, `wiki/sources/tan-2020-gcrn.md`, `wiki/sources/braun-2021-loss-functions-speech-enhancement.md`, `wiki/sources/le-2021-dpcrn.md`, `wiki/sources/zhao-2025-lightweight-transformer.md`, `wiki/sources/zhao-2026-spectrally-adaptive-loss.md` (reciprocal Related Sources); [[synthesis/deep-speech-enhancement]] (Sources row, Insight 5 MACs–MOS-law paragraph, model-matrix row), [[synthesis/computational-efficiency-evolution]] (open-question evidence, related rows); indexes + statistics.
+- **Notes**: Fig. 5/6 MOS values are graphical-only — qualitative findings recorded, no numbers fabricated. "Align-CRUSE" in Shetu 2024 is Indenbom et al.'s AEC model (name collision), noted on the source page. CRUSE4-64-1×GRU2 in Zhao 2025/2026 is a smaller re-instantiation, not a configuration from this paper — noted on both sides.

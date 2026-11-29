@@ -7,6 +7,7 @@ sources:
   - raw/papers/kim-2026-faster-enhancer/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - neural-network-architecture
   - speech-enhancement
@@ -86,7 +87,7 @@ The assignment inverts the standard [[concepts/dprnn|DPRNN]] pattern (RNN on *bo
 
 ## Relation to HyST-Net
 
-[[concepts/hyst-net|HyST-Net]] (Zhao & Madhu 2026) independently converged on the **same axis assignment** — frequency-axis MHA + time-axis GRU in interleaved spectral-temporal blocks — motivated identically (parallel frequency axis, recurrent temporal axis for streaming). The two models differ in scope: HyST-Net targets DNS-Challenge-quality at sub-CRUSE complexity (~0.11M params); FastEnhancer explicitly optimizes the RTF/quality Pareto frontier with speed-oriented architecture-wide choices (time-kernel-1 convolutions, BN fusion, fixed filterbank bridges). RNNFormer adds the dual-path ablation evidence (vs DPRNN and DPT) that HyST-Net does not report.
+[[concepts/hyst-net|HyST-Net]] (Zhao & Madhu 2026) independently converged on the **same axis assignment** — frequency-axis MHA + time-axis GRU in interleaved spectral-temporal blocks — motivated identically (parallel frequency axis, recurrent temporal axis for streaming). The two models differ in scope: HyST-Net targets DNS-Challenge-quality at sub-[[concepts/cruse|CRUSE]] complexity (~0.11M params); FastEnhancer explicitly optimizes the RTF/quality Pareto frontier with speed-oriented architecture-wide choices (time-kernel-1 convolutions, BN fusion, fixed filterbank bridges). RNNFormer adds the dual-path ablation evidence (vs DPRNN and DPT) that HyST-Net does not report.
 
 **Earlier provenance — DPARN (2022).** [[concepts/dparn|DPARN]] (Hu, Hou, Le & Lu, arXiv 2022) made the same frequency-MHA + time-recurrence assignment four years earlier in a full-band (48 kHz) DPCRN successor: intra-chunk MHA (8 heads) over the SCM-compressed spectrum, inter-chunk LSTM over time. Its ablation adds the *swapped* assignment RNNFormer does not test — DPRAN (intra-RNN + inter-MHA) drops PESQ 2.65 → 2.31, and DPAAN (MHA on both axes) is worst at 2.10 — quality-side evidence that attention belongs only on frequency, complementary to FastEnhancer's RTF-side evidence. DPARN keeps an LSTM (not GRU) on time and reports no RTF; RNNFormer's contribution is the streaming-cost argument and measurement.
 
@@ -124,3 +125,4 @@ FTF retains recurrence on both axes and adds attention on both — affordable be
 - [[sources/kim-2026-faster-enhancer|Kim 2026: faster-enhancer.c]] — int8 runtime port of FastEnhancer-Medium; GRU kernel is the top compute bucket and gets the deepest fusion
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — the FTF alternative that keeps a spectral RNN alongside spectral attention
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — 2022 full-band predecessor of the axis assignment; DPRAN/DPAAN ablations show time-axis attention hurts quality
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — the CRUSE complexity reference point HyST-Net's sub-CRUSE target is stated against

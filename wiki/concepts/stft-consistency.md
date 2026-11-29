@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-07-17
-updated: 2026-11-01
+updated: 2026-11-29
 sources:
   - raw/papers/seidel-2024-bark-scale-nn-residual-suppression/full-text.md
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - speech-enhancement
   - signal-processing
@@ -51,6 +52,8 @@ STFT consistency is used together with the [[concepts/complex-compressed-mse\|CC
 
 FastEnhancer (Ahn et al. 2026) — uses a *training-time* consistency loss ($\mathcal{L}_{con} = \|\mathbf{Y}_c - \mathrm{STFT}_c(\hat{\mathbf{y}})\|_2^2$, weight 0.3) inside its five-term composite loss: the synthesized waveform's re-analyzed compressed spectrum is pulled toward the clean target, ensuring the mask output and the iSTFT output agree.
 
+[[sources/braun-2021-cruse|Braun et al. 2021 (CRUSE)]] train every NSnet2/CRUSE variant with STFT-consistent [[concepts/complex-compressed-mse|CCMSE]] ($c=0.3$, $\lambda=0.3$) plus per-sequence level normalization: the FD output is propagated through iSTFT reconstruction and another STFT before the loss (their Fig. 1). The stated rationale is integrability — consistency enforcement keeps the network compatible with other FD algorithms and lets optimized STFT implementations stay outside the network, while the loss still "sees" the time-domain reconstruction.
+
 ## Related Concepts
 
 - [[concepts/complex-compressed-mse\|Complex Compressed MSE (CCMSE)]]
@@ -67,3 +70,4 @@ FastEnhancer (Ahn et al. 2026) — uses a *training-time* consistency loss ($\ma
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]] — applies STFT consistency for the weighted L1 RI+amplitude loss in [[concepts/complex-spectrum-mapping|CSM]] training: the estimated complex spectrum is inverted to the time domain and re-transformed back to the TF domain before computing the loss
 - [[sources/yan-2025-lisennet|Yan, Zhang, Fan, Zhou & Liu 2025: LiSenNet]] — the *inference-time* analogue: a 2-iteration Griffin–Lim projection onto the consistent STFT subspace refines the phase before synthesis (see [[concepts/gla-phase-refinement|GLA Phase Refinement]]), rather than enforcing consistency during training
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — training-time consistency loss $\|\mathbf{Y}_c - \mathrm{STFT}_c(\hat{\mathbf{y}})\|_2^2$ (weight 0.3) inside the five-term composite loss
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — STFT-consistent CCMSE + level normalization as the fixed training recipe for the whole NSnet2/CRUSE efficiency comparison

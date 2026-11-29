@@ -141,3 +141,7 @@ Both proposed losses hold overall metrics on par with the baseline while, in the
 ## Related Synthesis
 
 - [[synthesis/deep-speech-enhancement|Deep Speech Enhancement]]
+
+## Related Sources
+
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — origin of the CRUSE family; the CRUSE4-64-1×GRU2 baseline (301.2 M MACs/s, 2.85 M params, RTF 0.26) is a smaller re-instantiation on DNS-3, and the scalar-$\lambda$ compressed loss modified here is Braun et al.'s

@@ -699,4 +699,6 @@
 | [[concepts/ncsnpp-se\|NCSN++ (SE Backbone)]] | Score-network backbone shared by Shetu et al. 2026's 14-model generative-vs-discriminative SE comparison; architecture home with the backbone/inference mapping table | 2026-11-29 |
 | [[concepts/gcrn\|GCRN]] | Gated Convolutional Recurrent Network (Tan & Wang 2020) — GLU-gated causal CRN with shared encoder/LSTM and dual RI decoders for complex spectral mapping; grouped LSTMs cut 18.16M to 3.48M params at flat quality. | 2026-11-29 |
 | [[concepts/gated-linear-unit\|Gated Linear Unit]] | GLU gating (Dauphin et al. 2017) with an unscaled gradient path acting as a multiplicative skip connection; ConvGLU/DeconvGLU blocks of GCRN. | 2026-11-29 |
+| [[concepts/cruse\|CRUSE]] | Efficient CRN U-Net (Braun et al. 2021): single GRU + P-parallel grouping + add-skips with 1x1 convs; ~4-5x fewer MACs, linear MACs-MOS law | 2026-11-29 |
+| [[concepts/dnsmos\|DNSMOS]] | Non-intrusive DNN-based MOS predictor for real-recording SE evaluation (Microsoft DNS Challenge) | 2026-11-29 |
 

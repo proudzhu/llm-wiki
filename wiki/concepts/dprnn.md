@@ -12,6 +12,7 @@ sources:
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - neural-network
   - speech-separation
@@ -84,7 +85,7 @@ Used in [[concepts/gtcrn|GTCRN (Rong et al. 2024)]], G-DPRNN combines grouped RN
 
 ### FTF: Three Stages with Shared Parameters
 
-The [[concepts/ftf-transformer|FTF transformer]] (Zhao & Madhu, EUSIPCO 2025) extends the dual-path idea to **three** stages — frequency, time, frequency — and answers the cost problem in the opposite direction from operator substitution: it keeps an RNN *and* an MHA in every stage but **shares parameters along the axis that stage does not model**. The time stage's GRU runs with frequency as the batch axis (shared across all $F$ bins), and the frequency stages' weights are shared across all $T$ frames. Because a GRU's cost is quadratic in feature width, sharing reduces the time stage's input from $F\!\cdot\!C$ to $C$ — the block is 98% smaller in parameters than the CRUSE GRU bottleneck at 27% fewer MACs.
+The [[concepts/ftf-transformer|FTF transformer]] (Zhao & Madhu, EUSIPCO 2025) extends the dual-path idea to **three** stages — frequency, time, frequency — and answers the cost problem in the opposite direction from operator substitution: it keeps an RNN *and* an MHA in every stage but **shares parameters along the axis that stage does not model**. The time stage's GRU runs with frequency as the batch axis (shared across all $F$ bins), and the frequency stages' weights are shared across all $T$ frames. Because a GRU's cost is quadratic in feature width, sharing reduces the time stage's input from $F\!\cdot\!C$ to $C$ — the block is 98% smaller in parameters than the [[concepts/cruse|CRUSE]] GRU bottleneck at 27% fewer MACs.
 
 Its ordering ablation is the reference data set for "which dual-path order is best": at matched MACs and parameters, FT > TF (2.57 vs 2.55 PESQ), interleaving both axes beats either alone (TT 2.18, FF 2.34), and a fourth stage adds $\leq 0.01$ PESQ (FTF 2.68, TFTF 2.68, FTFT 2.69). The FTF design also uses [[concepts/trapezoidal-causal-masking|trapezoidal causal masking]] in the time stage — DPRNN's inter-block RNN has no such notion, since an RNN's context is bounded by its state, not by an explicit window.
 
@@ -122,3 +123,4 @@ Its ordering ablation is the reference data set for "which dual-path order is be
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — DPCRN-lineage dual path at 48 kHz; axis ablation shows intra-MHA + inter-LSTM beats both-RNN, swapped, and both-MHA variants
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — frequency-domain dual-path transformer; STFT-vs-time-domain input ablation at matched parameters and latency
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the proposing T-F transplant; frames-as-chunks dual path at 0.8 M params, DNS-3 3rd place
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — the CRUSE flattened-feature GRU bottleneck that FTF's parameter sharing is measured against

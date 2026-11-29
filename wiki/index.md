@@ -763,6 +763,8 @@
 | [[entities/zhongshu-hou\|Zhongshu Hou]] | Nanjing University researcher — co-author of DPARN (arXiv 2022); first author of local spectral attention for full-band SE (JASA-EL 2023) | 2026-11-29 |
 | [[entities/xiaohuai-le\|Xiaohuai Le]] | Nanjing University researcher — first author of DPCRN (Interspeech 2021, DNS-3 3rd place) and its harmonic comb-filter extension (Interspeech 2023); co-author of DPARN | 2026-11-29 |
 | [[entities/hongsheng-chen\|Hongsheng Chen]] | Nanjing University / NJU-Horizon researcher; co-author of DPCRN (Interspeech 2021) | 2026-11-29 |
+| [[entities/hannes-gamper\|Hannes Gamper]] | Microsoft Research; blind T60/C50 estimation, non-intrusive quality assessment, DNS data pipelines | 2026-11-29 |
+| [[entities/chandan-k-a-reddy\|Chandan K.A. Reddy]] | Microsoft Research; DNS Challenge organizer, DNSMOS non-intrusive MOS prediction | 2026-11-29 |
 
 ---
 
@@ -1467,6 +1469,8 @@
 | [[concepts/ncsnpp-se\|NCSN++ (SE Backbone)]] | Score-network backbone shared by Shetu et al. 2026's 14-model generative-vs-discriminative SE comparison; architecture home with the backbone/inference mapping table | 2026-11-29 |
 | [[concepts/gcrn\|GCRN]] | Gated Convolutional Recurrent Network (Tan & Wang 2020) — GLU-gated causal CRN with shared encoder/LSTM and dual RI decoders for complex spectral mapping; grouped LSTMs cut 18.16M to 3.48M params at flat quality. | 2026-11-29 |
 | [[concepts/gated-linear-unit\|Gated Linear Unit]] | GLU gating (Dauphin et al. 2017) with an unscaled gradient path acting as a multiplicative skip connection; ConvGLU/DeconvGLU blocks of GCRN. | 2026-11-29 |
+| [[concepts/cruse\|CRUSE]] | Efficient CRN U-Net (Braun et al. 2021): single GRU + P-parallel grouping + add-skips with 1x1 convs; ~4-5x fewer MACs, linear MACs-MOS law | 2026-11-29 |
+| [[concepts/dnsmos\|DNSMOS]] | Non-intrusive DNN-based MOS predictor for real-recording SE evaluation (Microsoft DNS Challenge) | 2026-11-29 |
 
 ---
 
@@ -1786,6 +1790,7 @@
 | [[sources/hu-2022-light-weight-full-band-se\|Hu, Hou, Le & Lu 2022]] | Full-band (48 kHz) DPARN: partially learnable spectral compression mapping (601->256 bins, sub-5 kHz identity frozen) + intra-MHA/inter-LSTM dual path; 0.89M params, PESQ 2.92 / STOI 94.2% / SI-SDR 18.28 on VCTK+DEMAND; axis ablation shows attention belongs only on frequency | 2026-11-29 |
 | [[sources/le-2021-dpcrn\|Le, Chen, Chen & Lu 2021]] | DPCRN (Dual-Path Convolution Recurrent Network) transplants the DPRNN chunked dual-path paradigm from time-domain speech separation into the time-frequency domain: the RNN bottleneck of a CRN encoder-decoder is replaced by DPRNN modules whose intra-chunk BiLSTM models the spectral pattern within a single STFT frame (exploiting harmonic structure beyond the CNN's receptive field) and whose inter-chunk LSTM models temporal dependence per frequency bin, preserving strict causality. | 2026-11-29 |
 | [[sources/tan-2020-gcrn\|Tan & Wang 2020: GCRN — Learning Complex Spectral Mapping]] | GCRN for complex spectral mapping: GLU-gated causal CRN with shared encoder/LSTM and dual RI decoders; establishes the TCS target over magnitude mapping and cIRM; grouped LSTMs cut 18.16M to 3.48M params at flat quality. | 2026-11-29 |
+| [[sources/braun-2021-cruse\|Braun, Gamper, Reddy & Tashev 2021]] | This paper studies how to obtain the best real-time noise-suppression quality under a maximum computational budget, comparing small fully-recurrent (NSnet2) and convolutional-recurrent (CRUSE) architectures under one identical training recipe: ~1000 h of reverberation-aware synthetic data, complex compressed MSE with STFT consistency, and evaluation on real recordings via DNSMOS. | 2026-11-29 |
 
 ---
 
@@ -1844,10 +1849,10 @@
 
 ## Statistics
 
-- **Total pages**: 1793
-- **Entities**: 753
-- **Concepts**: 695
-- **Sources**: 310
+- **Total pages**: 1798
+- **Entities**: 755
+- **Concepts**: 697
+- **Sources**: 311
 - **Synthesis**: 25
 - **Queries**: 10
 - **Last updated**: 2026-11-29

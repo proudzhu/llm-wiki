@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-07-17
-updated: 2026-11-21
+updated: 2026-11-29
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/seidel-2024-bark-scale-nn-residual-suppression/full-text.md
   - raw/papers/lugo-2026-diffvqe/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -52,6 +53,8 @@ $$
 
 Their measurements on reverberant CHiME-2 (real-valued gain predictor) give the exponents' operating point that later AEC work inherits: $c=0.3$, $\beta=0.3$, mixed PESQ 3.31 vs. 3.25 magnitude-only and 2.88 complex-only. The two-part structure is therefore not cosmetic — the complex compressed term alone is the weakest complex loss in their study.
 
+The companion ICASSP 2021 paper [[sources/braun-2021-cruse|Braun et al. (CRUSE)]] adopts exactly this operating point — $c=0.3$, $\lambda=0.3$, evaluated on the STFT-consistent reconstruction with per-sequence level normalization — as the fixed loss for its entire NSnet2/CRUSE architecture comparison on ~1000 h of reverberation-aware data, confirming the mixture's superiority for reverberant speech enhancement at scale.
+
 ## Why Compression?
 
 The compression exponent $c$ applies a power-law nonlinearity $|S|^c$ to spectral magnitudes. With $c < 1$ (e.g., $c = 0.3$):
@@ -77,3 +80,4 @@ The complex term $(\alpha)$ penalizes phase errors in addition to magnitude erro
 - [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021: A Consolidated View of Loss Functions]] — measures the two compressed terms separately and then mixes them at $\beta=0.3$: mixed 3.31 PESQ vs. 3.25 magnitude-only and 2.88 complex-only, i.e. the $\alpha$-weighted structure is what makes the loss work
 - [[sources/seidel-2024-bark-scale-nn-residual-suppression|Seidel, Mowlaee & Fingscheidt 2024]] — uses CCMSE with $c = 0.3$ for training the Bark-scale postfilter
 - [[sources/lugo-2026-diffvqe\|Lugo et al. 2026: DiffVQE]] — double CCMSE term in a single-step hybrid diffusion AEC objective
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — CCMSE ($c=0.3$, $\lambda=0.3$) + STFT consistency as the fixed recipe of the CRUSE efficiency study

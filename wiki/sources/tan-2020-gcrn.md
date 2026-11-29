@@ -222,3 +222,4 @@ Real row (top) and imaginary row (bottom); cIRM and cRM-SA lose speech component
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]] — GCRN baseline on WSJ0 SI-84; ICCRN's weighted RI+amplitude CSM loss descends from the TCS target
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — successor CRN-family model replacing the LSTM bottleneck with DPRNN
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN]] — inplace-CRN lineage competing with GCRN-style baselines
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — adopts GCRN's grouped-RNN and concat-skip conventions into CRUSE (parallel GRUs, cheaper add-skips with 1×1 convs); its reverberant-data ablation contradicts GCRN's claim that 1D convolutions cost no quality

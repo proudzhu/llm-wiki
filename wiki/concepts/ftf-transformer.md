@@ -4,6 +4,7 @@ created: 2026-11-10
 updated: 2026-11-29
 sources:
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - speech-enhancement
   - neural-network-architecture
@@ -99,7 +100,7 @@ The paper's ablation (all bottlenecks at matched MACs and parameters, generator-
 
 ## Efficiency
 
-Against the conventional GRU bottleneck of CRUSE (Braun et al. 2021, which flattens frequency into the feature dimension), the FTF stack cuts **MACs by 27% and parameters by 98%**. The complete LCT-GAN generator is 0.14 M parameters at 0.35 G MAC/s — some 6% of DeepFilterNet2's parameters — while achieving 3.06 PESQ on VoiceBank+DEMAND.
+Against the conventional GRU bottleneck of [[concepts/cruse|CRUSE]] ([[sources/braun-2021-cruse|Braun et al. 2021]], which flattens frequency into the feature dimension), the FTF stack cuts **MACs by 27% and parameters by 98%**. The complete LCT-GAN generator is 0.14 M parameters at 0.35 G MAC/s — some 6% of DeepFilterNet2's parameters — while achieving 3.06 PESQ on VoiceBank+DEMAND.
 
 ## Relation to Successors
 
@@ -114,8 +115,10 @@ The follow-up [[concepts/hyst-net|HyST-Net]] (Zhao & Madhu 2026) keeps the three
 - [[concepts/gated-recurrent-unit|Gated Recurrent Unit]]
 - [[concepts/attention-mechanism|Attention Mechanism]]
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — the encoder–decoder family the bottleneck sits in
+- [[concepts/cruse|CRUSE]] — the conventional flattened-feature GRU bottleneck the FTF stack is measured against
 
 ## Related Sources
 
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — block origin, ordering ablation, LCT-GAN
 - [[sources/zhao-2026-spectrally-adaptive-loss|Zhao & Madhu 2026: Spectrally Adaptive Loss for Streaming Speech Enhancement]] — HyST-Net reuses FTF-Net's encoder–decoder and measures FTF-Net's RTF
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — the CRUSE GRU bottleneck baseline (−27% MACs / −98% params claim) and the compressed magnitude+complex spectral loss LCT-GAN extends to multiple resolutions

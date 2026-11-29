@@ -11,6 +11,7 @@ sources:
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - deep-learning
   - neural-network-architecture
@@ -70,6 +71,7 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 - **BC bandwidth extension for multi-modal TSE**: [[concepts/mbenet|MBENet]] (Zhang et al. 2025, ASRU) uses a causal CRN (3-layer conv encoder {16, 32, 64} channels, GRU-64 bottleneck with FC to 1984-dim, 3-layer transposed-conv decoder, BN+ELU, dense skip connections) as its bone-conduction enhancement module — extending the bandwidth of the band-limited BC spectrogram as an auxiliary task, with magnitude enhancement recombined with the original BC phase. Notably it swaps the CRN's typical LSTM bottleneck for a GRU.
 
 - **[[concepts/rnnformer|RNNFormer]] / FastEnhancer** (Ahn et al., ICASSP 2026): a deliberately *simple* CRN-style encoder-decoder whose bottleneck replaces both axes of the DPRNN with a time-GRU + frequency-MHSA hybrid. Its thesis inverts the lightweight-SE trend: instead of reducing params/MACs via sub-band tricks and grouped operations (which add memory operations and raise RTF), it optimizes real-world RTF — time-axis kernel size 1 everywhere, BN fused at inference, fixed filterbank bridges. FastEnhancer-B (92k params, 262M MACs, RTF 0.022) beats GTCRN, LiSenNet (streamable), FSPEN, and BSRNN on nearly every Voicebank-Demand metric at the lowest RTF.
+- **[[concepts/cruse|CRUSE]]** (Braun et al. 2021, ICASSP): the efficiency-optimized CRN U-Net — single GRU bottleneck replacing two LSTMs, $P$ disconnected parallel GRUs, add-skips with trainable 1×1 convolutions; ~4–5× fewer MACs at similar quality, 0.3 ms/frame on a laptop CPU. Its 2D-vs-1D ablation shows $(2,3)$ kernels beat $(1,3)$ on reverberant data — contradicting GCRN's non-reverberant no-degradation claim — and establishes the near-linear MACs–MOS relation across model classes
 
 ## Related Concepts
 
@@ -100,3 +102,4 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — dual-branch complex CRN with bridge blocks and conformer skips; capacity-matched DCCRN baseline at 8.40 M params
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — DPRNN-bottleneck CRN; 0.8 M params, 0 look-ahead, DNS-3 wideband scenario 3rd place
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — gated CRN successor for complex spectral mapping; GLU blocks + dual RI decoders + grouped LSTMs (18.16 M → 3.48 M params)
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — CRUSE: single-GRU + parallel-grouping + add-skip efficiency ablations of the CRN template; linear MACs–MOS law on real recordings

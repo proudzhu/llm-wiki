@@ -757,4 +757,6 @@
 | [[entities/zhongshu-hou\|Zhongshu Hou]] | Nanjing University researcher — co-author of DPARN (arXiv 2022); first author of local spectral attention for full-band SE (JASA-EL 2023) | 2026-11-29 |
 | [[entities/xiaohuai-le\|Xiaohuai Le]] | Nanjing University researcher — first author of DPCRN (Interspeech 2021, DNS-3 3rd place) and its harmonic comb-filter extension (Interspeech 2023); co-author of DPARN | 2026-11-29 |
 | [[entities/hongsheng-chen\|Hongsheng Chen]] | Nanjing University / NJU-Horizon researcher; co-author of DPCRN (Interspeech 2021) | 2026-11-29 |
+| [[entities/hannes-gamper\|Hannes Gamper]] | Microsoft Research; blind T60/C50 estimation, non-intrusive quality assessment, DNS data pipelines | 2026-11-29 |
+| [[entities/chandan-k-a-reddy\|Chandan K.A. Reddy]] | Microsoft Research; DNS Challenge organizer, DNSMOS non-intrusive MOS prediction | 2026-11-29 |
 

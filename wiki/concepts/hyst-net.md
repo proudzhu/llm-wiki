@@ -7,6 +7,7 @@ sources:
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -58,7 +59,7 @@ flowchart TB
 | FTF-Net | 318.2 | 0.14 | 1.05 | 2.91 |
 | **HyST-Net** | **266.4** | **0.11** | **0.22** | 2.86 |
 
-HyST-Net matches FTF-Net's quality with 16.3% fewer MACs, 21% fewer parameters, and ~4.77× lower RTF (FTF-Net's recurrent spectral bottleneck serialises streaming inference); vs CRUSE it achieves similar RTF with 96% fewer parameters.
+HyST-Net matches FTF-Net's quality with 16.3% fewer MACs, 21% fewer parameters, and ~4.77× lower RTF (FTF-Net's recurrent spectral bottleneck serialises streaming inference); vs [[concepts/cruse|CRUSE]] ([[sources/braun-2021-cruse|Braun et al. 2021]]) it achieves similar RTF with 96% fewer parameters.
 
 FastEnhancer (Ahn et al., ICASSP 2026) independently converged on the **same axis assignment** — its [[concepts/rnnformer|RNNFormer]] block pairs a time-axis GRU with a frequency-axis 4-head MHSA, with identical justifications (no key-value caching for streaming time; all bins of a frame available simultaneously for frequency). FastEnhancer adds the dual ablation evidence HyST-Net lacks: DPRNN (freq-GRU) clearly degrades SISDR; DPT (time-MHSA, 31-frame lookbehind) explodes RTF. FastEnhancer also targets the RTF/quality Pareto frontier explicitly (RTF 0.012–0.313 on Xeon across T–L sizes) vs HyST-Net's sub-CRUSE complexity target.
 
@@ -81,3 +82,4 @@ The axis assignment itself predates both: [[concepts/dparn|DPARN]] (Hu et al., a
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — FTF-Net/LCT-GAN, the architecture HyST-Net reuses and whose RTF HyST-Net improves 4.77×
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — earliest frequency-MHA + time-recurrence dual-path in the wiki corpus (2022, full-band)
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — RNNFormer's independent convergence on the same frequency-MHA + time-GRU assignment, with DPRNN/DPT ablations
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — origin of the CRUSE architecture family; the CRUSE4-64-1×GRU2 baseline row is a smaller re-instantiation trained on DNS-3, not a configuration evaluated in the original paper

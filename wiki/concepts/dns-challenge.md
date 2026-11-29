@@ -14,6 +14,7 @@ sources:
   - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - dataset
   - challenge
@@ -45,6 +46,8 @@ Primary source for that result: [[sources/le-2021-dpcrn|Le et al. 2021]]'s submi
 
 [[sources/zhou-2025-human-like-perception-attention|Zhou et al. 2025]] generate **3,000 h** of DNS-2020 training audio with the official script (SNR −5…15 dB) for [[concepts/hpanet|HPANet]]: at 2.50 M params it leads the paper's comparison on all four metrics — WB-PESQ 3.61 / NB-PESQ 3.91 / STOI 98.15 / SI-SDR 20.85 — ahead of MFNet (3.43), FRCRN (3.23, 6.90 M), and FullSubNet (2.78, 5.64 M), evidence that a once-per-module top-down hierarchy scales to large-data regimes at a fraction of the parameter count.
 
+[[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021 (CRUSE)]] train on the 2nd DNS Challenge corpus (544 h high-MOS LibriVox speech + 247 h AudioSet/Freesound/internal noise + 1 h colored stationary noise; public except 65 h internal noise), augmented to ~1000 h with a reverberation-aware pipeline (blind $T_{60}/C_{50}$ classification, 7000 RIRs, targets shaped to $T_{60}^{\text{max}}=0.3$ s), and evaluate on the Interspeech 2020 public development set (300 real recordings + 300 synthetic mixtures) using [[concepts/dnsmos|DNSMOS]] — the testbed of the paper's near-linear MACs–MOS finding. DNSMOS itself was introduced with the ICASSP 2021 DNS Challenge paper (Reddy et al.).
+
 ## Related Concepts
 
 - [[concepts/voicebank-demand|VoiceBank+DEMAND (VBD)]]
@@ -70,3 +73,4 @@ Primary source for that result: [[sources/le-2021-dpcrn|Le et al. 2021]]'s submi
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — cites DPCRN's DNS-3 3rd place (0.8 M / 3.7 GMACs) as the lightweight lineage DPARN extends to full-band
 - [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — 3,000 h official-script synthesis (SNR −5…15 dB); WB-PESQ 3.61 / STOI 98.15 / SI-SDR 20.85, best of six systems at the smallest parameter count
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the DNS-3 3rd-place submission itself: DNSMOS 3.472 dev / P.835 3.57 blind, 0.8 M params, 0 look-ahead, ~7.45 GFLOPS
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — 2nd DNS corpus + reverberation-shaped augmentation (~1000 h); Interspeech 2020 dev set (300 real + 300 synthetic) as the DNSMOS MACs–MOS testbed

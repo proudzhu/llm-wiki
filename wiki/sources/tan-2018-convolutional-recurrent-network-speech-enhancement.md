@@ -170,3 +170,4 @@ The CRN converges faster and achieves lower training and test MSE than both LSTM
 
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — extends the CRN paradigm with a DPRNN bottleneck (intra-frequency BiLSTM + inter-time LSTM); 0.8 M params, DNS-3 3rd place
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — direct successor: adds GLU gating, dual RI decoders, and grouped LSTMs to this CRN for complex spectral mapping
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — derives CRUSE from this CRN: single GRU replaces the 2-LSTM bottleneck, parallel GRU grouping and add-skips with 1×1 convs cut MACs ~4–5× at similar quality

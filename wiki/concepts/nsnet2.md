@@ -8,6 +8,7 @@ sources:
   - raw/papers/timcheck-2023-intel-neuromorphic-dns-challenge/full-text.md
   - raw/papers/westhausen-2022-tplcnet/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -82,6 +83,10 @@ The FC+GRU pattern also propagated into packet loss concealment: tPLCnet ([[sour
 
 The FC+GRU family's loss behaviour was characterised by [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021]] on a 2.8 M-parameter causal variant of this template — 255 log-power bins in, FF 400 → GRU 400 → GRU 400 → FF 600 → FF 600 → FF 255 sigmoid out, real-valued gain, 32 ms sqrt-Hann / 16 ms hop. That paper is the reason later NSNet2-style systems default to a compressed magnitude-plus-complex mixture: on reverberant CHiME-2 the compressed mixture gave PESQ 3.31 vs. 3.17 for a mixed MSE and 3.16 for magnitude MSE alone. See [[concepts/mixed-magnitude-complex-loss|Mixed Magnitude-Complex Loss]].
 
+## CRUSE Comparison (Braun et al. 2021)
+
+[[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021]] sweep NSnet2-$R$ against the [[concepts/cruse|CRUSE]] CRN family under one identical recipe (~1000 h reverberation-aware data, CCMSE + STFT consistency, DNSMOS on real recordings). Findings: quality rises monotonically with GRU width ($R=400\to500$) at rising MACs; the fully-recurrent NSnet2 models are **cheaper but lower-quality** than CRUSE at comparable budgets — the convolutional encoder-decoder (especially with temporal kernels) buys efficiency. NSnet2-500 runs 0.15 ms/frame unoptimized (ONNX, Intel Core i7 @ 3.5 GHz) vs CRUSE4-128-1xGRU4's 0.3 ms. Both families obey the paper's near-linear MACs–MOS relation; only CRUSE's architectural modifications (parallel GRU grouping, add-skips with 1×1 convs) break out of it.
+
 ## Key Properties
 
 | Property | Value / Description |
@@ -115,6 +120,7 @@ NSNet2's advantage is its **fully-connected + recurrent** nature, which is signi
 - [[concepts/complex-compressed-mse\|Complex Compressed MSE (CCMSE)]]
 - [[concepts/intel-neuromorphic-dns-challenge\|Intel Neuromorphic DNS Challenge]] — uses NsNet2 as the conventional baseline
 - [[concepts/dns-challenge\|DNS Challenge (Microsoft)]]
+- [[concepts/cruse|CRUSE]] — the convolutional-recurrent counterpart in the ICASSP 2021 efficiency comparison
 
 ## Related Sources
 
@@ -123,3 +129,4 @@ NSNet2's advantage is its **fully-connected + recurrent** nature, which is signi
 - [[sources/timcheck-2023-intel-neuromorphic-dns-challenge\|Timcheck et al. 2023: The Intel Neuromorphic DNS Challenge]] — uses NsNet2 as the conventional baseline against which the SDNN neuromorphic baseline is compared
 - [[sources/westhausen-2022-tplcnet\|Westhausen & Meyer 2022: tPLCnet — Real-Time Deep Packet Loss Concealment in the Time Domain]] — adapts the NSNet2 FC+GRU topology to a seq2one PLC task
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — DNS-3 comparison: DPCRN-2 beats the NSNet2 baseline on DNSMOS (3.472 vs 3.243) and P.835 overall (3.57 vs 3.07) at 0.8 M vs 2.8 M params
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — NSnet2-$R$ width sweep vs CRUSE under one recipe; NSnet2 cheaper but lower-quality, both on the linear MACs–MOS line

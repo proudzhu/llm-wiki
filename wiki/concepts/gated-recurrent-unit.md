@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-07-18
-updated: 2026-11-21
+updated: 2026-11-29
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/mienye-2024-rnn-comprehensive-review/full-text.md
@@ -16,6 +16,7 @@ sources:
   - raw/papers/kim-2026-faster-enhancer/full-text.md
   - raw/papers/laroche-2026-lisenet-embedded/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
+  - raw/papers/braun-2021-cruse/full-text.md
 tags:
   - deep-learning
   - recurrent-neural-network
@@ -73,6 +74,7 @@ Within the llm-wiki, GRU is the recurrent backbone in:
 - [[concepts/dtln\|DTLN]] — dual-path GRU for low-latency speech enhancement
 - [[concepts/tplcnet\|tPLCnet]] (Westhausen & Meyer 2022) — two **bidirectional** GRU layers over a short context buffer predict an entire lost 10 ms frame in one shot (seq2one); the final BGRU hidden state condenses the whole buffer into the frame prediction
 - [[concepts/convolutional-recurrent-network\|CRN]] — CNN+GRU for speech enhancement
+- [[concepts/cruse|CRUSE]] (Braun et al. 2021) — a **single GRU** replaces the CRN's two stacked LSTMs (25% cheaper per layer) and is then split into $P$ disconnected parallel GRUs; the width sweeps show monotonic RNN-width–quality scaling, and the grouped variants break the paper's linear MACs–MOS trend
 - [[concepts/mingru\|MinGRU]] — minimal gated GRU variant
 - [[concepts/hyst-net\|HyST-Net]] (Zhao & Madhu 2026) — GRU chosen for the *temporal* axis of the interleaved bottleneck precisely for its compact recurrent state: causal MHA with key-value caching costs memory/compute linear in context length, non-trivial for lightweight streaming on edge devices, while the GRU state stays constant (RTF 0.22 in strict frame-by-frame CPU streaming)
 - [[concepts/adl-mvdr|ADL-MVDR]] (Zhang et al. 2021) — two GRU-Nets *replace the matrix operations* of the MVDR solution: one regresses the steering vector (in place of PCA on the speech covariance), the other the inverse noise covariance (in place of matrix inversion), recursively accumulating statistics across frames. This revives the classical result that RNNs can solve matrix inversion in real time (Wang 1993; Zhang & Ge 2005) inside a modern end-to-end speech-separation system, and is what makes joint training with the front-end stable where closed-form inversion was not.
@@ -107,3 +109,4 @@ Within the llm-wiki, GRU is the recurrent backbone in:
 - [[sources/kim-2026-faster-enhancer\|Kim 2026: faster-enhancer.c]] — fused single-kernel int8 GRU with fp16 state; top compute bucket in the runtime's profile
 - [[sources/laroche-2026-lisenet-embedded\|Laroche & Olsson 2026: Beyond Model Size]] — the temporal GRU *can* run on an MCU NPU (hidden state as graph I/O, affine transforms as dense ops) but is replaced by a dilated TCN in the primary model: FIFO state flushes quantization errors out of the receptive field, whereas quantized recurrent state can accumulate them (and drift over long streams); the GRU variant is still the faster/lighter-state option (2.18 ms/frame, 17 KiB vs. 4.83 ms, 154 KiB)
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025]] — the GRU as a **shared** temporal modeller: in the [[concepts/ftf-transformer|FTF transformer]]'s time stage a single GRU is applied with frequency as the batch axis, so its input width is the channel count $C$ rather than the flattened $F\!\cdot\!C$ a conventional CRUSE-style bottleneck uses. Since GRU cost is quadratic in feature width, this is what makes the block 98% smaller in parameters than the CRUSE GRU bottleneck, with the surrounding frequency transformers supplying the spectral context the shared GRU never sees.
+- [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — single-GRU-for-two-LSTMs substitution and $P$-parallel GRU grouping in CRUSE; GRU-width scaling sweeps on real-recording DNSMOS
