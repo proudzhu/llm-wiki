@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-07-17
-updated: 2026-11-22
+updated: 2026-11-29
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/seidel-2024-bark-scale-nn-residual-suppression/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - speech-enhancement
   - acoustic-echo-cancellation
@@ -30,6 +31,8 @@ The canonical DTLN-AEC configuration (as used in [[sources/seidel-2024-bark-scal
 - Followed by a **fully connected layer with sigmoid activation**
 - Output: a masking filter applied to the input STFT
 
+DTLN's **instant layer normalization (iLN)** — per-frame statistics over frequency × channel with shared affine parameters — was adopted by [[sources/le-2021-dpcrn|DPCRN (Le et al. 2021)]], which also applies it to the input spectrogram for energy desensitization. DTLN (1.0 M params) is a DNS-3 baseline there: DPCRN-2 beats it on DNSMOS (3.472 vs 3.226) and on WSJ0 PESQ/STOI/SDR.
+
 ## Role as an AEC Baseline
 
 DTLN is widely used as a **fully data-driven baseline** in AEC challenges and benchmarks. In [[sources/seidel-2024-bark-scale-nn-residual-suppression\|Seidel et al. 2024]] it is one of the reference methods, where it achieves:
@@ -54,6 +57,7 @@ Unlike hybrid AEC systems (e.g., [[sources/seidel-2024-bark-scale-nn-residual-su
 
 - [[concepts/acoustic-echo-cancellation\|Acoustic Echo Cancellation]]
 - [[concepts/nsnet2\|NSNet2]]
+- [[concepts/dpcrn|DPCRN]]
 - [[concepts/speech-enhancement\|Speech Enhancement]]
 - [[concepts/subband-adaptive-filter\|Subband Adaptive Filter]]
 
@@ -61,3 +65,4 @@ Unlike hybrid AEC systems (e.g., [[sources/seidel-2024-bark-scale-nn-residual-su
 
 - [[sources/seidel-2024-bark-scale-nn-residual-suppression\|Seidel, Mowlaee & Fingscheidt 2024]] — uses DTLN as a fully-data-driven reference baseline (4 LSTM 256 + FC sigmoid)
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — DNS 2020 comparison: DTLN scores STOI 84.68% (with reverb) / 94.76% (no reverb), SI-SDR 10.53 / 16.34 dB, vs DPT-FSNet's 95.23 / 97.68% and 18.14 / 20.36 dB
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — adopts DTLN's iLN (also on the input spectrogram); beats DTLN on DNS-3 DNSMOS (3.472 vs 3.226) at 0.8 M vs 1.0 M params

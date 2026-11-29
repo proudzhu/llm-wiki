@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-11-29
 sources:
   - raw/papers/li-2024-dbccrn/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - loss-function
   - speech-enhancement
@@ -21,6 +22,8 @@ For an arbitrary gain $\alpha$ on the estimate, SI-SNR loss reduces to $-10\log_
 - Amplified inputs produce over-scale outputs that clip in $[-1,1]$ playback, smearing the spectrum and degrading PESQ/COVL.
 - Global normalization only works offline; normalizing each streaming segment separately breaks loudness continuity (SI-SNR + per-segment normalization: SSNR −7.96 dB vs SA-SNR's 6.77 dB, Table 5 of the paper).
 - Plain SNR loss is scale-aware but its optimum is the projection of $s$ onto $\hat{s}$ — always $\|\hat{s}_{SNR}\| \le \|s\|$ (shrinkage) — and its lower bound $-\|s\|^2$ fluctuates with target energy.
+
+The scale-preservation argument predates SA-SNR: [[sources/le-2021-dpcrn|Le et al. 2021]] chose plain negative SNR over SI-SNR for DPCRN explicitly to "constrain the amplitude of the output and avoid level offset between input and output" for real-time processing — the same motivation, without the norm-matching repair of SNR's projection shrinkage.
 
 ## Formulation
 
@@ -50,3 +53,4 @@ On VoiceBank+DEMAND with DBCCRN: ScaleError 0.014% (SI-SNR: 18.653%, OSI-SNR: 19
 ## Related Sources
 
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — proposing paper
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — early scale-preservation rationale: negative SNR over SI-SNR to avoid input/output level offset in real-time SE

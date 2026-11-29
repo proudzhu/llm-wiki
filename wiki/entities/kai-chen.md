@@ -1,7 +1,7 @@
 ---
 type: entity
 created: 2026-08-21
-updated: 2026-10-02
+updated: 2026-11-29
 tags:
   - researcher
   - active-noise-control
@@ -15,7 +15,7 @@ tags:
 
 **Affiliation**: Key Laboratory of Modern Acoustics, Institute of Acoustics, Nanjing University, Nanjing, China (`nju.edu.cn` address)
 **Role**: Researcher
-**Research Focus**: Active noise control, deep-learning-based ANC, neural network controllers for headphone ANC.
+**Research Focus**: Active noise control, deep-learning-based ANC, neural network controllers for headphone ANC, speech enhancement.
 
 ## Key Contributions
 
@@ -26,8 +26,10 @@ tags:
 - Co-author of "A neural reference projection-based method for multi-reference active noise control (L)" (J. Acoust. Soc. Am. 2026, vol. 159(5), pp. 4482–4486) — neural reference projection for multi-reference ANC
 - Co-author of "Speech extraction under extremely low SNR conditions" (Applied Acoustics 2024) — low-SNR blind source extraction via natural-gradient OGIVE — [[sources/ruan-2024-speech-extraction-low-snr|Ruan et al. 2024]]
 - Co-author of "Causal Reference-Enhanced Keep-Speech Active Noise Control" (Interspeech 2026, Sydney, Australia, pp. 4966–4970, 2026) — causal WaveNet-based reference enhancement for keep-speech ANC with a conventional FIR control filter — [[sources/rao-2026-keep-speech-anc|Rao, Rong, Sun, He, Chen, Zou & Lu 2026]]
+- Co-author of "DPCRN — Dual-Path Convolution Recurrent Network" (Interspeech 2021) — [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021]]
 
 
 ## Related Sources
 
 - [[sources/rao-2026-keep-speech-anc|Rao, Rong, Sun, He, Chen, Zou & Lu 2026: Causal Reference-Enhanced Keep-Speech Active Noise Control]]
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN — Dual-Path Convolution Recurrent Network]]

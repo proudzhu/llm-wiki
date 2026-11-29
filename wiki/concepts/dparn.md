@@ -4,6 +4,7 @@ created: 2026-11-29
 updated: 2026-11-29
 sources:
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - speech-enhancement
   - neural-network-architecture
@@ -46,6 +47,7 @@ VCTK+DEMAND: PESQ 2.92 / STOI 94.2% / SI-SDR 18.28 dB at 0.89 M params — best 
 
 - [[concepts/spectral-compression-mapping|Spectral Compression Mapping]] — the learnable frequency compression that makes the model full-band-affordable
 - [[concepts/dprnn|Dual-Path RNN (DPRNN)]] — the chunked dual-path paradigm (via DPCRN)
+- [[concepts/dpcrn|DPCRN]] — the 16 kHz predecessor DPARN extends to full-band
 - [[concepts/attention-mechanism|Attention Mechanism]] — the intra-chunk operator
 - [[concepts/rnnformer|RNNFormer]] · [[concepts/hyst-net|HyST-Net]] — later independent frequency-MHA + time-recurrence designs
 - [[concepts/complex-spectral-mapping|Complex Spectral Mapping]] — direct RI output target
@@ -54,3 +56,4 @@ VCTK+DEMAND: PESQ 2.92 / STOI 94.2% / SI-SDR 18.28 dB at 0.89 M params — best 
 ## Related Sources
 
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: A Light-Weight Full-Band Speech Enhancement Model]] — origin of DPARN
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the 16 kHz predecessor; DPARN adds learnable SCM and intra-MHA

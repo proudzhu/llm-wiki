@@ -762,6 +762,7 @@
 | [[entities/qinwen-hu\|Qinwen Hu]] | Nanjing University researcher — first author of DPARN (arXiv 2022) and its JASA-EL 2023 SCM extension; full-band lightweight speech enhancement | 2026-11-29 |
 | [[entities/zhongshu-hou\|Zhongshu Hou]] | Nanjing University researcher — co-author of DPARN (arXiv 2022); first author of local spectral attention for full-band SE (JASA-EL 2023) | 2026-11-29 |
 | [[entities/xiaohuai-le\|Xiaohuai Le]] | Nanjing University researcher — first author of DPCRN (Interspeech 2021, DNS-3 3rd place) and its harmonic comb-filter extension (Interspeech 2023); co-author of DPARN | 2026-11-29 |
+| [[entities/hongsheng-chen\|Hongsheng Chen]] | Nanjing University / NJU-Horizon researcher; co-author of DPCRN (Interspeech 2021) | 2026-11-29 |
 
 ---
 
@@ -1459,6 +1460,7 @@
 | [[concepts/top-down-attention\|Top-Down Attention]] | Brain-inspired once-per-module hierarchy: multi-scale bottom-up encoding, global attention concentration at the coarsest scale, top-down gated reconstruction; TDANet (separation) -> HPANet (enhancement) | 2026-11-27 |
 | [[concepts/dparn\|DPARN]] | Dual-path attention-recurrent network (Hu et al. 2022): full-band 48 kHz DPCRN successor with intra-MHA + inter-LSTM and learnable SCM; 0.89M params, PESQ 2.92 VCTK+DEMAND | 2026-11-29 |
 | [[concepts/spectral-compression-mapping\|Spectral Compression Mapping (SCM)]] | Partially learnable frequency compression (Hu et al. 2022): sub-5 kHz identity frozen, high band trained from log-warped triangular init (601->256 bins), learnable random-init inverse | 2026-11-29 |
+| [[concepts/dpcrn\|DPCRN]] | Dual-path convolution recurrent network (Le et al. 2021): DPRNN transplanted to T-F domain (intra-frequency BiLSTM + inter-time LSTM) in a causal CRN codec; 0.8M params, 0 look-ahead, DNS-3 wideband scenario 3rd place; backbone of GTCRN/DPARN/AdaptCRN | 2026-11-29 |
 
 ---
 
@@ -1776,6 +1778,7 @@
 | [[sources/zhang-2025-composite-predictive-generative\|Zhang, Yan & Li 2025]] | PGUSE is a universal speech enhancement (USE) model that runs a predictive branch (complex spectral mapping) and a generative branch (score-based diffusion in the magnitude STFT domain) in parallel, linked by a gated interaction module, and integrates them with two schemes: output fusion (weighted combination of the two magnitude estimates) and truncated diffusion (the reverse SDE starts from a state noised around the predictive estimate instead of the degraded signal, cutting reverse steps from 25 to 3). | 2026-11-27 |
 | [[sources/zhou-2025-human-like-perception-attention\|Zhou, Zhou, Cheng, Zhao & Liu 2025]] | HPANet is a monaural speech enhancement encoder–decoder that replaces the customary recursive stacking of identical attention blocks with a brain-inspired top-down attention hierarchy: an attention encoder captures shallow global features, a top attention module (TAM) aggregates all downsampling scales into one concentrated global representation, and a down attention module (DAM) reconstructs clean-speech features top-down with gated lateral compensation — each module used exactly once. | 2026-11-27 |
 | [[sources/hu-2022-light-weight-full-band-se\|Hu, Hou, Le & Lu 2022]] | Full-band (48 kHz) DPARN: partially learnable spectral compression mapping (601->256 bins, sub-5 kHz identity frozen) + intra-MHA/inter-LSTM dual path; 0.89M params, PESQ 2.92 / STOI 94.2% / SI-SDR 18.28 on VCTK+DEMAND; axis ablation shows attention belongs only on frequency | 2026-11-29 |
+| [[sources/le-2021-dpcrn\|Le, Chen, Chen & Lu 2021]] | DPCRN (Dual-Path Convolution Recurrent Network) transplants the DPRNN chunked dual-path paradigm from time-domain speech separation into the time-frequency domain: the RNN bottleneck of a CRN encoder-decoder is replaced by DPRNN modules whose intra-chunk BiLSTM models the spectral pattern within a single STFT frame (exploiting harmonic structure beyond the CNN's receptive field) and whose inter-chunk LSTM models temporal dependence per frequency bin, preserving strict causality. | 2026-11-29 |
 
 ---
 
@@ -1834,10 +1837,10 @@
 
 ## Statistics
 
-- **Total pages**: 1783
-- **Entities**: 752
-- **Concepts**: 688
-- **Sources**: 308
+- **Total pages**: 1786
+- **Entities**: 753
+- **Concepts**: 689
+- **Sources**: 309
 - **Synthesis**: 25
 - **Queries**: 10
 - **Last updated**: 2026-11-29

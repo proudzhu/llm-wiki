@@ -20,6 +20,7 @@ sources:
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - evaluation-metric
   - speech-quality
@@ -100,3 +101,4 @@ The consequence is visible in their own table: the PESQ-optimal mixture weight g
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — the +0.29 PESQ successor (2.86 → 3.15 SOTA): noisy-speech discriminator targets, replay buffer 0.2 against surrogate forgetting, learnable sigmoid mask; also documents the trade — CBAK 3.16 trails rivals because the 0.05 mask floor leaves residual noise
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band PESQ 2.92 on VCTK+DEMAND at 0.89 M params; the mixed-bandwidth baseline table (only S-DCCRN VBD-trained) illustrates PESQ's band limit — it cannot certify the 8–24 kHz quality the model targets
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — widens the PESQ surrogate's training coverage with a de-generator (PESQ 3.05 → 3.22 on VBD; CHiME-3 real 1.54 → 1.76); the best-PESQ setting drops STOI to 0.913 and worsens a ~400 Hz residual-noise artefact — coverage widening does not remove PESQ's bias purchases
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — PESQ on WSJ0+MUSAN/NOISEX92; the DPCRN-2 vs -1 loss ablation (PESQ up, SDR down with the magnitude term) is an early compensation-effect data point

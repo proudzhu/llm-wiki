@@ -1,0 +1,67 @@
+---
+type: concept
+created: 2026-11-29
+updated: 2026-11-29
+sources:
+  - raw/papers/le-2021-dpcrn/full-text.md
+tags:
+  - speech-enhancement
+  - neural-network-architecture
+  - dual-path
+  - lightweight-model
+  - real-time-processing
+---
+
+# DPCRN (Dual-Path Convolution Recurrent Network)
+
+**DPCRN** is the 0.8 M-parameter causal speech enhancement model of [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021]] (Interspeech 2021): a [[concepts/convolutional-recurrent-network|CRN]] encoder-decoder whose RNN bottleneck is replaced by [[concepts/dprnn|DPRNN]] modules transplanted from time-domain separation to the time-frequency domain. It placed **3rd in the DNS-3 wideband scenario track** (P.835 overall MOS 3.57, DNSMOS 3.472 on the dev set) with zero look-ahead, and became the reference backbone of the Nanjing-U/Horizon lightweight-SE lineage.
+
+## Axis Assignment
+
+STFT frames are the "chunks" — no segmentation hyperparameters:
+
+- **Intra-chunk BiLSTM over frequency** (per frame): models harmonic spectral structure beyond the CNN's receptive field. Bidirectional over frequency is causal in time because all bins of a frame arrive together.
+- **Inter-chunk LSTM over time** (per frequency bin, parallel across bins): strictly causal temporal modeling.
+- Each RNN → FC + instant layer normalization (iLN, from [[concepts/dtln|DTLN]]) + residual; iLN also applied to the input spectrogram for energy desensitization.
+
+This frequency-BiRNN / time-uniRNN assignment is the causal dual-path pattern later reused by [[concepts/lisennet|LiSenNet]] and grouped in [[concepts/gtcrn|GTCRN]]; [[concepts/dparn|DPARN]] and [[concepts/rnnformer|RNNFormer]] later replace the frequency RNN with attention while keeping time recurrence.
+
+## Configuration (submitted DPCRN-2)
+
+| Item | Value |
+|------|-------|
+| Input | 201-bin complex STFT (RI 2 streams), FFT 400, 25 ms sine window / 12.5 ms hop, 16 kHz |
+| Encoder | 5 causal Conv-2D {32,32,32,64,128}, freq strides 2,2,1,1,1 → 51×128; BN + PReLU |
+| Bottleneck | 2× DPRNN modules, hidden 128 (intra BiLSTM + inter LSTM) |
+| Decoder | Symmetric transposed convs, encoder skip connections |
+| Output | [[concepts/complex-ratio-mask|CRM]] real/imag, complex multiply + iSTFT |
+| Params / compute | ~0.8 M / ~7.45 GFLOPS (≈3.7 GMACs); 8.9 ms/frame on quad-core i5-6300HQ |
+| Latency | 37.5 ms, 0 ms look-ahead |
+| Loss | Negative SNR + log(MSE_R + MSE_I + MSE_mag) — see [[concepts/frequency-domain-loss|Frequency-Domain Loss]] |
+
+## Key Ablations
+
+- **DPCRN-3** (bottleneck frequency resolution halved, intra hidden doubled, more params): worse on every metric — frequency resolution is essential to intra-chunk harmonic modeling.
+- **DPCRN-2 vs DPCRN-1** (adding the log spectral MSE term): PESQ/STOI up, SDR slightly down — an early [[concepts/magnitude-phase-compensation-effect|magnitude-phase compensation]] remedy data point.
+- **Low SNR**: beats DCCRN at −5 dB on WSJ0-MUSAN and both baselines on all metrics under NOISEX92 noise, at ~1/4 of DCCRN's parameters.
+
+## Lineage
+
+DPCRN is the backbone or explicit baseline of: [[concepts/gtcrn|GTCRN]] (grouped, 23.7 K params), [[concepts/dparn|DPARN]] (full-band 48 kHz, intra-MHA + SCM), [[concepts/adaptcrn|AdaptCRN]] / adaptive convolution (DPCRN-light/middle/large scales), HALO (half-frame-rate operator), [[concepts/iccrn|ICCRN]] (baseline), and the Sun 2024 hybrid TSE post-filter (DPCRN-3 modified: iLN removed, DPRNN hidden 128→134 to absorb DVAD input).
+
+## Related Concepts
+
+- [[concepts/dprnn|Dual-Path RNN (DPRNN)]] — the paradigm transplanted to T-F domain
+- [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — the encoder-decoder skeleton
+- [[concepts/complex-ratio-mask|Complex Ratio Mask]] — estimation target
+- [[concepts/dtln|DTLN]] — source of iLN
+- [[concepts/dparn|DPARN]] · [[concepts/gtcrn|GTCRN]] · [[concepts/adaptcrn|AdaptCRN]] — successors
+- [[concepts/iccrn|ICCRN]] — uses DPCRN as a baseline
+- [[concepts/dns-challenge|DNS Challenge]] — DNS-3 3rd place, wideband scenario track
+
+## Related Sources
+
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — proposing paper
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band successor; cites DPCRN's DNS-3 efficiency figures
+- [[sources/rong-2024-gtcrn-speech-enhancement-ultralow|Rong et al. 2024: GTCRN]] — grouped ultralightweight rebuild of the DPCRN backbone
+- [[sources/sun-2024-lightweight-hybrid-speech-extraction|Sun, Lei & Zhang 2024: Hybrid Multi-Channel Speech Extraction]] — modified DPCRN-3 as DVAD-conditioned post-filter

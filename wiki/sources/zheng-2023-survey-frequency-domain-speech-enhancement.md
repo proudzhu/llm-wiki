@@ -149,3 +149,4 @@ The survey evaluates all five groups on two datasets and four listener configura
 ## Related Sources
 
 - [[sources/seidel-2024-bark-scale-nn-residual-suppression|Seidel, Mowlaee & Fingscheidt 2024: Bark-Scale NN for Residual Echo and Noise Suppression]] — extends the survey's discussion of perceptually-motivated (Bark) features and efficient architectures.
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — primary source for the surveyed DPCRN; self-reports ~0.8 M params / ~7.45 GFLOPS (vs the survey's 0.72 M / 0.77 GMAC/s tabulation)

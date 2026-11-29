@@ -7,6 +7,7 @@ sources:
   - raw/papers/zhao-2026-spectrally-adaptive-loss/full-text.md
   - raw/papers/wang-2021-magnitude-phase-compensation/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -45,6 +46,10 @@ One year before Wang et al. named the effect, [[sources/braun-2021-loss-function
 
 The reading is the compensation effect seen from the other side: a complex loss pulls the gain toward the phase-dependent projection magnitude (the compensated magnitude), which is *not* what PESQ wants; the magnitude term restores the correct target. When only the complex term is present the gain settles at the compensated, over-attenuated value — which is why single complex losses underperform their mixtures in that study, and why the effect's remedies on this page are about re-weighting or decoupling rather than about estimating better phase.
 
+## Early SE Instance: DPCRN-2 (Le et al. 2021)
+
+[[sources/le-2021-dpcrn|Le et al. 2021]]'s DPCRN-2 adds $\log(\mathrm{MSE}_R + \mathrm{MSE}_I + \mathrm{MSE}_{|\cdot|})$ to a negative-SNR waveform loss — the magnitude term lifts PESQ/STOI while SDR drops slightly on WSJ0+MUSAN/NOISEX92, the same quality-vs-waveform trade the effect predicts, measured in a causal 0.8 M SE model the same year Wang et al. named the effect. The logarithm keeps the spectral term order-matched to the SNR term without a weighting coefficient.
+
 ## Remedies in the Literature
 
 | Strategy | Approach | Example |
@@ -72,3 +77,4 @@ The loss-side remedy is motivated directly by the effect's two properties: the f
 - [[sources/zhao-2026-spectrally-adaptive-loss|Zhao & Madhu 2026: Spectrally Adaptive Loss for Streaming Speech Enhancement]] — characterises the effect's spectral non-uniformity and proposes the loss-side remedy
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — standard RI+Mag remedy at $\gamma = 2/3$: equal-weight compressed RI MSE plus compressed magnitude MSE, the magnitude term anchoring the phase-aware term
 - [[sources/zheng-2023-survey-frequency-domain-speech-enhancement|Zheng et al. 2023: Sixty Years of Frequency-Domain Monaural Speech Enhancement]] — surveys the effect in RI-MSE losses and the architectural-decoupling response
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — early SE instance: DPCRN-2's log(RI+magnitude MSE) term improves PESQ/STOI at a small SDR cost, the predicted compensation trade

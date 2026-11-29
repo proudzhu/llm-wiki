@@ -11,6 +11,7 @@ sources:
   - raw/papers/laroche-2026-lisenet-embedded/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - neural-network
   - speech-separation
@@ -57,6 +58,10 @@ In [[sources/he-2025-vibomni|VibOmni]], DPRNN is used as the core separator modu
 
 ## Variants
 
+### T-F Domain Transplant: DPCRN
+
+[[concepts/dpcrn|DPCRN]] (Le, Chen, Chen & Lu, Interspeech 2021) is the original transplant of DPRNN to the time-frequency domain: STFT frames serve as the chunks (no segmentation hyperparameters), an intra-chunk BiLSTM models each frame's spectrum (harmonic structure), and an inter-chunk LSTM models time per frequency bin — strictly causal at 0.8 M parameters, 3rd place DNS-3. The frequency-BiRNN / time-uniRNN causality pattern of LiSenNet and GTCRN descends from this assignment.
+
 ### Grouped DPRNN (G-DPRNN)
 
 Used in [[concepts/gtcrn|GTCRN (Rong et al. 2024)]], G-DPRNN combines grouped RNN (GRNN) with DPRNN to further reduce parameters. Both input features and hidden states are split into 2 groups, each processed by a recurrent layer with 2× fewer parameters. Intra-frame modeling uses grouped bidirectional GRU, while inter-frame modeling uses grouped unidirectional GRU to maintain causality.
@@ -90,6 +95,7 @@ Its ordering ablation is the reference data set for "which dual-path order is be
 ## Related Concepts
 
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]]
+- [[concepts/dpcrn|DPCRN]] — the original T-F-domain transplant (frames-as-chunks, intra-BiLSTM + inter-LSTM)
 - [[concepts/self-attentive-recurrent-neural-network|Self-Attentive Recurrent Neural Network]]
 - [[concepts/neural-networks|Neural Networks]]
 - [[concepts/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]]
@@ -115,3 +121,4 @@ Its ordering ablation is the reference data set for "which dual-path order is be
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — sweeps TT/FF/TF/FT/TFT/FTF/TFTF/FTFT at matched complexity, fixing FT > TF and showing three stages is the efficiency knee
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — DPCRN-lineage dual path at 48 kHz; axis ablation shows intra-MHA + inter-LSTM beats both-RNN, swapped, and both-MHA variants
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — frequency-domain dual-path transformer; STFT-vs-time-domain input ablation at matched parameters and latency
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the proposing T-F transplant; frames-as-chunks dual path at 0.8 M params, DNS-3 3rd place

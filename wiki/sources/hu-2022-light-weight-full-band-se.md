@@ -201,3 +201,4 @@ Best on all three reported metrics at 0.89 M params — 2.6× smaller than S-DCC
 - [[sources/schroter-2022-deepfilternet|Schröter et al. 2022: DeepFilterNet]] — VCTK+DEMAND baseline (PESQ 2.81 at 1.80 M); its fixed ERB envelope compression is the approach SCM's learnable high band improves on
 - [[sources/valin-2021-percepnet-joint-echo-control|Valin et al. 2021: PercepNet Joint Echo Control]] — PercepNet lineage baseline (PESQ 2.73 at 8 M); cited as the low-resolution spectral-envelope compression SCM contrasts against
 - [[sources/chen-2023-ultra-dual-path-compression|Chen et al. 2023: Ultra Dual-Path Compression]] — later independent trainable-frequency-compression evidence (TrainMel > FixedERB/FixedMel), consistent with SCM's learnable-vs-fixed finding
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the 16 kHz predecessor this paper extends to full-band; cites its DNS-3 3rd place (0.8 M / 3.7 GMACs) as motivation

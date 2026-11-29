@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-09-12
+updated: 2026-11-29
 sources:
   - raw/papers/liu-2023-iccrn/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -83,6 +84,7 @@ The authors note that ICCRN's improved single-channel SE is expected to also lif
 - [[concepts/inplace-convolution|Inplace Convolution]] — inherited architectural choice (no frequency downsampling)
 - [[concepts/channel-wise-lstm|Channel-wise LSTM with Model Reuse]] — inherited bottleneck design
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — CRN family baseline
+- [[concepts/dpcrn|DPCRN]] — dual-path CRN baseline (0.81 M params in this paper's comparison)
 - [[concepts/complex-spectrum-mapping|Complex Spectrum Mapping]] — training paradigm
 - [[concepts/stft-consistency|STFT Consistency]] — loss-construction technique used in training
 - [[concepts/speech-enhancement|Speech Enhancement]]
@@ -92,3 +94,4 @@ The authors note that ICCRN's improved single-channel SE is expected to also lif
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]] — predecessor; introduces the inplace CRN design that ICCRN inherits
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]] — successor in the inplace-CRN lineage; S4ND supplies the full-band modeling that pure inplace convolutions lack
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — DPCRN and DPCRN(CSM) are baselines; ICCRN beats both on STOI in every condition at ~half the parameters

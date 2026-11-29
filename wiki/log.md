@@ -6708,3 +6708,26 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Pages created**: `wiki/sources/hu-2022-light-weight-full-band-se.md`, `wiki/entities/qinwen-hu.md`, `wiki/entities/zhongshu-hou.md`, `wiki/entities/xiaohuai-le.md`, `wiki/concepts/dparn.md`, `wiki/concepts/spectral-compression-mapping.md`
 - **Pages updated**: `wiki/entities/jing-lu.md` (DPARN contribution bullet); [[concepts/rnnformer|RNNFormer]] and [[concepts/hyst-net|HyST-Net]] (DPARN as 2022 provenance of frequency-MHA/time-recurrence); [[concepts/trainable-frequency-compression|Trainable Frequency Compression]] (SCM predecessor section); [[concepts/erb-scale|ERB Scale]] (SCM usage section); [[concepts/auditory-inspired-spectral-compressor|AISC]] (SCM row in comparison table); [[concepts/percepnet|PercepNet]] (DPARN full-band mapping alternative); [[concepts/dual-path-transformer|Dual-Path Transformer]] (DPARN row + operator-alternatives note); [[concepts/dprnn|DPRNN]], [[concepts/attention-mechanism|Attention Mechanism]], [[concepts/complex-spectral-mapping|Complex Spectral Mapping]], [[concepts/power-law-compression|Power-Law Compression]] (γ=2/3), [[concepts/voicebank-demand|VoiceBank+DEMAND]] (full-band caveat), [[concepts/dns-challenge|DNS Challenge]] (DPCRN DNS-3 context), [[concepts/pesq|PESQ]], [[concepts/stoi|STOI]], [[concepts/si-sdr|SI-SDR]], [[concepts/convolutional-recurrent-network|CRN]], [[concepts/magnitude-phase-compensation-effect|Magnitude-Phase Compensation Effect]], [[concepts/speech-enhancement|Speech Enhancement]], [[concepts/dual-path-compression|Dual-Path Compression]] (source links + findings); [[sources/schroter-2022-deepfilternet|DeepFilterNet]], [[sources/valin-2021-percepnet-joint-echo-control|PercepNet 2021]], [[sources/chen-2023-ultra-dual-path-compression|Chen 2023]] (reciprocal Related Sources); [[synthesis/deep-speech-enhancement|Deep Speech Enhancement]] (Sources Synthesized row, Insight 4 selective-attention bullet, Insight 4a Lineage A SCM entry, representative-model matrix row)
 - **Notes**: venue kept as arXiv preprint — no conference DOI on the arXiv record; group's later JASA-EL 2023 SCM paper and Chinese journal version noted but not ingested. Mixed-bandwidth VCTK+DEMAND comparison (only S-DCCRN VBD-trained) flagged on source and benchmark pages. Synthesis triage: 5 other candidates skipped (broad-tag coincidence).
+
+---
+
+## [2026-11-29] ingest | DPCRN: Dual-Path Convolution Recurrent Network for Single Channel Speech Enhancement (Le et al. 2021)
+
+- **Source**: `raw/papers/le-2021-dpcrn/full-text.md` (arXiv 2107.05429 HTML; Zotero: R2BKPVVN, PDF MDIBNF2C)
+- **Authors**: Xiaohuai Le, Hongsheng Chen, Kai Chen, Jing Lu
+- **Published**: Interspeech 2021, pp. 2811–2815
+- **DOI**: 10.21437/Interspeech.2021-296
+- **Summary**: DPCRN transplants DPRNN into the T-F domain — a causal CRN whose bottleneck is intra-frequency BiLSTM + inter-time LSTM; 0.8M params, 0 look-ahead, ~7.45 GFLOPS, DNSMOS 3.472 / P.835 overall 3.57, 3rd place DNS-3 wideband scenario track. Ablations: log(RI+magnitude MSE) term improves PESQ/STOI at small SDR cost; halving bottleneck frequency resolution (DPCRN-3) degrades everything.
+- **Pages created**: `wiki/sources/le-2021-dpcrn.md`, `wiki/concepts/dpcrn.md`, `wiki/entities/hongsheng-chen.md`
+- **Pages updated**:
+  - [[entities/xiaohuai-le]], [[entities/kai-chen]], [[entities/jing-lu]] — DPCRN contribution bullets (deduped placeholders)
+  - [[concepts/dprnn]] — new "T-F Domain Transplant: DPCRN" variant section
+  - [[concepts/convolutional-recurrent-network]] — DPCRN application bullet; fixed pre-existing bare-slug wikilinks in the touched sections
+  - [[concepts/complex-ratio-mask]], [[concepts/magnitude-phase-compensation-effect]], [[concepts/frequency-domain-loss]], [[concepts/scale-aware-snr]] — DPCRN-2 loss ablation / negative-SNR scale-preservation rationale
+  - [[concepts/dns-challenge]] — primary-source paragraph for the DNS-3 3rd-place figures (7.45 GFLOPS ≈ 3.7 GMACs reconciles the DPARN citation)
+  - [[concepts/dtln]] — iLN adoption note; [[concepts/nsnet2]] — DNS-3 baseline comparison
+  - [[concepts/dparn]], [[concepts/gtcrn]], [[concepts/adaptcrn]], [[concepts/iccrn]] — lineage/backlink rows (GTCRN intro link now points to the DPCRN page)
+  - [[concepts/pesq]], [[concepts/stoi]] — WSJ0 test-set data points
+  - [[synthesis/deep-speech-enhancement]] — Sources Synthesized row, Insight 4 bullet refined with self-reported figures (survey's 0.72M/0.77 GMAC/s noted as variant/counting difference), representative-model matrix row corrected
+  - [[sources/hu-2022-light-weight-full-band-se]], [[sources/tan-2018-convolutional-recurrent-network-speech-enhancement]], [[sources/zheng-2023-survey-frequency-domain-speech-enhancement]] — reciprocal Related Sources links
+- **Discrepancy notes**: Zheng 2023 survey tabulates 0.72M / 0.77 GMAC/s vs self-report ~0.8M / ~7.45 GFLOPS; Sun 2024 source page calls its base "DPCRN-3, 2nd place wideband track" vs the paper's DPCRN-2, 3rd place — later citations left as-is, noted in the new source page.

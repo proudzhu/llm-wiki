@@ -165,3 +165,7 @@ The CRN converges faster and achieves lower training and test MSE than both LSTM
 - [[synthesis/anc-architecture-evolution|ANC Architecture Evolution]]
 - [[synthesis/computational-efficiency-evolution|Computational Efficiency Evolution]]
 - [[synthesis/ai-driven-anc|AI-Driven ANC]]
+
+## Related Sources
+
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — extends the CRN paradigm with a DPRNN bottleneck (intra-frequency BiLSTM + inter-time LSTM); 0.8 M params, DNS-3 3rd place

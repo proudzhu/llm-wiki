@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-07-22
-updated: 2026-07-22
+updated: 2026-11-29
 sources:
   - raw/papers/wang-2025-adaptive-convolution-cnn-speech-enhancement/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -101,6 +102,7 @@ Adaptive convolution alone contributes ≈1 dB SI-SNR, 0.19 PESQ, 0.06+ DNSMOS-O
 AdaptCRN extends the NJU/Horizon Robotics lightweight-SE lineage:
 
 - [[sources/tan-2018-convolutional-recurrent-network-speech-enhancement|CRN (Tan & Wang 2018)]] — original CRN
+- [[sources/le-2021-dpcrn|DPCRN (Le et al. 2021)]] — dual-path CRN root of the lineage; DPCRN-light/middle/large are the adaptive-convolution generalization backbones
 - [[sources/rong-2024-gtcrn-speech-enhancement-ultralow|GTCRN (Rong et al. 2024)]] — 23.7K params, 39.6 MMACs/s; same lab
 - [[sources/yang-2026-cofi-lite-ultra-lightweight-speech-enhancement|CoFi-Lite (Yang et al. 2026)]] — 83K params, 12.87 MMACs/s; same lab
 - **AdaptCRN (Wang et al. 2025)** — 135K params, 41 MMACs/s; same lab
@@ -114,6 +116,7 @@ AdaptCRN trades more parameters than GTCRN/CoFi-Lite for stronger quality (PESQ 
 - [[concepts/gtcrn|GTCRN]] — predecessor; GTCRN-Adaptive is an explicit comparison point
 - [[concepts/cofi-lite|CoFi-Lite]] — sibling ultra-lightweight model from the same lab
 - [[concepts/dprnn|Dual-Path RNN (DPRNN)]] — bottleneck architecture
+- [[concepts/dpcrn|DPCRN]] — lineage root (dual-path CRN)
 - [[concepts/grouped-recurrent-neural-network|Grouped Recurrent Neural Network]] — grouped DPRNN efficiency pattern
 - [[concepts/erb-scale|ERB Scale]] — spectral compression
 - [[concepts/power-law-compression|Power-Law Compression]] — dynamic-range compression
@@ -123,3 +126,4 @@ AdaptCRN trades more parameters than GTCRN/CoFi-Lite for stronger quality (PESQ 
 ## Related Sources
 
 - [[sources/wang-2025-adaptive-convolution-cnn-speech-enhancement|Wang et al. 2025: Adaptive Convolution for CNN-based Speech Enhancement Models]]
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the DPCRN-light/middle/large backbones used for adaptive-convolution generalization tests

@@ -756,4 +756,5 @@
 | [[entities/qinwen-hu\|Qinwen Hu]] | Nanjing University researcher — first author of DPARN (arXiv 2022) and its JASA-EL 2023 SCM extension; full-band lightweight speech enhancement | 2026-11-29 |
 | [[entities/zhongshu-hou\|Zhongshu Hou]] | Nanjing University researcher — co-author of DPARN (arXiv 2022); first author of local spectral attention for full-band SE (JASA-EL 2023) | 2026-11-29 |
 | [[entities/xiaohuai-le\|Xiaohuai Le]] | Nanjing University researcher — first author of DPCRN (Interspeech 2021, DNS-3 3rd place) and its harmonic comb-filter extension (Interspeech 2023); co-author of DPARN | 2026-11-29 |
+| [[entities/hongsheng-chen\|Hongsheng Chen]] | Nanjing University / NJU-Horizon researcher; co-author of DPCRN (Interspeech 2021) | 2026-11-29 |
 

@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-23
-updated: 2026-11-22
+updated: 2026-11-29
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -12,6 +12,7 @@ sources:
   - raw/papers/wang-2021-magnitude-phase-compensation/full-text.md
   - raw/papers/nguyen-2023-predictive-plc/full-text.md
   - raw/papers/westhausen-2022-tplcnet/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - loss-function
   - deep-learning
@@ -99,6 +100,10 @@ swept per metric pair. Findings that constrain every loss choice above:
 
 Earlier entries in this section (Wang 2021's RI+Mag analysis, Zhao & Madhu's spectrally adaptive weighting) are the theory and the refinement of the same mixture; this paper is its controlled measurement.
 
+### Log-MSE + Negative SNR (Le et al. 2021)
+
+[[sources/le-2021-dpcrn|DPCRN]] combines a waveform negative-SNR term with $\log(\mathrm{MSE}(S_r,\widetilde{S}_r)+\mathrm{MSE}(S_i,\widetilde{S}_i)+\mathrm{MSE}(|S|,|\widetilde{S}|))$ — the log keeps the spectral term at the same order of magnitude as the SNR term, needing no weight. The magnitude component improves PESQ/STOI at a small SDR cost (the [[concepts/magnitude-phase-compensation-effect|compensation effect]]); the negative-SNR (not SI-SNR) choice deliberately preserves output scale for real-time use.
+
 ## Why Frequency Loss Outperforms Time-Domain Loss
 
 1. **Structural clarity**: STFT magnitude has clearer temporal-spectral structure than raw waveform oscillations
@@ -141,3 +146,4 @@ Earlier entries in this section (Wang 2021's RI+Mag analysis, Zhao & Madhu's spe
 - [[sources/nguyen-2023-predictive-plc|Nguyen, Nguyen & Khong 2023: Full-Band Blind Packet-Loss Concealment With Predictive Network]] — FRN trained end-to-end with the multi-resolution STFT loss alone ($\alpha = 0.3$ compression)
 - [[sources/westhausen-2022-tplcnet|Westhausen & Meyer 2022: tPLCnet — Real-Time Deep Packet Loss Concealment in the Time Domain]] — loss/window ablation on a PLC task: TF-domain magnitude and combined losses beat time-domain MAE by a wide margin (PLC-MOS 3.90 vs. 3.30)
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — T-F-domain network with a 0.4 waveform-MSE + 0.6 RI-magnitude-L1 mixture; spectral term carries the larger weight
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — negative SNR + log(RI+magnitude MSE) mixture; the log replaces a weighting coefficient, and the magnitude term buys PESQ/STOI at a small SDR cost

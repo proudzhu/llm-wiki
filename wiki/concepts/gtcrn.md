@@ -1,12 +1,13 @@
 ---
 type: concept
 created: 2026-05-24
-updated: 2026-11-08
+updated: 2026-11-29
 sources:
   - raw/papers/pandey-2025-ultra-low-compute/full-text.md
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/kuang-2025-low-complexity-bc-speech-enhancement/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -17,7 +18,7 @@ tags:
 
 # Grouped Temporal Convolutional Recurrent Network (GTCRN)
 
-**GTCRN** (Grouped Temporal Convolutional Recurrent Network) is an ultralightweight speech enhancement architecture proposed by Rong et al. (ICASSP 2024). It achieves state-of-the-art efficiency with only 23.7 K parameters and 39.6 MMACs/s by applying grouped strategies across all components — grouped convolution, grouped RNN, and ERB-based band grouping — built on the [[concepts/convolutional-recurrent-network|DPCRN]] backbone.
+**GTCRN** (Grouped Temporal Convolutional Recurrent Network) is an ultralightweight speech enhancement architecture proposed by Rong et al. (ICASSP 2024). It achieves state-of-the-art efficiency with only 23.7 K parameters and 39.6 MMACs/s by applying grouped strategies across all components — grouped convolution, grouped RNN, and ERB-based band grouping — built on the [[concepts/dpcrn|DPCRN]] backbone.
 
 ## Architecture
 
@@ -94,6 +95,7 @@ FastEnhancer (Ahn et al., ICASSP 2026) positions GTCRN as the exemplar of a **co
 ## Related Concepts
 
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]]
+- [[concepts/dpcrn|DPCRN]] — the backbone GTCRN groups and compresses
 - [[concepts/dprnn|Dual-Path RNN (DPRNN)]]
 - [[concepts/lisennet|LiSenNet]]
 - [[concepts/cofi-lite|CoFi-Lite]]
@@ -132,3 +134,4 @@ FastEnhancer (Ahn et al., ICASSP 2026) positions GTCRN as the exemplar of a **co
 - [[sources/pandey-2025-ultra-low-compute|Pandey & Azcarreta 2025: Ultra Low-Compute Complex Spectral Masking for Multichannel Speech Enhancement]] — 32 ms-latency baseline comparison vs. TinyGRU
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — GTCRN as the exemplar of complexity-optimized lightweight SE whose RTF suffers; 5× slower than FastEnhancer-T at matched quality
 - [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025: Low-Complexity BC-Aided Speech Enhancement]] — bone-air extension replacing single-path band merging with sub-band/full-band encoder-decoder sets; GTCRN-AC ablation isolates the BC contribution
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the dual-path CRN backbone GTCRN rebuilds with grouped conv/RNN and ERB band merging

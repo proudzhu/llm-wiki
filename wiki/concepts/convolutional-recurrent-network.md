@@ -9,6 +9,7 @@ sources:
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/li-2024-dbccrn/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - deep-learning
   - neural-network-architecture
@@ -37,7 +38,7 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 - **Causal convolution**: Asymmetric zero-padding (past-only) ensures the network never uses future information, making it suitable for real-time deployment
 - **ELU activation**: Preferred over ReLU for audio spectra which contain negative values; ELU provides smoother gradients and faster convergence
 - **Linear output**: Final decoder layer uses no activation function to directly output real/imaginary spectral components
-- **Complex spectrum I/O**: Input and output are 2-channel (real + imaginary STFT), enabling [[complex-spectrum-mapping|Complex Spectrum Mapping]]
+- **Complex spectrum I/O**: Input and output are 2-channel (real + imaginary STFT), enabling [[concepts/complex-spectrum-mapping|Complex Spectrum Mapping]]
 
 ## Advantages for ANC
 
@@ -53,6 +54,7 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 - **Deep ANC**: End-to-end anti-noise generation (Zhang & Wang 2021, Dai 2026) — note that the STFT frame structure of CRN controllers introduces frame-level algorithmic latency, which violates the strict causality margins of headphone ANC (Rao et al. 2026 observed DeepANC degrading to near-unprocessed STOI/DNSMOS on measured headphone IRs for exactly this reason, motivating their zero-delay [[concepts/reference-signal-enhancement|reference-enhancement]] alternative)
 - **Speech Enhancement**: Real-time noise suppression (Tan & Wang 2018)
 - **DCCRN**: Deep Complex CRN won 1st place in Interspeech 2020 Deep Noise Suppression Challenge
+- **[[concepts/dpcrn|DPCRN]]** (Le et al. 2021, Interspeech): replaces the LSTM bottleneck with DPRNN modules (intra-frame frequency BiLSTM + inter-frame time LSTM); 0.8 M params, 0 look-ahead, DNS-3 3rd place — the backbone of the NJU/Horizon lightweight lineage (GTCRN, DPARN, AdaptCRN)
 - **[[concepts/dbccrn|DBCCRN]]** (Li et al. 2024, CSL): dual-branch DCCRN estimating speech and noise simultaneously — two mirrored complex encoder–decoders coupled by 1×1 complex-conv bridge blocks, conformer (time+freq) skips, complex LSTM bottleneck; 8.31 M params, PESQ 3.16 on VoiceBank+DEMAND with the [[concepts/scale-aware-snr|SA-SNR]] loss. The noise branch adds only 0.22 M params but +0.32 PESQ over the single-branch ablation
 - **Attention Recurrent Network (ARN)**: CRN variant with attention for lower latency (Zhang et al. 2023)
 - **GTCRN**: Grouped Temporal CRN with only 23.7 K parameters for edge-device speech enhancement (Rong et al. 2024, ICASSP)
@@ -69,12 +71,12 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 
 ## Related Concepts
 
-- [[deep-learning-for-signal-processing|Deep Learning for Signal Processing]]
-- [[complex-spectrum-mapping|Complex Spectrum Mapping]]
-- [[active-noise-control|Active Noise Control]]
-- [[speech-preserving-anc|Speech-Preserving ANC]]
-- [[selective-fixed-filter-anc|Selective Fixed-Filter ANC]]
-- [[direction-of-arrival-estimation|Direction-of-Arrival Estimation]]
+- [[concepts/deep-learning-for-signal-processing|Deep Learning for Signal Processing]]
+- [[concepts/complex-spectrum-mapping|Complex Spectrum Mapping]]
+- [[concepts/active-noise-control|Active Noise Control]]
+- [[concepts/speech-preserving-anc|Speech-Preserving ANC]]
+- [[concepts/selective-fixed-filter-anc|Selective Fixed-Filter ANC]]
+- [[concepts/direction-of-arrival-estimation|Direction-of-Arrival Estimation]]
 
 ## Related Sources
 
@@ -94,3 +96,4 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — RNNFormer-hybrid CRN optimized for real-world RTF (time-kernel-1 convolutions, BN fusion); Pareto-dominates GTCRN/LiSenNet/FSPEN/BSRNN on Voicebank-Demand
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — DPCRN-lineage CRN at 48 kHz: 5-layer conv encoder + dual-path bottleneck (intra-MHA + inter-LSTM) + dual RI decoders, wrapped in learnable SCM/iSCM frequency compression; 0.89 M params
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — dual-branch complex CRN with bridge blocks and conformer skips; capacity-matched DCCRN baseline at 8.40 M params
+- [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — DPRNN-bottleneck CRN; 0.8 M params, 0 look-ahead, DNS-3 wideband scenario 3rd place
