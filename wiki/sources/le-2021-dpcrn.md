@@ -47,56 +47,15 @@ Training uses **signal approximation (SA)**: the loss is computed on the enhance
 
 ### Architecture
 
-Encoder-decoder CRN skeleton (following Zhao et al., ICASSP 2018 — the same year as [[sources/tan-2018-convolutional-recurrent-network-speech-enhancement|Tan & Wang's CRN]]), with the LSTM bottleneck replaced by **two DPRNN modules**:
+Encoder-decoder CRN skeleton (following Zhao et al., ICASSP 2018 — the same year as [[sources/tan-2018-convolutional-recurrent-network-speech-enhancement|Tan & Wang's CRN]]), with the LSTM bottleneck replaced by **two DPRNN modules**: an intra-chunk BiLSTM over frequency per frame (harmonic structure; causal in time) and an inter-chunk LSTM over time per frequency bin, each followed by FC + instant layer normalization (iLN, adopted from [[concepts/dtln|DTLN]], also applied to the input spectrogram) + residual.
 
-- **Encoder**: 5 causal Conv-2D layers on the 2-channel (real/imag) noisy spectrogram; each followed by batch normalization + PReLU; skip connections to the symmetric transposed-conv decoder.
-- **DPRNN module**: STFT frames are treated as the "chunks" of DPRNN. The **intra-chunk BiLSTM** runs along the frequency axis of each frame (bidirectionality over frequency does not break time causality — all bins of a frame are available at once); the **inter-chunk LSTM** runs along time for each frequency bin, computed in parallel across bins. Each RNN is followed by FC + layer normalization and a residual connection from the RNN input.
-- **Instant layer normalization (iLN)** (adopted from [[concepts/dtln|DTLN]]): instead of common LN, each frame $\mathbf{F}_t \in \mathbb{R}^{N\times K}$ computes statistics independently over frequency $\times$ channel, with shared trainable $\boldsymbol{\gamma}, \boldsymbol{\beta}$:
-
-$$
-iLN(\mathbf{F}_t) = \frac{\mathbf{F}_t - \hat{E}[\mathbf{F}_t]}{\sqrt{\hat{D}[\mathbf{F}_t] + \varepsilon}} \odot \boldsymbol{\gamma} + \boldsymbol{\beta},
-$$
-
-where $\hat{E}$, $\hat{D}$ are the per-frame mean/variance over all $NK$ entries. iLN is **also applied to the input spectrogram** to reduce output sensitivity to input signal energy.
-
-![[raw/papers/le-2021-dpcrn/figures/fig1.png|DPCRN model and DPRNN module]]
-
-*Figure 1: (a) Proposed DPCRN model and (b) the diagram of the DPRNN module. "f", "t" and "c" represent frequency, time and channel axes, respectively.*
+The architecture figure, mermaid data-flow diagram, iLN formulation, and full layer-by-layer configuration are documented on the [[concepts/dpcrn|DPCRN]] concept page.
 
 ### Model Structure, Inputs, and Outputs
 
-```mermaid
-flowchart TB
-    X["Noisy waveform x(t), 16 kHz"] --> STFT["STFT: 25 ms sine window, 12.5 ms hop, FFT 400 → 201 bins"]
-    STFT --> ILN0["iLN on input spectrogram (energy desensitization)"]
-    ILN0 --> ENC["Causal conv encoder: 5× Conv-2D {32,32,32,64,128}<br/>freq stride 2,2,1,1,1 → 51×128 bottleneck"]
-    ENC --> DP1["DPRNN module 1"]
-    subgraph DP["Each DPRNN module (hidden 128)"]
-        INTRA["Intra-chunk BiLSTM over frequency (per frame)"] --> FC1["FC + iLN + residual"]
-        FC1 --> INTER["Inter-chunk LSTM over time (per bin, parallel)"]
-        INTER --> FC2["FC + iLN + residual"]
-    end
-    DP1 --> DP2["DPRNN module 2"]
-    DP2 --> DEC["Transposed-conv decoder (symmetric, encoder skips)"]
-    ENC -.->|"skip connections"| DEC
-    DEC --> CRM["CRM: Mr, Mi (2 streams, 201 bins @ 80 Hz)"]
-    STFT -->|"Xr, Xi"| MUL["Complex multiply: S̃ = X ⊙ M"]
-    CRM --> MUL
-    MUL --> ISTFT["iSTFT → enhanced waveform s̃(t)"]
-```
+Single network, end-to-end: 201-bin complex STFT in (FFT 400, 25 ms sine window / 12.5 ms hop, 16 kHz, iLN on input) → 5-layer causal conv encoder {32,32,32,64,128} → 2× DPRNN modules (hidden 128) → symmetric transposed-conv decoder with skips → CRM real/imag out, complex-multiplied with the noisy STFT and iSTFT back to 16 kHz waveform. ~0.8 M params, ~7.45 GFLOPS, 37.5 ms latency with 0 ms look-ahead; 8.9 ms/frame on a quad-core i5-6300HQ.
 
-| Spec | DPCRN (single network) |
-|------|------------------------|
-| **Structure** | 5-layer causal Conv-2D encoder, channels {32,32,32,64,128}, kernels (freq,time) {(5,2),(3,2),(3,2),(3,2),(3,2)}, strides {(2,1),(2,1),(1,1),(1,1),(1,1)}; BN + PReLU after every conv; 2× DPRNN modules (intra BiLSTM + inter LSTM, hidden 128 each, FC + iLN + residual); symmetric transposed-conv decoder with skip connections |
-| **Input** | 201-bin complex STFT (real + imag as 2 streams), FFT 400, 25 ms sine window, 12.5 ms hop (80 Hz frame rate), 16 kHz; iLN applied to input |
-| **Output** | CRM real/imaginary parts (2 streams, 201 bins per frame); complex-multiplied with noisy STFT, iSTFT to 16 kHz waveform |
-| **Latency** | 37.5 ms total (window + hop), **0 ms look-ahead**; all convolutions causal in time |
-| **Parameters** | ~0.8 M |
-| **Compute** | ~7.45 GFLOPS; 8.9 ms per-frame processing (TensorFlow, quad-core Intel i5-6300HQ) |
-| **Training data** | DNS-3: 60,000 reverberant clips (~500 h; 55k train / 5k val), noise from AudioSet + DEMAND + Freesound, RIRs from openSLR26/28, SNR −5…5 dB |
-| **Role** | Single-network causal T-F mask estimator; the whole system |
-
-**Variants**: DPCRN-1 (negative-SNR loss), DPCRN-2 (+ log-MSE spectral term; the submitted model), DPCRN-3 (third freq stride 2 → bottleneck frequency dim 26, intra-chunk hidden doubled to 256 at matched compute; negative-SNR loss). The submitted configuration keeps frequency dimension ≈50 to balance resolution against the RNN's sequential cost.
+Full data-flow diagram, per-layer kernels/strides, and the spec table: [[concepts/dpcrn#Architecture|DPCRN concept page]]. Variants: DPCRN-1 (negative-SNR loss), DPCRN-2 (+ log-MSE spectral term; the submitted model), DPCRN-3 (halved bottleneck frequency resolution, doubled intra hidden — worse everywhere).
 
 ### Training Losses
 
