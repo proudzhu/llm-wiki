@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-09-06
-updated: 2026-11-01
+updated: 2026-11-29
 sources:
   - raw/papers/zhao-2026-spectrally-adaptive-loss/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -37,6 +38,8 @@ HyST-Net matches FTF-Net's quality with 16.3% fewer MACs, 21% fewer parameters, 
 
 FastEnhancer (Ahn et al., ICASSP 2026) independently converged on the **same axis assignment** — its [[concepts/rnnformer|RNNFormer]] block pairs a time-axis GRU with a frequency-axis 4-head MHSA, with identical justifications (no key-value caching for streaming time; all bins of a frame available simultaneously for frequency). FastEnhancer adds the dual ablation evidence HyST-Net lacks: DPRNN (freq-GRU) clearly degrades SISDR; DPT (time-MHSA, 31-frame lookbehind) explodes RTF. FastEnhancer also targets the RTF/quality Pareto frontier explicitly (RTF 0.012–0.313 on Xeon across T–L sizes) vs HyST-Net's sub-CRUSE complexity target.
 
+The axis assignment itself predates both: [[concepts/dparn|DPARN]] (Hu et al., arXiv 2022) paired intra-chunk frequency MHA with an inter-chunk time LSTM for full-band SE, ablating the swapped (DPRAN) and both-attention (DPAAN) variants — both worse. HyST-Net/RNNFormer's novelty is the streaming-cost framing (no KV cache, parallel spectral axis), not the assignment.
+
 ## Related Concepts
 
 - [[concepts/spectrally-adaptive-loss|Spectrally Adaptive Loss]] — the loss functions HyST-Net was designed to evaluate
@@ -52,4 +55,5 @@ FastEnhancer (Ahn et al., ICASSP 2026) independently converged on the **same axi
 
 - [[sources/zhao-2026-spectrally-adaptive-loss|Zhao & Madhu 2026: Spectrally Adaptive Loss for Streaming Speech Enhancement]]
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — FTF-Net/LCT-GAN, the architecture HyST-Net reuses and whose RTF HyST-Net improves 4.77×
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — earliest frequency-MHA + time-recurrence dual-path in the wiki corpus (2022, full-band)
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — RNNFormer's independent convergence on the same frequency-MHA + time-GRU assignment, with DPRNN/DPT ablations

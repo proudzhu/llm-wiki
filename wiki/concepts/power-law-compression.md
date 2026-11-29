@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-07-16
-updated: 2026-11-22
+updated: 2026-11-29
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/li-2020-residual-noise-control/full-text.md
@@ -12,6 +12,7 @@ sources:
   - raw/papers/kim-2026-faster-enhancer/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/abdulatif-2024-cmgan/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - signal-processing
   - speech-enhancement
@@ -68,6 +69,9 @@ A multichannel-specific argument for compression appears in [[sources/li-2022-em
 
 A *loss-side* counterpart appears in the [[concepts/generalized-loss-function|generalized loss function]] of [[sources/li-2020-residual-noise-control|Li et al. 2020]], where the spectral exponent $\alpha \ge 1$ is applied to the spectra inside the loss (and, analytically, inside the generalized Wiener gain $M = \left(\xi^{\alpha}/(\mu + \xi^{\alpha})\right)^{1/\alpha}$) rather than to input features. The suppression direction matches feature compression: raising $\alpha$ pushes the gain toward 1, reducing both noise attenuation and speech attenuation. The quality direction differs, however — Li et al. report PESQ/SDR *declining* as $\alpha$ goes from 1 to 2 (the preserved residual noise outweighs the reduced distortion), whereas Shetu et al. report quality gains from raising the feature-compression α. Li et al. also restrict $\alpha \ge 1$ because smaller exponents cause infinite gradients during backpropagation.
 
+
+[[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022]]'s [[concepts/dparn|DPARN]] uses $\gamma = 2/3$ (following Li et al. 2021's dereverberation study) on **both** RI and magnitude loss terms — $L = \|S^{\mathcal{C}}_{real}-\tilde{S}^{\mathcal{C}}_{real}\|_F^2 + \|S^{\mathcal{C}}_{imag}-\tilde{S}^{\mathcal{C}}_{imag}\|_F^2 + \||S|^{\gamma}-|\tilde{S}|^{\gamma}\|_F^2$ — a higher exponent than the $c=0.3$ ULCNet lineage, with the magnitude term anchoring the compressed RI term against the compensation effect.
+
 FastEnhancer (Ahn et al. 2026) compresses its STFT input with $c = 0.3$ on magnitude (phase untouched), predicts a two-channel mask in the compressed domain, and decompresses $|\hat{\mathbf{Y}}_c|^{1/c}$ before iSTFT — the same exponent as LiSenNet and the ULCNet lineage, applied to a mask-based architecture whose losses ($\mathcal{L}_{mag}$, $\mathcal{L}_{comp}$) also operate on compressed spectra. The 48 kHz port [[sources/kim-2026-faster-enhancer|Kim 2026]] keeps the identical $p = 0.3$ compression while quantizing the model to int8, and reports a compressed-domain subtlety: the STFT magnitudes feeding the quantizer are already dynamic-range-compressed, which is part of why per-frame activation ranges suffice without a calibration set.
 
 ## Related Concepts
@@ -98,4 +102,5 @@ FastEnhancer (Ahn et al. 2026) compresses its STFT input with $c = 0.3$ on magni
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — $c=0.3$ compressed-domain masking and losses; decompression $|\hat{\mathbf{Y}}_c|^{1/c}$ before iSTFT
 - [[sources/kim-2026-faster-enhancer|Kim 2026: faster-enhancer.c]] — same $p=0.3$ compression carried into the int8 runtime; compressed magnitudes ease per-frame activation quantization
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: LCT-GAN]] — $c=0.3$ applied consistently on **both** ends: the network input is $\lvert X\rvert^{0.3}$, the target is $\widehat{\mathrm{IRM}}_c$ at the same exponent, and the *linear*-domain mask is recovered by exponentiating with $1/c$ before multiplication. The paper's stated reason for $c=0.3$ is not dynamic-range smoothing but mask refinement for low-energy speech components — the exponent is set by the training target, not the feature.
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — $\gamma = 2/3$ power-compressed RI + magnitude MSE (equal weights); exponent from Li et al. 2021 dereverberation
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — [[concepts/cmgan|CMGAN]] applies $c=0.3$ to the magnitude while preserving phase, then stacks compressed magnitude, real, and imaginary channels as generator input. Its compressed spectral loss weights magnitude and RI terms 0.7/0.3; final magnitude is computed after complex residual summation so that loss reaches both decoder branches.

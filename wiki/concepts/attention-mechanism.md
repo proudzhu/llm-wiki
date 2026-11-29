@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-07-18
-updated: 2026-11-22
+updated: 2026-11-29
 sources:
   - raw/papers/mienye-2024-rnn-comprehensive-review/full-text.md
   - raw/papers/liu-2024-lightweight-dl-survey/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/fu-2020-metricgan-post-processing/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - deep-learning
   - attention
@@ -102,3 +103,4 @@ Attention mechanisms appear throughout the llm-wiki:
 - [[sources/ahn-2026-fastenhancer\|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — axis-specialized attention in the RNNFormer block: MHSA over *frequency* (global spectral structure, no caching needed) while the time axis stays recurrent; ablations show frequency-attention beats frequency-GRU on SISDR and time-attention loses to time-GRU on streaming RTF
 - [[sources/zhao-2025-lightweight-transformer\|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — makes time-axis attention affordable instead of abandoning it: the [[concepts/trapezoidal-causal-masking|trapezoidal causal mask]] caps the attention window at 1 s, so per-frame cost and key/value cache are constant and attention complexity becomes independent of utterance length. This is a middle path between full causal attention (unbounded cost/memory) and RNNFormer's no-time-attention design.
 - [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020: MetricGAN Post-Processing]] — future-masked MHSA + channel-only layer norm for causal SE, and the measured penalty of additive fixed positional encoding (PESQ 2.429 vs conv-encoding 2.966)
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — earliest frequency-only attention evidence in the corpus: intra-MHA + inter-LSTM (PESQ 2.65) beats intra-RNN + inter-MHA (2.31) and MHA on both axes (2.10) at 48 kHz; global spectral pattern is non-sequential, global temporal context inessential for SE

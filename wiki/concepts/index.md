@@ -690,4 +690,6 @@
 | [[concepts/truncated-diffusion\|Truncated Diffusion]] | Diffusion acceleration by starting the reverse process from a pre-generated estimate; PGUSE's score-based SDE adaptation reuses the predictive branch as pre-generator, cutting reverse steps 25 -> 3 with improved quality | 2026-11-27 |
 | [[concepts/hpanet\|HPANet]] | Brain-inspired monaural SE network running each module once (attention encoder + TAM multi-scale concentration + DAM top-down reconstruction); VBD PESQ 3.59 at 2.50M params / 64.60 GFLOPs, DNS-2020 PESQ 3.61, real-street MOS 4.37 | 2026-11-27 |
 | [[concepts/top-down-attention\|Top-Down Attention]] | Brain-inspired once-per-module hierarchy: multi-scale bottom-up encoding, global attention concentration at the coarsest scale, top-down gated reconstruction; TDANet (separation) -> HPANet (enhancement) | 2026-11-27 |
+| [[concepts/dparn\|DPARN]] | Dual-path attention-recurrent network (Hu et al. 2022): full-band 48 kHz DPCRN successor with intra-MHA + inter-LSTM and learnable SCM; 0.89M params, PESQ 2.92 VCTK+DEMAND | 2026-11-29 |
+| [[concepts/spectral-compression-mapping\|Spectral Compression Mapping (SCM)]] | Partially learnable frequency compression (Hu et al. 2022): sub-5 kHz identity frozen, high band trained from log-warped triangular init (601->256 bins), learnable random-init inverse | 2026-11-29 |
 

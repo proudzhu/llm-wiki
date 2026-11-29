@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-11-01
-updated: 2026-11-07
+updated: 2026-11-29
 sources:
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/kim-2026-faster-enhancer/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - neural-network-architecture
   - speech-enhancement
@@ -40,6 +41,8 @@ The assignment inverts the standard [[concepts/dprnn|DPRNN]] pattern (RNN on *bo
 
 [[concepts/hyst-net|HyST-Net]] (Zhao & Madhu 2026) independently converged on the **same axis assignment** — frequency-axis MHA + time-axis GRU in interleaved spectral-temporal blocks — motivated identically (parallel frequency axis, recurrent temporal axis for streaming). The two models differ in scope: HyST-Net targets DNS-Challenge-quality at sub-CRUSE complexity (~0.11M params); FastEnhancer explicitly optimizes the RTF/quality Pareto frontier with speed-oriented architecture-wide choices (time-kernel-1 convolutions, BN fusion, fixed filterbank bridges). RNNFormer adds the dual-path ablation evidence (vs DPRNN and DPT) that HyST-Net does not report.
 
+**Earlier provenance — DPARN (2022).** [[concepts/dparn|DPARN]] (Hu, Hou, Le & Lu, arXiv 2022) made the same frequency-MHA + time-recurrence assignment four years earlier in a full-band (48 kHz) DPCRN successor: intra-chunk MHA (8 heads) over the SCM-compressed spectrum, inter-chunk LSTM over time. Its ablation adds the *swapped* assignment RNNFormer does not test — DPRAN (intra-RNN + inter-MHA) drops PESQ 2.65 → 2.31, and DPAAN (MHA on both axes) is worst at 2.10 — quality-side evidence that attention belongs only on frequency, complementary to FastEnhancer's RTF-side evidence. DPARN keeps an LSTM (not GRU) on time and reports no RTF; RNNFormer's contribution is the streaming-cost argument and measurement.
+
 ## Deployment as an int8 Runtime
 
 [[sources/kim-2026-faster-enhancer|Kim 2026]] ported FastEnhancer-Medium at 48 kHz to faster-enhancer.c, a dependency-free int8 C runtime, with architecture and weights untouched. The port validates the block's deployment profile from the systems side: the fused GRU kernel is the **largest per-frame compute bucket** (82.2 µs of a ~452 µs frame on an Apple M2, ahead of QKV projection at 36.3 µs), which is why the runtime fuses the GRU's two matrices, three gates, hidden update and fp16 state write into one kernel per SIMD tier so int32 accumulators never reach memory. Quantized to int8 with per-frame activation ranges, the block chain tracks fp32 to −0.006 PESQ over 824 VoiceBank-DEMAND utterances.
@@ -73,3 +76,4 @@ FTF retains recurrence on both axes and adds attention on both — affordable be
 - [[sources/zhao-2026-spectrally-adaptive-loss|Zhao & Madhu 2026: Spectrally Adaptive Loss for Streaming Speech Enhancement]] — HyST-Net's independent frequency-MHA + time-GRU convergence
 - [[sources/kim-2026-faster-enhancer|Kim 2026: faster-enhancer.c]] — int8 runtime port of FastEnhancer-Medium; GRU kernel is the top compute bucket and gets the deepest fusion
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — the FTF alternative that keeps a spectral RNN alongside spectral attention
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — 2022 full-band predecessor of the axis assignment; DPRAN/DPAAN ablations show time-axis attention hurts quality

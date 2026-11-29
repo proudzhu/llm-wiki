@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-07
-updated: 2026-11-08
+updated: 2026-11-29
 sources:
   - raw/papers/benslimane-2026-tango-quantized-distributed/full-text.md
   - raw/papers/harma-2000-frequency-warped-signal-processing/full-text.md
@@ -10,6 +10,7 @@ sources:
   - raw/papers/pandey-2025-ultra-low-compute/full-text.md
   - raw/papers/kuang-2025-low-complexity-bc-speech-enhancement/full-text.md
   - raw/papers/wang-2025-multi-modal-deep-filtering-bc/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - psychoacoustics
   - speech-enhancement
@@ -75,6 +76,10 @@ Both [[sources/benslimane-2026-rt-tango-binaural-speech-enhancement|RT-Tango]] a
 
 This is the unusual position in the ERB design space: band compression applied to *half the spectrum* and to *one modality*, with the ERB features still fused across both modalities (the encoder sees BC's ERB features even though BC never receives a high-band gain). Compare with [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang et al. 2025]] from the same research group, which uses full-range ERB bands for *both* modalities but pairs them with a full-band deep-filtering stage, and with GTCRN/AdaptCRN/AISC, which compress only the high frequencies but keep a single full-band output path. The paper does not state the split frequency or the ERB band count.
 
+## Usage in DPARN (Hu et al. 2022) — Auditory Init, Then Learned
+
+[[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022]]'s [[concepts/spectral-compression-mapping|SCM]] uses a Mel-inspired log warping (not ERB) only as the **initialization** of a learnable high-band projection: below 5 kHz the 601-bin spectrum passes through a frozen identity block ($K = 125$ bins); above, triangular filters on the log-warped axis compress to 256 bins, and that high-band block is then trained. The paper's argument is that auditory scales model perception, not the *sparse distribution of speech energy* in the high band — fixed compression leaves residual noise the learned projection removes. This is the trainable end of the low/high-split family that GTCRN/AdaptCRN/AISC implement with fixed ERB matrices, and it predates [[concepts/trainable-frequency-compression|TrainMel]]'s independent trainable-vs-fixed finding.
+
 ## Relationship to Other Scales
 
 | Scale | Formula | Bands | Application |
@@ -104,6 +109,7 @@ The ERB scale provides finer frequency resolution at low frequencies compared to
 - [[concepts/auditory-inspired-spectral-compressor|Auditory-Inspired Spectral Compressor (AISC)]] — Jiang et al. 2026's perceptually-motivated low/high split + ERB compression on high band
 - [[concepts/blind-bandwidth-extension|Blind Bandwidth Extension]] — BBWENet's feature encoder uses a 32-band ERB log-magnitude spectrogram + phase differences
 - [[concepts/tinygru|TinyGRU]] — ERB features of the reference channel as a supplementary full-resolution branch
+- [[concepts/spectral-compression-mapping|Spectral Compression Mapping (SCM)]] — Hu et al. 2022: auditory-scale init, then learned high-band projection (5 kHz split)
 
 ## Related Sources
 
@@ -120,3 +126,4 @@ The ERB scale provides finer frequency resolution at low frequencies compared to
 - [[sources/pandey-2025-ultra-low-compute|Pandey & Azcarreta 2025: Ultra Low-Compute Complex Spectral Masking for Multichannel Speech Enhancement]] — reference-channel ERB branch in TinyGRU; magnitude-only ERB masking shown incompatible with MCWF
 - [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025: Low-Complexity BC-Aided Speech Enhancement]] — full-range ERB sub-band gains (both AC and BC) as the coarse stage; beats GTCRN-style high-frequency-only band merging
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: Multi-Modal Deep-Filtering-Based Speech Enhancement via BC Speech]] — ERB gain restricted to the high band and applied to AC only, with full-resolution deep filtering below
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — SCM initializes from log-warped triangular filters, then learns the high band; fixed compression shown detrimental (PESQ 2.03 → 2.48)

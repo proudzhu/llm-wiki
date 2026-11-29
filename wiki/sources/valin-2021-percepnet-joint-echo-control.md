@@ -249,6 +249,7 @@ Figure 4 (P.808 MOS vs complexity) and Figure 5 (median ERLE* on far-end single-
 - [[sources/li-2025-echofree-neural-aec|Li et al. 2025: EchoFree]] — later ultra-lightweight successor using the Bark scale (100 bands) + U-Net
 - [[sources/indenbom-2023-deepvqe|Indenbom et al. 2023: DeepVQE]] — non-PercepNet SOTA comparison point
 - [[sources/shetu-2024-hybrid-low-complexity-aenr|Shetu et al. 2024: Hybrid Low-Complexity AENR]] — ULCNet-AER, contemporary low-complexity baseline
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — cites PercepNet (8 M params, PESQ 2.73) as the low-resolution spectral-envelope baseline its learnable SCM improves on (0.89 M, PESQ 2.92 on VCTK+DEMAND)
 
 ## Related Synthesis
 

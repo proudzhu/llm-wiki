@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-11-22
+updated: 2026-11-29
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -19,6 +19,7 @@ sources:
   - raw/papers/fu-2020-metricgan-post-processing/full-text.md
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - evaluation-metric
   - speech-quality
@@ -97,4 +98,5 @@ The consequence is visible in their own table: the PESQ-optimal mixture weight g
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — discriminative counterpoint on VoiceBank+DEMAND: waveform MSE + RI-magnitude L1 (no PESQ surrogate) reaches PESQ 3.33 at 0.88 M params
 - [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020: MetricGAN Post-Processing]] — PESQ-surrogate fine-tuning of a converged Transformer (+0.138 PESQ on DNS 2020 at unchanged complexity); documents the high-frequency-noise artifact PESQ cannot penalize
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — the +0.29 PESQ successor (2.86 → 3.15 SOTA): noisy-speech discriminator targets, replay buffer 0.2 against surrogate forgetting, learnable sigmoid mask; also documents the trade — CBAK 3.16 trails rivals because the 0.05 mask floor leaves residual noise
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band PESQ 2.92 on VCTK+DEMAND at 0.89 M params; the mixed-bandwidth baseline table (only S-DCCRN VBD-trained) illustrates PESQ's band limit — it cannot certify the 8–24 kHz quality the model targets
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — widens the PESQ surrogate's training coverage with a de-generator (PESQ 3.05 → 3.22 on VBD; CHiME-3 real 1.54 → 1.76); the best-PESQ setting drops STOI to 0.913 and worsens a ~400 Hz residual-noise artefact — coverage widening does not remove PESQ's bias purchases

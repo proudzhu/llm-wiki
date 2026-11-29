@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-11-20
-updated: 2026-11-22
+updated: 2026-11-29
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
   - raw/papers/fu-2020-metricgan-post-processing/full-text.md
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - evaluation-metric
   - speech-intelligibility
@@ -55,4 +56,5 @@ This is the cleanest experimental separation of the two metrics in the corpus: S
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — near-ceiling data point: STOI 0.96 on VoiceBank+DEMAND, 95.23% (with reverb) / 97.68% (no reverb) on DNS 2020
 - [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020: MetricGAN Post-Processing]] — STOI's band limit as a *training* hazard: surrogate fine-tuning can generate high-frequency noise the metric ignores; STOI still rises 0.932 → 0.946 as a side effect of PESQ optimization
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — optimizes PESQ only; the STOI counterpart is separate work (iMetricGAN, Interspeech 2020), cited as evidence the metric-surrogate framework transfers across metrics
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — STOI 94.2% on VCTK+DEMAND (48 kHz model); ablation shows full-resolution DPCRN drops STOI *below* noisy (0.88 vs 0.90) while SCM compression restores it — intelligibility gain from compression, not resolution
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — negative transfer result: the de-generator extension helps PESQ but STOI-objective variants stay flat (0.933 vs 0.934 baseline), and the best-PESQ setting *drops* STOI to 0.913 — the quality/intelligibility split persists under coverage widening

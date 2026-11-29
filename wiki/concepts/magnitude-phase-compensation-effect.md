@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-09-06
-updated: 2026-11-21
+updated: 2026-11-29
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/zhao-2026-spectrally-adaptive-loss/full-text.md
   - raw/papers/wang-2021-magnitude-phase-compensation/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -69,4 +70,5 @@ The loss-side remedy is motivated directly by the effect's two properties: the f
 - [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021: A Consolidated View of Loss Functions]] — independent, earlier evidence from a *real-gain* predictor (no phase estimation at all): five of five magnitude+complex mixtures beat both endpoints, while complex-only losses settle at the over-attenuated compensated magnitude (cComp 2.88 vs. magComp 3.25)
 - [[sources/wang-2021-magnitude-phase-compensation|Wang, Wichern & Le Roux 2021: On the Compensation Between Magnitude and Phase in Speech Separation]] — the primary source: names and formulates the effect, validates it with mSNR/pSNR decomposition
 - [[sources/zhao-2026-spectrally-adaptive-loss|Zhao & Madhu 2026: Spectrally Adaptive Loss for Streaming Speech Enhancement]] — characterises the effect's spectral non-uniformity and proposes the loss-side remedy
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — standard RI+Mag remedy at $\gamma = 2/3$: equal-weight compressed RI MSE plus compressed magnitude MSE, the magnitude term anchoring the phase-aware term
 - [[sources/zheng-2023-survey-frequency-domain-speech-enhancement|Zheng et al. 2023: Sixty Years of Frequency-Domain Monaural Speech Enhancement]] — surveys the effect in RI-MSE losses and the architectural-decoupling response

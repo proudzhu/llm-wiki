@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-08-04
-updated: 2026-11-27
+updated: 2026-11-29
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
@@ -53,6 +53,7 @@ sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
   - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - speech-enhancement
   - single-channel
@@ -112,6 +113,7 @@ The single-channel representative-model matrix consolidating all four layers app
 | [[sources/braun-2021-loss-functions-speech-enhancement\|Braun & Tashev 2021 (loss functions)]] | 2021 | Training objective (controlled comparison) | 17 spectral losses on one 2.8 M causal FF+GRU gain predictor, reverberant CHiME-2: magnitude+complex mixtures improve PESQ for 5/5 pairs even with no phase estimation, power-law compression ($c=0.3$) is the best family (mixed PESQ 3.31), and SI-SDR favours linear losses (MAE 9.75 dB) — the origin of the "consolidated TF loss" adopted by tPLCnet, Bark-AEC, DiffVQE and LiSenNet |
 | [[sources/schroter-2022-deepfilternet\|Schröter et al. 2022 (DeepFilterNet)]] | 2022 | Target | Deep Filtering: complex temporal filter generalizing the complex ratio mask |
 | [[sources/dang-2022-dpt-fsnet\|Dang, Chen & Zhang 2022 (DPT-FSNet)]] | 2022 | Backbone + domain | Dual-path transformer on the STFT map (intra sub-band / inter full-band); matched-complexity ablation: STFT input beats time-domain segments 3.33 vs 2.97 PESQ; 0.88M params, SOTA VBD + DNS 2020 |
+| [[sources/hu-2022-light-weight-full-band-se\|Hu, Hou, Le & Lu 2022 (DPARN)]] | 2022 | Backbone + encoder/decoder | Full-band (48 kHz) DPCRN successor: partially learnable SCM (601→256 bins, sub-5 kHz identity frozen) + intra-MHA/inter-LSTM dual path; axis ablation (DPRAN/DPAAN) shows attention belongs only on frequency; 0.89M params, PESQ 2.92 VCTK+DEMAND |
 | [[sources/indenbom-2023-deepvqe\|Indenbom et al. 2023 (DeepVQE)]] | 2023 | Target | Complex Convolving Mask: T-F-neighborhood filter with 120° three-vector weights |
 | [[sources/zheng-2023-survey-frequency-domain-speech-enhancement\|Zheng et al. 2023]] | 2023 | All | 60-year survey; five-group taxonomy; magnitude–phase "compensation effect" |
 | [[sources/rong-2024-gtcrn-speech-enhancement-ultralow\|Rong et al. 2024 (GTCRN)]] | 2024 | Efficiency | 23.7K params via grouped conv + grouped RNN + ERB compression |
@@ -206,6 +208,7 @@ DNN (2014) → LSTM (2017) → CRN/CED+LSTM (2018) → complex CRN/DCCRN (2020)
 
 - **[[sources/tan-2018-convolutional-recurrent-network-speech-enhancement\|CRN (Tan & Wang 2018)]]** established the CED + LSTM template with causal convolutions; 17.58M params, half the LSTM baseline's parameters at better STOI/PESQ.
 - **DPCRN** applied [[concepts/dprnn\|DPRNN]]'s chunked dual-path (intra-frame frequency RNN + inter-frame time RNN) and became the survey's smallest competitive DL model (0.72M params, 0.77 GMAC/s) — better performance did *not* require more compute.
+- **[[concepts/dparn|DPARN]]** ([[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022]]) is the succession's *selective*-attention point, concurrent with DPT-FSNet: only the intra-chunk (frequency) RNN becomes MHA, the inter-chunk (time) LSTM stays — global spectral pattern is non-sequential, global temporal context inessential for SE. Its three-way ablation (DPRAN swapped 2.31, DPAAN both-attention 2.10, vs DPARN 2.65 PESQ) is the corpus's earliest quality-side evidence for the frequency-attention/time-recurrence assignment [[concepts/rnnformer|RNNFormer]] and [[concepts/hyst-net|HyST-Net]] later re-derive from streaming cost.
 - **[[concepts/dpt-fsnet|DPT-FSNet]]** ([[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022]]) is the succession's 2022 dual-path transformer point: intra/sub-band + inter/full-band [[concepts/dual-path-transformer|transformer paths]] on the STFT map, 0.88M params, PESQ 3.33 VBD / 3.53 DNS-with-reverb — attention replaces both DPRNN paths, and the matched ablation isolates the T-F input's +0.36 PESQ advantage over time-domain segments.
 - **Conformer (MP-SENet)** brought attention-based global context, replacing the RNN bottleneck with TF blocks.
 - **[[concepts/mamba\|Mamba]] / SSM** is the current frontier: [[concepts/semamba\|SEMamba]] replaces MP-SENet's Conformer with a Time-Frequency Mamba block and matches its PESQ at ~12% lower FLOPs, reaching SOTA PESQ 3.69 on VoiceBank-DEMAND with [[concepts/perceptual-contrast-stretching\|PCS]]. [[concepts/sicrn\|SICRN]] uses a multidimensional SSM (S4ND) global branch and reaches within ~0.05 WB-PESQ of FullSubNet at 0.14× MACs.
@@ -233,6 +236,7 @@ The skip-connection half of that template is imported wholesale from [[concepts/
 - **GTCRN** ([[concepts/gtcrn|GTCRN]]): Band Merging before the encoder (192 high-frequency bins → 64 ERB bands; 65 low-frequency bins kept uncompressed = 129-dim), Band Splitting after the decoder; SFE modules on the skip connections enhance frequency information.
 - **CoFi-Lite** ([[concepts/cofi-lite|CoFi-Lite]]): decouples spectral modeling into parallel **coarse** (full-band envelope, ×16 compression) and **fine** (below-2 kHz detail, ×2 compression) paths bridged by Cross-Path Fusion — *more* parameters (83K vs 24K) but 40% of the MACs, and better quality.
 - **DeepFilterNet**: two stages inside one network — an ERB encoder/decoder (32 bands) predicts real-valued envelope gains, while a deep-filter head estimates per-bin complex FIR coefficients only up to $f_{DF}$ (periodic components concentrate at low frequencies); grouped linear/GRU layers enforce sparsity.
+- **DPARN** ([[concepts/spectral-compression-mapping|SCM]], Hu et al. 2022): the *learnable* end of band compression — sub-5 kHz identity block frozen, high-band projection initialized from log-warped triangular filters then trained, with a randomly initialized learnable inverse (iSCM). Ablation: fixed full-resolution processing is not just wasteful but detrimental (DPCRN PESQ 2.03 → DPCRN-SCM 2.48 at 48 kHz).
 
 ### Lineage B — Inplace, no downsampling ("preserve per-bin resolution")
 
@@ -349,6 +353,7 @@ Consolidating the four dataflow layers (input / output target / encoder-decoder 
 | [[concepts/segan\|SEGAN]] (2017) — **origin** | Raw waveform, 16384-sample (~1 s) 16 kHz chunk + latent $\mathbf{z}$ | Raw waveform chunk (**no mask, no STFT**) | 1-D U-Net: strided conv1d (k=31, stride 2) down to $8{\times}1024$, latent concat, transposed conv up | 22 strided-conv layers, PReLU, no recurrence | ~58M (external est.); **non-causal 1 s chunk**, offline |
 | CRN (2018) | Complex STFT (RI) | cRM | CED + transposed conv + skips | LSTM bottleneck | 17.58M |
 | DPCRN (2021) | Complex spectrum | Mask | Symmetric conv codec | Dual-path RNN | **0.72M / 0.77 GMAC/s** |
+| [[concepts/dparn\|DPARN]] (2022) | SCM-compressed RI (601→256 bins, 48 kHz) | Clean RI (**direct mapping**, dual decoders) | Conv codec + learnable SCM/iSCM | Intra-MHA (8 heads) + inter-LSTM | **0.89M**; PESQ 2.92 VCTK+DEMAND |
 | DeepFilterNet (2022) | ERB bands + complex (≤ f_DF) | ERB gains + Deep Filtering (N-th-order complex FIR) | ERB codec + DF head | Grouped conv/GRU | Ultralight; multi-latency |
 | [[concepts/cmgan\|CMGAN]] (2022; TASLP 2024) | Power-compressed magnitude + RI ($c=0.3$) | Magnitude mask + RI residual (**dual decoders**) | Shared conv/dilated-DenseNet encoder + mask/complex decoders | **4 × time→frequency Conformer** | **1.83M**; non-causal; PESQ 3.41 / SSNR 11.10 dB |
 | MP-SENet (2023) | log1p magnitude + phase | Magnitude + phase (**dual decoders**) | DenseNet encoder + dual decoders | Conformer TF blocks | ~2.6M |

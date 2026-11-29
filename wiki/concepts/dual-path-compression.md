@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-07-20
-updated: 2026-07-20
+updated: 2026-11-29
 sources:
   - raw/papers/chen-2023-ultra-dual-path-compression/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - speech-enhancement
   - model-compression
@@ -61,6 +62,7 @@ The gain is largest in the 8×–16× range where both axes are still in a moder
 | Strategy | Axis | Mechanism | Source |
 |----------|------|-----------|--------|
 | [[concepts/trainable-frequency-compression\|Trainable Frequency Compression]] | Frequency | Learnable linear transform per band | Chen et al. 2023 |
+| [[concepts/spectral-compression-mapping\|SCM]] (Hu 2022) | Frequency | Partially learnable: fixed low band + trained high band from log-warped triangular init | Hu et al. 2022 |
 | [[concepts/frame-skip-prediction\|Frame-Skip Prediction]] + [[concepts/post-processing-network\|PostNet]] | Time | Skip + GRU refinement | Chen et al. 2023 |
 | Dual-Path Compression | Both | Grid-search over $(r_t, r_f)$ | Chen et al. 2023 |
 | [[concepts/fixed-rate-skipping\|Fixed-Rate Skipping]] | Time (skip estimator) | Reuse last mask on skipped frames | Benslimane et al. 2026 (RT-Tango) |
@@ -76,7 +78,9 @@ Dual-path compression differs from RT-Tango's FRS in that it compresses **within
 - [[concepts/post-processing-network\|Post-Processing Network]]
 - [[concepts/erb-scale\|ERB Scale]]
 - [[concepts/fixed-rate-skipping\|Fixed-Rate Skipping]] — alternative temporal-sparsification strategy
+- [[concepts/spectral-compression-mapping|Spectral Compression Mapping (SCM)]] — earlier partially learnable frequency-only compression
 
 ## Related Sources
 
 - [[sources/chen-2023-ultra-dual-path-compression\|Chen et al. 2023: Ultra Dual-Path Compression]]
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — frequency-only learnable compression (SCM), the single-axis counterpart to this paper's dual-axis grid search

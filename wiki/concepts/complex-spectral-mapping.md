@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-16
-updated: 2026-11-27
+updated: 2026-11-29
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/wang-2021-magnitude-phase-compensation/full-text.md
@@ -10,6 +10,7 @@ sources:
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
   - raw/papers/abdulatif-2024-cmgan/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -51,6 +52,7 @@ $$L = \|S_r - \hat{S}_r\|_1 + \|S_i - \hat{S}_i\|_1 + \||S| - |\hat{S}|\|_1$$
 - **TinyGRU (Pandey & Azcarreta 2025)**: the complex-domain (masking rather than direct RI mapping) counterpart at the ultra-low-compute multichannel frontier — 8-channel complex spectral masking with MCWF integration at ~50 MMACs/s; see [[concepts/complex-ratio-mask|Complex Ratio Mask]] for the masking-vs-mapping distinction
 - **RFSNet (Zhan et al. 2026)**: full-sub-band CSM for residual hearing-aid feedback suppression — maps compressed RI features of the cancellation-stage output plus the microphone signal to the clean spectrum, with global causal time-frequency attention; 0.396M params, 0.227 G MACs/s, 8 ms latency ([[concepts/jointdfc|JointDFC]])
 - **DPT-FSNet (Dang 2022)**: the masking-side counterpart — a [[concepts/dual-path-transformer|dual-path transformer]] on the RI-stacked STFT estimating a [[concepts/complex-ratio-mask|cRM]] rather than mapping RI directly, trained with 0.4 waveform MSE + 0.6 L1 on RI-part magnitudes; WB-PESQ 3.33 on VoiceBank+DEMAND at 0.88 M params ([[sources/dang-2022-dpt-fsnet|Dang et al. 2022]])
+- **DPARN (Hu 2022)**: full-band (48 kHz) direct RI mapping at 0.89 M params — a [[concepts/spectral-compression-mapping|learnable SCM]] compresses 601→256 bins before the conv encoder and a learnable iSCM restores each decoder output; mapping (not masking) is chosen explicitly because it can restore high-band spectrum even from low-pass-filtered input. $\gamma=2/3$ power-compressed RI + magnitude MSE; PESQ 2.92 on VCTK+DEMAND ([[sources/hu-2022-light-weight-full-band-se|Hu et al. 2022]])
 - **PGUSE (Zhang, Yan & Li 2025)**: CSM as the predictive branch of a hybrid USE model — 3-channel input (RI + magnitude), 2-channel RI output; supplies the **phase** for a parallel magnitude-domain diffusion branch (Arctan2 of the RI estimate) and the initial state for truncated reverse diffusion. Using the degraded phase instead of the predicted one costs 0.06 PESQ (3.53 → 3.47); training mixes magnitude and RI MSE ($\lambda = 0.5$) against the compensation effect ([[sources/zhang-2025-composite-predictive-generative|Zhang et al. 2025]])
 
 ## Multichannel Extension: RI Stacking for Spatial Cues (Haeb-Umbach et al. 2024)
@@ -74,3 +76,4 @@ Real-valued DNNs are natively poor at both phase and spatial information: on a c
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — [[concepts/cmgan|CMGAN]] combines magnitude masking with direct RI residual refinement rather than choosing masking or mapping alone. Single-Complex improves PESQ over Single-Mask (3.35 vs. 3.23) but loses SSNR (9.19 vs. 9.82 dB); the combined model reaches 3.41 and 11.10 dB. Computing magnitude after the mask and complex branches are summed lets the magnitude loss supervise both paths.
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — complex-domain masking with sub-band/full-band dual-path transformers; dual-domain (waveform + RI-magnitude) loss
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — predictive CSM branch supplies phase and truncated-diffusion initialization for magnitude-domain score diffusion
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band CSM with learnable spectral compression; direct RI mapping enables high-band restoration from band-limited input

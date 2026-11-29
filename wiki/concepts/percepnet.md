@@ -1,12 +1,13 @@
 ---
 type: concept
 created: 2026-07-17
-updated: 2026-09-12
+updated: 2026-11-29
 sources:
   - raw/papers/valin-2021-percepnet-joint-echo-control/full-text.md
   - raw/papers/buthe-2025-blind-wideband-to-fullband-extension/full-text.md
   - raw/papers/valin-2022-real-time-plc/full-text.md
   - raw/papers/valin-2018-lpcnet/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - speech-enhancement
   - acoustic-echo-cancellation
@@ -54,6 +55,10 @@ Two sparse variants:
 
 > **Important**: The original PercepNet uses the **ERB scale (32 bands)**, NOT the Bark scale. Later works in the [[concepts/percepnet-style-neural-post-filter|PercepNet-style neural post filter]] lineage — [[sources/seidel-2024-bark-scale-nn-residual-suppression|Bark-AEC (Seidel 2024)]] (86 Bark bands) and [[sources/li-2025-echofree-neural-aec|EchoFree (Li 2025)]] (100 Bark bands) — switched to the Bark scale. The "PercepNet-style" pattern name refers to the hybrid AEC + perceptual-band neural post filter architecture, not strictly to the ERB scale.
 
+## Full-Band Mapping Alternative: DPARN (Hu et al. 2022)
+
+[[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022]] cite PercepNet's spectral-envelope compression as the low-resolution approach their [[concepts/spectral-compression-mapping|learnable SCM]] improves on: instead of 32 ERB band gains, [[concepts/dparn|DPARN]] keeps 125 sub-5 kHz bins at full resolution, learns the high-band projection, and maps the complex spectrum directly — reporting PESQ 2.92 on VCTK+DEMAND at 0.89 M params vs PercepNet's cited 2.73 at 8 M. The trade: PercepNet's gain-based design is causal, quantized, and CPU-cheap (5.5% CPU in the 2021 AEC extension); DPARN reports no compute or latency figures.
+
 ## Related Concepts
 
 - [[concepts/percepnet-style-neural-post-filter|PercepNet-Style Neural Post Filter]]
@@ -69,3 +74,4 @@ Two sparse variants:
 - [[sources/valin-2021-percepnet-joint-echo-control|Valin et al. 2021: Joint Neural Echo Control and Speech Enhancement Based On PercepNet]]
 - [[sources/buthe-2025-blind-wideband-to-fullband-extension|Büthe & Valin 2025: A Lightweight and Robust Method for Blind Wideband-to-Fullband Extension of Speech]] — BBWENet, another Valin-lab low-complexity DSP/DNN hybrid (blind bandwidth extension, ~370 K params) sharing the ERB-band feature and adversarial-training design language
 - [[sources/valin-2018-lpcnet|Valin & Skoglund 2018: LPCNet]] — Valin's earlier hybrid DSP/DNN vocoder; the origin of the compact-GRU + 8-bit-quantization design language
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band complex-mapping alternative to ERB band gains; learnable SCM vs fixed perceptual compression

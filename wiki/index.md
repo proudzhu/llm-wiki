@@ -759,6 +759,9 @@
 | [[entities/stefan-goetze\|Stefan Goetze]] | Acoustic signal processing researcher (Sheffield); speech enhancement, dereverberation, robust ASR front-ends; senior author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
 | [[entities/xiaofei-li\|Xiaofei Li]] | Westlake University researcher; co-author of PGUSE, the parallel predictive-generative diffusion model for monaural universal speech enhancement | 2026-11-27 |
 | [[entities/hao-zhou\|Hao Zhou]] | CQUPT researcher; first author of HPANet, the brain-inspired top-down attention encoder-decoder for monaural speech enhancement | 2026-11-27 |
+| [[entities/qinwen-hu\|Qinwen Hu]] | Nanjing University researcher — first author of DPARN (arXiv 2022) and its JASA-EL 2023 SCM extension; full-band lightweight speech enhancement | 2026-11-29 |
+| [[entities/zhongshu-hou\|Zhongshu Hou]] | Nanjing University researcher — co-author of DPARN (arXiv 2022); first author of local spectral attention for full-band SE (JASA-EL 2023) | 2026-11-29 |
+| [[entities/xiaohuai-le\|Xiaohuai Le]] | Nanjing University researcher — first author of DPCRN (Interspeech 2021, DNS-3 3rd place) and its harmonic comb-filter extension (Interspeech 2023); co-author of DPARN | 2026-11-29 |
 
 ---
 
@@ -1454,6 +1457,8 @@
 | [[concepts/truncated-diffusion\|Truncated Diffusion]] | Diffusion acceleration by starting the reverse process from a pre-generated estimate; PGUSE's score-based SDE adaptation reuses the predictive branch as pre-generator, cutting reverse steps 25 -> 3 with improved quality | 2026-11-27 |
 | [[concepts/hpanet\|HPANet]] | Brain-inspired monaural SE network running each module once (attention encoder + TAM multi-scale concentration + DAM top-down reconstruction); VBD PESQ 3.59 at 2.50M params / 64.60 GFLOPs, DNS-2020 PESQ 3.61, real-street MOS 4.37 | 2026-11-27 |
 | [[concepts/top-down-attention\|Top-Down Attention]] | Brain-inspired once-per-module hierarchy: multi-scale bottom-up encoding, global attention concentration at the coarsest scale, top-down gated reconstruction; TDANet (separation) -> HPANet (enhancement) | 2026-11-27 |
+| [[concepts/dparn\|DPARN]] | Dual-path attention-recurrent network (Hu et al. 2022): full-band 48 kHz DPCRN successor with intra-MHA + inter-LSTM and learnable SCM; 0.89M params, PESQ 2.92 VCTK+DEMAND | 2026-11-29 |
+| [[concepts/spectral-compression-mapping\|Spectral Compression Mapping (SCM)]] | Partially learnable frequency compression (Hu et al. 2022): sub-5 kHz identity frozen, high band trained from log-warped triangular init (601->256 bins), learnable random-init inverse | 2026-11-29 |
 
 ---
 
@@ -1770,6 +1775,7 @@
 | [[sources/close-2022-metricgan-plus-minus\|Close, Hain & Goetze 2022]] | MetricGAN+/- adds a de-generator trained toward a sub-perfect metric score so the discriminator observes a wider score range: PESQ 3.05 to 3.22 on VoiceBank+DEMAND and better generalization to unseen CHiME-3 real/simulated data; refutes MetricGAN+'s replay-buffer saturation claim. | 2026-11-22 |
 | [[sources/zhang-2025-composite-predictive-generative\|Zhang, Yan & Li 2025]] | PGUSE is a universal speech enhancement (USE) model that runs a predictive branch (complex spectral mapping) and a generative branch (score-based diffusion in the magnitude STFT domain) in parallel, linked by a gated interaction module, and integrates them with two schemes: output fusion (weighted combination of the two magnitude estimates) and truncated diffusion (the reverse SDE starts from a state noised around the predictive estimate instead of the degraded signal, cutting reverse steps from 25 to 3). | 2026-11-27 |
 | [[sources/zhou-2025-human-like-perception-attention\|Zhou, Zhou, Cheng, Zhao & Liu 2025]] | HPANet is a monaural speech enhancement encoder–decoder that replaces the customary recursive stacking of identical attention blocks with a brain-inspired top-down attention hierarchy: an attention encoder captures shallow global features, a top attention module (TAM) aggregates all downsampling scales into one concentrated global representation, and a down attention module (DAM) reconstructs clean-speech features top-down with gated lateral compensation — each module used exactly once. | 2026-11-27 |
+| [[sources/hu-2022-light-weight-full-band-se\|Hu, Hou, Le & Lu 2022]] | Full-band (48 kHz) DPARN: partially learnable spectral compression mapping (601->256 bins, sub-5 kHz identity frozen) + intra-MHA/inter-LSTM dual path; 0.89M params, PESQ 2.92 / STOI 94.2% / SI-SDR 18.28 on VCTK+DEMAND; axis ablation shows attention belongs only on frequency | 2026-11-29 |
 
 ---
 
@@ -1828,10 +1834,10 @@
 
 ## Statistics
 
-- **Total pages**: 1777
-- **Entities**: 749
-- **Concepts**: 686
-- **Sources**: 307
+- **Total pages**: 1783
+- **Entities**: 752
+- **Concepts**: 688
+- **Sources**: 308
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-11-27
+- **Last updated**: 2026-11-29

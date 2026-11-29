@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-07-20
-updated: 2026-07-20
+updated: 2026-11-29
 sources:
   - raw/papers/chen-2023-ultra-dual-path-compression/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - speech-enhancement
   - model-compression
@@ -41,6 +42,10 @@ Trainable filters add ~300K parameters but yield substantial WB-PESQ improvement
 - The trainable transform operates on the **complex spectrum** (real + imaginary parts stacked), whereas fixed filters operate on the magnitude only — this preserves phase information.
 - The Mel band splitting is retained, providing a perceptually motivated initialization structure, while the linear transform within each band is free to learn.
 
+## Earlier Predecessor: SCM (Hu et al. 2022)
+
+[[concepts/spectral-compression-mapping|SCM]] in [[sources/hu-2022-light-weight-full-band-se|DPARN (Hu et al. 2022)]] anticipated the trainable-filterbank idea a year earlier with a different design point: a **partially** learnable matrix — sub-5 kHz identity block frozen, high-band block initialized from log-warped triangular filters and trained — plus a randomly initialized learnable inverse (iSCM), versus TrainMel's fully learnable per-band transforms from scratch. Both report that learning the compression beats fixed perceptual filters; SCM's ablation is on the compression itself (DPCRN 601-bin PESQ 2.03 → DPCRN-SCM 2.48 at 48 kHz), Chen et al.'s on the filter family at matched ratios (FixedERB 2.30 / FixedMel 2.42 / TrainMel 2.56 at 8×).
+
 ## Relationship to Other Filterbank Techniques
 
 - [[concepts/erb-scale\|ERB Scale]] — fixed filter bank used by DeepFilterNet and RT-Tango
@@ -54,7 +59,9 @@ Trainable filters add ~300K parameters but yield substantial WB-PESQ improvement
 - [[concepts/dual-path-compression\|Dual-Path Compression]]
 - [[concepts/bark-scale-spectral-features\|Bark-Scale Spectral Features]]
 - [[concepts/deep-filtering\|Deep Filtering]]
+- [[concepts/spectral-compression-mapping|Spectral Compression Mapping (SCM)]] — Hu et al. 2022's partially learnable predecessor
 
 ## Related Sources
 
 - [[sources/chen-2023-ultra-dual-path-compression\|Chen et al. 2023: Ultra Dual-Path Compression]] — introduces TrainMel as the trainable variant of frequency compression
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — earlier partially learnable compression (SCM/iSCM) with fixed low band

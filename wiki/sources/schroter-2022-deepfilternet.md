@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-06-07
-updated: 2026-06-07
+updated: 2026-11-29
 sources:
   - raw/papers/schroter-2022-deepfilternet/full-text.md
   - https://arxiv.org/abs/2110.05588
@@ -140,3 +140,7 @@ Deep filtering consistently outperforms complex ratio masks across all tested FF
 ## Related Synthesis
 
 - [[synthesis/computational-efficiency-evolution|Computational Efficiency Evolution]]
+
+## Related Sources
+
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — uses DeepFilterNet as a VCTK+DEMAND baseline (PESQ 2.81 at 1.80 M); DPARN's learnable spectral compression targets the resolution loss of fixed ERB envelope compression, reporting PESQ 2.92 at 0.89 M params

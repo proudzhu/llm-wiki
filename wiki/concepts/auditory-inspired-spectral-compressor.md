@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-08-03
-updated: 2026-08-03
+updated: 2026-11-29
 sources:
   - raw/papers/jiang-2026-lightweight-speech-enhancement-ssm-dsc/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - speech-enhancement
   - psychoacoustics
@@ -78,6 +79,7 @@ AISC joins a family of ERB-based spectral compression schemes in lightweight SE,
 | [[concepts/adaptcrn|AdaptCRN]] | Reuses GTCRN scheme | No (fixed) | Hard split at 2 kHz |
 | [[concepts/cofi-lite|CoFi-Lite]] | Asymmetric coarse/fine path | No (fixed) | ×16 coarse / ×2 fine |
 | DeepFilterNet | 32 ERB bands full-band | No (fixed) | Full ERB |
+| [[concepts/spectral-compression-mapping|SCM]] (Hu 2022) | 5 kHz split + log-warped triangles on high only | **Yes (high band)** | Perceptual init, then learned; frozen identity low band |
 | **AISC** | 1.5 kHz split + ERB on high only | **No (fixed)** | **Perceptual split: full-res low + ERB-compressed high** |
 
 AISC's distinctive feature is the **perceptually-motivated low/high split** — full resolution where cochlear sensitivity is highest (below 1.5 kHz) and ERB compression where the ear integrates energy within critical bands. This is similar in spirit to CoFi-Lite's asymmetric coarse/fine path decoupling but implemented as a single fixed matrix multiplication rather than a dual-path architecture.
@@ -89,7 +91,9 @@ AISC's distinctive feature is the **perceptually-motivated low/high split** — 
 - [[concepts/gtcrn|GTCRN]] — origin of the ERB band-merging pattern in lightweight SE
 - [[concepts/adaptcrn|AdaptCRN]] — reuses GTCRN's ERB compression
 - [[concepts/cofi-lite|CoFi-Lite]] — alternative asymmetric frequency-path approach
+- [[concepts/spectral-compression-mapping|Spectral Compression Mapping (SCM)]] — earlier low/high split with a *learnable* high band (Hu et al. 2022)
 
 ## Related Sources
 
 - [[sources/jiang-2026-lightweight-speech-enhancement-ssm-dsc|Jiang, Gao, Wang, Zou & Liu 2026: Lightweight SE with SSM and DSConv]] — introduces AISC
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — SCM: 5 kHz split, triangular-init learnable high band, learnable inverse; AISC's fixed-matrix design is the parameter-free counterpart

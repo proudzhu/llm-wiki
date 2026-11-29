@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-11-27
+updated: 2026-11-29
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/chao-2024-mamba-speech-enhancement/full-text.md
@@ -18,6 +18,7 @@ sources:
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
   - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - dataset
   - speech-enhancement
@@ -59,6 +60,9 @@ The noisy baseline scores PESQ = 1.97, CSIG = 3.35, CBAK = 2.44, COVL = 2.63, ST
 
 FastEnhancer (Ahn et al. 2026) — the FastEnhancer family (22k–1.1M params, RTF 0.012–0.313 on Xeon) establishes a new performance-vs-speed Pareto frontier on this benchmark: FastEnhancer-B reaches PESQ 3.13 / STOI 0.945 at RTF 0.022, and FastEnhancer-T matches GTCRN-quality at RTF 0.012. Notably, FastEnhancer-B has *higher* MACs (262M) than GTCRN (40M) yet ~3× lower RTF — evidence that on this benchmark MACs are a poor proxy for real speed.
 
+
+**Full-band caveat on the 2022 comparison tables**: [[sources/hu-2022-light-weight-full-band-se|DPARN (Hu et al. 2022)]] reports PESQ 2.92 / STOI 94.2% / SI-SDR 18.28 dB at 0.89 M params against RNNoise (2.29), PercepNet (2.73), DeepFilterNet (2.81) and S-DCCRN (2.84) — but only S-DCCRN (a 32 kHz super-wide-band model) was trained on the VCTK-DEMAND training set; the others are as-reported full-band numbers. Since PESQ is blind above 8 kHz, this table does not isolate high-band quality, and the 16 kHz rows above are not directly comparable to it.
+
 A 48 kHz variant of the benchmark appears in [[sources/kim-2026-faster-enhancer|Kim 2026]]: the faster-enhancer.c port evaluates FastEnhancer-Medium on the 824-utterance test set **at its native 48 kHz** (upstream trains/evaluates at 16 kHz), reporting fp32 PESQ 3.060 / STOI 0.9512 / SNR 19.43 and the int8 port tracking to −0.006 PESQ / −0.079 dB SNR. The paper also notes a metric-band caveat specific to fullband use: PESQ is defined only up to 16 kHz (blind above 8 kHz) and STOI observes 0–5 kHz, so fullband evaluation leans on SNR, LSD and SIGMOS — and fullband paired test sets remain scarce (DNS fullband tracks publish no clean references).
 
 ## Related Concepts
@@ -86,4 +90,5 @@ A 48 kHz variant of the benchmark appears in [[sources/kim-2026-faster-enhancer|
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — PESQ 3.33 / STOI 0.96 at 0.88 M params (fewest among its compared systems); the paper states 872 test utterances where the canonical release has 824 — an apparent typo, scores unaffected
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — PESQ 3.15 / CSIG 4.14 / CBAK 3.16 / COVL 3.64 at an unchanged BLSTM backbone; the cumulative ablation (2.86 → 2.95 → 3.02 → 3.05 → 3.15) and replay-portion study are the benchmark's cleanest loss-technique isolation
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — SpeechBrain MetricGAN+ re-run scores 3.05 (not the reported 3.15), de-generator extension reaches 3.22; also evaluates VBD-trained models on CHiME-3 real/simulated — a cross-dataset generalization protocol for this benchmark's models
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band (48 kHz) entry: PESQ 2.92 / STOI 94.2% / SI-SDR 18.28 dB at 0.89 M params; mixed-bandwidth baseline table (only S-DCCRN VBD-trained)
 - [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — PESQ 3.59 / CSIG 4.73 / COVL 4.27 at 2.50 M params / 64.60 GFLOPs without recursive module stacking; CBAK 3.57 below CMGAN/TridentSE, the design's one metric regression on this benchmark

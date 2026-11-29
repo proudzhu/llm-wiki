@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-04-25
-updated: 2026-11-17
+updated: 2026-11-29
 sources:
   - raw/papers/rao-2026-keep-speech-anc/full-text.txt
   - raw/papers/zhang-2025-mbenet/full-text.md
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/li-2024-dbccrn/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - deep-learning
   - neural-network-architecture
@@ -91,4 +92,5 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 - [[sources/pandey-2025-ultra-low-compute|Pandey & Azcarreta 2025: Ultra Low-Compute Complex Spectral Masking for Multichannel Speech Enhancement]] — compares the MC-CRN multichannel extension as low-compute baseline
 - [[sources/rao-2026-keep-speech-anc|Rao, Rong, Sun, He, Chen, Zou & Lu 2026: Causal Reference-Enhanced Keep-Speech Active Noise Control]] — shows the CRN (DeepANC) controller's frame-level latency violating headphone ANC causality, motivating a zero-delay time-domain alternative
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — RNNFormer-hybrid CRN optimized for real-world RTF (time-kernel-1 convolutions, BN fusion); Pareto-dominates GTCRN/LiSenNet/FSPEN/BSRNN on Voicebank-Demand
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — DPCRN-lineage CRN at 48 kHz: 5-layer conv encoder + dual-path bottleneck (intra-MHA + inter-LSTM) + dual RI decoders, wrapped in learnable SCM/iSCM frequency compression; 0.89 M params
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — dual-branch complex CRN with bridge blocks and conformer skips; capacity-matched DCCRN baseline at 8.40 M params

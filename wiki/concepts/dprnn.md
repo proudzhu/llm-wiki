@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-16
-updated: 2026-11-22
+updated: 2026-11-29
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/luo-2022-band-split-rnn/full-text.md
@@ -10,6 +10,7 @@ sources:
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/laroche-2026-lisenet-embedded/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
+  - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
 tags:
   - neural-network
   - speech-separation
@@ -98,6 +99,7 @@ Its ordering ablation is the reference data set for "which dual-path order is be
 - [[concepts/rnnformer|RNNFormer]] — inverts the axis-operator assignment: time GRU + frequency MHSA; ablated against DPRNN and DPT in FastEnhancer
 - [[concepts/ftf-transformer|FTF Transformer]] — three-stage (F–T–F) extension with cross-axis parameter sharing and a 1 s-capped causal attention window
 - [[concepts/dpt-fsnet|DPT-FSNet]] — transformer-operator dual path on the STFT map: intra sub-band + inter full-band
+- [[concepts/dparn|DPARN]] — full-band DPCRN successor replacing only the intra (frequency) RNN with MHA; inter LSTM retained
 - [[concepts/dual-path-transformer|Dual-Path Transformer]] — the transformer-operator branch of the family
 
 ## Related Sources
@@ -111,4 +113,5 @@ Its ordering ablation is the reference data set for "which dual-path order is be
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — RNNFormer block as the dual-path bottleneck; frequency-attention/time-recurrence assignment ablated against both DPRNN and DPT alternatives
 - [[sources/laroche-2026-lisenet-embedded|Laroche & Olsson 2026: Beyond Model Size]] — replaces the DPR bottleneck entirely with convolutional dual-path mixers (depthwise-sep frequency conv + dilated TCN) for MCU-NPU deployment; the dual-path *paradigm* survives, the RNN operators do not
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — sweeps TT/FF/TF/FT/TFT/FTF/TFTF/FTFT at matched complexity, fixing FT > TF and showing three stages is the efficiency knee
+- [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — DPCRN-lineage dual path at 48 kHz; axis ablation shows intra-MHA + inter-LSTM beats both-RNN, swapped, and both-MHA variants
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — frequency-domain dual-path transformer; STFT-vs-time-domain input ablation at matched parameters and latency

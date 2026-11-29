@@ -753,4 +753,7 @@
 | [[entities/stefan-goetze\|Stefan Goetze]] | Acoustic signal processing researcher (Sheffield); speech enhancement, dereverberation, robust ASR front-ends; senior author of MetricGAN+/- (EUSIPCO 2022). | 2026-11-22 |
 | [[entities/xiaofei-li\|Xiaofei Li]] | Westlake University researcher; co-author of PGUSE, the parallel predictive-generative diffusion model for monaural universal speech enhancement | 2026-11-27 |
 | [[entities/hao-zhou\|Hao Zhou]] | CQUPT researcher; first author of HPANet, the brain-inspired top-down attention encoder-decoder for monaural speech enhancement | 2026-11-27 |
+| [[entities/qinwen-hu\|Qinwen Hu]] | Nanjing University researcher — first author of DPARN (arXiv 2022) and its JASA-EL 2023 SCM extension; full-band lightweight speech enhancement | 2026-11-29 |
+| [[entities/zhongshu-hou\|Zhongshu Hou]] | Nanjing University researcher — co-author of DPARN (arXiv 2022); first author of local spectral attention for full-band SE (JASA-EL 2023) | 2026-11-29 |
+| [[entities/xiaohuai-le\|Xiaohuai Le]] | Nanjing University researcher — first author of DPCRN (Interspeech 2021, DNS-3 3rd place) and its harmonic comb-filter extension (Interspeech 2023); co-author of DPARN | 2026-11-29 |
 
