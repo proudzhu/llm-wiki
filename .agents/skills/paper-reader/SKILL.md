@@ -216,7 +216,7 @@ hyperparameters), quantitative results, concepts warranting pages, authors warra
 
 **Neural-network papers** (DNN/RNN/CNN/transformer/vocoder, hybrid DSP+DNN included): additionally the model
 architecture (layer-by-layer with sizes), input features (representation, frame rate, window), outputs (what, at
-what rate), and training losses (equations with coefficients). These feed the mandatory section in Step 5.
+what rate), and training losses (equations with coefficients). These feed the mandatory documentation in Steps 5/7.
 
 **Review/survey**: use the analysis targets in `review-papers.md` instead.
 
@@ -233,11 +233,17 @@ Create `wiki/sources/{slug}.md`. Load `references/page-templates.md` for frontma
 (Summary / Problem Formulation / Methodology / Experimental Setup / Results / Key Contributions / Related Concepts
 / Related Synthesis), figure criteria, and filename verification. H1 is `Author1, Author2 & Author3 Year: Short Title`.
 
-**NN papers**: MUST add `### Model Structure, Inputs, and Outputs` (mermaid data-flow diagram + per-network spec
-tables: structure / inputs / outputs / training data / role) and `### Training Losses` (total objective + per-term
-equations with coefficients, and which network each trains) — citing "see Fig. 2" is not enough (#39). Mermaid
-renders only because `mkdocs.yml` has superfences `custom_fences`; without it the build *passes* and shows code
-(#38).
+**NN papers**: MUST add `### Model Structure, Inputs, and Outputs` and `### Training Losses` (total objective +
+per-term equations with coefficients, and which network each trains) — citing "see Fig. 2" is not enough (#39).
+**Architecture information lives on the model's concept page**: the mermaid data-flow diagram, architecture
+figure, and per-network spec tables (structure / inputs / outputs / training data / role) go in an `## Architecture`
+section of `wiki/concepts/{model}.md`; the source page's `### Model Structure, Inputs, and Outputs` keeps a prose
+summary (I/O, sizes, latency, variants) and links to the concept section. Rationale: the architecture outlives the
+paper — successors and baselines link the concept page, so one canonical copy avoids drift. The paper's named
+model always clears the concept threshold (novelty), so create the page in Step 7 if missing. Loss equations stay
+on the source page (they are the paper's experimental contribution). Mermaid renders only because `mkdocs.yml`
+has superfences `custom_fences`; without it the build *passes* and shows code (#38). Worked example:
+`wiki/concepts/dpcrn.md` + `wiki/sources/le-2021-dpcrn.md`.
 
 **Review/survey**: use the review template in `review-papers.md`.
 
@@ -286,6 +292,10 @@ For each key concept linked from the source page without a page, create `wiki/co
 contribution). Generic primitives (Adam, ReLU, dropout, gradient clipping) and off-the-shelf named algorithms are
 plain text. **Reviews**: stricter threshold — see `review-papers.md`. When in doubt, plain text; promoting a
 mention later is cheaper than maintaining a stub (#11).
+
+**NN papers**: the paper's named model always gets a concept page (novelty criterion) carrying the architecture
+documentation from Step 5 — mermaid diagram, architecture figure, spec tables. Create it here if Step 5's source
+page links a model concept that does not exist yet; the source page's architecture links must resolve at Step 12a.
 
 Existence check: one `glob` with braces over the candidate slugs (§ Existence Checks).
 

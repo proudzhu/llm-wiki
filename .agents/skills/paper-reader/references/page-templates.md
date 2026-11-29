@@ -76,19 +76,30 @@ For re-ingestion: overwrite the existing source page with updated comprehensive 
 
 ## Neural-Network Model Documentation (mandatory for NN papers)
 
-Applies whenever the paper's method includes a neural network (DNN/RNN/CNN/transformer/vocoder, hybrid DSP+DNN systems included). The source page must document **what the model is** (architecture), **what goes in and out** (features/samples at their actual rates), and **how it was trained** (losses) — not just cite the paper's figure. A reader should be able to re-implement the data flow from the source page alone.
+Applies whenever the paper's method includes a neural network (DNN/RNN/CNN/transformer/vocoder, hybrid DSP+DNN systems included). The wiki must document **what the model is** (architecture), **what goes in and out** (features/samples at their actual rates), and **how it was trained** (losses) — not just cite the paper's figure. A reader should be able to re-implement the data flow from the wiki alone.
 
-### Required sections (inside `## Methodology`)
+**Where each piece lives** — architecture on the concept page, losses on the source page:
 
-1. **`### Model Structure, Inputs, and Outputs`** — a mermaid block diagram of the full data flow, followed by one spec table per network, covering:
+- The **model's concept page** (`wiki/concepts/{model}.md`, `## Architecture` section) carries the mermaid data-flow diagram, the architecture figure embed, and the per-network spec tables. The architecture outlives the paper: successors, baselines, and synthesis pages link the concept page, so keeping one canonical copy there prevents the same diagram drifting across several source pages. The paper's named model always clears the concept threshold (novelty) — create the page if missing.
+- The **source page** keeps the training losses (the paper's experimental contribution) and a prose architecture summary that links to the concept section.
+
+### Required sections
+
+On the **concept page**, inside `## Architecture`:
+
+1. The architecture **figure embed** (with its caption) and a **mermaid block diagram** of the full data flow, followed by one spec table per network, covering:
    - **Structure** — layer-by-layer (layer types, widths, activation/GRU/LSTM unit counts, sparsity/density if stated)
    - **Input** — exact feature representation (e.g., "18 BFCCs + pitch period + pitch correlation at 100 Hz"), frame rate, window/hop length, any conditioning or flags
    - **Output** — what the network produces and at what rate (e.g., "16 kHz samples — the middle 10 ms of each 20-ms window")
    - **Training data** — hours, corpora, speakers/languages
    - **Role** — one sentence on the network's function in the system (this is what disambiguates multi-network pipelines)
-2. **`### Training Losses`** — the total objective and each loss term with equations and coefficient values; note which network(s) each loss trains and why the form was chosen (e.g., $L_{1}$ over $L_{2}$ for label-noise robustness). If the paper uses a single standard loss (plain cross-entropy), one sentence suffices — but state it explicitly.
 
-For multi-network pipelines (e.g., predictive model + generative vocoder), also state whether the networks are trained **jointly or separately**, and in what order.
+On the **source page**, inside `## Methodology`:
+
+2. **`### Model Structure, Inputs, and Outputs`** — a prose paragraph covering the data flow end to end (input representation and rate → network sizes → output and rate), parameter count, compute, latency, and variant differences; then a wikilink to the concept page's architecture section (`[[concepts/{model}#Architecture|…]]`) for the diagram and full spec tables. Do not duplicate the mermaid block or spec tables here.
+3. **`### Training Losses`** — the total objective and each loss term with equations and coefficient values; note which network(s) each loss trains and why the form was chosen (e.g., $L_{1}$ over $L_{2}$ for label-noise robustness). If the paper uses a single standard loss (plain cross-entropy), one sentence suffices — but state it explicitly.
+
+For multi-network pipelines (e.g., predictive model + generative vocoder), also state whether the networks are trained **jointly or separately**, and in what order. If the pipeline spans several named models, each model's concept page carries its own architecture section; the source page's prose summary shows how they compose.
 
 ### Mermaid diagram rules
 
@@ -115,7 +126,7 @@ For multi-network pipelines (e.g., predictive model + generative vocoder), also 
 
 ### Worked example
 
-See `wiki/sources/valin-2022-real-time-plc.md` (added 2026-08-30): a two-network pipeline (feature-prediction RNN + LPCNet vocoder) documented with a `flowchart TB` diagram showing input features → RNN subgraph → predicted-feature edge → LPCNet subgraph → autoregressive feedback self-loop → output samples, followed by per-network spec tables and the three perceptual losses ($\mathcal{L}_{s}+\mathcal{L}_{p}+\mathcal{L}_{c}$).
+See `wiki/concepts/dpcrn.md` + `wiki/sources/le-2021-dpcrn.md` (2026-11-29): the concept page carries the Figure 1 embed, the `flowchart TB` data-flow diagram (STFT → iLN → conv encoder → 2× DPRNN subgraph → decoder → CRM → iSTFT), the iLN formulation, and the full configuration table; the source page's `### Model Structure, Inputs, and Outputs` is one prose paragraph (I/O, 0.8 M params, 37.5 ms latency, variants) linking to `[[concepts/dpcrn#Architecture]]`, and `### Training Losses` keeps both loss equations. An older example with everything on the source page: `wiki/sources/valin-2022-real-time-plc.md` (two-network pipeline, three perceptual losses).
 
 ## Entity Page (`wiki/entities/{firstname-lastname}.md`)
 
