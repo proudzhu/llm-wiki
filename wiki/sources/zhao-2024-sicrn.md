@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-11-29
 sources:
   - raw/papers/zhao-2024-sicrn/full-text.md
   - https://doi.org/10.48550/arXiv.2402.14225
@@ -173,6 +173,10 @@ S4ND's gain is consistent across all metrics and conditions, and is **more prono
 - [[concepts/state-space-model|State-Space Model]] — broader family
 - [[concepts/dns-challenge|DNS Challenge]] — evaluation dataset
 - [[concepts/speech-enhancement|Speech Enhancement]] — the task
+
+## Related Sources
+
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the gated CRN whose frequency-downsampling design the inplace-CRN lineage (IGCRN/ICCRN/SICRN) reacts against
 
 ## Related Synthesis
 

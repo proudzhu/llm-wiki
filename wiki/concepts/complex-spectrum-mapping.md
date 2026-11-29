@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-04-25
-updated: 2026-11-17
+updated: 2026-11-29
 sources:
   - raw/papers/wang-2025-multi-modal-deep-filtering-bc/full-text.md
   - raw/papers/li-2024-dbccrn/full-text.md
+  - raw/papers/tan-2020-gcrn/full-text.md
 tags:
   - signal-processing
   - audio-processing
@@ -45,7 +46,7 @@ By jointly estimating real and imaginary parts, CSM implicitly models both ampli
 
 ## Historical Context
 
-- **Tan & Wang (2019)**: Proposed CSM with CRN for monaural speech enhancement, demonstrating that jointly estimating real/imaginary components outperforms magnitude-only approaches
+- **Tan & Wang (2019/2020)**: Proposed CSM with CRN for monaural speech enhancement (ICASSP 2019 preliminary study), then the [[concepts/gcrn|GCRN]] (IEEE/ACM TASLP 2020) — GLU gating, dual RI decoders, grouped LSTMs — demonstrating that jointly estimating real/imaginary components (the "target complex spectrum") outperforms magnitude-only approaches, cIRM, and cRM-based signal approximation ([[sources/tan-2020-gcrn|Tan & Wang 2020]])
 - **Hu et al. (2020)**: DCCRN (Deep Complex Convolution Recurrent Network) using CSM won 1st place in the Interspeech 2020 Deep Noise Suppression Challenge (real-time track)
 - **Zhang & Wang (2021)**: Applied CSM to Deep ANC, proving feasibility of supervised learning for anti-noise generation
 
@@ -92,3 +93,4 @@ This is a useful counterweight to the general rule that time-domain and complex-
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]] — uses CSM with a weighted L1 RI+amplitude loss ($\alpha=2$ on amplitude); the estimated spectrum is inverted to time domain and re-transformed before the loss to enforce [[concepts/stft-consistency|STFT consistency]]. ICCRN reports that DCCRN(CSM) and DPCRN(CSM) outperform their magnitude-mask counterparts, consistent with the literature.
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: Multi-Modal Deep-Filtering-Based Speech Enhancement via BC Speech]] — complex-domain model wins on ASR CER (24.8% vs. 27.3%) while losing on PESQ/STOI to the time-domain baseline; spectral-detail preservation as a recognition-specific argument for CSM
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — structured-RI-parts argument for complex-domain learning; dual-branch complex masking with SA-SNR, PESQ 3.16 on VoiceBank+DEMAND
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the original monaural CSM model: GLU-gated CRN, dual RI decoders, grouped LSTMs; TCS target ordering and phase-distance evaluation

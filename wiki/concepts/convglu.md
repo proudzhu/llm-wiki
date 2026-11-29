@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-11-01
-updated: 2026-11-27
+updated: 2026-11-29
 sources:
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/tan-2020-gcrn/full-text.md
 tags:
   - neural-network-architecture
   - gated-network
@@ -39,7 +40,7 @@ Removing ConvGLU saves ~16% parameters and ~14% MACs but costs 0.09 PESQ — a f
 
 ## Relation to Other Channel-Mixing Gates
 
-- **GLU** (gated linear unit, Dauphin et al. 2017): $G(\mathbf{x}) = (\mathbf{x}\mathbf{W} + \mathbf{b}) \odot \sigma(\mathbf{x}\mathbf{V} + \mathbf{c})$ — ConvGLU replaces the second linear transform's global channel mixing with a depthwise convolution, making the gate locally aware.
+- **[[concepts/gated-linear-unit|GLU]]** (gated linear unit, Dauphin et al. 2017): $G(\mathbf{x}) = (\mathbf{x}\mathbf{W} + \mathbf{b}) \odot \sigma(\mathbf{x}\mathbf{V} + \mathbf{c})$ — ConvGLU replaces the second linear transform's global channel mixing with a depthwise convolution, making the gate locally aware. Name collision: the "ConvGLU" block of [[concepts/gcrn|GCRN]] ([[sources/tan-2020-gcrn|Tan & Wang 2020]]) is a different, earlier module — the plain Dauphin GLU applied to 2-D convolutions in the encoder-decoder, not LiSenNet's linear + depthwise-conv + Mish channel mixer.
 - **[[concepts/gated-recurrent-unit|GRU]] gates** — recurrent, sequence-dependent gates; ConvGLU operates per frame independently.
 - **[[concepts/adaptive-convolution|Adaptive convolution]]** — dynamic per-frame kernels; ConvGLU's kernels are static but spatially (channel-) local.
 
@@ -56,3 +57,4 @@ Removing ConvGLU saves ~16% parameters and ~14% MACs but costs 0.09 PESQ — a f
 
 - [[sources/yan-2025-lisennet|Yan, Zhang, Fan, Zhou & Liu 2025: LiSenNet]]
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — ConvGLU in the DPRA bottleneck of a predictive–generative diffusion model; ablation −0.04 PESQ without it
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — name collision only: GCRN's "ConvGLU" is the plain Dauphin GLU on 2-D convolutions, not this channel-mixing module

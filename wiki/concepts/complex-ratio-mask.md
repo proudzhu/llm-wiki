@@ -10,6 +10,7 @@ sources:
   - raw/papers/pandey-2025-ultra-low-compute/full-text.md
   - raw/papers/zhang-2024-enhanced-hybrid-ahs/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/tan-2020-gcrn/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -33,6 +34,8 @@ A **complex ratio filter (cRF)** — the multi-tap T-F generalization of the cRM
 [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022]]'s DPT-FSNet supervises the cRM **without any mask target**: the decoder's mask is trained end-to-end through the ISTFT with $0.4$ waveform MSE $+ 0.6$ L1 on the *magnitudes of the real/imaginary parts* (neither signed RI nor $|Y|$) — a dual-domain objective reaching WB-PESQ 3.33 on VoiceBank+DEMAND and 3.53 on DNS with reverb at 0.88 M params.
 
 [[sources/le-2021-dpcrn|Le et al. 2021]]'s DPCRN estimates the CRM with **signal approximation** (loss on the enhanced speech, not the mask) and ablates the objective: adding log(RI + magnitude MSE) to a negative-SNR waveform loss improves PESQ/STOI while slightly lowering SDR — an early data point that the magnitude term counteracts phase-compensation over-attenuation ([[concepts/magnitude-phase-compensation-effect|magnitude-phase compensation effect]]).
+
+[[sources/tan-2020-gcrn|Tan & Wang 2020]]'s GCRN provides the controlled target ordering on one architecture: **TCS (direct RI mapping) > cRM-SA > TMS > cIRM** at −5/0/5 dB. At −5 dB, cRM-based signal approximation (loss on $|\hat{M} \times Y - S|^2$ rather than the mask) beats plain cIRM estimation by +3.68 pp STOI / +0.09 PESQ, and direct RI mapping adds a further +2.28 pp / +0.08 — mask estimation error compounds with the noisy spectrum, while mapping avoids the multiplicative stage entirely. The cIRM baseline uses Williamson's tanh compression ($K=10$, $C=0.1$) to bound the unbounded mask components. Phase-distance measurements confirm the ordering: TCS phase is consistently closer to clean phase than cIRM phase (24.15° vs 29.52° on babble at −5 dB).
 
 ## Related Concepts
 
@@ -59,3 +62,4 @@ A **complex ratio filter (cRF)** — the multi-tap T-F generalization of the cRM
 - [[sources/li-2026-realtime-music-separation-dsp|Li, Liu, Malsky & Yi 2026: Real-Time Music Source Separation on a Low-Power Audio DSP]] — cRM as streaming backbone output (idle noise floor zero by construction), gated-blended with a causal deep filter
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — cRM trained end-to-end with waveform MSE + RI-magnitude L1 (0.4/0.6), no explicit mask target
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — CRM via signal approximation; negative-SNR + log(RI+magnitude MSE) ablation (PESQ/STOI up, SDR slightly down)
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — controlled target ordering TCS > cRM-SA > TMS > cIRM; tanh-compressed cIRM baseline (K=10, C=0.1); cRM-SA extension of signal approximation to the complex domain

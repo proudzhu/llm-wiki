@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-11-29
 sources:
   - raw/papers/liu-2021-igcrn/full-text.md
+  - raw/papers/tan-2020-gcrn/full-text.md
 tags:
   - neural-network
   - recurrent-network
@@ -54,6 +55,8 @@ The reuse mechanism is the main source of IGCRN's compactness:
 
 IGCRN has ~50× fewer parameters and ~30 % fewer MACs than GCRN, despite being the larger-performing model on dual-channel SE. The savings come from (a) skipping the frequency-downsampling channel expansion that downsampling CRNs require and (b) sharing one 64-hidden LSTM across all 256 frequency bins instead of one 1024-hidden LSTM over the flattened feature.
 
+Note: the GCRN row is IGCRN's dual-channel ungrouped reimplementation; the original monaural [[concepts/gcrn|GCRN]] ([[sources/tan-2020-gcrn|Tan & Wang 2020]]) reports 18.16 M params ungrouped (3.48 M with G=8 grouped LSTMs).
+
 ## Use in the Inplace-CRN Family
 
 - **[[concepts/igcrn|IGCRN]]** (Liu & Zhang 2021) — introduces the channel-wise LSTM with model reuse as the bottleneck of the inplace CRN. Two-layer Bi-LSTM, hidden 64, frequency-fold-into-batch reshape.
@@ -78,3 +81,4 @@ The "channel-wise" terminology in the ICCRN paper is therefore overloaded: in IG
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — original monaural GCRN complexity figures (18.16 M ungrouped); the 71.8 M GCRN row above is IGCRN's reimplementation

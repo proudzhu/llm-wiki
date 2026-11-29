@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-11-29
 sources:
   - raw/papers/liu-2021-igcrn/full-text.md
   - https://doi.org/10.48550/arXiv.2107.11968
@@ -232,6 +232,10 @@ The reuse mechanism of the channel-wise LSTM makes IGCRN extremely compact: **1.
 - [[concepts/beamforming|Beamforming]] — traditional pipeline IGCRN mirrors
 - [[concepts/image-source-method|Image Source Method]] — RIR simulation
 - [[concepts/pesq|PESQ]] — quality metric
+
+## Related Sources
+
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the original monaural GCRN; IGCRN's 71.8 M-param GCRN baseline is a dual-channel ungrouped reimplementation (original: 18.16 M ungrouped, 3.48 M at G=8)
 
 ## Related Synthesis
 

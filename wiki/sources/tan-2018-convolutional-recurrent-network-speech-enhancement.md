@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-05-25
-updated: 2026-05-25
+updated: 2026-11-29
 sources:
   - raw/papers/tan-2018-convolutional-recurrent-network-speech-enhancement/full-text.md
   - https://doi.org/10.21437/Interspeech.2018-1405
@@ -169,3 +169,4 @@ The CRN converges faster and achieves lower training and test MSE than both LSTM
 ## Related Sources
 
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — extends the CRN paradigm with a DPRNN bottleneck (intra-frequency BiLSTM + inter-time LSTM); 0.8 M params, DNS-3 3rd place
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — direct successor: adds GLU gating, dual RI decoders, and grouped LSTMs to this CRN for complex spectral mapping

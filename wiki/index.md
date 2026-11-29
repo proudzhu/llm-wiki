@@ -1465,6 +1465,8 @@
 | [[concepts/diffvqe\|DiffVQE]] | Hybrid discriminative+generative AEC (Lugo et al. 2026): Cond DNN predictive estimate conditions a one-step diffusion Score DNN; first fully reproducible diffusion-based echo control; architecture home | 2026-11-29 |
 | [[concepts/hybridahs\|HybridAHS]] | FDKF + neural mask-estimation cascade for acoustic howling suppression (Zhang et al. 2024): HybridAHS_v2 recursive training and NeuralKalmanAHS variants; architecture home | 2026-11-29 |
 | [[concepts/ncsnpp-se\|NCSN++ (SE Backbone)]] | Score-network backbone shared by Shetu et al. 2026's 14-model generative-vs-discriminative SE comparison; architecture home with the backbone/inference mapping table | 2026-11-29 |
+| [[concepts/gcrn\|GCRN]] | Gated Convolutional Recurrent Network (Tan & Wang 2020) — GLU-gated causal CRN with shared encoder/LSTM and dual RI decoders for complex spectral mapping; grouped LSTMs cut 18.16M to 3.48M params at flat quality. | 2026-11-29 |
+| [[concepts/gated-linear-unit\|Gated Linear Unit]] | GLU gating (Dauphin et al. 2017) with an unscaled gradient path acting as a multiplicative skip connection; ConvGLU/DeconvGLU blocks of GCRN. | 2026-11-29 |
 
 ---
 
@@ -1783,6 +1785,7 @@
 | [[sources/zhou-2025-human-like-perception-attention\|Zhou, Zhou, Cheng, Zhao & Liu 2025]] | HPANet is a monaural speech enhancement encoder–decoder that replaces the customary recursive stacking of identical attention blocks with a brain-inspired top-down attention hierarchy: an attention encoder captures shallow global features, a top attention module (TAM) aggregates all downsampling scales into one concentrated global representation, and a down attention module (DAM) reconstructs clean-speech features top-down with gated lateral compensation — each module used exactly once. | 2026-11-27 |
 | [[sources/hu-2022-light-weight-full-band-se\|Hu, Hou, Le & Lu 2022]] | Full-band (48 kHz) DPARN: partially learnable spectral compression mapping (601->256 bins, sub-5 kHz identity frozen) + intra-MHA/inter-LSTM dual path; 0.89M params, PESQ 2.92 / STOI 94.2% / SI-SDR 18.28 on VCTK+DEMAND; axis ablation shows attention belongs only on frequency | 2026-11-29 |
 | [[sources/le-2021-dpcrn\|Le, Chen, Chen & Lu 2021]] | DPCRN (Dual-Path Convolution Recurrent Network) transplants the DPRNN chunked dual-path paradigm from time-domain speech separation into the time-frequency domain: the RNN bottleneck of a CRN encoder-decoder is replaced by DPRNN modules whose intra-chunk BiLSTM models the spectral pattern within a single STFT frame (exploiting harmonic structure beyond the CNN's receptive field) and whose inter-chunk LSTM models temporal dependence per frequency bin, preserving strict causality. | 2026-11-29 |
+| [[sources/tan-2020-gcrn\|Tan & Wang 2020: GCRN — Learning Complex Spectral Mapping]] | GCRN for complex spectral mapping: GLU-gated causal CRN with shared encoder/LSTM and dual RI decoders; establishes the TCS target over magnitude mapping and cIRM; grouped LSTMs cut 18.16M to 3.48M params at flat quality. | 2026-11-29 |
 
 ---
 
@@ -1841,10 +1844,10 @@
 
 ## Statistics
 
-- **Total pages**: 1790
+- **Total pages**: 1793
 - **Entities**: 753
-- **Concepts**: 693
-- **Sources**: 309
+- **Concepts**: 695
+- **Sources**: 310
 - **Synthesis**: 25
 - **Queries**: 10
 - **Last updated**: 2026-11-29

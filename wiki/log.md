@@ -6742,3 +6742,28 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Shared concept pages** (multiple papers → dated subsections): [[concepts/lpcnet]] (Valin 2018 base + Valin 2022 PLC pipeline), [[concepts/metricgan]] (Fu 2019 / 2020 / 2021 variants), [[concepts/mask-based-beamforming]] (Erdogan 2016 + Heymann 2016), [[concepts/geometry-conditioned-ssf]] (Li 2026 TSE + SSANC), [[concepts/u-net]] (Ronneberger 2015 + Li 2020 causal SE instance), [[concepts/nsnet2]] (Braun 2021 2.8M variant appended), [[concepts/tfc-tdf-unet]] (Li 2026 causal DSP variant appended), [[concepts/time-domain-speech-enhancement]] (Wang 2021 analysis architectures appended).
 - **Pages updated**: 68 source pages (NN section → prose + link; duplicate architecture embeds removed), 58 existing concept pages (Architecture sections added/merged, backlinks, `updated:` bumped), `wiki/index.md` + `wiki/concepts/index.md` (4 new rows), statistics (concepts 689→693, total 1786→1790).
 - **Verification**: residue audit (0 mermaid/embeds/spec-tables left in NN sections, 0 duplicate embeds, 0 anchor mismatches, all backlinks present); `check_broken_links.py` truly-broken 0; `check_statistics.py` all OK; `mkdocs build --strict` exit 0 (144 s); all 63 target concept pages' built HTML contain `<pre class="mermaid">` (no code-block fallback).
+
+---
+
+## [2026-11-29] ingest | Learning Complex Spectral Mapping With Gated Convolutional Recurrent Networks for Monaural Speech Enhancement (Tan & Wang 2020)
+
+- **Source**: `raw/papers/tan-2020-gcrn/full-text.md` (Zotero: F9MHYQPI)
+- **Authors**: Ke Tan, DeLiang Wang
+- **Published**: IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 28, pp. 380–390, 2020
+- **DOI**: 10.1109/TASLP.2019.2955276
+- **Summary**: GCRN — GLU-gated causal CRN with shared encoder/LSTM and dual real/imaginary decoders for complex spectral mapping; establishes the TCS target (TCS > cRM-SA > TMS > cIRM), grouped LSTMs cut 18.16M → 3.48M params at flat quality, and a phase-distance + resynthesis-matrix evaluation quantifies the phase contribution. STOI 80.75% / PESQ 2.13 at −5 dB on WSJ0 SI-84 + Auditec babble/cafeteria (G=2).
+- **Pages created**: `wiki/sources/tan-2020-gcrn.md`, `wiki/concepts/gcrn.md` (architecture: mermaid + Table I spec), `wiki/concepts/gated-linear-unit.md`
+- **Pages updated**:
+  - `wiki/entities/ke-tan.md` — GCRN contribution bullet (deduplicated pre-existing plain-text mention)
+  - `wiki/entities/deliang-wang.md` — GCRN contribution bullet
+  - `wiki/concepts/complex-spectral-mapping.md` — GCRN as the TCS-establishing architecture
+  - `wiki/concepts/complex-spectrum-mapping.md` — historical-context entry expanded to the TASLP 2020 GCRN
+  - `wiki/concepts/convolutional-recurrent-network.md` — GCRN application bullet
+  - `wiki/concepts/grouped-recurrent-neural-network.md` — GCRN grouped-LSTM application section (flat G-sweep, 2020 origin point)
+  - `wiki/concepts/complex-ratio-mask.md` — controlled target ordering TCS > cRM-SA > TMS > cIRM; tanh compression details
+  - `wiki/concepts/igcrn.md`, `wiki/concepts/channel-wise-lstm.md` — discrepancy notes: the 71.8M-param "GCRN" baseline is IGCRN's dual-channel reimplementation, not the original (18.16M ungrouped / 3.48M at G=8)
+  - `wiki/concepts/convglu.md` — name-collision disambiguation: LiSenNet's ConvGLU vs GCRN's Dauphin-GLU ConvGLU block
+  - `wiki/synthesis/deep-speech-enhancement.md` — Sources Synthesized row; Insight 1 target-lineage reference linked; Insight 4 GCRN gating point; Insight 5 grouped-RNN origin updated to GCRN 2020
+  - `wiki/sources/tan-2018-convolutional-recurrent-network-speech-enhancement.md`, `wiki/sources/pandey-2019-cnn-speech-enhancement-time-domain.md`, `wiki/sources/liu-2021-igcrn.md`, `wiki/sources/liu-2023-iccrn.md`, `wiki/sources/le-2021-dpcrn.md`, `wiki/sources/zhao-2024-sicrn.md` — reciprocal Related Sources links
+  - `wiki/index.md`, `wiki/sources/index.md`, `wiki/concepts/index.md` — new rows; statistics recounted (1793 pages)
+- **Note**: Fig. 7 complexity values transcribed from the printed bar labels (params 17.58/4.74/18.16/9.77/5.58/3.48 M; FMAs 25.27/35.17/32.21/23.82/19.63/17.53 M per frame). MinerU mis-paired Fig. 7/8/9 panel crops with captions; panels re-identified visually before embedding.

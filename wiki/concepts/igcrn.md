@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-11-29
 sources:
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
+  - raw/papers/tan-2020-gcrn/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -70,6 +71,8 @@ The most striking ablation is the **downsampling sweep** (Table 5 of the paper):
 | **IGCRN64** (proposed) | **1.4** | **19.9** | **0.968 / 3.83 / 19.2** |
 | IGCRN64-6DS | 777.3 | 430.8 | 0.949 / 3.51 / — |
 
+Note: the GCRN row above is Liu & Zhang's own **dual-channel ungrouped reimplementation**, not the original monaural GCRN of [[sources/tan-2020-gcrn|Tan & Wang 2020]] (18.16 M params ungrouped, 3.48 M at G=8; see [[concepts/gcrn|GCRN]]). The 71.8 M / 28.8 G figures should not be read as the original model's complexity.
+
 ## Position in the Inplace-CRN Lineage
 
 - **IGCRN** (Liu & Zhang 2021, Interspeech) — inplace gated CRN for dual-channel SE; channel-wise LSTM preserves per-bin spatial cues. Also applied to mono and stereo AEC.
@@ -98,3 +101,4 @@ The ICCRN paper notes that IGCRN's monaural performance was relatively weak beca
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]]
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the original monaural GCRN whose dual-channel reimplementation serves as IGCRN's baseline (71.8 M vs the original 18.16 M params)

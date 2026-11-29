@@ -697,4 +697,6 @@
 | [[concepts/diffvqe\|DiffVQE]] | Hybrid discriminative+generative AEC (Lugo et al. 2026): Cond DNN predictive estimate conditions a one-step diffusion Score DNN; first fully reproducible diffusion-based echo control; architecture home | 2026-11-29 |
 | [[concepts/hybridahs\|HybridAHS]] | FDKF + neural mask-estimation cascade for acoustic howling suppression (Zhang et al. 2024): HybridAHS_v2 recursive training and NeuralKalmanAHS variants; architecture home | 2026-11-29 |
 | [[concepts/ncsnpp-se\|NCSN++ (SE Backbone)]] | Score-network backbone shared by Shetu et al. 2026's 14-model generative-vs-discriminative SE comparison; architecture home with the backbone/inference mapping table | 2026-11-29 |
+| [[concepts/gcrn\|GCRN]] | Gated Convolutional Recurrent Network (Tan & Wang 2020) — GLU-gated causal CRN with shared encoder/LSTM and dual RI decoders for complex spectral mapping; grouped LSTMs cut 18.16M to 3.48M params at flat quality. | 2026-11-29 |
+| [[concepts/gated-linear-unit\|Gated Linear Unit]] | GLU gating (Dauphin et al. 2017) with an unscaled gradient path acting as a multiplicative skip connection; ConvGLU/DeconvGLU blocks of GCRN. | 2026-11-29 |
 

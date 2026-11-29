@@ -11,6 +11,7 @@ sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/tan-2020-gcrn/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -46,6 +47,7 @@ $$L = \|S_r - \hat{S}_r\|_1 + \|S_i - \hat{S}_i\|_1 + \||S| - |\hat{S}|\|_1$$
 
 ## Key Architectures
 
+- **GCRN (Tan & Wang 2020)**: the model that established direct RI mapping ("target complex spectrum", TCS) as superior to magnitude mapping, cIRM, and cRM-SA — GLU-gated causal CRN with shared encoder/LSTM and dual RI decoders; 18.16 M params ungrouped, 3.48 M with grouped LSTMs (G=8); STOI 80.75% / PESQ 2.13 at −5 dB on WSJ0 SI-84 + Auditec noise ([[concepts/gcrn|GCRN]], [[sources/tan-2020-gcrn|Tan & Wang 2020]])
 - **DC-CRN (Wang 2022)**: Densely-connected CRN with complex RI inputs/outputs + pointwise skip connections
 - **DCCRN (Hu 2020)**: Deep complex CRN with complex LSTM in bottleneck
 - **FullSubNet (Hao 2021)**: Full-band + sub-band CSM with attention
@@ -77,3 +79,4 @@ Real-valued DNNs are natively poor at both phase and spatial information: on a c
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — complex-domain masking with sub-band/full-band dual-path transformers; dual-domain (waveform + RI-magnitude) loss
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — predictive CSM branch supplies phase and truncated-diffusion initialization for magnitude-domain score diffusion
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band CSM with learnable spectral compression; direct RI mapping enables high-band restoration from band-limited input
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — establishes the TCS target: direct RI mapping beats magnitude mapping, cIRM, and cRM-SA on one architecture; systematic phase-distance evaluation of the implicit phase estimate

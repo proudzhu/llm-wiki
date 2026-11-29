@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-11-29
 sources:
   - raw/papers/liu-2023-iccrn/full-text.md
   - https://doi.org/10.1109/ICASSP49357.2023.10096918
@@ -202,6 +202,7 @@ The authors contrast ICCRN with the contemporaneous FFC-SE (Shchekotov et al., I
 ## Related Sources
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN]] — predecessor; introduces the inplace CRN design (inplace convolutions + channel-wise LSTM with model reuse) for dual-channel SE. ICCRN inherits the inplace design and replaces the GLU blocks with the Cepstral Frequency Block to recover the full-band modeling capacity that IGCRN sacrificed by discarding frequency downsampling.
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — GCRN baseline on WSJ0 SI-84; its TCS target is the origin of the complex-spectrum-mapping loss ICCRN weights with an amplitude term
 
 ## Related Synthesis
 

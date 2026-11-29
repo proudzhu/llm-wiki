@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-05-23
-updated: 2026-05-23
+updated: 2026-11-29
 sources:
   - raw/papers/pandey-2019-cnn-speech-enhancement-time-domain/full-text.txt
   - https://doi.org/10.1109/TASLP.2019.2913512
@@ -144,3 +144,4 @@ This paper established the paradigm of **time-domain processing with frequency-d
 
 - [[sources/tan-2018-convolutional-recurrent-network-speech-enhancement|Tan & Wang 2018: CRN for Real-Time Speech Enhancement]]
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — cites this paper as the time-domain SE category it contrasts against; its matched ablation shows STFT input beats time-domain input for dual-path transformers (+0.36 PESQ)
+- [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — uses AECNN-SM as the time-domain baseline (Table V): causal GCRN wins STOI at −5 dB, AECNN-SM keeps a PESQ edge with its 2048-sample frame
