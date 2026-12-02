@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-12-02
 sources:
   - raw/papers/liu-2023-iccrn/full-text.md
+  - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -75,6 +76,10 @@ Removing the cepstral branch (`ICCRN(-ceps)`) is far more damaging than removing
 
 - **FFC-SE** (Shchekotov et al., Interspeech 2022) — uses Fast Fourier Convolution (FFC) inspired by computer vision. Applies $1 \times 1$ convolutions in the FFT domain, suited to image content with little shared pattern. The CFB instead uses a cepstral BLSTM that models the cepstral-bin sequence with both short- and long-term patterns, exploiting the fairly fixed cepstral pattern of speech. FFC-SE uses batch normalization; the CFB uses layer normalization, which the authors argue is better suited to cepstral-feature distributions.
 
+## Generative Reuse: Harmonic Extrapolation for Bandwidth Extension
+
+[[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] reuse the CFB inside [[concepts/iccrn|ICCRN]] as the GAN generator of an extreme bandwidth-extension system (600 Hz → full-band). The same cepstral sparsity that separates speech from noise at low SNR is repurposed for *synthesis*: because harmonics collapse to sparse periodic pitch peaks, the cepstral branch can predict and extend harmonic structure into frequency bands the degraded input does not contain, preserving timbral fidelity. The resulting spectrograms show clearer harmonic structure than EBEN's time-domain U-Net output. See [[concepts/iccrn#Extreme Bandwidth Extension Variant (Bao & Zhang 2025)|the ICCRN BWE variant]] for the architecture.
+
 ## Related Concepts
 
 - [[concepts/iccrn|ICCRN]] — the model that introduces the CFB
@@ -86,3 +91,4 @@ Removing the cepstral branch (`ICCRN(-ceps)`) is far more damaging than removing
 ## Related Sources
 
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
+- [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — CFB reused generatively: cepstral pitch peaks drive high-frequency harmonic synthesis

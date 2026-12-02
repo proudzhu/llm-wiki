@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-12-02
 sources:
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
+  - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
 tags:
   - speech-enhancement
   - gan
@@ -56,6 +57,10 @@ DBMIF uses $\lambda = 1000$ and no explicit spectral reconstruction loss — str
 
 LCT-GAN (Zhao & Madhu 2025) pairs a MelGAN-style **multi-period** discriminator — which reshapes the waveform into 2-D periodic views so it can score structure at several periods — with a HiFi-GAN-style multi-scale discriminator, both fed raw waveform. The point of interest is not the critics themselves but their **cost profile**: the generator is 0.14 M parameters / 0.35 G MAC/s, and the critics exist only during training, so the pair adds substantial training compute to a model whose inference budget is 6% of DeepFilterNet2's parameters. The ablation isolates the effect — going from generator-only to GAN on VoiceBank+DEMAND moves PESQ 3.01 → 3.06, COVL 3.75 → 3.80, CBAK 3.64 → 3.66, SIG/OVL on DNS3 3.00 → 3.06 / 2.74 → 2.80 with **no BAK degradation** — i.e. the critics buy speech preservation without licensing noise leakage, which is the failure mode a purely adversarial objective can produce.
 
+## Low-Band Context for Subband Critics (Bao & Zhang 2025)
+
+[[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] keep EBEN's per-subband MelGAN-style critics (operating directly on the [[concepts/pseudo-qmf-bank|PQMF]] subbands, plus one full-scale MelGAN discriminator for overall consistency) and ablate a single input change: **v2 feeds the original low-frequency band alongside the generated high bands**, so the critics can judge whether the synthesized highs are plausible given the observed lows. Layer parameters are adjusted for the wider input (27.8 M → 28.3 M, training-only cost). The isolated gain over v1 is **+0.18 PESQ (2.16 → 2.34) and +0.5 dB SI-SDR (11.3 → 11.8)** — larger than the generator-swap gain itself, at negligible deployment cost. Unlike DBMIF's channel-concatenated dilation variants, the critics here stay per-band; the novelty is the *context* input, not the critic topology.
+
 ## Costs and Cautions
 - **Perceptual gain, not fidelity guarantee** — GAN-trained enhancers in the BC literature consistently top DNSMOS (DBMIF 3.35, EBEN 3.17 vs. 2.66–2.94 for discriminative T-F models) while hallucination risk at low SNR is not directly measured. An ASR-consistency check is the usual missing falsification test.
 - **Compute** — four discriminators triples the training-side cost relative to a single critic; at inference only the generator is kept, so this does not affect deployment.
@@ -73,3 +78,4 @@ LCT-GAN (Zhao & Madhu 2025) pairs a MelGAN-style **multi-period** discriminator 
 - [[sources/pascual-2017-segan|Pascual, Bonafonte & Serrà 2017: SEGAN]] — the earliest waveform-domain adversarial critic in speech enhancement: a **single** convolutional discriminator over 2×16384-sample (noisy, clean)/(noisy, enhanced) pairs with virtual batch-norm — the design that multi-scale/multi-period critics later replaced precisely because one resolution cannot penalize both global structure and local texture
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — waveform + 3 dilation-factor subband critics for AC/BC enhancement
 - [[sources/zhao-2025-lightweight-transformer|Zhao & Madhu 2025: Study of Lightweight Transformer Architectures for Single-Channel Speech Enhancement]] — MelGAN-style multi-period + multi-scale critics on a 0.14 M-parameter generator; +0.05 PESQ/+0.05 COVL with no BAK loss
+- [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — EBEN-style subband critics + low-band context input; +0.18 PESQ / +0.5 dB SI-SDR from the discriminator change alone

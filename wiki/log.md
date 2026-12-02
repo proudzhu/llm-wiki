@@ -6780,3 +6780,26 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Pages created**: `wiki/sources/braun-2021-cruse.md`, `wiki/concepts/cruse.md` (full architecture docs: figure, mermaid, spec table, naming scheme), `wiki/concepts/dnsmos.md`, `wiki/entities/hannes-gamper.md`, `wiki/entities/chandan-k-a-reddy.md`
 - **Pages updated**: `wiki/entities/sebastian-braun.md`, `wiki/entities/ivan-tashev.md` (contribution bullets); `wiki/concepts/nsnet2.md` (CRUSE comparison section), `wiki/concepts/convolutional-recurrent-network.md` (CRUSE entry), `wiki/concepts/grouped-recurrent-neural-network.md` (parallel-GRU sweep section), `wiki/concepts/gated-recurrent-unit.md`, `wiki/concepts/stft-consistency.md`, `wiki/concepts/complex-compressed-mse.md`, `wiki/concepts/dns-challenge.md`, `wiki/concepts/speech-enhancement.md`; `wiki/concepts/ftf-transformer.md`, `wiki/concepts/hyst-net.md`, `wiki/concepts/dprnn.md`, `wiki/concepts/rnnformer.md` (existing CRUSE mentions now link the concept/source pages); `wiki/sources/tan-2018-convolutional-recurrent-network-speech-enhancement.md`, `wiki/sources/tan-2020-gcrn.md`, `wiki/sources/braun-2021-loss-functions-speech-enhancement.md`, `wiki/sources/le-2021-dpcrn.md`, `wiki/sources/zhao-2025-lightweight-transformer.md`, `wiki/sources/zhao-2026-spectrally-adaptive-loss.md` (reciprocal Related Sources); [[synthesis/deep-speech-enhancement]] (Sources row, Insight 5 MACs–MOS-law paragraph, model-matrix row), [[synthesis/computational-efficiency-evolution]] (open-question evidence, related rows); indexes + statistics.
 - **Notes**: Fig. 5/6 MOS values are graphical-only — qualitative findings recorded, no numbers fabricated. "Align-CRUSE" in Shetu 2024 is Indenbom et al.'s AEC model (name collision), noted on the source page. CRUSE4-64-1×GRU2 in Zhao 2025/2026 is a smaller re-instantiation, not a configuration from this paper — noted on both sides.
+
+---
+
+## [2026-12-02] ingest | Frequency-Domain Enhanced Extreme Bandwidth Extension Network with ICCRN (Bao & Zhang 2025)
+
+- **Source**: `raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md` (Zotero: 2PZ4YQ7B)
+- **Authors**: Hongtao Bao, Xueliang Zhang
+- **Published**: Interspeech 2025
+- **DOI**: 10.21437/Interspeech.2025-806
+- **Summary**: Frequency-domain extreme bandwidth extension (600 Hz low-passed French LibriSpeech → full-band): retains EBEN's 4-band PQMF front-end, STFT-transforms only the lowest subband, and replaces EBEN's U-Net generator with ICCRN (inplace cepstral CRN, first generative reuse); v2 additionally feeds the original low band to the subband discriminators. Beats EBEN on PESQ (2.34 vs 2.08), SI-SDR (11.8 vs 10.9 dB), STOI (0.90 vs 0.89) at ~1/4 the generator parameters (0.46 M vs 1.9 M); MUSHRA 75.4 vs 74.2.
+- **Pages created**:
+  - `wiki/sources/bao-2025-extreme-bandwidth-extension.md`
+  - `wiki/entities/hongtao-bao.md`
+- **Pages updated**:
+  - `wiki/entities/xueliang-zhang.md` — added Interspeech 2025 contribution and related source
+  - `wiki/concepts/iccrn.md` — new "Extreme Bandwidth Extension Variant" section: architecture figure, mermaid data flow, spec table comparing BWE variant vs original SE version; first generative reuse of ICCRN
+  - `wiki/concepts/cepstral-frequency-block.md` — generative reuse: cepstral pitch peaks drive harmonic extrapolation into missing bands
+  - `wiki/concepts/pseudo-qmf-bank.md` — PQMF + per-band STFT hybrid pattern (vs DBMIF's STFT-free use)
+  - `wiki/concepts/multi-scale-discriminator.md` — low-band context input for subband critics; +0.18 PESQ / +0.5 dB SI-SDR ablation
+  - `wiki/concepts/speech-super-resolution.md` — extreme (600 Hz) BWE regime; second independent instance of the degraded-input PESQ paradox (input 2.42 > all systems)
+  - `wiki/concepts/cepstral-space-speech-enhancement.md` — cepstral sparsity for synthesis, not only noise-robust analysis
+  - `wiki/synthesis/multimodal-bc-speech-enhancement.md` — §3.1 bandwidth gap: EBEN improved on its own protocol at ~1/4 generator cost (trigger 1: new data point on the guided-super-resolution quality/cost trade)
+  - `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md` — new rows, statistics recounted (total 1800)

@@ -765,6 +765,7 @@
 | [[entities/hongsheng-chen\|Hongsheng Chen]] | Nanjing University / NJU-Horizon researcher; co-author of DPCRN (Interspeech 2021) | 2026-11-29 |
 | [[entities/hannes-gamper\|Hannes Gamper]] | Microsoft Research; blind T60/C50 estimation, non-intrusive quality assessment, DNS data pipelines | 2026-11-29 |
 | [[entities/chandan-k-a-reddy\|Chandan K.A. Reddy]] | Microsoft Research; DNS Challenge organizer, DNSMOS non-intrusive MOS prediction | 2026-11-29 |
+| [[entities/hongtao-bao\|Hongtao Bao]] | Researcher, Inner Mongolia University; frequency-domain extreme bandwidth extension with ICCRN (Interspeech 2025). | 2026-12-02 |
 
 ---
 
@@ -1791,6 +1792,7 @@
 | [[sources/le-2021-dpcrn\|Le, Chen, Chen & Lu 2021]] | DPCRN (Dual-Path Convolution Recurrent Network) transplants the DPRNN chunked dual-path paradigm from time-domain speech separation into the time-frequency domain: the RNN bottleneck of a CRN encoder-decoder is replaced by DPRNN modules whose intra-chunk BiLSTM models the spectral pattern within a single STFT frame (exploiting harmonic structure beyond the CNN's receptive field) and whose inter-chunk LSTM models temporal dependence per frequency bin, preserving strict causality. | 2026-11-29 |
 | [[sources/tan-2020-gcrn\|Tan & Wang 2020: GCRN — Learning Complex Spectral Mapping]] | GCRN for complex spectral mapping: GLU-gated causal CRN with shared encoder/LSTM and dual RI decoders; establishes the TCS target over magnitude mapping and cIRM; grouped LSTMs cut 18.16M to 3.48M params at flat quality. | 2026-11-29 |
 | [[sources/braun-2021-cruse\|Braun, Gamper, Reddy & Tashev 2021]] | This paper studies how to obtain the best real-time noise-suppression quality under a maximum computational budget, comparing small fully-recurrent (NSnet2) and convolutional-recurrent (CRUSE) architectures under one identical training recipe: ~1000 h of reverberation-aware synthetic data, complex compressed MSE with STFT consistency, and evaluation on real recordings via DNSMOS. | 2026-11-29 |
+| [[sources/bao-2025-extreme-bandwidth-extension\|Bao & Zhang 2025]] | Frequency-domain extreme BWE (600 Hz → full-band): ICCRN replaces EBEN's U-Net generator; PESQ 2.34 vs 2.08 at ~1/4 the generator params (0.46 M). | 2026-12-02 |
 
 ---
 
@@ -1849,10 +1851,10 @@
 
 ## Statistics
 
-- **Total pages**: 1798
-- **Entities**: 755
+- **Total pages**: 1800
+- **Entities**: 756
 - **Concepts**: 697
-- **Sources**: 311
+- **Sources**: 312
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-11-29
+- **Last updated**: 2026-12-02

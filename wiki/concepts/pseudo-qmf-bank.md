@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-12-02
 sources:
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - wiki/sources/kuang-2025-low-complexity-bc-speech-enhancement.md
+  - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
 tags:
   - signal-processing
   - filter-bank
@@ -53,6 +54,10 @@ The prototype is typically a Kaiser-windowed sinc; DBMIF uses $M = 4$ with proto
 
 It is the subband alternative to the STFT-based T-F domain: time-domain at the sample level, but band-structured. Compare [[concepts/oversampled-filterbank|oversampled filterbank]] for the ANC-side use of modulated filter banks, where the goal is delay-free subband adaptive filtering rather than generative modelling.
 
+## PQMF + Per-Band STFT Hybrid (Bao & Zhang 2025)
+
+[[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] compose the bank *with* an STFT rather than using it *instead of* one (the DBMIF pattern): EBEN's $M=4$ PQMF front-end is retained, but only the lowest subband is STFT-transformed (320-pt FFT, 320/80 Hamming) and fed to an [[concepts/iccrn|ICCRN]] generator, which outputs the complex spectra of all four subbands (8 channels); iSTFT + PQMF synthesis reconstruct the full-band waveform. Processing a single input band cuts redundancy and compute (0.46 M generator params vs EBEN's 1.9 M). The critics also consume the subband signals directly — no recombination or upsampling — and in variant v2 additionally receive the original low band as context ([[concepts/multi-scale-discriminator|subband discriminators]]).
+
 ## Related Concepts
 
 - [[concepts/sub-band-full-band-architecture|Sub-Band + Full-Band Architecture]] — the ERB-band analogue in lightweight speech enhancement
@@ -64,3 +69,4 @@ It is the subband alternative to the STFT-based T-F domain: time-domain at the s
 ## Related Sources
 
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — 4-band PQMF front-end with per-band fusion weights and subband discriminators; released code measured at 10.41 M generator params / 2.60 GMACs/s, so the bank is cheap but does not make the *network* cheap
+- [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — EBEN's 4-band PQMF front-end composed with a per-band STFT; only the lowest subband is processed by the generator

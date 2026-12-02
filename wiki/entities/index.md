@@ -759,4 +759,5 @@
 | [[entities/hongsheng-chen\|Hongsheng Chen]] | Nanjing University / NJU-Horizon researcher; co-author of DPCRN (Interspeech 2021) | 2026-11-29 |
 | [[entities/hannes-gamper\|Hannes Gamper]] | Microsoft Research; blind T60/C50 estimation, non-intrusive quality assessment, DNS data pipelines | 2026-11-29 |
 | [[entities/chandan-k-a-reddy\|Chandan K.A. Reddy]] | Microsoft Research; DNS Challenge organizer, DNSMOS non-intrusive MOS prediction | 2026-11-29 |
+| [[entities/hongtao-bao\|Hongtao Bao]] | Researcher, Inner Mongolia University; frequency-domain extreme bandwidth extension with ICCRN (Interspeech 2025). | 2026-12-02 |
 

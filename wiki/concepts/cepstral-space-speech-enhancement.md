@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-09-11
+updated: 2026-12-02
 sources:
   - raw/papers/liu-2023-iccrn/full-text.md
   - raw/papers/gerkmann-2012-mmse-noise-psd-tracking/full-text.md
+  - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
 tags:
   - speech-enhancement
   - cepstral-analysis
@@ -76,6 +77,10 @@ Several other deep-learning-based algorithms have benefited from cepstral analys
 
 ICCRN differs by performing neural processing *inside* the cepstral space (rather than using cepstral constraints or decompositions as auxiliary losses/representations).
 
+## Beyond Enhancement: Cepstral Harmonic Synthesis
+
+The paradigm is not limited to discriminative enhancement. [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] reuse [[concepts/iccrn|ICCRN]]'s cepstral-space processing as the GAN generator of an extreme bandwidth-extension system: the sparse pitch-peak representation that makes speech separable from noise also lets the network *extrapolate* harmonic structure into frequency bands absent from a 600 Hz low-passed input. Cepstral sparsity thus serves both analysis (noise robustness) and synthesis (high-frequency generation).
+
 ## Related Concepts
 
 - [[concepts/iccrn|ICCRN]] — first explicit cepstral-space SE architecture
@@ -91,3 +96,4 @@ ICCRN differs by performing neural processing *inside* the cepstral space (rathe
 
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/gerkmann-2012-mmse-noise-psd-tracking|Gerkmann & Hendriks 2012: Improved MMSE-Based Noise PSD Tracking Using Temporal Cepstrum Smoothing]] — classical cepstral-domain processing: selective smoothing keyed on quefrency index and the detected pitch peak
+- [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — generative reuse of cepstral-space processing for harmonic extrapolation in bandwidth extension

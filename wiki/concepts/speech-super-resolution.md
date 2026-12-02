@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-11-22
-updated: 2026-11-27
+updated: 2026-12-02
 sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
 tags:
   - speech-enhancement
   - super-resolution
@@ -66,6 +67,19 @@ Removing the complex decoder and metric discriminator (**CMGAN-Mag.**) improves 
 
 [[sources/zhang-2025-composite-predictive-generative|PGUSE]] evaluates 8 → 16 kHz extension on VBDMD-SR (Butterworth low-pass at 4 kHz) with models trained on multi-distortion WSJ0-UNI: LSD 2.16 / SSIM 0.87 / COVL 4.00, best among nine systems; with **lower-frequency replacement (LFR)** — reusing the observed low band instead of the model's reconstruction — LSD 2.03 / SSIM 0.88 / PESQ 4.09 / COVL 4.32. The pointed caveat: the *degraded* band-limited input scores the **highest PESQ of all rows (4.26)** because PESQ is dominated by low frequencies that every enhancement model perturbs. SR evaluation must therefore lean on LSD/SSIM (spectral structure) and composite MOS measures, with PESQ interpreted only alongside LFR.
 
+## Extreme Bandwidth Extension: A Frequency-Domain EBEN Successor (Bao & Zhang 2025)
+
+[[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] push the missing-bandwidth regime to an extreme: EBEN's protocol low-passes French LibriSpeech at **600 Hz** (2nd-order, `filtfilt`) and adds noise 23 dB below signal power, so nearly the whole spectrum must be synthesized. Their diagnosis of EBEN is the downsampling argument from the inplace-CRN lineage: the time-domain U-Net's strided downsampling destroys frequency-space structure that upsampling cannot restore. The fix keeps EBEN's $M=4$ [[concepts/pseudo-qmf-bank|PQMF]] front-end but STFT-transforms only the lowest subband and replaces the generator with [[concepts/iccrn|ICCRN]] (inplace, cepstral), trained with hinge + MelGAN feature-matching losses instead of any spectral L1 term.
+
+| Model | PESQ | SI-SDR (dB) | STOI | Gen params (M) |
+|-------|------|-------------|------|----------------|
+| Simulated in-ear (degraded) | 2.42 | 8.4 | 0.83 | – |
+| EBEN | 2.08 | 10.9 | 0.89 | 1.9 |
+| Ours v1 (ICCRN generator) | 2.16 | 11.3 | 0.89 | 0.46 |
+| Ours v2 (+ low-band critic context) | 2.34 | 11.8 | 0.90 | 0.46 |
+
+MUSHRA (40 participants): 75.4 vs EBEN's 74.2 — comparable or slightly better. Note the table **reproduces the degraded-input PESQ paradox** documented for PGUSE above: the band-limited input scores the highest PESQ of all rows (2.42), above every enhancing system, while ranking worst on subjective quality (MUSHRA-Q 24 in EBEN's protocol). PESQ alone is not an SR metric here either.
+
 ## Related Concepts
 
 - [[concepts/cmgan|CMGAN]] — additive complex-TF residual implementation
@@ -79,3 +93,4 @@ Removing the complex decoder and metric discriminator (**CMGAN-Mag.**) improves 
 
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — complex-TF additive-residual formulation and VCTK evaluation
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — VBDMD-SR evaluation, LFR gains, and the degraded-input PESQ paradox
+- [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — 600 Hz extreme BWE; inplace cepstral generator beats EBEN at ~1/4 the parameters; second independent instance of the degraded-input PESQ paradox

@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-11-29
+updated: 2026-12-02
 sources:
   - raw/papers/liu-2023-iccrn/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -68,6 +69,42 @@ ICCRN is the most compact model in the comparison (about half the parameters of 
 
 Removing the cepstral branch (`ICCRN(-ceps)`) is far more damaging than removing the TF branch (`ICCRN(-freq)`). A single cepstral LayerNorm (no LSTM/CNN in the cepstral branch) already lifts `ICCRN(-ceps)` by +4.23 pp STOI — because the learned affine $\gamma$ acts as a bank of full-size 160-tap circular-convolution kernels in the frequency domain.
 
+## Extreme Bandwidth Extension Variant (Bao & Zhang 2025)
+
+[[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] give ICCRN its first **generative** role: the GAN generator of an extreme [[concepts/speech-super-resolution|bandwidth-extension]] system that replaces EBEN's time-domain U-Net. The task is 600 Hz → full-band extension on French LibriSpeech (EBEN's degradation protocol). The cepstral sparsity argument shifts from *separating speech from noise* to *extrapolating missing harmonics*: pitch peaks in the cepstral space let the network synthesize high-frequency content beyond the observed bandwidth.
+
+![[raw/papers/bao-2025-extreme-bandwidth-extension/figures/7573b425d3418bf035d15502dfabe6ef7d3e95c9e3b888cfef1e857297a73260.jpg|ICCRN architecture for bandwidth extension]]
+*Figure: The implemented ICCRN architecture for bandwidth extension (Bao & Zhang 2025, Fig. 3).*
+
+```mermaid
+flowchart TB
+    X["Degraded waveform (16 kHz, 600 Hz low-pass + noise)"] --> A["PQMF analysis (M=4)"]
+    A -->|"lowest subband (4 kHz rate)"| S["STFT: 320-pt FFT, 320/80 Hamming"]
+    S -->|"2 x 161 complex spectrum"| ENC
+    subgraph GEN["ICCRN generator (0.46 M params, f=161 fixed, c=20)"]
+        ENC["F-chBLSTM projection + n CFBs (encoder)"] --> MSK["T-chLSTM x2 (hidden 2c) → multiplicative mask"]
+        MSK --> DEC["n CFBs + skip connections + T-chLSTM (decoder)"]
+        DEC --> OUT["1x1 conv → 8 channels (RI spectra of 4 subbands)"]
+    end
+    OUT --> IST["iSTFT x4"]
+    IST --> SYN["PQMF synthesis"]
+    A -->|"low-frequency content from input"| SYN
+    SYN --> Y["Extended full-band waveform (16 kHz)"]
+    IST -.->|"training only: subband critics + full-scale MelGAN; v2 also sees original low band"| D["Multi-scale discriminators (27.8 / 28.3 M)"]
+```
+
+| Item | BWE variant (Bao & Zhang 2025) | Original SE version (Liu & Zhang 2023) |
+|------|-------------------------------|----------------------------------------|
+| **Structure** | F-chBLSTM → $n$ CFBs → T-chLSTM×2 mask (hidden $2c$) → $n$ CFBs + skips → T-chLSTM → $1\times1$ conv; $c=20$, no frequency downsampling ($n$ not restated; 5 in the original) | same skeleton, 5 CFBs per side |
+| **Input** | complex STFT of the *lowest PQMF subband only*: 161 bins × 2 channels, 320-sample Hamming / 80-sample hop at the 4 kHz subband rate | noisy full-band STFT, 160 bins × 2 channels, 20 ms window / 50% overlap at 16 kHz |
+| **Output** | $2m = 8$ channels — real/imaginary spectra of all 4 subbands → iSTFT → PQMF synthesis → 16 kHz waveform | 2 channels — enhanced real/imaginary spectrum |
+| **Training data** | French LibriSpeech (MLS); 600 Hz 2nd-order low-pass (`filtfilt`) + Gaussian noise 23 dB below signal power | WSJ0 SI-84 + 10 000 noises, −5…0 dB SNR |
+| **Training loss** | hinge adversarial + MelGAN feature matching (no spectral L1 term) — see [[sources/bao-2025-extreme-bandwidth-extension#Training Losses\|source]] | weighted RI + magnitude L1 with STFT consistency |
+| **Role** | GAN generator synthesizing missing mid/high bands | discriminative monaural enhancer |
+| **Params** | 0.46 M (vs EBEN's 1.9 M generator) | 0.46 M |
+
+Result: PESQ 2.34 / SI-SDR 11.8 dB / STOI 0.90 (v2) vs EBEN's 2.08 / 10.9 / 0.89, with MUSHRA 75.4 vs 74.2 — the inplace design's parameter economy transfers from enhancement to generation.
+
 ## Position in the Inplace-CRN Lineage
 
 - **[[concepts/igcrn|IGCRN]]** (Liu & Zhang 2021, Interspeech — [[sources/liu-2021-igcrn|source]]) — inplace gated CRN for dual-channel SE; uses [[concepts/inplace-convolution|inplace convolutions]] and a [[concepts/channel-wise-lstm|channel-wise LSTM reused across frequency bins]] to preserve per-bin spatial cues. Also applied to mono and stereo AEC.
@@ -95,3 +132,4 @@ The authors note that ICCRN's improved single-channel SE is expected to also lif
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]] — successor in the inplace-CRN lineage; S4ND supplies the full-band modeling that pure inplace convolutions lack
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — DPCRN and DPCRN(CSM) are baselines; ICCRN beats both on STOI in every condition at ~half the parameters
+- [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — first generative reuse of ICCRN: GAN generator for 600 Hz extreme BWE, beating EBEN at ~1/4 the generator parameters

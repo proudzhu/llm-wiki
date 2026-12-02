@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-04-22
-updated: 2026-11-08
+updated: 2026-12-02
 sources:
   - wiki/sources/tagliasacchi-2020-seanet.md
   - wiki/sources/zhang-2022-bone-conducted-speech-dissertation.md
@@ -19,6 +19,7 @@ sources:
   - wiki/sources/kuang-2025-low-complexity-bc-speech-enhancement.md
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - wiki/sources/wang-2025-multi-modal-deep-filtering-bc.md
+  - wiki/sources/bao-2025-extreme-bandwidth-extension.md
   - zotero://select/items/0_B92ER5KS (Khanagha 2026: Conditional Diffusion)
   - zotero://select/items/0_NIIDMA7J (Contrastive Learning for BC)
 tags:
@@ -187,7 +188,7 @@ Shifts from predicting clean speech to **generating** it using BC signals as gui
 
 ### 3.1 The Bandwidth Gap (Super-Resolution)
 
-Because BC speech is missing frequencies above 2 kHz, multimodal systems must perform **Guided Super-Resolution**. Generative models (GANs and Diffusion) excel here by hallucinating plausible high-frequency details that match the low-frequency "skeleton" provided by the BC sensor. The converse also holds for transmission: Heitkaemper et al. 2025 exploit the low-pass characteristic to **discard** the BC signal above 500 Hz before transmission from the earbuds (restoring dimensionality with a learned upscaling projection), paying <1.5% absolute WER for 6.25% of the bandwidth — bandwidth thrift rather than bandwidth extension. A third option is now demonstrated for extraction: MBENet (Zhang et al. 2025) makes BC bandwidth extension a **training-time auxiliary task** whose output feeds fusion — the extension quality matters only insofar as it helps the final extraction, sidestepping the hallucination risk of generative super-resolution while still closing the spectral gap (ablation: +0.55 dB SI-SDR / +0.14 PESQ over the no-extension variant).
+Because BC speech is missing frequencies above 2 kHz, multimodal systems must perform **Guided Super-Resolution**. Generative models (GANs and Diffusion) excel here by hallucinating plausible high-frequency details that match the low-frequency "skeleton" provided by the BC sensor. The converse also holds for transmission: Heitkaemper et al. 2025 exploit the low-pass characteristic to **discard** the BC signal above 500 Hz before transmission from the earbuds (restoring dimensionality with a learned upscaling projection), paying <1.5% absolute WER for 6.25% of the bandwidth — bandwidth thrift rather than bandwidth extension. A third option is now demonstrated for extraction: MBENet (Zhang et al. 2025) makes BC bandwidth extension a **training-time auxiliary task** whose output feeds fusion — the extension quality matters only insofar as it helps the final extraction, sidestepping the hallucination risk of generative super-resolution while still closing the spectral gap (ablation: +0.55 dB SI-SDR / +0.14 PESQ over the no-extension variant). The generative route itself is also getting cheaper: [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] improve **EBEN** — the BC-literature BWE baseline used throughout this synthesis — on its own French LibriSpeech protocol by replacing its time-domain U-Net with a frequency-domain [[concepts/iccrn|ICCRN]] generator (0.46 M vs 1.9 M params): PESQ 2.08 → 2.34, SI-SDR 10.9 → 11.8 dB, MUSHRA 74.2 → 75.4. An inplace cepstral design thus loosens the quality-vs-cost trade of guided super-resolution at *lower* generator cost, though the subjective gain stays within the IQR.
 
 ### 3.2 Real-time Implementation & Latency
 
@@ -270,6 +271,7 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 - [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025: Low-Complexity BC-Aided Speech Enhancement Leveraging Sub-Band and Full-Band Architecture]] — band-compression efficiency meets BC fusion (§2.11, §4)
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — iterative rebalancing against modality dominance (§2.12, §4)
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: MDFNet]] — fusion expressed as per-modality deep-filtering coefficients (§2.13); frequency-asymmetric AC-only high band; lowest CER (24.8%)
+- [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — EBEN improved on its own protocol at ~1/4 generator cost; cheaper guided super-resolution (§3.1)
 
 ## Related Synthesis
 

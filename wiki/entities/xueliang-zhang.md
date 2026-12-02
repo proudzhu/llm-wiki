@@ -1,7 +1,7 @@
 ---
 type: entity
 created: 2026-05-16
-updated: 2026-08-01
+updated: 2026-12-02
 tags:
   - researcher
   - speech-enhancement
@@ -22,6 +22,7 @@ tags:
 - Attention-based AC-BC fusion with complex-domain CRN and CycleGAN semi-supervised framework (IEEE TASLP 2022)
 - Co-authored "ICCRN: Inplace Cepstral Convolutional Recurrent Neural Network for Monaural Speech Enhancement" (ICASSP 2023) — [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]]. Senior author on the IGCRN line of inplace CRN models for multi-channel SE and acoustic echo cancellation; ICCRN extends IGCRN with a Cepstral Frequency Block (FFT-based cepstral-space branch) and achieves state-of-the-art low-SNR STOI on WSJ0 SI-84 while being the most compact model in the comparison (0.46 M params, 2.09 G MACs).
 - Senior author of "SICRN: advancing speech enhancement through state space model and inplace convolution techniques" (arXiv 2024) — [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN]]. Continues the inplace-CRN line from his group; combines a multidimensional state space model ([[concepts/s4nd|S4ND]]) with 2D [[concepts/inplace-convolution|inplace convolution]] in a novel SIC block, addressing the full-band-modeling gap of pure inplace designs at 0.38× FullSubNet's parameters and 0.14× its MACs with 0 ms look-ahead on the DNS Challenge.
+- Senior author of "Frequency-Domain Enhanced Extreme Bandwidth Extension Network with ICCRN for Superior Speech Quality" (Interspeech 2025) — [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025]]. Reuses his group's ICCRN as the GAN generator for extreme bandwidth extension (600 Hz low-passed French LibriSpeech), replacing EBEN's U-Net at ~1/4 the generator parameters (0.46 M vs 1.9 M) with better PESQ/SI-SDR/STOI.
 
 ## Related Sources
 
@@ -29,3 +30,4 @@ tags:
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN]]
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]]
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN]]
+- [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]]
