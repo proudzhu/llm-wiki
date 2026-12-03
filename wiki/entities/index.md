@@ -762,4 +762,9 @@
 | [[entities/hongtao-bao\|Hongtao Bao]] | Researcher, Inner Mongolia University; frequency-domain extreme bandwidth extension with ICCRN (Interspeech 2025). | 2026-12-02 |
 | [[entities/tuochao-chen\|Tuochao Chen]] | UW PhD researcher; co-first author of sound bubbles (Nature Electronics 2024) — distance-based real-time separation networks and robotic acoustic data collection. | 2026-12-03 |
 | [[entities/sefik-emre-eskimez\|Sefik Emre Eskimez]] | Microsoft senior researcher; speech enhancement and synthesis; co-author of sound bubbles (Nature Electronics 2024) and FastE3Net. | 2026-12-03 |
+| [[entities/tongtao-ling\|Tongtao Ling]] | SUSTech researcher; target speaker extraction (MC-LExt, ICASSP 2026); co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
+| [[entities/pengjie-shen\|Pengjie Shen]] | SUSTech / Inner Mongolia University researcher; onset-prompted TSE (EXTRACT, TASLP 2025); co-author of RC-TF-SkiMNet. | 2026-12-03 |
+| [[entities/yuxuan-ma\|Yuxuan Ma]] | SUSTech researcher; speech extraction for hearables; co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
+| [[entities/yue-qiao\|Yue Qiao]] | Huawei Institute of Media Technology and Experience Design researcher; industry co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
+| [[entities/fan-fan\|Fan Fan]] | Huawei Institute of Media Technology and Experience Design researcher; industry co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
 

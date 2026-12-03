@@ -5,6 +5,7 @@ updated: 2026-12-03
 sources:
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
   - raw/papers/chen-2024-sound-bubbles/full-text.md
+  - raw/papers/he-2026-sound-bubble-extraction/full-text.md
 tags:
   - speech-separation
   - speech-enhancement
@@ -31,6 +32,8 @@ TF-GridNet exploits the complementarity that motivates hybrid systems: beamforme
 
 [[sources/chen-2024-sound-bubbles|Chen et al. 2024]] turn TF-GridNet into an embedded-CPU real-time network for [[concepts/sound-bubbles|sound bubbles]]: profiling identified the frequency-dimension LSTM and the self-attention blocks as the runtime hot spots, so the **attention block is removed entirely**, a **strided convolution compresses the frequency axis** before the intra-frame LSTM (shorter sequence → faster LSTM), and the time LSTM is made **unidirectional** for causality. A FiLM distance-embedding conditions each block on the programmed bubble radius. The deployed variants shrink the 652.2K-param / 86.26 M-MAC baseline to 501.4K / 73.76 M (Orange Pi) and 226.28K / 18.77 M (Raspberry Pi), processing 8 ms chunks in 7.30 / 6.36 ms on Orange Pi 5B / Raspberry Pi 4B embedded CPUs — at a cost of ~3.2 dB SI-SDRi for the smallest variant (9.14 vs 12.35 dB, 1 m bubble, single speaker). Full spec tables: [[concepts/sound-bubbles#Architecture|Sound Bubbles — Architecture]].
 
+[[sources/he-2026-sound-bubble-extraction|He et al. 2026]] shrink the same idea further to a matched-cost baseline (C=H=23, stride-3 frequency compression, 0.13 M params / 1.09 GMACs/s) — and then **beat it with a different backbone**: their [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] (TF-SkiMNet + ERB compression + weight-shared causal subband LSTM, 1.05 GMACs/s) improves real-recording SI-SDRi 11.83→12.50 dB and cuts suppression failure rate 8%→1%. At the sub-0.15 M-param scale, the TF-GridNet block structure is no longer the best reliability/compute trade-off for radius-conditioned extraction.
+
 ## Related Concepts
 
 - [[concepts/hybrid-speech-enhancement|Hybrid Speech Enhancement]]
@@ -40,8 +43,10 @@ TF-GridNet exploits the complementarity that motivates hybrid systems: beamforme
 - [[concepts/permutation-invariant-training|Permutation Invariant Training (PIT)]]
 - [[concepts/attention-mechanism|Attention Mechanism]]
 - [[concepts/sound-bubbles|Sound Bubbles]] — causal, distance-conditioned embedded-CPU derivative
+- [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] — TF-SkiMNet-based successor that beats the small TF-GridNet sound-bubble baseline at matched cost
 
 ## Related Sources
 
 - [[sources/haeb-umbach-2024-microphone-array-deep-learning|Haeb-Umbach et al. 2024: Microphone Array Signal Processing and Deep Learning for Speech Enhancement]] — Section IV-C treatment as the prototypical joint hybrid
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — attention-free, frequency-compressed causal derivative running faster than real time on embedded CPUs
+- [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — 0.13 M-param TF-GridNet sound-bubble baseline outperformed by a TF-SkiMNet derivative at matched compute

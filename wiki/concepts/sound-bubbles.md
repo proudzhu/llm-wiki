@@ -4,6 +4,7 @@ created: 2026-12-03
 updated: 2026-12-03
 sources:
   - raw/papers/chen-2024-sound-bubbles/full-text.md
+  - raw/papers/he-2026-sound-bubble-extraction/full-text.md
 tags:
   - hearables
   - target-sound-extraction
@@ -104,6 +105,15 @@ Trained on 30k synthetic PyRoomAcoustics mixtures plus a real-world headset corp
 - Perceptual study: wearers locate the 1.5 m bubble boundary at 1.5–1.6 m.
 - Limits: indoor-only, radii ≤2 m, boundary sharpness falls with radius (IPD displacement sensitivity), ~6 W prototype power.
 
+## Successor: Efficiency and Reliability (He et al. 2026)
+
+[[sources/he-2026-sound-bubble-extraction|He et al. 2026]] (SUSTech + Huawei) attack the two deployment gaps of the original system — compute and *selection reliability* — with [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]]:
+
+- **~8× cheaper**: their reproduced 8-mic version of the Chen et al. baseline needs 8.24 GMACs/s; RC-TF-SkiMNet does continuous-radius extraction at **0.13 M params / 1.05 GMACs/s** by swapping the TF-GridNet backbone for TF-SkiMNet with ERB band compression and a weight-shared causal subband memory.
+- **Additive instead of FiLM conditioning**: the normalized radius embedding is *added* at every T-F bin rather than FiLM-modulating each block — a simpler conditioning path paired with a stronger training signal.
+- **Reliability as the objective**: [[concepts/radius-paired-contrastive-training|RPCT]] (contrast the outputs of two radii on the same mixture), VAD supervision, and CVaR-style tail losses cut real-recording failure rates to 0.5% ($F_{\mathrm{SI}}$) / 1.0% ($F_{\mathrm{ESR}}$) — the paper argues occasional selection errors, not average SI-SDR, govern conversational usability.
+- **Restrictions**: at most one in-bubble speaker (vs two in Chen et al.), 16 kHz (vs 24 kHz), and no on-device runtime report — the efficiency claim is in GMACs/s, not measured latency.
+
 ## Related Concepts
 
 - [[concepts/tf-gridnet|TF-GridNet]] — backbone architecture
@@ -115,8 +125,11 @@ Trained on 30k synthetic PyRoomAcoustics mixtures plus a real-world headset corp
 - [[concepts/interaural-level-difference|Interaural Level Difference]] — binaural counterpart of the interchannel features
 - [[concepts/stateful-streaming-inference|Stateful Streaming Inference]] — chunked real-time execution
 - [[concepts/audio-latency|Audio Latency]] — latency budget
+- [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] — lightweight reliable successor network
+- [[concepts/radius-paired-contrastive-training|Radius-Paired Contrastive Training (RPCT)]] — reliability-oriented training for radius selection
 
 ## Related Sources
 
 - [[sources/chen-2024-sound-bubbles|Chen, Itani, Eskimez, Yoshioka & Gollakota 2024: Hearable Devices with Sound Bubbles]]
+- [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — 8× compute reduction + failure-rate-oriented training
 - [[sources/veluri-2023-semantic-hearing|Veluri et al. 2023: Semantic Hearing]]

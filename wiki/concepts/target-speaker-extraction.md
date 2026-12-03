@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-23
-updated: 2026-10-25
+updated: 2026-12-03
 sources:
   - raw/papers/zmolikova-2023-neural-target-speech-extraction-overview/full-text.md
   - raw/papers/tesch-2024-spatially-selective-nonlinear-filters/full-text.md
@@ -12,6 +12,7 @@ sources:
   - raw/papers/ohlenbusch-2026-pas-se/full-text.md
   - raw/papers/zhang-2025-mbenet/full-text.md
   - raw/papers/li-2026-geometry-conditioned-tse/full-text.md
+  - raw/papers/he-2026-sound-bubble-extraction/full-text.md
 tags:
   - speech-processing
   - source-separation
@@ -28,6 +29,7 @@ tags:
 | Cue type | Description | Examples |
 |:---------|:------------|:---------|
 | **Spatial** | Direction or location of target | DOA, beamforming, [[concepts/spatially-selective-nonlinear-filter\|SSF]] |
+| **Distance (radius)** | Metric radius around the wearer; keep all speakers inside | [[concepts/sound-bubbles\|Sound bubbles]], [[concepts/rc-tf-skimnet\|RC-TF-SkiMNet]] |
 | **Enrolment** | Reference utterance from target | Speaker beam, speaker embeddings |
 | **Bone-conduction** | Concurrent sensor capturing only the target's skull vibration | [[concepts/mbenet\|MBENet]] (BC-AC fusion TSE) |
 | **Visual** | Lip movements, face video | Audio-visual separation |
@@ -72,6 +74,8 @@ A key failure mode in noisy multi-speaker scenarios is **noise contamination of 
 | **SI-SDR** | Scale-Invariant Signal-to-Distortion Ratio |
 | **SDR** | Signal-to-Distortion Ratio (BSS Eval) |
 | **STOI** | Short-Time Objective Intelligibility |
+
+**Reliability-oriented metrics** (He et al. 2026): averages hide the occasional selection failures that disrupt conversation, so they report **failure rates** — $F_{\mathrm{SI}}$ = fraction of target-present mixtures with SI-SDRi < 6 dB, $F_{\mathrm{ESR}}$ = fraction of target-absent mixtures with energy suppression ratio < 15 dB — and train with CVaR-style tail losses plus [[concepts/radius-paired-contrastive-training|radius-paired contrastive training]] to optimize the low-scoring tail directly.
 
 ## Unified Neural TSE Framework
 
@@ -130,6 +134,9 @@ The TSE framework naturally extends to:
 - [[concepts/directional-vad|Directional VAD (DVAD)]]
 - [[concepts/as-se|Auxiliary-Sensor Speech Enhancement (AS-SE)]]
 - [[concepts/pas-se|PAS-SE]]
+- [[concepts/sound-bubbles|Sound Bubbles]] — radius-conditioned extraction
+- [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] — lightweight reliable radius-conditioned TSE
+- [[concepts/radius-paired-contrastive-training|Radius-Paired Contrastive Training (RPCT)]] — query-boundary contrastive supervision
 
 ## Related Sources
 
@@ -145,4 +152,5 @@ The TSE framework naturally extends to:
 - [[sources/pan-2025-data-driven-acoustics|Pan 2025: Fundamentals of Data-Driven Approaches to Acoustic Signal Detection, Filtering, and Transformation]] — situates speaker-related tasks in the detection/estimation/transformation taxonomy (voiceprint extraction as transformation, separation as estimation)
 - [[sources/ohlenbusch-2026-pas-se|Ohlenbusch, Kegler & Stamenovic 2026: PAS-SE]] — enrollment clues and auxiliary in-ear sensors as complementary TSE clues for own-voice pickup
 - [[sources/zhang-2025-mbenet|Zhang, Feng, Liu, Zhang & Li 2025: MBENet]] — bone-conduction cue replaces enrollment embedding; first BC-AC fusion TSE
+- [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — radius cue at 0.13 M params; failure-rate metrics and tail-oriented training
 

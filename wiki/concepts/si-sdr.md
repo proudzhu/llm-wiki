@@ -10,6 +10,7 @@ sources:
   - raw/papers/li-2024-dbccrn/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/chen-2024-sound-bubbles/full-text.md
+  - raw/papers/he-2026-sound-bubble-extraction/full-text.md
 tags:
   - loss-function
   - speech-enhancement
@@ -69,6 +70,10 @@ explicitly stating that "a scaled output signal as in the scale-invariant SDR is
 
 A further degenerate case beyond scale: when the target is **silence**, SNR/SI-SDR-type losses are undefined (zero target energy). [[sources/chen-2024-sound-bubbles|Chen et al. 2024]] hit this in [[concepts/sound-bubbles|sound bubbles]] whenever no speaker is inside the programmed radius — the correct output is nothing. Their $L_{\mathrm{SNR}}$ switches to a weighted L1 loss $\lambda\|\hat{\mathbf{s}}-\mathbf{s}\|_1$ ($\lambda = 50$) for silent-target samples and uses negative SNR otherwise; fine-tuning then uses L1 + multi-resolution STFT loss. Any extraction task with a legitimate "no target present" output needs an analogous absolute-error branch.
 
+## Failure-Rate Framing and Tail Optimization (He et al. 2026)
+
+Beyond the silent-target case, [[sources/he-2026-sound-bubble-extraction|He et al. 2026]] attack a second weakness of SI-SDR as an *objective*: the **mean hides the tail**. For conversational hearables, occasional low-scoring mixtures (a suppressed in-radius speaker, a retained out-of-radius one) disrupt the experience even when average SI-SDRi is high. They (1) report failure rates $F_{\mathrm{SI}}$ = % of target-present mixtures with SI-SDRi < 6 dB and $F_{\mathrm{ESR}}$ = % of target-absent mixtures with energy suppression ratio < 15 dB, and (2) train with **CVaR-style tail losses** — average the softplus penalty $\ln(1+\exp(\kappa - q_d))$ over the worst fraction $\rho = 0.25$ of scores $q_d$ (SI-SDRi for target-present, ESR for target-absent; $\kappa$ = 6 / 15 dB). Combined with [[concepts/radius-paired-contrastive-training|RPCT]] this cuts real-recording $F_{\mathrm{SI}}$ from 7.5% to 0.5% at unchanged mean cost — a template for optimizing distributional robustness of any SI-SDR-trained extractor.
+
 ## Related Concepts
 
 - [[concepts/speech-enhancement|Speech Enhancement]]
@@ -87,3 +92,4 @@ A further degenerate case beyond scale: when the target is **silence**, SNR/SI-S
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — SI-SDR 18.28 dB on VCTK+DEMAND and 12.56 dB on the DAPS+Saki ablation set (48 kHz); evaluation metric only, training uses compressed RI + magnitude MSE
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — SI-SDR as DNS 2020 evaluation metric: 18.14 dB (with_reverb) / 20.36 dB (no_reverb), vs FullSubNet 15.75 / 17.29 dB
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — SI-SDRi as headline metric; silent-target L1 branch for the undefined zero-energy case
+- [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — failure-rate metrics on SI-SDRi; CVaR tail losses optimize the worst quartile

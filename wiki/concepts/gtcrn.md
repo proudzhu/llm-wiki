@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-05-24
-updated: 2026-11-29
+updated: 2026-12-03
 sources:
   - raw/papers/pandey-2025-ultra-low-compute/full-text.md
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/kuang-2025-low-complexity-bc-speech-enhancement/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/he-2026-sound-bubble-extraction/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -92,6 +93,10 @@ FastEnhancer (Ahn et al., ICASSP 2026) positions GTCRN as the exemplar of a **co
 
 [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025]] extend GTCRN to the bone-air fusion setting by inserting iAFF modules (ERB energies, full-band spectra, embedding space) into a [[concepts/sub-band-full-band-architecture|sub-band + full-band architecture]]: small ERB encoders/decoder estimate full-range sub-band gains while a large spectral encoder-decoder set estimates deep-filtering coefficients — replacing GTCRN's single compressed-spectrum path. On the A4BS corpus, this variant beats bone-air-adapted DeepFilterNet, DC-CRN, and DenGCAN on wb-PESQ/eSTOI at the lowest MACs (40.3 M vs. GTCRN's 42.8 M). Their GTCRN-AC ablation (AC-only input, 33.8 M) isolates the BC contribution: +0.61 wb-PESQ at [−15,−9] dB. Two GTCRN-specific findings emerge: (i) GTCRN's DPRNN bottleneck is hard to parallelize — near-identical MACs but RTF 0.446 vs. 0.159 (ARM) for the sConformer bottleneck of the proposed model; (ii) GTCRN's high-frequency band merging leaves narrowband high-frequency noise under-suppressed (visible in their spectrogram comparison), which the full-band deep-filtering stage addresses.
 
+## ERB Compression for Radius-Conditioned TSE (He et al. 2026)
+
+[[sources/he-2026-sound-bubble-extraction|He et al. 2026]] transplant GTCRN's fixed ERB band-merging transform into [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]], a radius-conditioned hearable extractor: 161 STFT bins → 30 low-frequency bins + 54 ERB bands. The ablation is a reliability argument for band compression, not just an efficiency one: removing ERB *raises* compute from 1.05 to 1.87 GMACs/s **and** multiplies the real-recording suppression failure rate by 12 (1%→12%) — the compressed representation also regularizes the spatial selection decision.
+
 ## Related Concepts
 
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]]
@@ -118,6 +123,7 @@ FastEnhancer (Ahn et al., ICASSP 2026) positions GTCRN as the exemplar of a **co
 - [[concepts/neuralpmwf|NeuralPMWF]]
 - [[concepts/tinygru|TinyGRU]] — beats multichannel-adapted GTCRN at 2.6× lower MMACs in the two-stage MCWF configuration
 - [[concepts/lisennet|LiSenNet]] — fellow ultra-lightweight SE model (37k params, 56M MACs/s) from the same year; the standard comparison point alongside GTCRN in CoFi-Lite/AdaptCRN/HALO evaluations
+- [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] — reuses the fixed ERB transform for radius-conditioned hearable TSE
 
 ## Related Sources
 
@@ -135,3 +141,4 @@ FastEnhancer (Ahn et al., ICASSP 2026) positions GTCRN as the exemplar of a **co
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — GTCRN as the exemplar of complexity-optimized lightweight SE whose RTF suffers; 5× slower than FastEnhancer-T at matched quality
 - [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025: Low-Complexity BC-Aided Speech Enhancement]] — bone-air extension replacing single-path band merging with sub-band/full-band encoder-decoder sets; GTCRN-AC ablation isolates the BC contribution
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the dual-path CRN backbone GTCRN rebuilds with grouped conv/RNN and ERB band merging
+- [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — ERB transform reused in RC-TF-SkiMNet; removing it costs compute *and* reliability

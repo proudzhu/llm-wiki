@@ -6828,3 +6828,24 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - [[concepts/si-sdr|SI-SDR]] — silent-target degenerate case and L1 branch
   - [[synthesis/film-conditioning-across-domains|FiLM Conditioning Across Domains]] — new row + metric-distance conditioning axis (trigger 4) + continuous-radius generalization evidence (trigger 3)
   - `wiki/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md`, `wiki/sources/index.md` — new rows + statistics (1804 pages)
+
+---
+
+## [2026-12-03] ingest | Efficient and Reliable Sound Bubble Extraction for Hearables (He et al. 2026)
+
+- **Source**: `raw/papers/he-2026-sound-bubble-extraction/full-text.md` (Zotero: HGJYPSYM; arXiv HTML + 3 recovered SVG figures)
+- **Authors**: Shulin He, Tongtao Ling, Pengjie Shen, Yuxuan Ma, Yue Qiao, Fan Fan, Zhong-Qiu Wang (SUSTech + Huawei)
+- **Published**: arXiv preprint 2611.38867 (eess.AS), 28 November 2026, in submission
+- **DOI**: 10.48550/arXiv.2611.38867
+- **Summary**: RC-TF-SkiMNet (0.13 M params, 1.05 GMACs/s) + radius-paired contrastive training make continuous-radius sound-bubble extraction ~8× cheaper than the reproduced 8-mic Sound Bubble baseline and cut real-recording selection failure rates from 7.5% to 0.5% (VAD + CVaR tail losses + RPCT); follow-up to [[sources/chen-2024-sound-bubbles|Chen et al. 2024]].
+- **Pages created**: `wiki/sources/he-2026-sound-bubble-extraction.md`, `wiki/concepts/rc-tf-skimnet.md` (Architecture: mermaid, spec tables, SVG figures), `wiki/concepts/radius-paired-contrastive-training.md`, `wiki/entities/tongtao-ling.md`, `wiki/entities/pengjie-shen.md`, `wiki/entities/yuxuan-ma.md`, `wiki/entities/yue-qiao.md`, `wiki/entities/fan-fan.md`
+- **Pages updated**:
+  - [[entities/shulin-he|Shulin He]] (first author; affiliation now SUSTech), [[entities/zhong-qiu-wang|Zhong-Qiu Wang]] (senior author) — contribution bullets
+  - [[concepts/sound-bubbles|Sound Bubbles]] — successor section: 8× efficiency, additive vs FiLM conditioning, reliability framing, single-target restriction
+  - [[concepts/tf-gridnet|TF-GridNet]] — 0.13 M-param sound-bubble baseline beaten by TF-SkiMNet derivative at matched cost
+  - [[concepts/gtcrn|GTCRN]] — ERB transform reused for radius-conditioned TSE; removal costs compute and reliability
+  - [[concepts/target-speaker-extraction|Target Speaker Extraction]] — distance/radius cue row; failure-rate metrics
+  - [[concepts/interaural-level-difference|ILD]] — 8-mic dual-earcup ILD/IPD pair sets; reliability ablation
+  - [[concepts/si-sdr|SI-SDR]] — failure-rate framing and CVaR tail optimization
+  - `wiki/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md`, `wiki/sources/index.md` — new rows + statistics (1812 pages)
+- **Synthesis**: none — triage found only broad-tag overlaps; predecessor comparison documented on the sound-bubbles concept page

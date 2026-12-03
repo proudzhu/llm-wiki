@@ -768,6 +768,11 @@
 | [[entities/hongtao-bao\|Hongtao Bao]] | Researcher, Inner Mongolia University; frequency-domain extreme bandwidth extension with ICCRN (Interspeech 2025). | 2026-12-02 |
 | [[entities/tuochao-chen\|Tuochao Chen]] | UW PhD researcher; co-first author of sound bubbles (Nature Electronics 2024) — distance-based real-time separation networks and robotic acoustic data collection. | 2026-12-03 |
 | [[entities/sefik-emre-eskimez\|Sefik Emre Eskimez]] | Microsoft senior researcher; speech enhancement and synthesis; co-author of sound bubbles (Nature Electronics 2024) and FastE3Net. | 2026-12-03 |
+| [[entities/tongtao-ling\|Tongtao Ling]] | SUSTech researcher; target speaker extraction (MC-LExt, ICASSP 2026); co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
+| [[entities/pengjie-shen\|Pengjie Shen]] | SUSTech / Inner Mongolia University researcher; onset-prompted TSE (EXTRACT, TASLP 2025); co-author of RC-TF-SkiMNet. | 2026-12-03 |
+| [[entities/yuxuan-ma\|Yuxuan Ma]] | SUSTech researcher; speech extraction for hearables; co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
+| [[entities/yue-qiao\|Yue Qiao]] | Huawei Institute of Media Technology and Experience Design researcher; industry co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
+| [[entities/fan-fan\|Fan Fan]] | Huawei Institute of Media Technology and Experience Design researcher; industry co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
 
 ---
 
@@ -1475,6 +1480,8 @@
 | [[concepts/cruse\|CRUSE]] | Efficient CRN U-Net (Braun et al. 2021): single GRU + P-parallel grouping + add-skips with 1x1 convs; ~4-5x fewer MACs, linear MACs-MOS law | 2026-11-29 |
 | [[concepts/dnsmos\|DNSMOS]] | Non-intrusive DNN-based MOS predictor for real-recording SE evaluation (Microsoft DNS Challenge) | 2026-11-29 |
 | [[concepts/sound-bubbles\|Sound Bubbles]] | Distance-programmable hearing on ANC hearables: keep all speakers within a 1–2 m radius, suppress the rest; causal FiLM-conditioned TF-GridNet derivative on embedded CPUs (Chen et al. 2024). | 2026-12-03 |
+| [[concepts/rc-tf-skimnet\|RC-TF-SkiMNet]] | Radius-conditioned TF-SkiMNet: 0.13 M-param causal network for continuous-radius sound-bubble extraction on an 8-mic headset at 1.05 GMACs/s (He et al. 2026). | 2026-12-03 |
+| [[concepts/radius-paired-contrastive-training\|Radius-Paired Contrastive Training (RPCT)]] | Contrastive loss over radius pairs of the same mixture: outputs similar when both radii select the same speech, distinct otherwise; zero inference cost (He et al. 2026). | 2026-12-03 |
 
 ---
 
@@ -1797,6 +1804,7 @@
 | [[sources/braun-2021-cruse\|Braun, Gamper, Reddy & Tashev 2021]] | This paper studies how to obtain the best real-time noise-suppression quality under a maximum computational budget, comparing small fully-recurrent (NSnet2) and convolutional-recurrent (CRUSE) architectures under one identical training recipe: ~1000 h of reverberation-aware synthetic data, complex compressed MSE with STFT consistency, and evaluation on real recordings via DNSMOS. | 2026-11-29 |
 | [[sources/bao-2025-extreme-bandwidth-extension\|Bao & Zhang 2025]] | Frequency-domain extreme BWE (600 Hz → full-band): ICCRN replaces EBEN's U-Net generator; PESQ 2.34 vs 2.08 at ~1/4 the generator params (0.46 M). | 2026-12-02 |
 | [[sources/chen-2024-sound-bubbles\|Chen, Itani, Eskimez, Yoshioka & Gollakota 2024]] | Sound bubbles: ANC hearables that keep all speakers within a programmable 1–2 m radius and suppress everything outside (>49 dB in unseen rooms) via a causal distance-conditioned TF-GridNet derivative running 8 ms chunks in 6.36 ms on a Raspberry Pi 4B, trained on a 15.85 h robotic-mannequin + human headset corpus. | 2026-12-03 |
+| [[sources/he-2026-sound-bubble-extraction\|He, Ling, Shen, Ma, Qiao, Fan & Wang 2026]] | RC-TF-SkiMNet + radius-paired contrastive training: continuous-radius sound-bubble extraction on an 8-mic headset at 0.13 M params / 1.05 GMACs/s (~8x below the reproduced Sound Bubble baseline), cutting real-recording selection failure rates from 7.5% to 0.5% via VAD supervision, CVaR tail losses, and query-pair contrastive learning. | 2026-12-03 |
 
 ---
 
@@ -1855,10 +1863,10 @@
 
 ## Statistics
 
-- **Total pages**: 1804
-- **Entities**: 758
-- **Concepts**: 698
-- **Sources**: 313
+- **Total pages**: 1812
+- **Entities**: 763
+- **Concepts**: 700
+- **Sources**: 314
 - **Synthesis**: 25
 - **Queries**: 10
 - **Last updated**: 2026-12-03
