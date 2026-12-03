@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-19
-updated: 2026-11-29
+updated: 2026-12-03
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -9,6 +9,7 @@ sources:
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - raw/papers/li-2024-dbccrn/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/chen-2024-sound-bubbles/full-text.md
 tags:
   - loss-function
   - speech-enhancement
@@ -64,6 +65,10 @@ explicitly stating that "a scaled output signal as in the scale-invariant SDR is
 
 [[sources/li-2024-dbccrn|Li et al. 2024]] turn the level-insensitivity trade-off above into a quantified failure mode: with an arbitrary gain $\alpha$ on the estimate, SI-SNR loss reduces to $-10\log_{10}(1/\tan^2\theta)$ (and OSI-SNR to $10\log_{10}(1/\sin^2\theta)$), depending **only on the angle** $\theta$ between estimate and target. Enhanced speech therefore emerges at an unpredictable scale — clipping in $[-1,1]$ playback, and per-segment normalization in streaming is worse than the disease (SSNR −7.96 dB vs 6.77 dB for their [[concepts/scale-aware-snr|SA-SNR]] loss, which multiplies the OSI-SNR ratio by a min/max norm-matching factor). Measured with [[concepts/scale-error|ScaleError]]: 16–21% for SI-SNR/OSI-SNR vs 0.014% for SA-SNR on VoiceBank+DEMAND. Plain SNR loss is scale-aware but biased toward shrinkage ($\|\hat{s}_{SNR}\| \le \|s\|$).
 
+## The Silent-Target Case (Chen et al. 2024)
+
+A further degenerate case beyond scale: when the target is **silence**, SNR/SI-SDR-type losses are undefined (zero target energy). [[sources/chen-2024-sound-bubbles|Chen et al. 2024]] hit this in [[concepts/sound-bubbles|sound bubbles]] whenever no speaker is inside the programmed radius — the correct output is nothing. Their $L_{\mathrm{SNR}}$ switches to a weighted L1 loss $\lambda\|\hat{\mathbf{s}}-\mathbf{s}\|_1$ ($\lambda = 50$) for silent-target samples and uses negative SNR otherwise; fine-tuning then uses L1 + multi-resolution STFT loss. Any extraction task with a legitimate "no target present" output needs an analogous absolute-error branch.
+
 ## Related Concepts
 
 - [[concepts/speech-enhancement|Speech Enhancement]]
@@ -81,3 +86,4 @@ explicitly stating that "a scaled output signal as in the scale-invariant SDR is
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — angle-only derivation of SI-SNR/OSI-SNR scale blindness; proposes SA-SNR and ScaleError
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — SI-SDR 18.28 dB on VCTK+DEMAND and 12.56 dB on the DAPS+Saki ablation set (48 kHz); evaluation metric only, training uses compressed RI + magnitude MSE
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — SI-SDR as DNS 2020 evaluation metric: 18.14 dB (with_reverb) / 20.36 dB (no_reverb), vs FullSubNet 15.75 / 17.29 dB
+- [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — SI-SDRi as headline metric; silent-target L1 branch for the undefined zero-energy case

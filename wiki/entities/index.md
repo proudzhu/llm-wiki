@@ -760,4 +760,6 @@
 | [[entities/hannes-gamper\|Hannes Gamper]] | Microsoft Research; blind T60/C50 estimation, non-intrusive quality assessment, DNS data pipelines | 2026-11-29 |
 | [[entities/chandan-k-a-reddy\|Chandan K.A. Reddy]] | Microsoft Research; DNS Challenge organizer, DNSMOS non-intrusive MOS prediction | 2026-11-29 |
 | [[entities/hongtao-bao\|Hongtao Bao]] | Researcher, Inner Mongolia University; frequency-domain extreme bandwidth extension with ICCRN (Interspeech 2025). | 2026-12-02 |
+| [[entities/tuochao-chen\|Tuochao Chen]] | UW PhD researcher; co-first author of sound bubbles (Nature Electronics 2024) — distance-based real-time separation networks and robotic acoustic data collection. | 2026-12-03 |
+| [[entities/sefik-emre-eskimez\|Sefik Emre Eskimez]] | Microsoft senior researcher; speech enhancement and synthesis; co-author of sound bubbles (Nature Electronics 2024) and FastE3Net. | 2026-12-03 |
 

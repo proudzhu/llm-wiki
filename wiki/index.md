@@ -766,6 +766,8 @@
 | [[entities/hannes-gamper\|Hannes Gamper]] | Microsoft Research; blind T60/C50 estimation, non-intrusive quality assessment, DNS data pipelines | 2026-11-29 |
 | [[entities/chandan-k-a-reddy\|Chandan K.A. Reddy]] | Microsoft Research; DNS Challenge organizer, DNSMOS non-intrusive MOS prediction | 2026-11-29 |
 | [[entities/hongtao-bao\|Hongtao Bao]] | Researcher, Inner Mongolia University; frequency-domain extreme bandwidth extension with ICCRN (Interspeech 2025). | 2026-12-02 |
+| [[entities/tuochao-chen\|Tuochao Chen]] | UW PhD researcher; co-first author of sound bubbles (Nature Electronics 2024) — distance-based real-time separation networks and robotic acoustic data collection. | 2026-12-03 |
+| [[entities/sefik-emre-eskimez\|Sefik Emre Eskimez]] | Microsoft senior researcher; speech enhancement and synthesis; co-author of sound bubbles (Nature Electronics 2024) and FastE3Net. | 2026-12-03 |
 
 ---
 
@@ -1472,6 +1474,7 @@
 | [[concepts/gated-linear-unit\|Gated Linear Unit]] | GLU gating (Dauphin et al. 2017) with an unscaled gradient path acting as a multiplicative skip connection; ConvGLU/DeconvGLU blocks of GCRN. | 2026-11-29 |
 | [[concepts/cruse\|CRUSE]] | Efficient CRN U-Net (Braun et al. 2021): single GRU + P-parallel grouping + add-skips with 1x1 convs; ~4-5x fewer MACs, linear MACs-MOS law | 2026-11-29 |
 | [[concepts/dnsmos\|DNSMOS]] | Non-intrusive DNN-based MOS predictor for real-recording SE evaluation (Microsoft DNS Challenge) | 2026-11-29 |
+| [[concepts/sound-bubbles\|Sound Bubbles]] | Distance-programmable hearing on ANC hearables: keep all speakers within a 1–2 m radius, suppress the rest; causal FiLM-conditioned TF-GridNet derivative on embedded CPUs (Chen et al. 2024). | 2026-12-03 |
 
 ---
 
@@ -1793,6 +1796,7 @@
 | [[sources/tan-2020-gcrn\|Tan & Wang 2020: GCRN — Learning Complex Spectral Mapping]] | GCRN for complex spectral mapping: GLU-gated causal CRN with shared encoder/LSTM and dual RI decoders; establishes the TCS target over magnitude mapping and cIRM; grouped LSTMs cut 18.16M to 3.48M params at flat quality. | 2026-11-29 |
 | [[sources/braun-2021-cruse\|Braun, Gamper, Reddy & Tashev 2021]] | This paper studies how to obtain the best real-time noise-suppression quality under a maximum computational budget, comparing small fully-recurrent (NSnet2) and convolutional-recurrent (CRUSE) architectures under one identical training recipe: ~1000 h of reverberation-aware synthetic data, complex compressed MSE with STFT consistency, and evaluation on real recordings via DNSMOS. | 2026-11-29 |
 | [[sources/bao-2025-extreme-bandwidth-extension\|Bao & Zhang 2025]] | Frequency-domain extreme BWE (600 Hz → full-band): ICCRN replaces EBEN's U-Net generator; PESQ 2.34 vs 2.08 at ~1/4 the generator params (0.46 M). | 2026-12-02 |
+| [[sources/chen-2024-sound-bubbles\|Chen, Itani, Eskimez, Yoshioka & Gollakota 2024]] | Sound bubbles: ANC hearables that keep all speakers within a programmable 1–2 m radius and suppress everything outside (>49 dB in unseen rooms) via a causal distance-conditioned TF-GridNet derivative running 8 ms chunks in 6.36 ms on a Raspberry Pi 4B, trained on a 15.85 h robotic-mannequin + human headset corpus. | 2026-12-03 |
 
 ---
 
@@ -1851,10 +1855,10 @@
 
 ## Statistics
 
-- **Total pages**: 1800
-- **Entities**: 756
-- **Concepts**: 697
-- **Sources**: 312
+- **Total pages**: 1804
+- **Entities**: 758
+- **Concepts**: 698
+- **Sources**: 313
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-02
+- **Last updated**: 2026-12-03

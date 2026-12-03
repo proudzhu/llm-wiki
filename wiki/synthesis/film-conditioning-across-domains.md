@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-10-26
-updated: 2026-10-26
+updated: 2026-12-03
 sources:
   - raw/papers/perez-2018-film-visual-reasoning/full-text.md
   - raw/papers/zmolikova-2023-neural-target-speech-extraction-overview/full-text.md
@@ -11,6 +11,7 @@ sources:
   - raw/papers/yang-2026-direction-preserving-anc/full-text.txt
   - raw/papers/yuan-2026-open-ear-anc-smart-glasses/full-text.md
   - raw/papers/li-2026-geometry-conditioned-ssanc/full-text.md
+  - raw/papers/chen-2024-sound-bubbles/full-text.md
 tags:
   - conditioning
   - feature-modulation
@@ -21,7 +22,7 @@ tags:
 
 # FiLM Conditioning Across Domains
 
-> Cross-source synthesis of nine papers spanning 2018–2026 that introduce or apply [[concepts/film-layer|Feature-wise Linear Modulation (FiLM)]] — from its origin as a visual-reasoning conditioning layer (Perez et al. 2018) through its adoption as the de facto conditioning mechanism in target speech extraction, neural directional filtering, and active noise control. The mechanism itself ($\gamma \odot \mathbf{F} + \beta$, two parameters per feature map) never changed; what varies is what gets encoded, where the modulation is injected, and what the conditioned network outputs.
+> Cross-source synthesis of ten papers spanning 2018–2026 that introduce or apply [[concepts/film-layer|Feature-wise Linear Modulation (FiLM)]] — from its origin as a visual-reasoning conditioning layer (Perez et al. 2018) through its adoption as the de facto conditioning mechanism in target speech extraction, neural directional filtering, and active noise control. The mechanism itself ($\gamma \odot \mathbf{F} + \beta$, two parameters per feature map) never changed; what varies is what gets encoded, where the modulation is injected, and what the conditioned network outputs.
 
 ## Sources Synthesized
 
@@ -29,6 +30,7 @@ tags:
 |--------|------|--------|-------------------|-----------------|------------------------------|----------------|
 | [[sources/perez-2018-film-visual-reasoning\|Perez et al. 2018]] | 2018 | Visual QA | Question text (word sequence) | [[concepts/gated-recurrent-unit\|GRU]], 4096 units + affine projections | CNN visual pipeline (128 maps, ResBlocks) | Per residual block, 4 layers |
 | [[sources/zmolikova-2023-neural-target-speech-extraction-overview\|Zmolikova et al. 2023]] | 2023 | TSE (survey) | Clue embedding $\mathbf{E}_s$ (speaker/face/spatial) | Linear maps $L_1, L_2$ | Extraction module (encoder–decoder) | Fusion layers, typically in the lower part |
+| [[sources/chen-2024-sound-bubbles\|Chen et al. 2024]] | 2024 | Distance-based separation (hearables) | Programmed bubble radius: one-hot over 1/1.5/2 m, or scalar + linear/ReLU (continuous) | Linear → $G\times F$ mask ($G{=}4$) → two convs | Causal TF-GridNet derivative ([[concepts/sound-bubbles\|sound bubbles]]) | After the time LSTM in every separation block |
 | [[sources/li-2026-geometry-conditioned-ssanc\|Li 2026 (GC-SSF)]] | 2026 | TSE | Array geometry via [[concepts/doa-microphone-positional-encoding\|DOA-MPE]] | Encoder network | [[concepts/spatially-selective-nonlinear-filter\|SSF]] extraction network | Intermediate features of the spatial filter |
 | [[sources/li-2026-geometry-conditioned-tse\|Li & Doclo 2026]] | 2026 | TSE | [[concepts/target-steering-vector\|Target steering vector]] or [[concepts/gcc-phat-spatial-mask\|GCC-PHAT spatial mask]] | Encoder network | Extraction network (same encoder + FiLM integration as GC-SSF) | Same as GC-SSF |
 | [[sources/uphaus-2026-directivity-low-latency\|Uphaus et al. 2026]] | 2026 | Neural directional filtering | 72-dim directivity-pattern vector (5° samples) | Linear map to $C=96$ | [[concepts/film-osn\|FiLM-OSN]] narrow-band Mamba blocks | Per narrow-band block, 10 ms latency |
@@ -39,9 +41,9 @@ tags:
 
 ## Insight 1: The Mechanism Is Invariant; Everything Else Is a Design Choice
 
-Across nine papers, the modulation equation is literally the same two-parameter-per-feature-map affine transform Perez et al. defined in 2018. What changed is three orthogonal design axes:
+Across ten papers, the modulation equation is literally the same two-parameter-per-feature-map affine transform Perez et al. defined in 2018. What changed is three orthogonal design axes:
 
-1. **What is encoded**: natural-language questions → abstract clue embeddings → array-geometry encodings → physics-derived features (steering vectors, DOA codes) → signal-derived per-user estimates (secondary-path FFTs).
+1. **What is encoded**: natural-language questions → abstract clue embeddings → array-geometry encodings → physics-derived features (steering vectors, DOA codes) → signal-derived per-user estimates (secondary-path FFTs) → a user-programmed *metric distance* (the sound-bubble radius, Chen et al. 2024).
 2. **What is modulated**: a vision CNN → extraction networks → narrow-band Mamba blocks → *filter-estimation* networks whose output is itself a control-filter bank.
 3. **Where it is injected**: per residual block → per frequency-band block → a single LSTM bottleneck.
 
@@ -58,6 +60,7 @@ Three independent lines of evidence converge on the conclusion that **the condit
 - Zmolikova et al. 2023 report that in TSE, the *choice* among five fusion layers (concatenation, addition, multiplication, FiLM, factorized) has "rather insignificant" impact — with multiplication and FiLM generally performing well.
 - Li & Doclo 2026 keep the FiLM mechanism fixed and swap the conditioning input: explicit, physics-derived features ([[concepts/target-steering-vector|TSV]] or [[concepts/gcc-phat-spatial-mask|GCC-PHAT mask]]) beat abstract learned DOA-MPE embeddings on all metrics (+0.31 PESQ).
 - Huang, Chetupalli & Habets 2026 compare FiLM conditioning against initial-state conditioning (PV-JNF) with the *same* conditioning goal: PV-JNF collapses on unseen pattern orders, scalings, and steering directions (8.1 vs 19.5 dB SDR), while FiLM degrades gracefully.
+- Chen et al. 2024 (sound bubbles) replicate the continuous-conditioning generalization finding on a new physical axis: a FiLM generator trained on continuous radii sampled from 0.8–2 m places the suppression boundary correctly at six evaluated radii including ones never trained as discrete modes — the conditioning input, not the mechanism, carries the metric structure.
 
 FiLM is a commodity; the encoder in front of it is where representational work pays off.
 
@@ -76,7 +79,7 @@ The open-ear ANC application (Yuan, Liu & Xiao 2026) reveals a deployment patter
 
 ## Insight 6: Why Audio Inherited FiLM Rather Than Attention
 
-Perez et al.'s cost analysis explains the adoption pattern in audio: FiLM's cost is **independent of resolution** (two parameters per feature map), while attention and Relation Networks scale quadratically with spatial (or temporal-frequency) resolution. The audio applications that adopted FiLM are precisely the ones under hard latency/compute budgets: 10 ms-latency hearing-aid filtering (FiLM-OSN, 700k params), wearable ANC filter estimation (0.00946 GMACs), and streaming TSE. In these settings, cross-attention conditioning blocks would dominate the compute budget, while a per-block linear projection from a small embedding is nearly free.
+Perez et al.'s cost analysis explains the adoption pattern in audio: FiLM's cost is **independent of resolution** (two parameters per feature map), while attention and Relation Networks scale quadratically with spatial (or temporal-frequency) resolution. The audio applications that adopted FiLM are precisely the ones under hard latency/compute budgets: 10 ms-latency hearing-aid filtering (FiLM-OSN, 700k params), wearable ANC filter estimation (0.00946 GMACs), streaming TSE, and embedded-CPU distance-based separation (sound bubbles: 226K params, 8 ms chunks in 6.36 ms on a Raspberry Pi 4B — the FiLM distance-embedding tail is nearly free next to the separation backbone). In these settings, cross-attention conditioning blocks would dominate the compute budget, while a per-block linear projection from a small embedding is nearly free.
 
 ## Open Questions
 
@@ -97,11 +100,13 @@ Perez et al.'s cost analysis explains the adoption pattern in audio: FiLM's cost
 - [[concepts/virtual-in-ear-sensing|Virtual In-Ear Sensing]] — per-user secondary-path conditioning
 - [[concepts/target-speaker-extraction|Target Speaker Extraction (TSE)]] — fusion-layer conditioning
 - [[concepts/gated-recurrent-unit|Gated Recurrent Unit (GRU)]] — the original FiLM generator
+- [[concepts/sound-bubbles|Sound Bubbles]] — distance-conditioned real-time separation on hearables
 
 ## Related Sources
 
 - [[sources/perez-2018-film-visual-reasoning|Perez, Strub, de Vries, Dumoulin & Courville 2018]] — origin of FiLM; mechanism, ablations, γ/β analysis
 - [[sources/zmolikova-2023-neural-target-speech-extraction-overview|Zmolikova et al. 2023]] — fusion-layer survey establishing FiLM's place among conditioning alternatives in TSE
+- [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — FiLM conditions separation on a programmed metric radius; continuous-radius generalization on an embedded CPU
 - [[sources/li-2026-geometry-conditioned-ssanc|Li 2026: Geometry-Conditioned SSF]]
 - [[sources/li-2026-geometry-conditioned-tse|Li & Doclo 2026: Geometry-Conditioned TSE with Spatial Features]] — conditioning-input ablation (explicit features vs embeddings)
 - [[sources/uphaus-2026-directivity-low-latency|Uphaus et al. 2026: FiLM-OSN]]

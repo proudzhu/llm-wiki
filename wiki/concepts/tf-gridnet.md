@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-09-26
-updated: 2026-09-26
+updated: 2026-12-03
 sources:
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
+  - raw/papers/chen-2024-sound-bubbles/full-text.md
 tags:
   - speech-separation
   - speech-enhancement
@@ -26,6 +27,10 @@ tags:
 
 TF-GridNet exploits the complementarity that motivates hybrid systems: beamformers are optimal at exploiting spatial information under Gaussian assumptions, while DNNs capture spectro-temporal structure without simplifying assumptions. It has become a standard backbone for multichannel speech separation/enhancement (e.g., serving as the fixed-array backbone that [[concepts/geometry-aware-dynamic-convolution|Geo-DConv]] converts into array-invariant systems).
 
+## Real-Time Causal Derivatives
+
+[[sources/chen-2024-sound-bubbles|Chen et al. 2024]] turn TF-GridNet into an embedded-CPU real-time network for [[concepts/sound-bubbles|sound bubbles]]: profiling identified the frequency-dimension LSTM and the self-attention blocks as the runtime hot spots, so the **attention block is removed entirely**, a **strided convolution compresses the frequency axis** before the intra-frame LSTM (shorter sequence → faster LSTM), and the time LSTM is made **unidirectional** for causality. A FiLM distance-embedding conditions each block on the programmed bubble radius. The deployed variants shrink the 652.2K-param / 86.26 M-MAC baseline to 501.4K / 73.76 M (Orange Pi) and 226.28K / 18.77 M (Raspberry Pi), processing 8 ms chunks in 7.30 / 6.36 ms on Orange Pi 5B / Raspberry Pi 4B embedded CPUs — at a cost of ~3.2 dB SI-SDRi for the smallest variant (9.14 vs 12.35 dB, 1 m bubble, single speaker). Full spec tables: [[concepts/sound-bubbles#Architecture|Sound Bubbles — Architecture]].
+
 ## Related Concepts
 
 - [[concepts/hybrid-speech-enhancement|Hybrid Speech Enhancement]]
@@ -34,7 +39,9 @@ TF-GridNet exploits the complementarity that motivates hybrid systems: beamforme
 - [[concepts/mvdr-beamformer|MVDR Beamformer]]
 - [[concepts/permutation-invariant-training|Permutation Invariant Training (PIT)]]
 - [[concepts/attention-mechanism|Attention Mechanism]]
+- [[concepts/sound-bubbles|Sound Bubbles]] — causal, distance-conditioned embedded-CPU derivative
 
 ## Related Sources
 
 - [[sources/haeb-umbach-2024-microphone-array-deep-learning|Haeb-Umbach et al. 2024: Microphone Array Signal Processing and Deep Learning for Speech Enhancement]] — Section IV-C treatment as the prototypical joint hybrid
+- [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — attention-free, frequency-compressed causal derivative running faster than real time on embedded CPUs

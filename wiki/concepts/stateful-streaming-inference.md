@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-07
-updated: 2026-11-07
+updated: 2026-12-03
 sources:
   - raw/papers/laroche-2026-lisenet-embedded/full-text.md
+  - raw/papers/chen-2024-sound-bubbles/full-text.md
 tags:
   - streaming-inference
   - real-time
@@ -42,6 +43,10 @@ Two ways to carry temporal state, compared on the same board and flow (Laroche &
 
 The trade-off: recurrence is efficient when state memory and latency outweigh drift/quantization risk; convolutional FIFO state buys robustness at memory cost. Related quantization evidence: [[sources/kim-2026-faster-enhancer|Kim 2026]] shows GRU state kept in fp16 quantizes cleanly — the sensitive quantity is *state precision*, not gate arithmetic.
 
+## Mixed Convolutional + Recurrent State on an Embedded CPU
+
+[[sources/chen-2024-sound-bubbles|Chen et al. 2024]] apply the same principle on a Raspberry Pi 4B / Orange Pi 5B CPU (ONNX Runtime) rather than an NPU, with a **hybrid state set**: buffers for the initial convolution, hidden- and cell-state buffers for each block's intra-frame LSTM, the final deconvolution, and the iSTFT overlap-add context (4 ms of past output reused by the decoder). The [[concepts/sound-bubbles|sound-bubble]] network thereby processes 8 ms chunks in 6.36 ± 0.18 ms (226K params) / 7.30 ± 0.11 ms (501K params) — faster than real time on a general-purpose embedded CPU, showing the stateful pattern is not NPU-specific. Their runtime optimizations are graph-level rather than quantization-level: 1×1 convs → linear layers, fused LayerNormalization nodes, minimized Transpose ops.
+
 ## Related Concepts
 
 - [[concepts/mcu-npu-deployment|MCU NPU Deployment]]
@@ -49,8 +54,10 @@ The trade-off: recurrence is efficient when state memory and latency outweigh dr
 - [[concepts/post-training-quantization|Post-Training Quantization]]
 - [[concepts/fifo-queue|FIFO Queue]]
 - [[concepts/gated-recurrent-unit|Gated Recurrent Unit (GRU)]]
+- [[concepts/sound-bubbles|Sound Bubbles]] — hybrid conv/LSTM/iSTFT state buffers on an embedded CPU
 
 ## Related Sources
 
 - [[sources/laroche-2026-lisenet-embedded|Laroche & Olsson 2026: Beyond Model Size — Redesigning LiSenNet for Embedded Speech Enhancement]]
 - [[sources/kim-2026-faster-enhancer|Kim 2026: faster-enhancer.c]] — fp16-state GRU quantization, the complementary recurrent-side evidence
+- [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — conv + LSTM + iSTFT state buffers with ONNX Runtime on Raspberry Pi / Orange Pi CPUs

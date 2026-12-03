@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-07-07
-updated: 2026-11-11
+updated: 2026-12-03
 tags:
   - audio-signal-processing
   - realtime-processing
@@ -12,6 +12,7 @@ sources:
   - raw/papers/veluri-2023-semantic-hearing/full-text.md
   - raw/papers/chiba-2027-wideband-anc-coaxial-loudspeaker/full-text.txt
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/chen-2024-sound-bubbles/full-text.md
 ---
 
 # Audio Latency
@@ -44,7 +45,7 @@ Hearing aids impose a strict total latency limit of **≤ 10 ms** (Stone & Moore
 
 This constraint is a key obstacle for [[concepts/neural-directional-filtering|neural directional filtering]]: prior NDF approaches carry 40–50 ms total latency. [[concepts/film-osn|FiLM-OSN]] (Uphaus et al. 2026) meets the hearing-aid budget with an 8 ms window and 2 ms hop (10 ms total), showing that a Mamba-based backbone tolerates such short windows where an LSTM-based FT-JNF loses 0.38 PESQ and 1.7 dB SI-SDR.
 
-For [[concepts/hearables|hearables]] with live playback to the ear (augmented audio), the budget loosens to **20–50 ms** end-to-end so output stays synced with the user's visual senses. Within that budget, semantic hearing (Veluri et al. 2023) decomposes its latency into: microphone buffer (chunk) duration + algorithmic lookahead + network processing time + OS audio I/O (~4 ms on iOS). Its binaural extraction network processes 10 ms chunks (416 samples at 44.1 kHz, stride 32, lookahead 0.7 ms → ~10.1 ms algorithmic latency) in **6.56 ms** on a smartphone (0.52 M params, 240 MFLOPS), and degrades gracefully down to 1.4 ms algorithmic latency (6.59 vs 7.42 dB SI-SNRi), suggesting ASIC implementations could reach ultra-low-latency operation.
+For [[concepts/hearables|hearables]] with live playback to the ear (augmented audio), the budget loosens to **20–50 ms** end-to-end so output stays synced with the user's visual senses. Within that budget, semantic hearing (Veluri et al. 2023) decomposes its latency into: microphone buffer (chunk) duration + algorithmic lookahead + network processing time + OS audio I/O (~4 ms on iOS). Its binaural extraction network processes 10 ms chunks (416 samples at 44.1 kHz, stride 32, lookahead 0.7 ms → ~10.1 ms algorithmic latency) in **6.56 ms** on a smartphone (0.52 M params, 240 MFLOPS), and degrades gracefully down to 1.4 ms algorithmic latency (6.59 vs 7.42 dB SI-SNRi), suggesting ASIC implementations could reach ultra-low-latency operation. [[concepts/sound-bubbles|Sound bubbles]] (Chen et al. 2024) push the compute platform down to an embedded CPU: 8 ms chunks + 4 ms lookahead (12 ms algorithmic latency) processed in **6.36 ms on a Raspberry Pi 4B** / 7.30 ms on an Orange Pi 5B at 24 kHz. Their lookahead ablation quantifies the latency–quality trade at this scale: dropping the 4 ms lookahead (12 ms + 0 ms) cuts SI-SDRi from 12.35 to 9.44 dB and out-of-bubble decay from 69.4 to 58.2 dB — reverberant robustness needs some future context even under a hard latency budget.
 
 ## Algorithmic vs. Computational Latency (Streaming SE)
 
@@ -73,3 +74,4 @@ In feedforward ANC the latency budget is far tighter than the perceptual budgets
 - [[sources/veluri-2023-semantic-hearing|Veluri et al. 2023: Semantic Hearing]] — 20–50 ms hearable latency budget; 6.56 ms on-smartphone binaural extraction of 10 ms chunks, graceful degradation to 1.4 ms algorithmic latency
 - [[sources/chiba-2027-wideband-anc-coaxial-loudspeaker|Chiba, Kamado, Kako & Noguchi 2027: Wideband ANC for Open-Ear Headphones with a Coaxial Loudspeaker]] — µs-scale ANC causality budget decomposed into electronic/acoustic/mechanical terms; DSP frame-schedule and execution-time evidence at 83.3 µs pass-through
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — explicit algorithmic/computational latency decomposition; 30 selectable latency configurations in one model; 12-block config violates RTF < 1 at 20 ms hop
+- [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — 12 ms algorithmic latency on embedded CPUs (6.36 ms per 8 ms chunk); STFT chunk/lookahead ablation

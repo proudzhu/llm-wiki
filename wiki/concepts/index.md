@@ -701,4 +701,5 @@
 | [[concepts/gated-linear-unit\|Gated Linear Unit]] | GLU gating (Dauphin et al. 2017) with an unscaled gradient path acting as a multiplicative skip connection; ConvGLU/DeconvGLU blocks of GCRN. | 2026-11-29 |
 | [[concepts/cruse\|CRUSE]] | Efficient CRN U-Net (Braun et al. 2021): single GRU + P-parallel grouping + add-skips with 1x1 convs; ~4-5x fewer MACs, linear MACs-MOS law | 2026-11-29 |
 | [[concepts/dnsmos\|DNSMOS]] | Non-intrusive DNN-based MOS predictor for real-recording SE evaluation (Microsoft DNS Challenge) | 2026-11-29 |
+| [[concepts/sound-bubbles\|Sound Bubbles]] | Distance-programmable hearing on ANC hearables: keep all speakers within a 1–2 m radius, suppress the rest; causal FiLM-conditioned TF-GridNet derivative on embedded CPUs (Chen et al. 2024). | 2026-12-03 |
 

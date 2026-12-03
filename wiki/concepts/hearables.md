@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-27
-updated: 2026-11-12
+updated: 2026-12-03
 sources:
   - raw/papers/veluri-2023-semantic-hearing/full-text.md
   - raw/papers/watanabe-2026-low-frequency-harmonic-control/full-text.md
@@ -9,6 +9,7 @@ sources:
   - raw/papers/yuan-2026-open-ear-anc-smart-glasses/full-text.md
   - raw/papers/chiba-2027-wideband-anc-coaxial-loudspeaker/full-text.txt
   - raw/papers/chiba-2026-open-back-enclosure-leakage/full-text.md
+  - raw/papers/chen-2024-sound-bubbles/full-text.md
 tags:
   - hearables
   - audio-signal-processing
@@ -30,6 +31,7 @@ Hearable audio processing is among the most constrained real-time signal-process
 ## Applications
 
 - **[[concepts/semantic-hearing|Semantic hearing]]** (Veluri et al. 2023): program the acoustic scene by sound class on a noise-canceling headset.
+- **[[concepts/sound-bubbles|Sound bubbles]]** ([[sources/chen-2024-sound-bubbles|Chen et al. 2024]]): program the acoustic scene by *distance* — hear all speakers within a 1–2 m radius, suppress everything outside by >49 dB in unseen rooms. Six microphones on Sony WH-1000XM4 ANC headphones; a 226K-param causal network processes 8 ms chunks in 6.36 ms on a Raspberry Pi 4B, showing embedded-CPU (not smartphone) compute suffices for augmented hearing.
 - Speech enhancement for telephony (e.g., ClearBuds binaural earbuds, 44.8 ms lookahead, 109 ms latency — too slow for in-ear augmented audio).
 - **Open-ear playback intelligibility** ([[sources/watanabe-2026-low-frequency-harmonic-control|Watanabe et al. 2026]]): [[concepts/open-ear-headphones|open-ear headphones]] have weak low-frequency output and let noise in freely; [[concepts/low-frequency-harmonic-control|LFHC]] post-filtering improves playback intelligibility with a handful of filter taps.
 - **Own-voice pickup** ([[sources/ohlenbusch-2026-pas-se|Ohlenbusch et al. 2026]]): [[concepts/pas-se|PAS-SE]] combines the acoustically shielded in-ear microphone (auxiliary sensor) with enrollment-based personalization to suppress noise and interfering talkers while preserving own-voice quality; in-ear enrollments stay robust down to −10 dB enrollment SNR.
@@ -54,6 +56,7 @@ Hearable audio processing is among the most constrained real-time signal-process
 - [[concepts/delay-oriented-driver-allocation|Delay-Oriented Driver Allocation]] — driver-band assignment by delay characteristics
 - [[concepts/sound-leakage|Sound Leakage]] — passive-enclosure counterpart to ANC: keep playback out of the environment
 - [[concepts/open-back-enclosure|Open-Back Enclosure]] — vented rear radiation as a Helmholtz-tuned dipole for leakage cancellation
+- [[concepts/sound-bubbles|Sound Bubbles]] — distance-programmable listening on ANC headphones
 
 ## Related Sources
 
@@ -63,3 +66,4 @@ Hearable audio processing is among the most constrained real-time signal-process
 - [[sources/yuan-2026-open-ear-anc-smart-glasses|Yuan, Liu & Xiao 2026: Active Noise Cancellation on Open-Ear Smart Glasses]] — error-microphone-free ANC on open-ear smart glasses: network-generated filters on a 200 ms refresh, hybrid partitioned convolution at 113 µs end-to-end
 - [[sources/chiba-2027-wideband-anc-coaxial-loudspeaker|Chiba, Kamado, Kako & Noguchi 2027: Wideband ANC for Open-Ear Headphones with a Coaxial Loudspeaker]] — wideband open-ear feedforward ANC via delay-budgeted coaxial 2-way loudspeaker design
 - [[sources/chiba-2026-open-back-enclosure-leakage|Chiba, Kako & Harada 2026: Designing an Open-Back Enclosure to Mitigate Sound Leakage for Open-Ear Headphones]] — passive, DSP-free leakage control from the enclosure side
+- [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — distance-based programmable hearing on embedded-CPU ANC headphones

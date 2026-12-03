@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-23
-updated: 2026-11-29
+updated: 2026-12-03
 sources:
   - raw/papers/perez-2018-film-visual-reasoning/full-text.md
   - raw/papers/zmolikova-2023-neural-target-speech-extraction-overview/full-text.md
@@ -11,6 +11,7 @@ sources:
   - raw/papers/huang-2026-neural-directional-filtering/full-text.md
   - raw/papers/yuan-2026-open-ear-anc-smart-glasses/full-text.md
   - raw/papers/li-2026-geometry-conditioned-tse/full-text.md
+  - raw/papers/chen-2024-sound-bubbles/full-text.md
 tags:
   - deep-learning
   - neural-networks
@@ -108,6 +109,10 @@ In [[concepts/direction-preserving-anc|DP-ANC]] (Yang et al. 2026), FiLM steers 
 
 In [[concepts/virtual-in-ear-sensing|virtual in-ear sensing]] ([[sources/yuan-2026-open-ear-anc-smart-glasses|Yuan, Liu & Xiao 2026]]), FiLM makes the filter-estimation network user-adaptive without retraining: the wearer's 1024-tap secondary-path estimate (from an ESS sweep) is FFT-transformed and compressed by a small MLP into a 128-d embedding, from which a FiLM head produces the scale/bias pair $(\gamma, \beta)$ modulating the U-Net's LSTM bottleneck — the shared network weights stay fixed while the modulation tailors the estimated 2048-tap ANC control filters to each wearer's acoustic anatomy. The entire user-specific state is the ~512-byte secondary-path estimate, versus the ~16 MB of network weights that per-user retraining would require. With calibrated secondary paths the open-ear system gains +1.6 dB mean reduction and inter-user variability shrinks from 1.5 dB to 0.4 dB std.
 
+### Distance Conditioning (Sound Bubbles)
+
+In [[concepts/sound-bubbles|sound bubbles]] ([[sources/chen-2024-sound-bubbles|Chen et al. 2024]]), FiLM conditions a causal TF-GridNet derivative on the **programmed bubble radius** — the first use of FiLM to select sounds by metric distance rather than direction, geometry, or class. A one-hot vector over the discrete radii (1 / 1.5 / 2 m) is mapped by a linear layer to a mask $M \in \mathbb{R}^{G\times F}$ ($G{=}4$); two convolutions produce per-channel scale/bias applied after the time LSTM in every separation block, so one 226K–501K-param network serves all radii at runtime. A continuous-radius variant (scalar radius → linear + ReLU → embedding) trained on 0.8–2 m radii reproduces the correct decay–distance boundary at intermediate radii — echoing the FiLM-JNF finding that FiLM conditioning generalizes across a continuous conditioning axis where discrete/initial-state conditioning does not.
+
 ### Visual Reasoning (Original Application)
 
 FiLM was introduced by [[sources/perez-2018-film-visual-reasoning|Perez et al. 2018 (AAAI)]] for visual reasoning — answering multi-step questions about images. A [[concepts/gated-recurrent-unit|GRU]] question encoder (4096 hidden units) forms the FiLM generator: its final hidden state is projected to $(\boldsymbol{\gamma}, \boldsymbol{\beta})$ pairs, one per residual block of a CNN visual pipeline that classifies an answer over 28 candidates. In the paper's original notation:
@@ -164,6 +169,7 @@ The review reports that, in TSE settings, the choice of fusion layer has "rather
 - [[concepts/td-speakerbeam|TD-SpeakerBeam]]
 - [[concepts/angle-feature|Angle Feature]]
 - [[concepts/virtual-in-ear-sensing|Virtual In-Ear Sensing]] — FiLM conditions filter estimation on the wearer's secondary-path embedding (~512 bytes/user instead of retraining)
+- [[concepts/sound-bubbles|Sound Bubbles]] — FiLM conditions separation on the programmed bubble radius (distance-based selection)
 
 ## Related Sources
 
@@ -176,3 +182,4 @@ The review reports that, in TSE settings, the choice of fusion layer has "rather
 - [[sources/huang-2026-neural-directional-filtering|Huang et al. 2026: Neural Directional Filtering with a Compact Microphone Array]] — FiLM-JNF: sinusoidal angle embedding mapped to per-feature affine parameters for continuous steering
 - [[sources/yang-2026-direction-preserving-anc|Yang et al. 2026: Direction-Preserving ANC]] — FiLM conditions control-filter estimation on the desired direction
 - [[sources/yuan-2026-open-ear-anc-smart-glasses|Yuan, Liu & Xiao 2026: Active Noise Cancellation on Open-Ear Smart Glasses]] — FiLM secondary-path conditioning: 1024-tap ESS estimate → MLP embedding → (γ, β) modulating the LSTM bottleneck, ~512 bytes/user vs ~16 MB retraining
+- [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — FiLM distance conditioning: one-hot/continuous bubble radius → G×F mask → per-block scale/bias in a real-time separation network

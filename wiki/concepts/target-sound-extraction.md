@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-09-27
-updated: 2026-09-27
+updated: 2026-12-03
 sources:
   - raw/papers/veluri-2023-semantic-hearing/full-text.md
+  - raw/papers/chen-2024-sound-bubbles/full-text.md
 tags:
   - target-sound-extraction
   - neural-network
@@ -23,6 +24,7 @@ Prior neural TSE systems condition extraction on:
 - **Text** descriptions (language-queried separation)
 - **Onomatopoeic words**
 - **One-hot class vectors** (universal sound selector; the query form used by Waveformer and semantic hearing)
+- **Distance** — a metric radius query: [[concepts/sound-bubbles|sound bubbles]] ([[sources/chen-2024-sound-bubbles|Chen et al. 2024]]) keep *all* speakers within a programmable 1–2 m radius regardless of class or direction, adding a spatial-distance clue axis. It also introduces the **zero-target case** (no speaker inside the bubble → the correct output is silence), which scale-invariant SNR losses cannot express — handled with an L1 loss branch.
 
 ## Real-Time Constraint
 
@@ -43,7 +45,9 @@ Most prior TSE models are designed for offline processing of clips ≥1 s (full-
 - [[concepts/blind-source-separation|Blind Source Separation]]
 - [[concepts/music-source-separation|Music Source Separation]]
 - [[concepts/sound-event-detection|Sound Event Detection]]
+- [[concepts/sound-bubbles|Sound Bubbles]] — distance-clued extraction with a zero-target (silence) case
 
 ## Related Sources
 
 - [[sources/veluri-2023-semantic-hearing|Veluri et al. 2023: Semantic Hearing]]
+- [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — distance as a TSE clue type

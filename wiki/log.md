@@ -6803,3 +6803,28 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - `wiki/concepts/cepstral-space-speech-enhancement.md` — cepstral sparsity for synthesis, not only noise-robust analysis
   - `wiki/synthesis/multimodal-bc-speech-enhancement.md` — §3.1 bandwidth gap: EBEN improved on its own protocol at ~1/4 generator cost (trigger 1: new data point on the guided-super-resolution quality/cost trade)
   - `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md` — new rows, statistics recounted (total 1800)
+
+---
+
+## [2026-12-03] ingest | Hearable Devices with Sound Bubbles (Chen et al. 2024)
+
+- **Source**: `raw/papers/chen-2024-sound-bubbles/full-text.md` (Zotero: VKYTLB7V; MinerU VLM extraction, 28 pages)
+- **Authors**: Tuochao Chen*, Malek Itani* (co-first), Sefik Emre Eskimez, Takuya Yoshioka, Shyamnath Gollakota
+- **Published**: Nature Electronics 7, pp. 1047–1058, 14 November 2024
+- **DOI**: 10.1038/s41928-024-01276-z
+- **Summary**: Sound bubbles — ANC hearables that keep all speakers within a programmable 1–2 m radius and suppress everything outside (>49 dB in unseen rooms), via a causal distance-conditioned TF-GridNet derivative (226K–501K params) processing 8 ms chunks in 6.36–7.30 ms on Raspberry Pi 4B / Orange Pi 5B; generalization from a 15.85 h robotic-mannequin + human headset corpus across 22 rooms.
+- **Pages created**: `wiki/sources/chen-2024-sound-bubbles.md`, `wiki/entities/tuochao-chen.md`, `wiki/entities/sefik-emre-eskimez.md`, `wiki/concepts/sound-bubbles.md` (with full Architecture section: mermaid data flow, spec tables, mic layout)
+- **Pages updated**:
+  - [[entities/malek-itani|Malek Itani]], [[entities/takuya-yoshioka|Takuya Yoshioka]] (affiliation now AssemblyAI), [[entities/shyamnath-gollakota|Shyamnath Gollakota]] — contribution bullets
+  - [[concepts/tf-gridnet|TF-GridNet]] — real-time causal derivative section (attention removed, frequency compression)
+  - [[concepts/film-layer|FiLM Layer]] — distance-conditioning application subsection
+  - [[concepts/semantic-hearing|Semantic Hearing]] — distance-axis sister capability
+  - [[concepts/hearables|Hearables]] — sound-bubbles application entry
+  - [[concepts/head-related-transfer-function|HRTF]] — distance-dependent HRTFs and real-world robotic capture
+  - [[concepts/interaural-level-difference|ILD]] — interchannel ILD as a distance feature
+  - [[concepts/stateful-streaming-inference|Stateful Streaming Inference]] — hybrid conv/LSTM/iSTFT state on embedded CPUs
+  - [[concepts/audio-latency|Audio Latency]] — 12 ms algorithmic latency data point + lookahead ablation
+  - [[concepts/target-sound-extraction|Target Sound Extraction]] — distance clue type + zero-target case
+  - [[concepts/si-sdr|SI-SDR]] — silent-target degenerate case and L1 branch
+  - [[synthesis/film-conditioning-across-domains|FiLM Conditioning Across Domains]] — new row + metric-distance conditioning axis (trigger 4) + continuous-radius generalization evidence (trigger 3)
+  - `wiki/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md`, `wiki/sources/index.md` — new rows + statistics (1804 pages)
