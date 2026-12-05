@@ -1482,6 +1482,9 @@
 | [[concepts/sound-bubbles\|Sound Bubbles]] | Distance-programmable hearing on ANC hearables: keep all speakers within a 1–2 m radius, suppress the rest; causal FiLM-conditioned TF-GridNet derivative on embedded CPUs (Chen et al. 2024). | 2026-12-03 |
 | [[concepts/rc-tf-skimnet\|RC-TF-SkiMNet]] | Radius-conditioned TF-SkiMNet: 0.13 M-param causal network for continuous-radius sound-bubble extraction on an 8-mic headset at 1.05 GMACs/s (He et al. 2026). | 2026-12-03 |
 | [[concepts/radius-paired-contrastive-training\|Radius-Paired Contrastive Training (RPCT)]] | Contrastive loss over radius pairs of the same mixture: outputs similar when both radii select the same speech, distinct otherwise; zero inference cost (He et al. 2026). | 2026-12-03 |
+| [[concepts/pi-cfg\|PI-CFG (Perturbation-Informed Control Filter Generation)]] | Neural control-filter generator for hearable ANC conditioned on perturbed observations that make the primary and secondary paths identifiable; 0.33 M params, 83.62 MMACs per 512-tap FIR. | 2026-12-05 |
+| [[concepts/control-filter-perturbation\|Control-Filter Perturbation]] | Applying two different control filters makes the primary and secondary paths identifiable from reference–error signals, yielding the optimal filter in closed form without auxiliary noise. | 2026-12-05 |
+| [[concepts/event-triggered-filter-regeneration\|Event-Triggered Filter Regeneration]] | Online policy that recomputes a neural control filter only when an NR-degradation or spectral-flux detector fires with persistence, avoiding periodic re-acquisition. | 2026-12-05 |
 
 ---
 
@@ -1805,6 +1808,7 @@
 | [[sources/bao-2025-extreme-bandwidth-extension\|Bao & Zhang 2025]] | Frequency-domain extreme BWE (600 Hz → full-band): ICCRN replaces EBEN's U-Net generator; PESQ 2.34 vs 2.08 at ~1/4 the generator params (0.46 M). | 2026-12-02 |
 | [[sources/chen-2024-sound-bubbles\|Chen, Itani, Eskimez, Yoshioka & Gollakota 2024]] | Sound bubbles: ANC hearables that keep all speakers within a programmable 1–2 m radius and suppress everything outside (>49 dB in unseen rooms) via a causal distance-conditioned TF-GridNet derivative running 8 ms chunks in 6.36 ms on a Raspberry Pi 4B, trained on a 15.85 h robotic-mannequin + human headset corpus. | 2026-12-03 |
 | [[sources/he-2026-sound-bubble-extraction\|He, Ling, Shen, Ma, Qiao, Fan & Wang 2026]] | RC-TF-SkiMNet + radius-paired contrastive training: continuous-radius sound-bubble extraction on an 8-mic headset at 0.13 M params / 1.05 GMACs/s (~8x below the reproduced Sound Bubble baseline), cutting real-recording selection failure rates from 7.5% to 0.5% via VAD supervision, CVaR tail losses, and query-pair contrastive learning. | 2026-12-03 |
+| [[sources/wang-2026-perturbation-informed-anc\|Wang, Luo, Shi, Ji & Gan 2026]] | Perturbation-Informed Control Filter Generation (PI-CFG) makes the acoustic paths of a hearable ANC system identifiable from the existing reference and error signals, without auxiliary noise and without iterative adaptation. | 2026-12-05 |
 
 ---
 
@@ -1863,10 +1867,10 @@
 
 ## Statistics
 
-- **Total pages**: 1812
+- **Total pages**: 1816
 - **Entities**: 763
-- **Concepts**: 700
-- **Sources**: 314
+- **Concepts**: 703
+- **Sources**: 315
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-03
+- **Last updated**: 2026-12-05

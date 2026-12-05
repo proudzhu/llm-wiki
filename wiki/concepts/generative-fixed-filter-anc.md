@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-04
-updated: 2026-09-21
+updated: 2026-12-05
 sources:
   - raw/papers/yang-2026-transformer-e2e-cfg-anc/full-text.md
   - raw/papers/luo-2026-hybrid-gfanc-fxnlms/full-text.md
@@ -9,6 +9,7 @@ sources:
   - raw/papers/bai-2026-feedback-guided-anc/full-text.md
   - raw/papers/he-2026-neural-projection-filter-anc/full-text.md
   - raw/papers/yang-2026-direction-preserving-anc/full-text.txt
+  - raw/papers/wang-2026-perturbation-informed-anc/full-text.md
 tags:
   - active-noise-control
   - fixed-filter-anc
@@ -52,6 +53,12 @@ Replaces the decomposition-recombination paradigm with **direct control-filter g
 
 [[concepts/direction-preserving-anc|DP-ANC]] (Yang et al. 2026) pushes direct filter generation further along the conditioning axis: a FiLM-conditioned convolutional network outputs the **complete multichannel FIR control-filter bank** ($K \times L_w$ real coefficients) from a 0.5 s mixed-reference observation plus the desired direction, with frequency-domain (one-sided spectrum) parameterization decoded via IFFT. Unlike GFANC/E2E-CFG, which target noise attenuation alone, the differentiable training objective adds an explicit desired-signal preservation term, and the estimated filters run in a conventional feedforward ANC path. One filter-bank estimate costs 0.00946 GMACs.
 
+### Path-Informed Generation via Control-Filter Perturbation (Wang 2026)
+
+[[concepts/pi-cfg|PI-CFG]] (Wang et al. 2026) adds a **third conditioning signal** to the generation family: the acoustic paths themselves, obtained by applying a robust filter $\mathbf{w}_{0}$ and its scaled copy $\beta\mathbf{w}_{0}$ in two 250-ms stages. The observations $\widehat{H}_{A}, \widehat{H}_{B}$ make $P$ and $S$ identifiable from reference–error signals alone ([[concepts/control-filter-perturbation|control-filter perturbation]]), so the 0.33 M-param generator is conditioned on the *acoustic condition*, not just on the noise spectrum. Output is a direct 512-tap FIR (no library, no sub-filter basis), regenerated only when an [[concepts/event-triggered-filter-regeneration|event detector]] fires.
+
+This is the family's answer to a failure mode visible in the same paper's baselines: GFANC cannot track **unseen acoustic paths** at all — recombining sub-filters pre-trained for other paths yields low NR — whereas path-conditioned generation reaches ≈27 dB within 1 s of a path change on measured Hearpiece paths.
+
 ## Comparison: SFANC vs. GFANC vs. E2E-CFG
 
 | Aspect | SFANC | GFANC | E2E-CFG |
@@ -85,6 +92,8 @@ where $\alpha_n$ follows a forgetting-factor scheme ($\lambda = 0.999$).
 - [[concepts/feedback-guided-controller-fusion|Feedback-guided Controller Fusion]] — extension that fuses per-path pre-trained FIR experts using residual-error feedback
 - [[concepts/condition-aware-projection-filtering|Condition-Aware Projection Filtering (CAPF)]] — neural filter generation applied to the reference (projection) path rather than the control path
 - [[concepts/direction-preserving-anc|Direction-Preserving ANC (DP-ANC)]] — direction-conditioned generation of the full filter bank with an explicit preservation objective
+- [[concepts/pi-cfg|PI-CFG]] — path-conditioned generation: control-filter perturbation makes the acoustic paths identifiable, then a generator outputs the full FIR
+- [[concepts/control-filter-perturbation|Control-Filter Perturbation]] — the identifiability mechanism PI-CFG adds to the generation family
 
 ## Related Sources
 
@@ -93,3 +102,4 @@ where $\alpha_n$ follows a forgetting-factor scheme ($\lambda = 0.999$).
 - [[sources/jiang-2025-ai-driven-avnc-review|Jiang et al. 2025: AI-Driven AVNC Review]] — reviews GFANC as a key end-to-end controller modeling approach
 - [[sources/bai-2026-feedback-guided-anc|Bai 2026: Feedback-guided DNN-based Controller Fusion for Robust Fixed-Parameter ANC]] — fuses per-path pre-trained FIR experts with residual-error feedback, addressing GFANC's path-mismatch robustness gap
 - [[sources/he-2026-neural-projection-filter-anc|He et al. 2026: Neural Projection Filter Generation for Multi-Reference ANC]] — block-wise neural generation of reference-projection filters (CAPF), the reference-path analog of filter generation
+- [[sources/wang-2026-perturbation-informed-anc|Wang, Luo, Shi, Ji & Gan 2026: Perturbation-Informed Control Filter Generation]] — path-conditioned generation: 0.33 M params, 83.62 MMACs per 512-tap FIR, ≈27 dB within 1 s of a path change; GFANC cannot track unseen paths

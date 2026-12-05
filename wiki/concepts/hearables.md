@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-27
-updated: 2026-12-03
+updated: 2026-12-05
 sources:
   - raw/papers/veluri-2023-semantic-hearing/full-text.md
   - raw/papers/watanabe-2026-low-frequency-harmonic-control/full-text.md
@@ -10,6 +10,7 @@ sources:
   - raw/papers/chiba-2027-wideband-anc-coaxial-loudspeaker/full-text.txt
   - raw/papers/chiba-2026-open-back-enclosure-leakage/full-text.md
   - raw/papers/chen-2024-sound-bubbles/full-text.md
+  - raw/papers/wang-2026-perturbation-informed-anc/full-text.md
 tags:
   - hearables
   - audio-signal-processing
@@ -38,6 +39,7 @@ Hearable audio processing is among the most constrained real-time signal-process
 - **Open-ear ANC** ([[sources/yuan-2026-open-ear-anc-smart-glasses|Yuan, Liu & Xiao 2026]]): the first working ANC on open-ear smart glasses, with no in-ear error microphone — [[concepts/virtual-in-ear-sensing|virtual in-ear sensing]] estimates the in-ear residual from 8 frame microphones, regenerating control filters every 200 ms on the glasses' CPU and applying them via [[concepts/hybrid-partitioned-convolution|hybrid partitioned convolution]] on the DSP at 113 µs end-to-end (11.2 dB mean reduction 100–1000 Hz with per-user calibration).
 - **Wideband open-ear ANC via loudspeaker design** ([[sources/chiba-2027-wideband-anc-coaxial-loudspeaker|Chiba et al. 2027]]): a [[concepts/coaxial-two-way-secondary-source|coaxial 2-way secondary source]] with [[concepts/delay-oriented-driver-allocation|delay-oriented driver allocation]] widens the feedforward control band from the loudspeaker side — the woofer carries low frequencies (low mechanical delay), the tweeter higher frequencies (short acoustic path) — 8.01 dB over 100–2000 Hz in measured-path evaluation, a hardware-design route complementary to the sensing-side virtual in-ear approach.
 - **Passive sound-leakage mitigation** ([[sources/chiba-2026-open-back-enclosure-leakage|Chiba, Kako & Harada 2026]]): the open-ear form factor's other cost — playback audible to bystanders — is attacked with the enclosure instead of DSP. An [[concepts/open-back-enclosure|open-back enclosure]] vents the single driver's rear radiation through Helmholtz-tuned side-openings, so the device radiates as a [[concepts/dipole-acoustic-radiation|dipole]]: near-field listening level preserved by the proximity effect, far-field leakage cut by 7.6 dB (normalized, 1–7 kHz) versus a sealed enclosure.
+- **Fit- and anatomy-aware ANC** ([[sources/wang-2026-perturbation-informed-anc|Wang et al. 2026]]): hearable ANC must follow path changes from wearing conditions and individual ear anatomy, not just noise changes. [[concepts/pi-cfg|PI-CFG]] perturbs a robust filter in two 250-ms acquisition stages to identify both paths from reference–error signals, then a 0.33 M-param generator (83.62 MMACs per filter) produces a 512-tap FIR; on measured Hearpiece paths it averages 25.97 dB NR on unseen subjects and 23.73 dB on KEMAR, reaching ≈27 dB within 1 s of each path/noise change, with only ≈10 dB lost during acquisition.
 - Health sensing (blood pressure, ear-based activity) and interaction (ultrasonic head tracking, on-face touch).
 
 ## Related Concepts
@@ -56,6 +58,7 @@ Hearable audio processing is among the most constrained real-time signal-process
 - [[concepts/delay-oriented-driver-allocation|Delay-Oriented Driver Allocation]] — driver-band assignment by delay characteristics
 - [[concepts/sound-leakage|Sound Leakage]] — passive-enclosure counterpart to ANC: keep playback out of the environment
 - [[concepts/open-back-enclosure|Open-Back Enclosure]] — vented rear radiation as a Helmholtz-tuned dipole for leakage cancellation
+- [[concepts/pi-cfg|PI-CFG]] — perturbation-informed control-filter generation that tracks fit- and anatomy-induced path changes
 - [[concepts/sound-bubbles|Sound Bubbles]] — distance-programmable listening on ANC headphones
 
 ## Related Sources
@@ -67,3 +70,4 @@ Hearable audio processing is among the most constrained real-time signal-process
 - [[sources/chiba-2027-wideband-anc-coaxial-loudspeaker|Chiba, Kamado, Kako & Noguchi 2027: Wideband ANC for Open-Ear Headphones with a Coaxial Loudspeaker]] — wideband open-ear feedforward ANC via delay-budgeted coaxial 2-way loudspeaker design
 - [[sources/chiba-2026-open-back-enclosure-leakage|Chiba, Kako & Harada 2026: Designing an Open-Back Enclosure to Mitigate Sound Leakage for Open-Ear Headphones]] — passive, DSP-free leakage control from the enclosure side
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — distance-based programmable hearing on embedded-CPU ANC headphones
+- [[sources/wang-2026-perturbation-informed-anc|Wang et al. 2026: Perturbation-Informed Control Filter Generation]] — fit/anatomy-aware ANC on measured Hearpiece paths: 25.97 dB (unseen subjects) / 23.73 dB (KEMAR) average NR, 0.33 M params

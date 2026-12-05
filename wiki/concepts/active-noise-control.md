@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-10
-updated: 2026-10-31
+updated: 2026-12-05
 sources:
   - raw/papers/serizel-2010-integrated-anc-nr-hearing-aids/full-text.md
   - raw/papers/zhang-2024-active-noise-control-soundfield-interpolation-pinn/full-text.md
@@ -15,6 +15,7 @@ sources:
   - raw/papers/maeda-1999-anc-simultaneous-perturbation/full-text.md
   - raw/papers/kajikawa-2003-fdsp-variable-perturbation/full-text.md
   - raw/papers/kuo-2006-anc-headphones/full-text.txt
+  - raw/papers/wang-2026-perturbation-informed-anc/full-text.md
 aliases:
 - Active Noise Control
 tags:
@@ -85,6 +86,7 @@ Traditional ANC algorithms are limited by linear assumptions and cannot handle n
 - **Nonlinear distortion**: Low-cost speakers and high-SPL scenarios introduce nonlinearities that linear algorithms cannot model
 - **[[output-saturation-effect|Output saturation]]**: When the secondary-path amplifier is driven beyond its rated output, the control signal is clipped and unconstrained adaptive filters (linear and nonlinear) diverge. Mitigated by [[output-constraint-anc-algorithms|output constraint algorithms]] or [[nonlinear-active-noise-control|nonlinear adaptive algorithms]] depending on the saturation regime (Guo 2024)
 - **Micro-loudspeaker mechanical over-excursion**: The rolled-off low-frequency response of micro-loudspeakers in compact devices, combined with the high low-frequency gain of unconstrained (Wiener) control filters, drives the diaphragm beyond its mechanical limits — a transducer-side limit distinct from amplifier saturation. Mitigated at design time by [[concepts/frequency-response-constrained-anc|frequency-response gain constraints]] on the fixed control filter (Cheng 2026), which avoid the group-delay penalty of runtime high-pass cascades
+- **Path identifiability**: under a single deployed control filter the reference-to-error response $H = P - SW$ mixes both paths into one complex equation, so a condition-specific optimal filter $P/S$ cannot be computed from the error signal alone; resolving it needs either auxiliary excitation, OSPM, or a deliberate control-filter perturbation ([[concepts/control-filter-perturbation|control-filter perturbation]], Wang 2026)
 - **Speech cancellation**: Traditional "cancel everything" approach damages useful speech signals in mixed sound fields
 - **DOA dependency**: The primary path $P(z)$ varies with sound direction, degrading feedforward ANC at non-nominal DOAs (Liebich 2018)
 - **Acoustic feedback in multichannel arrays**: loudspeaker-to-reference coupling grows with channel count, so the closed loop sets the usable step size. In a $(J_{\mathrm{R}}, J_{\mathrm{F}}, L, R) = (8, 8, 2, 2)$ array, plain multichannel FxLMS diverges once the secondary sources are spread beyond ~0.3 m, and the primary noise cannot be switched off to measure the feedback paths offline (Zhang 2026)
@@ -124,6 +126,9 @@ Traditional ANC algorithms are limited by linear assumptions and cannot handle n
 - [[concepts/acoustic-feedback|Acoustic Feedback]] — the secondary-to-reference leakage that limits feedforward ANC stability
 - [[concepts/relative-transfer-matrix|Relative Transfer Matrix (ReTM)]] — spatial-mapping approach to multichannel feedback neutralization
 - [[concepts/covariance-subtraction|Covariance Subtraction]] — identifies the mapping without a noise-free training window
+- [[concepts/control-filter-perturbation|Control-Filter Perturbation]] — path identifiability from two control-filter settings
+- [[concepts/pi-cfg|PI-CFG]] — learned control-filter generation from perturbed observations
+- [[concepts/event-triggered-filter-regeneration|Event-Triggered Filter Regeneration]] — regenerate only when the acoustic condition changes
 
 ## Related Sources
 
@@ -148,6 +153,7 @@ Traditional ANC algorithms are limited by linear assumptions and cannot handle n
 - [[sources/rao-2026-keep-speech-anc|Rao, Rong, Sun, He, Chen, Zou & Lu 2026: Causal Reference-Enhanced Keep-Speech Active Noise Control]] — keep-speech ANC with a causal WaveNet on the reference path and a conventional RLS FIR controller; zero added delay, improves STOI/DNSMOS over all baselines on measured headphone IRs
 - [[sources/yuan-2026-open-ear-anc-smart-glasses|Yuan, Liu & Xiao 2026: Active Noise Cancellation on Open-Ear Smart Glasses]] — first working ANC on open-ear smart glasses without an in-ear error microphone; virtual in-ear sensing replaces the error sensor, 11.2 dB mean reduction (100–1000 Hz) with per-user secondary-path calibration
 - [[sources/kuo-2006-anc-headphones|Kuo, Mitra & Gan 2006: Active Noise Control System for Headphone Applications]] — classic real-time AFANC headphone (TMS320C32, FxLMS): error-mic placement to flatten $|S(z)|$ + music-based secondary-path identification; 50+ dB sinusoidal cancellation up to 2 kHz and 16–27 dB on engine harmonics, beating a Bose QC2
+- [[sources/wang-2026-perturbation-informed-anc|Wang, Luo, Shi, Ji & Gan 2026: Perturbation-Informed Control Filter Generation]] — makes $P$ and $S$ identifiable from reference–error signals via a two-setting control-filter perturbation, then generates a 512-tap FIR; 25.97 dB / 23.73 dB average NR on unseen human / KEMAR hearable paths
 
 ## Related Entities
 

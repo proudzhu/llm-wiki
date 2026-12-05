@@ -6849,3 +6849,31 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - [[concepts/si-sdr|SI-SDR]] — failure-rate framing and CVaR tail optimization
   - `wiki/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md`, `wiki/sources/index.md` — new rows + statistics (1812 pages)
 - **Synthesis**: none — triage found only broad-tag overlaps; predecessor comparison documented on the sound-bubbles concept page
+
+---
+
+## [2026-12-05] ingest | Perturbation-Informed Deep Control Filter Generation for ANC in Hearables (Wang 2026)
+
+- **Source**: `raw/papers/wang-2026-perturbation-informed-anc/full-text.md` (Zotero: Y4JWBKJU)
+- **Authors**: Boxiang Wang, Zhengding Luo, Dongyuan Shi, Junwei Ji, Woon-Seng Gan
+- **Published**: arXiv preprint 2611.38537 (eess.AS), 28 Nov 2026
+- **DOI**: 10.48550/arXiv.2611.38537
+- **Summary**: PI-CFG measures the reference-to-error transfer function under a robust filter $\mathbf{w}_{0}$ and its $\beta$-scaled copy, making the primary and secondary paths jointly identifiable without auxiliary noise, then generates a 512-tap causal FIR from those observations with a 0.33 M-param network (83.62 MMACs, event-triggered regeneration); ≈27 dB NR within 1 s of a path/noise change, 25.97 dB average on unseen human subjects and 23.73 dB on KEMAR.
+- **Pages created**:
+  - `wiki/sources/wang-2026-perturbation-informed-anc.md`
+  - `wiki/concepts/pi-cfg.md`
+  - `wiki/concepts/control-filter-perturbation.md`
+  - `wiki/concepts/event-triggered-filter-regeneration.md`
+- **Pages updated**:
+  - `wiki/concepts/generative-fixed-filter-anc.md` — path-conditioned generation subsection (third conditioning signal)
+  - `wiki/concepts/selective-fixed-filter-anc.md` — "Beyond Selection: Path-Conditioned Generation" contrast
+  - `wiki/concepts/end-to-end-differentiable-anc.md` — PI-CFG application; learned map beats the analytical solution by 3.6–4.0 dB
+  - `wiki/concepts/online-secondary-path-modeling.md` — auxiliary-noise-free perturbation route vs. five-stage/zero-gain schemes
+  - `wiki/concepts/secondary-path-variability.md` — variability made observable without auxiliary noise
+  - `wiki/concepts/hearables.md` — fit/anatomy-aware ANC application entry
+  - `wiki/concepts/active-noise-control.md` — path-identifiability challenge + source row
+  - `wiki/concepts/wiener-filter.md` — path identifiability as prerequisite; analytical vs. learned gap
+  - `wiki/entities/{boxiang-wang,zhengding-luo,dongyuan-shi,junwei-ji,woon-seng-gan}.md` — new contribution bullets
+  - `wiki/synthesis/ai-driven-anc.md` — ninth pattern (§2.10) + efficiency-frontier row
+  - `wiki/synthesis/secondary-path-modeling-evolution.md` — Route 3b (perturbation-based identifiability), decision matrix, trend 6
+  - `wiki/index.md`, `wiki/sources/index.md`, `wiki/concepts/index.md` — index rows and statistics

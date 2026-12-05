@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-05-04
-updated: 2026-09-21
+updated: 2026-12-05
 sources:
   - raw/papers/yang-2026-transformer-e2e-cfg-anc/full-text.md
   - raw/papers/jiang-2025-ai-driven-avnc-review/full-text.md
   - raw/papers/yang-2026-direction-preserving-anc/full-text.txt
+  - raw/papers/wang-2026-perturbation-informed-anc/full-text.md
 tags:
   - active-noise-control
   - deep-learning
@@ -55,10 +56,14 @@ Transformer co-processor directly generates full control-filter coefficients wit
 ### DP-ANC (Yang et al. 2026)
 [[concepts/direction-preserving-anc|DP-ANC]] extends the differentiable-forward-model recipe to a **component-separated objective**: a secondary-path-aware forward model applies the estimated filter bank separately to noise and desired-component matrices, so the loss $\mathcal{L}_{\mathrm{NR}} + \lambda\mathcal{L}_{\mathrm{PR}}$ penalizes residual noise *and* the desired-induced control response, with gradients flowing through both. Training additionally uses **independent signal realizations** — filters estimated from realization A are scored on realization B (same directions/paths, new waveforms) — a generalization guard not present in single-realization E2E-CFG.
 
+### PI-CFG (Wang et al. 2026)
+[[concepts/pi-cfg|PI-CFG]] runs the paradigm on a **path-aware** input instead of a reference-only one: the forward graph covers the two perturbed acquisition stages ($\mathbf{w}_{A} = \mathbf{w}_{0}$, $\mathbf{w}_{B} = \beta\mathbf{w}_{0}$), the transfer-function/PSD estimation, the generator, the IFFT, and the secondary-path-filtered application of the generated FIR to a held-out segment, with the single loss $\mathcal{L} = \log\left(\sum e^{2} / \sum d^{2}\right)$. It demonstrates a property worth noting for the paradigm generally: the network's in-loop regularization beats solving the same identifiability problem analytically, by ≈3.6–4.0 dB on unseen conditions.
+
 ## Related Concepts
 
 - [[concepts/generative-fixed-filter-anc|Generative Fixed-Filter ANC]] — GFANC methods using this training paradigm
 - [[concepts/direction-preserving-anc|Direction-Preserving ANC (DP-ANC)]] — component-separated cancellation–preservation objective trained through a secondary-path-aware forward model
+- [[concepts/pi-cfg|PI-CFG]] — path-aware differentiable ANC: perturbed observations → control filter, trained on the log normalized residual energy
 - [[concepts/active-noise-control|Active Noise Control]] — parent domain
 - [[concepts/filtered-x-lms-algorithm|Filtered-x LMS Algorithm]] — traditional adaptive alternative
 
@@ -68,4 +73,5 @@ Transformer co-processor directly generates full control-filter coefficients wit
 - [[sources/luo-2026-hybrid-gfanc-fxnlms|Luo 2026: Hybrid GFANC-FxNLMS]] — unsupervised GFANC with differentiable training
 - [[sources/jiang-2025-ai-driven-avnc-review|Jiang, Xue, Yue et al. 2025: AI-Driven Active Vibration and Noise Control Review]]
 - [[sources/yang-2026-direction-preserving-anc|Yang et al. 2026: Direction-Preserving ANC]] — component-separated objective with independent-signal training through a secondary-path-aware forward model
+- [[sources/wang-2026-perturbation-informed-anc|Wang et al. 2026: Perturbation-Informed Control Filter Generation]] — path-aware inputs in the differentiable graph; log normalized residual energy loss; learned map beats the analytical solution by 3.6–4.0 dB
 

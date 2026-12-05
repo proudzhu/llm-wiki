@@ -1,12 +1,13 @@
 ---
 type: synthesis
 created: 2026-04-17
-updated: 2026-10-01
+updated: 2026-12-05
 tags:
   - active-noise-control
   - adaptive-filtering
   - deep-learning
   - generative-models
+  - path-identification
 sources:
   - raw/papers/jiang-2025-ai-driven-avnc-review/full-text.md
   - raw/papers/bai-2026-feedback-guided-anc/full-text.md
@@ -15,6 +16,7 @@ sources:
   - raw/papers/yang-2026-direction-preserving-anc/full-text.txt
   - raw/papers/rout-2012-pso-anc-without-secondary-path/full-text.txt
   - raw/papers/rao-2026-keep-speech-anc/full-text.txt
+  - raw/papers/wang-2026-perturbation-informed-anc/full-text.md
 ---
 # AI-Driven Active Noise Control
 
@@ -80,6 +82,16 @@ An eighth architectural pattern: **neural enhancement of the reference signal it
 
 The empirical contrast with §2.3 is instructive: on measured headphone IRs, DeepANC's frame-level CRN latency violates causality and degrades it to near-unprocessed STOI/DNSMOS, while the zero-delay RSE variant improves both metrics over all baselines (STOI 77.99 vs. 76.71 unprocessed / 75.17 conventional ANC at −5 dB SNR; DNSMOS 1.81 vs. 1.60 / 1.72), and a reference-domain noise-extraction loss underperforms the error-domain loss despite *higher* reference-to-noise coherence — optimizing the reference fidelity alone does not serve the closed-loop objective. The reported 9.53 M parameters / 38.12 GMACs per second leave model reduction for headphone deployment as future work.
 
+### 2.10 Path Identification by Control-Filter Perturbation (Wang 2026)
+
+A ninth architectural pattern, and the first one in this list that makes the **acoustic paths themselves** an observable rather than an assumption. Every pattern above takes the secondary path as given (SFANC/GFANC/E2E-CFG), estimated by a separate model (DeepSPE, §2.4), or bypassed via feedback (Bai, §2.5). [[concepts/pi-cfg|PI-CFG]] (Wang et al. 2026) closes the last gap: in a hearable, $S(\omega)$ moves with fit and ear anatomy and $P(\omega)$ with source direction, and both must be re-acquired after every change.
+
+The mechanism is a **deliberate control-filter perturbation**. Under one filter, $H = P - SW$ is one complex equation in two unknowns; measuring $H_{A}$ and $H_{B}$ under $\mathbf{w}_{A} = \mathbf{w}_{0}$ and $\mathbf{w}_{B} = \beta\mathbf{w}_{0}$ makes the pair solvable, yielding $W_{\mathrm{opt}} = (H_{A}W_{B} - H_{B}W_{A})/(H_{A} - H_{B})$ in closed form ([[concepts/control-filter-perturbation|control-filter perturbation]]). PI-CFG does *not* solve this analytically — it feeds $[\mathrm{Re}/\mathrm{Im}\,\widehat{H}_{A}, \mathrm{Re}/\mathrm{Im}\,\widehat{H}_{B}, \widehat{\Phi}_{xx,A}, \widehat{\Phi}_{xx,B}]$ to a 0.33 M-param Conv1D encoder–decoder that outputs a 512-tap causal FIR by IFFT, and beats the analytical solution by 3.6–4.0 dB on unseen conditions.
+
+The scheduling dimension is equally new: regeneration is **event-triggered** by an NR-degradation detector ($\tau_{E} = 6$ dB, catches path changes) OR'd with a spectral-flux detector ($\tau_{X} = 0.5$, catches noise changes), both requiring 128 ms persistence ([[concepts/event-triggered-filter-regeneration|event-triggered filter regeneration]]). Cost per regeneration is 2 × 250 ms of acquisition at ≈10 dB instead of ≈27 dB, plus 83.62 MMACs — a cost structure none of the earlier patterns have, since they either recompute every frame (SFANC selection) or never (fixed filters).
+
+**Empirical position**: on measured Hearpiece paths, ≈27 dB NR within 1 s of each path/noise change, 25.97 dB average on unseen subjects and 23.73 dB on KEMAR. The ablations are what make this a genuinely different pattern rather than a tuning delta — removing the path features drops NR by 15.26/18.34 dB, and removing the perturbation ($\mathbf{w}_{B} = \mathbf{w}_{A}$) drops it by 2.18/5.04 dB, with the KEMAR gap showing that the identifiability, not the network, is what transfers across domains.
+
 ---
 
 ## 3. The Efficiency Frontier: Real-Time Implementation
@@ -97,6 +109,7 @@ The primary hurdle for AI-driven ANC is the computational cost of deep networks 
 | **Semantic hearing** (Veluri 2023) | Moderate (240 MFLOPS, 0.52M params, 6.56 ms/chunk on smartphone) | Reintroduces user-selected sound classes on top of the ANC clean slate, preserving spatial cues | ANC headphones + phone |
 | **Direction-conditioned filter generation** (Yang 2026) | Low per estimate (0.00946 GMACs/filter bank, 956k params, 0.5 s block) | Cancels non-desired directions while preserving desired-direction sound; 22.8 dB NR at −11.4 dB desired-response distortion | Hearables / in-ear devices |
 | **Reference enhancement for KSANC** (Rao 2026) | High (38.12 GMAC/s, 9.53M params — reduction is future work) | Zero-delay speech-aware ANC: de-speeched reference + conventional RLS FIR controller; STOI/DNSMOS gains over all baselines; large causality margin | Headphones (conversational scenarios) |
+| **Path-identified filter generation** (Wang 2026) | Very low per regeneration (0.33M params, 83.62 MMACs, event-triggered) | Perturbed observations make $P$ and $S$ identifiable; ≈27 dB within 1 s of a path/noise change; 25.97 dB (unseen human) / 23.73 dB (KEMAR) average NR | Hearables (fit/anatomy variability) |
 
 ### 3.1 Neural Stability and Robustness
 Recent research focuses on using RNNs as "stability observers." By predicting the innovative whiteness of the error signal, the network can dynamically adjust the step-size of a traditional FxLMS filter, preventing divergence during impulsive events without the full overhead of an end-to-end neural controller.
@@ -132,3 +145,4 @@ Recent research focuses on using RNNs as "stability observers." By predicting th
 - [[sources/yang-2026-direction-preserving-anc|Yang et al. 2026: Direction-Preserving ANC with a Conditional Control-Filter Estimation Network]] — direction-conditioned full-bank generation with cancellation–preservation objective
 - [[sources/rout-2012-pso-anc-without-secondary-path|Rout et al. 2012: PSO-Based ANC Without Secondary Path Identification]] — pre-deep-learning evolutionary branch: online CRPSO control with no secondary-path estimate
 - [[sources/rao-2026-keep-speech-anc|Rao, Rong, Sun, He, Chen, Zou & Lu 2026: Causal Reference-Enhanced Keep-Speech Active Noise Control]] — eighth pattern: zero-delay neural reference enhancement (de-speaking) with a conventional RLS FIR controller; keep-speech ANC with a large causality margin
+- [[sources/wang-2026-perturbation-informed-anc|Wang, Luo, Shi, Ji & Gan 2026: Perturbation-Informed Control Filter Generation]] — ninth pattern: control-filter perturbation makes both acoustic paths identifiable from reference–error signals, then a 0.33 M-param generator outputs a 512-tap FIR; event-triggered regeneration, ≈27 dB within 1 s of a change

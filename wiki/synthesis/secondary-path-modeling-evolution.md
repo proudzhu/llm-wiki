@@ -1,13 +1,14 @@
 ---
 type: synthesis
 created: 2026-04-25
-updated: 2026-10-31
+updated: 2026-12-05
 sources:
   - zotero://select/items/0_QVJMFTWC
   - raw/papers/rout-2012-pso-anc-without-secondary-path/full-text.txt
   - raw/papers/maeda-1999-anc-simultaneous-perturbation/full-text.md
   - raw/papers/kajikawa-2003-fdsp-variable-perturbation/full-text.md
   - raw/papers/kuo-2006-anc-headphones/full-text.txt
+  - raw/papers/wang-2026-perturbation-informed-anc/full-text.md
 tags:
   - anc
   - secondary-path
@@ -61,6 +62,25 @@ No extra signal is injected; $\hat{S}(z)$ is identified using only the signals a
 
 **Cost**: slower convergence, worse stability, and sensitivity to SNR.
 
+### Route 3b: Perturbation-Based Identifiability (no auxiliary noise, no iteration)
+
+A variant of Route 3 that exploits *the control filter itself* as the excitation. Under one setting the measured reference-to-error response $H = P - SW$ is one complex equation in two unknowns ($P$, $S$); under a second setting $W_{B}$ it is another, and the pair is solvable:
+
+$$W_{\mathrm{opt}}(\omega) = \frac{H_{A}(\omega)W_{B}(\omega) - H_{B}(\omega)W_{A}(\omega)}{H_{A}(\omega) - H_{B}(\omega)}.$$
+
+[[sources/wang-2026-perturbation-informed-anc|Wang et al. 2026]] (PI-CFG) apply this to hearables with $W_{A} = \mathbf{w}_{0}$ (a robust filter trained across conditions) and $W_{B} = \beta\mathbf{w}_{0}$ ($\beta = 0.875$), each held for 250 ms. Two properties distinguish it from the simultaneous-equation methods above and from the five-stage decorrelated-control scheme (Pradhan & Qiu 2020):
+
+- **No zeroing or unit-gaining**: the control filter is never disabled, so the system keeps ≈10 dB of attenuation during acquisition instead of losing reduction (or inverting it).
+- **Perturb the pre-designed filter, not the deployed one**: observations are independent of what was previously running, so estimates stay consistent across condition changes.
+
+The paper does not solve the closed form online — it trains a 0.33 M-param network to map $(\widehat{H}_{A}, \widehat{H}_{B}, \widehat{\Phi}_{xx})$ directly to a 512-tap FIR, and that learned map beats the analytical solution by 3.6–4.0 dB. The refresh is [[concepts/event-triggered-filter-regeneration|event-triggered]] (NR degradation OR spectral flux, 128 ms persistence) rather than continuous. See [[concepts/control-filter-perturbation|Control-Filter Perturbation]].
+
+| Advantage | Disadvantage |
+|------|------|
+| No auxiliary noise, no OSPM filter, no iterative adaptation | Each refresh spends 2 × $T_{\mathrm{obs}}$ at reduced attenuation |
+| Identifies $P$ and $S$ jointly (fit, anatomy and DoA in one shot) | Assumes the deployment tolerates the brief attenuation dip |
+| ≈27 dB within 1 s of a change on measured paths; 23.73 dB under human→KEMAR shift | Validated in simulation on measured Hearpiece paths, not on-device |
+
 ### Route 4: Bypassing $S(z)$ Identification
 
 The most radical route — do not model $\hat{S}(z)$ at all, and eliminate the dependence on it at the algorithm level.
@@ -88,6 +108,7 @@ Liang (2026)'s delayed MPC is an interesting case: the MPC state-space model req
 | Fixed installation, quasi-static $S(z)$ | Route 1 (offline) | Simple and reliable, no online overhead |
 | Earphones/wearables, slowly varying $S(z)$ | Route 2 (additive noise) | Balances accuracy and real-time operation |
 | Sensitive to auxiliary noise (hearing aids) | Route 3 (auxiliary-noise-free) | Introduces no audible noise |
+| Earphones, abrupt $S(z)$ changes with attenuation budget during acquisition | Route 3b (control-filter perturbation) | Identifies $P$ and $S$ jointly in 2 × 250 ms at ≈10 dB; ≈27 dB within 1 s of the change |
 | Earphones, abrupt $S(z)$ changes (leakage/removal) | Route 5 (constraint checking) | 6-MAC detection + smooth fallback, no auxiliary noise needed |
 | Severe nonlinearity/nonstationarity | Route 4 (MPC or meta-learning) | Bypasses the $S(z)$ identification bottleneck |
 
@@ -111,6 +132,7 @@ Kuo (1999)'s classic result: under slow-adaptation conditions, FXLMS can tolerat
 3. **From single to hybrid**: Luo (2026)'s GFANC-FxNLMS uses a generative model to provide the initial filter, with FxNLMS fine-tuning online — the accuracy requirement on $\hat{S}(z)$ is thereby lowered
 4. **From identification to bypass**: the ultimate goal is to eliminate the dependence on $\hat{S}(z)$ entirely — stochastic perturbation (Maeda 1999 / Kajikawa & Nomura 1999–2000, in parallel) achieved it first by *measuring* the gradient, evolutionary search (Rout 2012's online PSO/CRPSO) from a population-based gradient-free angle, while MPC approaches this goal under specific conditions
 5. **From iterative to deep learning**: Fareedha (2026)'s [[concepts/deep-secondary-path-estimation|DeepSPE]] replaces iterative adaptation with Conv1D + BiLSTM + Attention, achieving −16.27 dB NMSE with frame-level inference, a 3.92 dB improvement over Akhtar's VSS-LMS
+6. **From estimation to identifiability**: the newest turn does not estimate $S$ at all but asks whether $P$ and $S$ can be *made observable* by the control filter's own excitation — [[concepts/control-filter-perturbation|control-filter perturbation]] (Wang 2026) solves the pair algebraically from two settings and lets a network absorb the residual estimation error, which is what makes the deep-learning route above cheap enough for a hearable co-processor (0.33 M params, 83.62 MMACs, event-triggered)
 
 ## Related Pages
 
@@ -122,6 +144,9 @@ Kuo (1999)'s classic result: under slow-adaptation conditions, FXLMS can tolerat
 - [[concepts/deep-secondary-path-estimation|Deep Secondary Path Estimation]]
 - [[concepts/conditional-reinitialized-pso|Conditional Reinitialized PSO]]
 - [[concepts/simultaneous-perturbation|Simultaneous Perturbation]] — the earliest Route 4 method (Maeda & Yoshida 1999)
+- [[concepts/control-filter-perturbation|Control-Filter Perturbation]] — Route 3b: identifiability from two control-filter settings
+- [[concepts/pi-cfg|PI-CFG]] — the learned generator that consumes the perturbation-based path estimate
+- [[concepts/event-triggered-filter-regeneration|Event-Triggered Filter Regeneration]] — when Route 3b is re-run online
 - [[synthesis/mpc-vs-fxlms-for-anc|MPC vs Traditional ANC]]
 - [[synthesis/anc-architecture-evolution|ANC Architecture Evolution]] — where the Kuo/Mitra/Gan AFANC headphone serves as the IMC hardware benchmark
 - [[queries/how-to-estimate-secondary-path|如何估计次级通道]]
