@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/chao-2024-mamba-speech-enhancement/full-text.md
@@ -19,6 +19,7 @@ sources:
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
   - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - dataset
   - speech-enhancement
@@ -92,3 +93,4 @@ A 48 kHz variant of the benchmark appears in [[sources/kim-2026-faster-enhancer|
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — SpeechBrain MetricGAN+ re-run scores 3.05 (not the reported 3.15), de-generator extension reaches 3.22; also evaluates VBD-trained models on CHiME-3 real/simulated — a cross-dataset generalization protocol for this benchmark's models
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band (48 kHz) entry: PESQ 2.92 / STOI 94.2% / SI-SDR 18.28 dB at 0.89 M params; mixed-bandwidth baseline table (only S-DCCRN VBD-trained)
 - [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — PESQ 3.59 / CSIG 4.73 / COVL 4.27 at 2.50 M params / 64.60 GFLOPs without recursive module stacking; CBAK 3.57 below CMGAN/TridentSE, the design's one metric regression on this benchmark
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — uses VoiceBank + DEMAND as the benchmark for its own 43-method cross-paradigm comparison (signal fidelity, perceptual quality, downstream information preservation, compute), with processed audio and evaluation tools released; some methods were retrained by the authors, which is why a few rows (notably LiSenNet's SI-SNR 11.00 dB) diverge from published figures

@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-11-27
+updated: 2026-12-06
 sources:
   - raw/papers/chao-2024-mamba-speech-enhancement/full-text.md
   - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - neural-network-architecture
@@ -52,3 +53,4 @@ MP-SENet serves as the architectural backbone for several derived systems:
 - [[sources/zhu-2026-g-map-se-guided-speech-enhancement|G-MaP-SE: Guided Speech Enhancement via GMM-Based Prior Matching (Interspeech 2026)]]
 - [[sources/chao-2024-mamba-speech-enhancement|Chao et al. 2024: An Investigation of Incorporating Mamba for Speech Enhancement]] — uses MP-SENet as the advanced backbone, replacing Conformer with Mamba
 - [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — adopts MP-SENet's DenseNet encoder, magnitude/phase decoders, and phase + improved-PESQ losses
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — identifies MP-SENet's parallel magnitude/phase decoders as the archetype of *separate magnitude-and-phase multi-branch* design, and lists it as the origin of the branch pattern extended by SEMamba, Mamba-SEUNet, ZipEnhancer, BSMP-SENet and MambaFormer. Its benchmark row: 2.26 M params, 43.90 GMACs/s, PESQ 3.44, SI-SNR 18.94 dB

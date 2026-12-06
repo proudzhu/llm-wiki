@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-03
-updated: 2026-11-27
+updated: 2026-12-06
 sources:
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
   - raw/papers/pascual-2017-segan/full-text.md
@@ -9,6 +9,7 @@ sources:
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - generative-models
@@ -72,3 +73,4 @@ Key insight: **the training objective, not the architecture, drives the gains** 
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — loss-over-architecture evidence at benchmark scale: the unchanged BLSTM magnitude-mask generator reaches PESQ 3.15 (vs 2.71 with MSE), beating attention-based (T-GSA 3.06) and phase-aware (DEMUCS 3.07, PHASEN 2.99) systems
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — robustness axis for the metric-surrogate branch: widening $D$'s score coverage improves unseen-environment performance (CHiME-3 real PESQ 1.54 → 1.76), though MG+ variants still drop CSIG/COVL below the noisy input on real data
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — parallel predictive–generative hybrid; fusion-weight trade-off between intrusive fidelity and non-intrusive naturalness on multi-distortion USE
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — recasts this page's two paradigms as a *formulation-based* taxonomy rather than a loss-based one: it separates learning regime (supervised / weakly supervised / unsupervised) from modeling paradigm, adds hybrid as a third paradigm, and sharpens the terminology by excluding metric-surrogate GANs and deterministic-vocoder pipelines from "generative". Its 43-method benchmark corroborates the Shetu 2026 cost finding: iterative diffusion/score methods cost 2,400–8,300 GMACs/s versus ~3.5 for single-pass GANs and 0.03–0.06 for lightweight predictive models

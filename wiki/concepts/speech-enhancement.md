@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -23,6 +23,7 @@ sources:
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/braun-2021-cruse/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-processing
   - audio-enhancement
@@ -112,3 +113,4 @@ Worked example: concatenating $2Q{+}1$ log-magnitude spectra (161 frequency poin
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — de-generator widens the metric surrogate's score coverage; PESQ 3.22 on VBD and improved generalization to unseen CHiME-3 environments (real 1.54 → 1.76)
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — 0.89 M-param full-band SE; partially learnable SCM (601→256 bins) + intra-MHA/inter-LSTM dual path; PESQ 2.92 on VCTK+DEMAND
 - [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — quality-under-budget framing: NSnet2 vs CRUSE efficiency ablations on ~1000 h reverberation-aware data; near-linear MACs–MOS law on real recordings, broken only by architectural modifications
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — the unified monaural-SE survey: two orthogonal axes (learning regime × modeling paradigm), a four-category speech-representation taxonomy, the predictive/generative/hybrid method taxonomy, and a 43-method VoiceBank + DEMAND comparison across signal fidelity, perceptual quality, downstream information preservation and compute

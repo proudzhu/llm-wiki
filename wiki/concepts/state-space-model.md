@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-04-12
-updated: 2026-10-18
+updated: 2026-12-06
 sources:
   in active noise and vibration control.md
   control in active noise control systems.md
   - raw/papers/chao-2024-mamba-speech-enhancement/full-text.md
   - raw/papers/jiang-2026-lightweight-speech-enhancement-ssm-dsc/full-text.md
   - raw/papers/wishnick-2014-time-varying-filters-musical/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
 - control-theory
 - mathematics
@@ -82,3 +83,4 @@ These deep-learning SSMs share the underlying state-space mathematics with the c
 - [[sources/chao-2024-mamba-speech-enhancement|Chao et al. 2024: An Investigation of Incorporating Mamba for Speech Enhancement]] — first Mamba-based SE; SOTA PESQ 3.69 on VoiceBank-DEMAND
 - [[sources/jiang-2026-lightweight-speech-enhancement-ssm-dsc|Jiang, Gao, Wang, Zou & Liu 2026: Lightweight SE with SSM and DSConv]] — introduces [[concepts/lights4|lightS4]] (diagonal-constrained S4); 0.50 G MACs vs. SEMamba's 32.73 G
 - [[sources/wishnick-2014-time-varying-filters-musical|Wishnick 2014: Time-Varying Filters for Musical Applications]] — proves time-varying stability of the 2×2 state-space SVF via the state transition matrix under a change of basis
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — treats structured SSMs as the post-attention phase of SE architecture: Mamba-based models (SEMamba, Mamba-SEUNet, MambaFormer) and Dual-S4D are credited with linear-complexity sequence modeling at competitive global-context quality, and SSMs also drive the lightweight frontier (SlowFast's dual-branch SSM modulation at 2 ms latency, aTENNuate's state-space autoencoder at 840 K params)

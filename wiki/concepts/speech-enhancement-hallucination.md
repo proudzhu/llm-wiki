@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-09-03
-updated: 2026-11-27
+updated: 2026-12-06
 sources:
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - generative-models
@@ -47,3 +48,4 @@ This aligns with the [[concepts/urgent-challenge|URGENT Challenge]] motivation f
 - [[sources/shetu-2026-generative-discriminative-comparison|Shetu, Habets & Brendel 2026: Generative vs. Discriminative SE]]
 - [[sources/lugo-2026-diffvqe|Lugo et al. 2026: DiffVQE]] — reports LPS for single-step generative AEC + denoise
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — WER-based artifact evidence on multi-distortion USE; parallel predictive anchoring keeps generative WER at predictive-model level
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — names faithfulness to the observed noisy speech as *the* fundamental challenge of generative SE (hallucinated components, speaker inconsistency, content distortion under ambiguity) and lists two evaluation consequences: foundation-model methods score poorly on intrusive metrics because generated and clean references are misaligned, and hallucinations undermine established subjective listening protocols — ITU-T P.808 ACR "may fail to detect hallucinations". Mitigation work cited includes ArtiFree for diffusion-based SE, and low-hallucination designs UniPASE, StuPASE and PASE

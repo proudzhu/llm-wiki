@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-19
-updated: 2026-12-03
+updated: 2026-12-06
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -11,6 +11,7 @@ sources:
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/chen-2024-sound-bubbles/full-text.md
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - loss-function
   - speech-enhancement
@@ -93,3 +94,4 @@ Beyond the silent-target case, [[sources/he-2026-sound-bubble-extraction|He et a
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — SI-SDR as DNS 2020 evaluation metric: 18.14 dB (with_reverb) / 20.36 dB (no_reverb), vs FullSubNet 15.75 / 17.29 dB
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — SI-SDRi as headline metric; silent-target L1 branch for the undefined zero-energy case
 - [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — failure-rate metrics on SI-SDRi; CVaR tail losses optimize the worst quartile
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — uses SI-SNR as the signal-fidelity axis of its 43-method comparison, where the paradigm split is sharpest: predictive models lead (CMGAN 20.22, SEMamba 20.20, MossFormer2 19.41 dB) while vocoder-synthesis systems go **negative** (VoiceFixer −18.42, FlowSE-Vocos −20.68, SenSE −8.62 dB) — perceptually acceptable output at the price of waveform fidelity

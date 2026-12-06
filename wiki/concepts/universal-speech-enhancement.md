@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-11-11
-updated: 2026-11-27
+updated: 2026-12-06
 sources:
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - universal-speech-enhancement
@@ -67,3 +68,4 @@ Depth and look-ahead are not interchangeable. Fu et al. measure that for percept
 
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — introduces latency-universal USE: one checkpoint, 30 latency configurations
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — condition-universal USE via parallel predictive–generative diffusion with output fusion and truncated sampling
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — contributes the canonical definition and scope of universal SE (eight corruption families: additive noise, convolutive noise, Lombard effect, spectral filtering, clipping, codec distortion, discontinuous transmission, processing artifacts) and tabulates 24 representative USE models by paradigm, framework and LLM integration. Its scaling section adds that data *quality* matters more than quantity, and that T-F dual-path backbones (BSRNN, TF-GridNet) scale best before gains diminish beyond ~100 GMACs

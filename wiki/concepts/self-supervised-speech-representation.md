@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-05-03
-updated: 2026-05-03
+updated: 2026-12-06
 sources:
   - raw/papers/xu-2026-drifting-models-speech-enhancement/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-processing
   - self-supervised-learning
@@ -61,3 +62,4 @@ Ablation shows SSL-only training beats conventional gain-loss training on double
 
 - [[sources/xu-2026-drifting-models-speech-enhancement|Xu et al. 2026: Speech Enhancement Based on Drifting Models]]
 - [[sources/li-2025-echofree-neural-aec|Li et al. 2025: EchoFree]]
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — documents the *limits* of SSL features for enhancement: early predictive work using HuBERT/WavLM/XEUS encoders for auxiliary features or losses saw limited or insignificant gains, attributed to the mismatch between fine-grained acoustic features and semantic SSL representations. Its resolution is two-stage — SSL features as input/intermediate representation, then a dedicated vocoder or generative decoder — which is what Miipher, SpeechFlow, FINALLY, Sidon and PASE do

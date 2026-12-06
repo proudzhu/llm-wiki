@@ -1,12 +1,13 @@
 ---
 type: concept
 created: 2026-11-20
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/pascual-2017-segan/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - gan
@@ -105,3 +106,4 @@ SEGAN is the opening entry of the [[concepts/time-domain-speech-enhancement|time
 - [[sources/shetu-2026-generative-discriminative-comparison|Shetu, Habets & Brendel 2026]] — controlled study showing single-step GAN training is the robustness/efficiency sweet spot among training paradigms
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — SEGAN is the 2.16-PESQ baseline in its Table 3; the metric-surrogate line reaches 3.15 with a small BLSTM mask estimator — the benchmark-scale gap between conventional adversarial and metric-oriented training
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — lists SEGAN at PESQ 2.42 / CSIG 3.61 / CBAK 2.61 / COVL 3.01, differing from the original paper's 2.16 / 3.48 / 2.94 / 2.80 on this benchmark; provenance of the row unstated — treat cited SEGAN scores as implementation-dependent
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — uses SEGAN as the generative GAN anchor of its taxonomy (Table I, Table VII: U-Net generator + waveform-domain binary discriminator) and reproduces it at 77.13 M params / 3.51 GMACs/s / PESQ 2.16 / SI-SNR 16.33 dB — evidence for its claim that single-pass GAN methods cost about as much as predictive models, unlike iterative diffusion

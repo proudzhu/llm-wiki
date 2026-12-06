@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -21,6 +21,7 @@ sources:
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - evaluation-metric
   - speech-quality
@@ -102,3 +103,4 @@ The consequence is visible in their own table: the PESQ-optimal mixture weight g
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band PESQ 2.92 on VCTK+DEMAND at 0.89 M params; the mixed-bandwidth baseline table (only S-DCCRN VBD-trained) illustrates PESQ's band limit — it cannot certify the 8–24 kHz quality the model targets
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — widens the PESQ surrogate's training coverage with a de-generator (PESQ 3.05 → 3.22 on VBD; CHiME-3 real 1.54 → 1.76); the best-PESQ setting drops STOI to 0.913 and worsens a ~400 Hz residual-noise artefact — coverage widening does not remove PESQ's bias purchases
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — PESQ on WSJ0+MUSAN/NOISEX92; the DPCRN-2 vs -1 loss ablation (PESQ up, SDR down with the magnitude term) is an early compensation-effect data point
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — uses PESQ as the primary quality axis of its 43-method VoiceBank + DEMAND comparison (best: ZipEnhancer 3.63, SEMamba 3.55, SB-VE 3.42) and records its range as −0.5–4.5 at {8, 16} kHz. Two cautions it raises: PESQ gains do not always translate into perceived quality, and ITU-T P.808 ACR may fail to detect hallucinations in generative SE

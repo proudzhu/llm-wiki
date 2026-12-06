@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-09-26
-updated: 2026-12-03
+updated: 2026-12-06
 sources:
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
   - raw/papers/chen-2024-sound-bubbles/full-text.md
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-separation
   - speech-enhancement
@@ -50,3 +51,4 @@ TF-GridNet exploits the complementarity that motivates hybrid systems: beamforme
 - [[sources/haeb-umbach-2024-microphone-array-deep-learning|Haeb-Umbach et al. 2024: Microphone Array Signal Processing and Deep Learning for Speech Enhancement]] — Section IV-C treatment as the prototypical joint hybrid
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — attention-free, frequency-compressed causal derivative running faster than real time on embedded CPUs
 - [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — 0.13 M-param TF-GridNet sound-bubble baseline outperformed by a TF-SkiMNet derivative at matched compute
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — classifies TF-GridNet as a **single-stream** predictive model (CNN + BiLSTM + self-attention on $\mathbf{Y}_r + \mathbf{Y}_i$, no multi-branch) in its architectural-evolution table, reproducing 8.52 M params / 144.66 GMACs/s / PESQ 2.70 / SI-SNR 19.34 dB. It also reports that T-F dual-path architectures such as TF-GridNet and BSRNN scale favorably under SE scaling laws, with gains diminishing beyond ~100 GMACs

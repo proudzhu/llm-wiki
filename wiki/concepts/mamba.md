@@ -1,12 +1,13 @@
 ---
 type: concept
 created: 2026-08-03
-updated: 2026-11-11
+updated: 2026-12-06
 sources:
   - raw/papers/chao-2024-mamba-speech-enhancement/full-text.md
   - raw/papers/jiang-2026-lightweight-speech-enhancement-ssm-dsc/full-text.md
   - raw/papers/uphaus-2026-directivity-low-latency/full-text.md
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - neural-network
   - state-space-model
@@ -101,4 +102,5 @@ Mamba's **RNN-like inference** is the reason [[sources/fu-2026-one-model-many-la
 - [[sources/jiang-2026-lightweight-speech-enhancement-ssm-dsc|Jiang, Gao, Wang, Zou & Liu 2026: Lightweight Speech Enhancement with State-Space Model and Depthwise Separable Convolution]]
 - [[sources/uphaus-2026-directivity-low-latency|Uphaus et al. 2026: Directivity-Conditioned Low-Latency Neural Filtering]] — Mamba narrow-band blocks enable 10 ms-latency neural directional filtering
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — unidirectional TF-Mamba stack as the depth-dial backbone for latency-universal streaming SE
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — records Mamba's arrival in SE as an architectural phase alongside attention: SEMamba, Mamba-SEUNet, ZipEnhancer (Zipformer), BSMP-SENet and MambaFormer are all multi-branch magnitude+phase models, and Mamba-based structured SSMs are credited with linear-complexity sequence modeling as an efficient alternative to attention
 

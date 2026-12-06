@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-09-26
-updated: 2026-10-11
+updated: 2026-12-06
 sources:
   - raw/papers/heymann-2016-neural-spectral-mask-beamforming/full-text.md
   - raw/papers/boeddeker-2018-neural-mask-beamforming/full-text.md
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - hybrid-processing
@@ -76,3 +77,4 @@ A model-based component may be inferior to a learned module on the datasets that
 - [[sources/richard-2023-audio-signal-processing-21st-century|Richard et al. 2023: Audio Signal Processing in the 21st Century]] — predicted the model-based + data-driven hybrid turn
 - [[sources/boeddeker-2018-neural-mask-beamforming|Boeddeker, Erdogan, Yoshioka & Haeb-Umbach 2018: Exploring Practical Aspects of Neural Mask-Based Beamforming for Far-Field Speech Recognition]] — commercial-scale Class-1 validation with end-to-end feature-level training and cross-array/cross-AM modularity
 - [[sources/heymann-2016-neural-spectral-mask-beamforming|Heymann, Drude & Haeb-Umbach 2016: Neural Network Based Spectral Mask Estimation for Acoustic Beamforming]] — step 1 of the all-neural progression: the original Class-1 mask-then-beamform hybrid
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — uses "hybrid" in a *different* sense: its hybrid predictive–generative frameworks combine a deterministic point estimator with a probabilistic generative model (cascaded / joint end-to-end / plug-and-play), not a model-based signal-processing module with a learned one. See [[concepts/hybrid-predictive-generative-speech-enhancement|Hybrid Predictive–Generative Speech Enhancement]] for that taxonomy; the two senses are orthogonal

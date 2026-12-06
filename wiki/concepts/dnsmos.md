@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/braun-2021-cruse/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - evaluation-metric
@@ -42,3 +43,4 @@ The metric's later P.835 variant predicts separate SIG (speech), BAK (background
 ## Related Sources
 
 - [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — DNSMOS-based MACs–MOS tradeoff study on real recordings; validates DNSMOS rankings against P.808
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — uses DNSMOS P.835 (SIG/BAK/OVL/P.808) as the perceptual axis of its 43-method VoiceBank + DEMAND comparison, where it is the one metric family on which generative methods beat predictive ones; also warns that non-intrusive estimators' reliability across distortion types is insufficiently validated

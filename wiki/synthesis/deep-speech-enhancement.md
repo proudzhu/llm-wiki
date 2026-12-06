@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-08-04
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
@@ -57,6 +57,7 @@ sources:
   - raw/papers/le-2021-dpcrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
   - raw/papers/braun-2021-cruse/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - single-channel
@@ -147,6 +148,7 @@ The single-channel representative-model matrix consolidating all four layers app
 | [[sources/fu-2026-one-model-many-latencies\|Fu et al. 2026 (Real-time RE-USE)]] | 2026 | Latency | Makes latency a runtime variable: 30 configurations (look-ahead 0–2 × exit depth 3–12) from one 3.7M-param TF-Mamba checkpoint; 40–80 ms algorithmic, 10–25 ms compute |
 | [[sources/zhang-2025-composite-predictive-generative\|Zhang, Yan & Li 2025 (PGUSE)]] | 2025 | Training paradigm + efficiency | Parallel predictive–generative USE: CSM branch + magnitude-domain BBED diffusion, gated interaction, output fusion ($\alpha=0.4$), predictive-initialized [[concepts/truncated-diffusion\|truncated diffusion]] (25 → 3 steps); WSJ0-UNI PESQ 3.53 at 5.1M params / 26.3 GMACs vs SGMSE+ 3.19 / 8.0 TMACs |
 | [[sources/zhou-2025-human-like-perception-attention\|Zhou et al. 2025 (HPANet)]] | 2025 | Backbone / efficiency | Brain-inspired [[concepts/top-down-attention\|top-down attention]]: each module used once (attention encoder + TAM multi-scale concentration + DAM gated top-down reconstruction); VBD PESQ 3.59 at 2.50M / 64.60 GFLOPs vs CMGAN 3.41 / 116 G; DNS-2020 PESQ 3.61; real-street MOS 4.37 |
+| [[sources/jiang-2026-unified-survey-monaural-speech-enhancement\|Jiang et al. 2026 (Unified Monaural SE Survey)]] | 2026 | All (taxonomy + benchmark) | Two orthogonal axes (learning regime × modeling paradigm) plus hybrid as a third paradigm; four-category representation taxonomy; and an independent 43-method VoiceBank + DEMAND comparison spanning signal fidelity, perceptual quality, downstream preservation (SpkSim / SpeechBERTScore) and compute |
 
 ## Insight 1: The Training Target Evolved from Pointwise Masks to Neighborhood Filters
 
@@ -339,6 +341,13 @@ Yet **discriminative** [[concepts/semamba\|SEMamba]] + PCS still holds SOTA PESQ
 
 [[sources/shetu-2026-generative-discriminative-comparison\|Shetu, Habets & Brendel 2026]] sharpen this picture with the first controlled training-paradigm comparison (14 models, ~1000-h DNS-derived data, matched high/low-SNR and mismatched conditions, the same NCSN++ backbone trained with diffusion, GAN, and discriminative objectives). Their findings split the "generative" category: **single-step GAN training is the robustness + efficiency sweet spot** — NCSN++ (GAN) beats every diffusion/flow/consistency model on PESQ, SI-SDR, and FwSegSNR in matched *and* mismatched low-SNR conditions, trains in ~250k steps vs ~400k for diffusion, peaks with 50 h of data vs ≥200 h, and costs 60–100× fewer GMACs than iterative diffusion — while diffusion's only wins are DNSMOS (a generative-quality proxy) and comparable ΔSI-SDR. The training objective, not the backbone, drives the gains; because noise-reduction SE is strongly conditioned on $\mathbf{y}$, the iterative generative machinery buys nothing measurable, and the authors expect diffusion to pay off only where conditioning is weak (synthesis, bandwidth extension). On the hallucination side (WER/CER/LPS), generative methods stay close to the noisy reference at moderate SNR but hallucinate below -7 dB — see [[concepts/speech-enhancement-hallucination\|Speech Enhancement Hallucination]] and [[concepts/generative-vs-discriminative-speech-enhancement\|Generative vs. Discriminative Speech Enhancement]].
 
+**An independent 43-method benchmark corroborates the cost split and adds a fidelity axis.** [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang et al. 2026]] reproduce predictive, generative and hybrid systems on VoiceBank + DEMAND under one evaluation protocol, and their numbers line up with this page's framing on every axis: predictive models lead signal fidelity (CMGAN 20.22, SEMamba 20.20, MossFormer2 19.41 dB SI-SNR) and dominate the cheap end (GTCRN 0.03, LiSenNet 0.06 GMACs/s), single-pass GANs cost about as much as predictive models (~3.5 GMACs/s for SEGAN/SA-SEGAN), and iterative diffusion/score methods cost 2,426–8,292 GMACs/s (CDiffuSE, BBED/SGMSE+/SB-VE, NASE) — with the sampling strategy mattering as much as the parameter count (ROSE-CD 132.88 at 1 NFE vs 3,998.75 at 60). Two additions this benchmark contributes to the axis:
+
+1. **Vocoder synthesis decouples perceptual quality from signal fidelity.** Three systems that resynthesize waveforms — VoiceFixer (predictive, −18.42 dB), FlowSE-Vocos (−20.68 dB) and SenSE (−8.62 dB) — score *negative* SI-SNR while reaching competitive DNSMOS/UTMOS. Any comparison that mixes synthesis-based and waveform-preserving systems on intrusive metrics alone is measuring the vocoder, not the enhancement.
+2. **Hybrids span three orders of magnitude in cost for comparable quality.** PGUSE (25.70 GMACs/s, PESQ 3.24) and HyFlowSE (49.06, 3.21) sit beside StoRM (15,756, 2.93) and Diffiner (19,909, 2.98) — the refinement mechanism, not the parameter count, determines whether a hybrid is deployable. The survey's own taxonomy of cascaded / joint end-to-end / plug-and-play frameworks is the organizing frame for this spread (see [[concepts/hybrid-predictive-generative-speech-enhancement|Hybrid Predictive–Generative Speech Enhancement]]).
+
+The survey also **sharpens the terminology this insight depends on**: it classifies MetricGAN, MetricGAN+, MetricGAN-U, MOS-GAN, UnSE and CMGAN as *predictive* rather than generative, because their discriminators supply only training gradients while the generator stays a deterministic mapping at inference. Read that way, part of this page's "generative" evidence base is really evidence about *adversarially trained point estimators* — a distinction worth carrying into future comparisons.
+
 ## Insight 8: Personalization Reframed as Enrollment-Conditioned Extraction — and Its Complement
 
 Conditioning SE on a speaker embedding has bifurcated into two complementary tasks sharing the same machinery:
@@ -420,6 +429,7 @@ Consolidating the four dataflow layers (input / output target / encoder-decoder 
 - [[concepts/rnnformer|RNNFormer]] — RTF-first dual-path block (time GRU + frequency MHSA); FastEnhancer's bottleneck
 - [[concepts/ftf-transformer|FTF Transformer]] · [[concepts/trapezoidal-causal-masking|Trapezoidal Causal Masking]] — the frequency–time–frequency bottleneck and its bounded-context attention, from LCT-GAN
 - [[concepts/universal-speech-enhancement|Universal SE]] · [[concepts/early-exit-speech-enhancement|Early-Exit SE]] · [[concepts/parallel-look-ahead-convolutions|Parallel Look-Ahead Convolutions]] — the latency-budget axis (Fu 2026)
+- [[concepts/hybrid-predictive-generative-speech-enhancement|Hybrid Predictive–Generative Speech Enhancement]] · [[concepts/multi-branch-speech-enhancement-architecture|Multi-Branch SE Architecture]] — the survey-derived taxonomies for Insight 7's hybrid spread and for the encoder/decoder axis of Insight 4a
 
 ## Related Sources
 
@@ -435,3 +445,4 @@ Consolidating the four dataflow layers (input / output target / encoder-decoder 
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021 (DPCRN)]] — primary source of the 2021 dual-path backbone point: self-reported 0.8M / ~7.45 GFLOPS and DNS-3 3rd place; the DPCRN-3 resolution ablation and the negative-SNR scale-preservation rationale
 - [[sources/tan-2020-gcrn|Tan & Wang 2020 (GCRN)]] — the target-axis origin point for direct RI mapping (TCS > cRM-SA > TMS > cIRM on one architecture), the GLU gating point of the backbone succession, and the earliest quality-neutral grouped-RNN efficiency data point (18.16M → 3.48M params); its phase-distance + resynthesis-matrix evaluation quantifies what phase enhancement alone buys
 - [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021 (CRUSE)]] — the efficiency-axis controlled ablation study: linear MACs–MOS law on real recordings; grouping + add-skip modifications as the line-breaking mechanism; reverberation-shaped ~1000 h data pipeline
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026 (Unified Monaural SE Survey)]] — the taxonomy-level source for this page's axes: learning regime separated from modeling paradigm, hybrid as a third paradigm, the four-category representation taxonomy, and an independent 43-method VoiceBank + DEMAND benchmark that anchors Insight 7's cost and fidelity claims

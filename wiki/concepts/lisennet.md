@@ -1,12 +1,13 @@
 ---
 type: concept
 created: 2026-11-01
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/laroche-2026-lisenet-embedded/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - lightweight-model
@@ -132,3 +133,4 @@ LiSenNet (2025) sits between GTCRN (2024, 23.7k params, 31.97M MACs/s, DNS3 PESQ
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — re-evaluates LiSenNet on the RTF axis; streamable variant costs PESQ 3.08 → 2.98
 - [[sources/laroche-2026-lisenet-embedded|Laroche & Olsson 2026: Beyond Model Size]] — NPU-compatible redesign ([[concepts/lisennet-npu|LiSenNet-NPU]]): int8 PESQ 2.93 → 3.01 at 4.83 ms/frame on the STM32N6
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — LiSenNet backbone extended with attention (DPRA) for both branches of a predictive–generative diffusion USE model
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — reproduces LiSenNet in its lightweight table (37 K, 56 M MACs/s, 16 ms) but its benchmark row shows 0.04 M params / 0.06 GMACs/s / PESQ 3.01 / **SI-SNR 11.00 dB**. **Discrepancy**: that SI-SNR is far below the original paper's operating point (PESQ 3.07 / STOI 0.939); the survey states it retrained methods whose checkpoints were unavailable, so the original figures remain authoritative

@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-07-18
-updated: 2026-09-12
+updated: 2026-12-06
 sources:
   - raw/papers/mienye-2024-rnn-comprehensive-review/full-text.md
   - raw/papers/lin-2020-mcunet/full-text.md
   - raw/papers/lin-2021-mcunetv2/full-text.md
   - raw/papers/liu-2024-lightweight-dl-survey/full-text.md
   - raw/papers/le-2026-efficient-nn-tinyml-review/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - deep-learning
   - neural-networks
@@ -84,4 +85,5 @@ Most NAS assumes a fixed mobile search space and targets FLOPs or latency. For [
 - [[sources/lin-2021-mcunetv2\|Lin et al. 2021: MCUNetV2 — Memory-Efficient Patch-based Inference for Tiny Deep Learning]] — merges search-space optimization into one stage and co-optimizes inference scheduling (patch count, patch-stage depth)
 - [[sources/liu-2024-lightweight-dl-survey\|Liu et al. 2024: Lightweight Deep Learning for Resource-Constrained Environments]] — surveys NAS by algorithm family (RL / EA / gradient / hardware-aware) with practical selection rules; Figures 7–9 illustrate the RL controller loop, the DNAS/FBNet pipeline, and NetAdapt's layer-wise lookup table
 - [[sources/le-2026-efficient-nn-tinyml-review|Lê, Wolinski & Arbel 2026: Efficient Neural Networks for Tiny Machine Learning — A Comprehensive Review]]
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — cites NAS as an emerging route to the efficiency–performance trade-off in speech enhancement alongside state-space models: UL-UNAS searches efficient convolutional blocks inside a U-Net topology (170 K params, 35 M MACs/s, 16 ms latency), and MGT-DSN goes further with a dynamically slimmable architecture that activates components frame-wise at ~73% of static-baseline average compute
 

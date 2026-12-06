@@ -6901,3 +6901,16 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - [[concepts/variable-step-size-lms|Variable Step Size LMS]] — error-ratio scheduling of both perturbation coefficient and step size
   - [[synthesis/secondary-path-modeling-evolution|Secondary Path Modeling: From Offline Identification to Model-Free Evolution]] — Route 4 row + Maeda-row cost correction, insight paragraph, decision-matrix row, evolution trend 7 (trigger 3: refutes the "only on a 5-tap FIR / sinusoidal noise" limit)
   - `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md` — new rows + statistics (1823 pages)
+
+---
+
+## [2026-12-06] ingest | A Unified Survey of Monaural Speech Enhancement: Predictive, Generative, and Beyond (Jiang et al. 2026)
+
+- **Source**: `raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md` (Zotero: V2QVCA2P)
+- **Authors**: Wenbin Jiang, Wangyou Zhang, Jie Zhang, Fei Wen, Lei Xie, Kai Yu
+- **Published**: IEEE/ACM Transactions on Audio, Speech, and Language Processing (TASLPRO), 2026 — early access, volume and pages not yet assigned
+- **DOI**: 10.1109/TASLPRO.2026.3751907
+- **Summary**: Unified survey of monaural speech enhancement organized along two orthogonal axes (learning regime × modeling paradigm) with hybrid predictive–generative systems as a third paradigm, plus an original 43-method VoiceBank + DEMAND comparison across signal fidelity, perceptual quality, downstream information preservation and compute.
+- **Pages created**: `wiki/sources/jiang-2026-unified-survey-monaural-speech-enhancement.md`, `wiki/entities/wenbin-jiang.md`, `wiki/concepts/hybrid-predictive-generative-speech-enhancement.md`, `wiki/concepts/multi-branch-speech-enhancement-architecture.md`
+- **Pages updated**: `wiki/entities/wangyou-zhang.md`, `wiki/entities/jie-zhang.md`, `wiki/entities/lei-xie.md`, `wiki/entities/kai-yu.md` (contribution bullets); 25 concept pages gained the source in frontmatter plus a Related Sources bullet (cmgan, diffusion-models-for-speech, dnsmos, generative-vs-discriminative-speech-enhancement, gtcrn, hybrid-speech-enhancement, lisennet, mamba, metricgan, mp-senet, neural-architecture-search, one-step-generative-models, pesq, pguse, segan, self-supervised-speech-representation, semamba, si-sdr, speech-enhancement, speech-enhancement-hallucination, state-space-model, tf-gridnet, universal-speech-enhancement, urgent-challenge, voicebank-demand); `wiki/synthesis/deep-speech-enhancement.md` (frontmatter, Sources Synthesized row, Insight 7 paragraph on the 43-method benchmark, Related Concepts/Sources)
+- **Notes**: Citation discrepancies recorded — the survey reports GTCRN at 48.2 K params / 33.9 M MACs/s (original: 23.7 K / 39.6 MMACs/s) and LiSenNet at SI-SNR 11.00 dB / PESQ 3.01 (original: PESQ 3.07 / STOI 0.939), the latter because the authors retrained methods whose checkpoints were unavailable; originals treated as authoritative.

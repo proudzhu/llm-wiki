@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-08-03
-updated: 2026-09-12
+updated: 2026-12-06
 sources:
   - raw/papers/chao-2024-mamba-speech-enhancement/full-text.md
   - raw/papers/jiang-2026-lightweight-speech-enhancement-ssm-dsc/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -124,4 +125,5 @@ When used as a pre-processor for Whisper ASR on the VoiceBank-DEMAND test set:
 
 - [[sources/chao-2024-mamba-speech-enhancement|Chao et al. 2024: An Investigation of Incorporating Mamba for Speech Enhancement]]
 - [[sources/jiang-2026-lightweight-speech-enhancement-ssm-dsc|Jiang, Gao, Wang, Zou & Liu 2026: Lightweight Speech Enhancement with State-Space Model and Depthwise Separable Convolution]]
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — places SEMamba in its architectural-evolution table as a multi-branch magnitude+phase Mamba model and reproduces it at PESQ 3.55 / SI-SNR 20.20 dB / 2.25 M params / 32.75 GMACs/s. Notably its own reproduction (3.55, the SEMamba row without PCS) matches this page's "SEMamba (no PCS)" figure, and it credits SEMamba with tying AnyEnhance for the highest DNSMOS-OVL (3.30)
 

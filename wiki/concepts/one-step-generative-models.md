@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-05-03
-updated: 2026-09-12
+updated: 2026-12-06
 sources:
   - raw/papers/xu-2026-drifting-models-speech-enhancement/full-text.md
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
   - raw/papers/lugo-2026-diffvqe/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - generative-models
   - speech-enhancement
@@ -63,4 +64,5 @@ Reduce steps by straightening the generative trajectory:
 - [[sources/xu-2026-drifting-models-speech-enhancement|Xu et al. 2026: Speech Enhancement Based on Drifting Models]]
 - [[sources/shetu-2026-generative-discriminative-comparison|Shetu, Habets & Brendel 2026: Generative vs. Discriminative SE]] — empirical validation that one-step GAN training matches or beats iterative diffusion for SE
 - [[sources/lugo-2026-diffvqe|Lugo, Seidel, Mowlaee, Zhao & Fingscheidt 2026: DiffVQE]]
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — documents one-step generation as the main lever for closing the generative cost gap: LARF (rectified flow, 1 NFE), ModFM-SE (1 NFE), ROSE-CD (consistency distillation, 1 NFE), SFMSE (shortcut flow matching, 1 NFE), MeanSE and MeanFlowSE (mean flow, 1 NFE), plus few-step CRP (1–5), ProgSkip-DiffuSE (2) and DOSE+ (2). Its benchmark shows the payoff — ROSE-CD at 132.88 GMACs/s versus 3,998.75 for 60-step SGMSE+/BBED/SB-VE — while noting that quality–efficiency trade-offs remain suboptimal
 

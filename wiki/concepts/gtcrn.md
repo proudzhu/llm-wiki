@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-24
-updated: 2026-12-03
+updated: 2026-12-06
 sources:
   - raw/papers/pandey-2025-ultra-low-compute/full-text.md
   - raw/papers/yan-2025-lisennet/full-text.md
@@ -9,6 +9,7 @@ sources:
   - raw/papers/kuang-2025-low-complexity-bc-speech-enhancement/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -142,3 +143,4 @@ FastEnhancer (Ahn et al., ICASSP 2026) positions GTCRN as the exemplar of a **co
 - [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025: Low-Complexity BC-Aided Speech Enhancement]] — bone-air extension replacing single-path band merging with sub-band/full-band encoder-decoder sets; GTCRN-AC ablation isolates the BC contribution
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the dual-path CRN backbone GTCRN rebuilds with grouped conv/RNN and ERB band merging
 - [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — ERB transform reused in RC-TF-SkiMNet; removing it costs compute *and* reliability
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — lists GTCRN in its lightweight-model table and as the cheapest entry of its 43-method benchmark (0.03 GMACs/s). **Discrepancy**: the survey reports 48.2 K params / 33.9 M MACs/s and 0.05 M params, versus the original paper's 23.7 K / 39.6 MMACs/s — treat the original as authoritative

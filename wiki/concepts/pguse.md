@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-27
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - universal-speech-enhancement
@@ -104,3 +105,4 @@ The predictive branch also serves as an efficiency knob: PGUSE-P alone (2.3 M, 5
 ## Related Sources
 
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]]
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — classifies PGUSE as the flagship **joint end-to-end** hybrid (predictive + diffusion branches, its Table IX) rather than a cascade, and cites it as a hybrid universal SE model (Table XII). Its independent VoiceBank + DEMAND reproduction gives 5.14 M params, 25.70 GMACs/s, PESQ 3.24, SI-SNR 18.00 dB, UTMOS 3.92, SpkSim 0.91 — the cheapest hybrid in the comparison, two orders of magnitude below StoRM (15,756 GMACs/s)

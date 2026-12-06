@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-11-20
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
@@ -9,6 +9,7 @@ sources:
   - raw/papers/fu-2020-metricgan-post-processing/full-text.md
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - gan
@@ -227,3 +228,4 @@ The scheme became a standard recipe in speech enhancement: **MetricGAN+** (Fu et
 - [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020: MetricGAN Post-Processing]] — converts the framework into a post-hoc fine-tuning stage for a converged causal Transformer (DNS 2020: +0.138 PESQ at zero inference-cost change), with a CNN Quality-Net discriminator
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — the direct successor: noisy-speech $D$ targets, replay 0.2, learnable sigmoid mask; PESQ 2.86 → 3.15 on VoiceBank+DEMAND, released in SpeechBrain
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — third-network extension widening the surrogate's observed score range; PESQ 3.22 on VBD and the line's first out-of-domain (CHiME-3) generalization result
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — makes this page's "discriminator as training signal" distinction a load-bearing taxonomic rule: MetricGAN, MetricGAN+, MetricGAN-U, MOS-GAN and UnSE are classified **predictive**, not generative, because the generator stays a deterministic mapping at inference. Its benchmark row for MetricGAN+ (1.89 M params, 0.12 GMACs/s, PESQ 3.14, SI-SNR 8.53 dB) also shows the cost of optimizing a perceptual surrogate without a reconstruction anchor

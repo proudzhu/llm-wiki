@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-05-03
-updated: 2026-11-27
+updated: 2026-12-06
 sources:
   - raw/papers/xu-2026-drifting-models-speech-enhancement/full-text.md
   - raw/papers/lugo-2026-diffvqe/full-text.md
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
   - raw/papers/pan-2025-data-driven-acoustics/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - generative-models
@@ -93,3 +94,4 @@ See [[concepts/generative-vs-discriminative-speech-enhancement|Generative vs. Di
 - [[sources/shetu-2026-generative-discriminative-comparison|Shetu, Habets & Brendel 2026: Generative vs. Discriminative SE]] — controlled comparison of six diffusion/flow/consistency models against GAN and discriminative training
 - [[sources/pan-2025-data-driven-acoustics|Pan 2025: Fundamentals of Data-Driven Approaches to Acoustic Signal Detection, Filtering, and Transformation]] — compact variational-diffusion derivation (Section 9.4)
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — parallel predictive–generative USE; predictive-initialized truncated BBED diffusion at 3 steps, magnitude-domain diffusion evidence
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — tabulates 29 diffusion / score / flow-matching SE systems by paradigm, NFE and backbone (its Table VIII), including cold diffusion (SESE), Schrödinger-bridge variants (SB-SE, SB-VE, EDM2SE), latent diffusion (cLDM-DCL, DiTSE) and the one-step flow/mean-flow family; notes that NFEs are not directly comparable across paradigms because predictor–corrector sampling and classifier-free guidance each double the count

@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-11-22
-updated: 2026-11-29
+updated: 2026-12-06
 sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
   - raw/papers/zhou-2025-human-like-perception-attention/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - conformer
@@ -159,3 +160,4 @@ CMGAN is an offline architecture with no reported causal/streaming variant, FLOP
 - [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021: A Consolidated View of Loss Functions]] — origin of the power-compressed mixed-loss lineage
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — CMGAN as the strongest predictive baseline on WSJ0-UNI / VBDMD / TIMIT-UNI
 - [[sources/zhou-2025-human-like-perception-attention|Zhou, Zhou, Cheng, Zhao & Liu 2025: HPANet]] — TF-Conformer/loss reuse without stacking; beats CMGAN on PESQ/COVL/MOS, trails on CBAK
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — classifies CMGAN as **predictive**, not generative, because its discriminator supplies only a surrogate training signal; reproduces it at PESQ 3.41 / SI-SNR 20.22 dB / 1.83 M params / 31.67 GMACs/s and lists its magnitude + real + imaginary decoders as a canonical multi-representation-fusion multi-branch design

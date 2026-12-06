@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-08-15
-updated: 2026-11-11
+updated: 2026-12-06
 sources:
   - raw/papers/lugo-2026-diffvqe/full-text.md
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
   - dataset
   - challenge
@@ -43,3 +44,4 @@ Two editions so far:
 - [[sources/lugo-2026-diffvqe|Lugo et al. 2026: DiffVQE]]
 - [[sources/shetu-2026-generative-discriminative-comparison|Shetu, Habets & Brendel 2026: Generative vs. Discriminative SE]] — applies LPS/WER/CER to characterize generative-method hallucination, corroborating the need for hallucination-oriented metrics
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — trains one latency-flexible model on the URGENT 2025 corpus; 30 configurations, 40–80 ms algorithmic latency, scored against anechoic references
+- [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — lists the URGENT Challenge series (2024–2026) as the benchmark covering the widest distortion set (noise, reverb, clipping, bandwidth limit, codec/packet loss, wind; multilingual; 8–48 kHz), names the URGENT 2025 Challenge-winning system among representative predictive USE models, and adopts URGENT-derived downstream metrics — SpkSim, SpeechBERTScore and LPS — as the information-preservation axis of its own comparison

@@ -772,4 +772,5 @@
 | [[entities/muyun-wu\|Muyun Wu]] | Wuhan Second Ship Design and Research Institute — stochastic-approximation ANC algorithms | 2026-12-06 |
 | [[entities/yukun-chen\|Yukun Chen]] | Harbin Engineering University — active noise control, impulsive noise control, adaptive filtering | 2026-12-06 |
 | [[entities/tiangui-ye\|Tiangui Ye]] | Harbin Engineering University — active noise control, impulsive noise control, adaptive filtering | 2026-12-06 |
+| [[entities/wenbin-jiang\|Wenbin Jiang]] | First author of the unified predictive/generative/hybrid survey of monaural speech enhancement (IEEE/ACM TASLP 2026); Hangzhou Dianzi University | 2026-12-06 |
 
