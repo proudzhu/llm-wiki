@@ -6877,3 +6877,27 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - `wiki/synthesis/ai-driven-anc.md` — ninth pattern (§2.10) + efficiency-frontier row
   - `wiki/synthesis/secondary-path-modeling-evolution.md` — Route 3b (perturbation-based identifiability), decision matrix, trend 6
   - `wiki/index.md`, `wiki/sources/index.md`, `wiki/concepts/index.md` — index rows and statistics
+
+---
+
+## [2026-12-06] ingest | A simultaneous perturbation stochastic approximation algorithm for broadband noise control (Li et al. 2023)
+
+- **Source**: `raw/papers/li-2023-spsa-broadband-noise-control/full-text.md` (Zotero: J6UND8IT; MinerU vlm extraction)
+- **Authors**: Shanjun Li, Guoyong Jin, Muyun Wu, Yukun Chen, Tiangui Ye (Harbin Engineering University; Wuhan Second Ship Design and Research Institute)
+- **Published**: J. Acoust. Soc. Am. 153(1), 643–653, 2023
+- **DOI**: 10.1121/10.0016995
+- **Summary**: BN-SPSA replaces the error-power objective of SPSA-based ANC with the inner product of an estimated reference–error cross-correlation vector, so background noise uncorrelated with the reference drops out of the measured gradient and the interference term disappears — the first SPSA variant aimed at broadband rather than periodic noise (8.2 dB vs 6.8/6.0 dB for two prior SPSA cost functions on 60–1000 Hz noise; 11.2 dB vs FxLMS's 13.8 dB on real-world cabin mechanical noise, simulation only).
+- **Pages created**:
+  - `wiki/sources/li-2023-spsa-broadband-noise-control.md`
+  - `wiki/concepts/bn-spsa.md` (algorithm flowchart, parameter table, reported performance, limitations)
+  - `wiki/entities/{shanjun-li,guoyong-jin,muyun-wu,yukun-chen,tiangui-ye}.md`
+- **Pages updated**:
+  - [[concepts/simultaneous-perturbation|Simultaneous Perturbation]] — cross-correlation cost function subsection (BN-SPSA as the broadband extension of the 1999 lineage)
+  - [[concepts/filtered-x-lms-algorithm|Filtered-x LMS Algorithm]] — what the secondary-path dependency costs: 11.2 dB without any $\hat{S}(z)$ vs 13.8 dB with the true path as model
+  - [[concepts/secondary-path-modeling|Secondary Path Modeling]] — cost-function engineering as a third member of the avoidance family
+  - [[concepts/broad-band-feedforward-anc|Broad-Band Feedforward ANC]] — broadband control without a secondary-path model
+  - [[concepts/active-noise-control|Active Noise Control]] — background noise in broadband control as a key challenge
+  - [[concepts/adaptive-filtering|Adaptive Filtering]] — BN-SPSA row in the algorithm table
+  - [[concepts/variable-step-size-lms|Variable Step Size LMS]] — error-ratio scheduling of both perturbation coefficient and step size
+  - [[synthesis/secondary-path-modeling-evolution|Secondary Path Modeling: From Offline Identification to Model-Free Evolution]] — Route 4 row + Maeda-row cost correction, insight paragraph, decision-matrix row, evolution trend 7 (trigger 3: refutes the "only on a 5-tap FIR / sinusoidal noise" limit)
+  - `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md` — new rows + statistics (1823 pages)

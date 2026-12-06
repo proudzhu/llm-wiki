@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-10
-updated: 2026-10-31
+updated: 2026-12-06
 sources:
+  - raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
   - raw/papers/serizel-2010-integrated-anc-nr-hearing-aids/full-text.md
   - raw/papers/jiang-2025-ai-driven-avnc-review/full-text.md
   - raw/papers/zhang-2026-feedback-path-mitigation-mcanc/full-text.md
@@ -90,6 +91,8 @@ The dependence on $\hat{S}(z)$ and the gradient update are structural properties
 
 The perturbation-based branch predates the population-based one: [[sources/maeda-1999-anc-simultaneous-perturbation|Maeda & Yoshida 1999]] adapt the control filter by [[concepts/simultaneous-perturbation|simultaneous perturbation]] — random $\pm c$ sign perturbations of all taps estimate the gradient of the block error power from the error microphone alone, so neither $\hat{S}(z)$ nor a filtered reference ever enters the adaptation (~25 dB attenuation of a 200 Hz sinusoid on a TMS320C30 duct experiment with a 5-tap FIR; the one-measurement time-difference variant achieved ~15 dB). Its frequency-domain successor [[sources/kajikawa-2003-fdsp-variable-perturbation|Kajikawa & Nomura 2003]] additionally undercuts FxLMS on cost: $2N^2 + 34N + 16N\log_2 N + 4$ multiplications per $2N$ samples versus FxLMS's $6N^2 + 2N$ (~3× cheaper at large $N$), since no reference filtering through $\hat{S}(z)$ is performed, while converging faster than fixed-perturbation FDSP thanks to an error-scaled variable perturbation magnitude.
 
+The cross-correlation objective of [[sources/li-2023-spsa-broadband-noise-control|Li, Jin, Wu, Chen & Ye 2023]] quantifies what the secondary-path dependency costs. Their [[concepts/bn-spsa|BN-SPSA]] reaches 8.2 dB on 60–1000 Hz noise and 11.2 dB on real-world cabin mechanical noise without any $\hat{S}(z)$, against 13.8 dB for FxLMS **given the true secondary path as its model** — a 2.6 dB gap that a realistic (imperfect) $\hat{S}(z)$ would narrow. The trade is convergence speed: FxLMS converges faster and to a slightly lower steady-state error.
+
 ## Fixed Filters from a Feedforward Network (No Adaptation Loop)
 
 Open-ear smart glasses remove the physical error microphone entirely, so no on-line FxLMS loop can close at the ear. [[sources/yuan-2026-open-ear-anc-smart-glasses|Yuan, Liu & Xiao 2026]] instead **generate** the control filters continuously but without adaptation: a U-Net estimates 2048-tap FIR filters every 200 ms from 8 frame microphones, and the DSP applies them via [[concepts/hybrid-partitioned-convolution|hybrid partitioned convolution]]. The secondary path enters only as (a) an ESS-measured estimate used in the training loss and as FiLM conditioning, and (b) the Tikhonov regularization $\beta_0 = 10^{-4}$ of the Wiener-form training target — the accuracy/stability burden that $\hat{S}(z)$ carries inside the FxLMS update is shifted entirely into training time.
@@ -104,6 +107,7 @@ The same shift of the $\hat{S}(z)$ burden from run time to training time is avai
 - [[concepts/leaky-fxlms-algorithm|Leaky FxLMS Algorithm]]
 - [[concepts/heuristic-anc-algorithms|Heuristic ANC Algorithms]] — population-based, secondary-path-free alternatives
 - [[concepts/simultaneous-perturbation|Simultaneous Perturbation]] — single-trajectory stochastic-gradient alternative; measures the gradient via random $\pm c$ tap perturbations, no $\hat{S}(z)$
+- [[concepts/bn-spsa|BN-SPSA]] — perturbation gradient with a cross-correlation objective; 11.2 dB vs FxLMS's 13.8 dB on mechanical noise with no path model
 - [[concepts/conditional-reinitialized-pso|Conditional Reinitialized PSO (CRPSO)]] — online PSO-ANC robust to abrupt path changes
 - [[concepts/simplified-adaptive-feedback-anc|Simplified Adaptive Feedback ANC]]
 - [[concepts/online-secondary-path-estimation|Online Secondary Path Estimation]]

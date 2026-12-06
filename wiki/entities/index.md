@@ -767,4 +767,9 @@
 | [[entities/yuxuan-ma\|Yuxuan Ma]] | SUSTech researcher; speech extraction for hearables; co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
 | [[entities/yue-qiao\|Yue Qiao]] | Huawei Institute of Media Technology and Experience Design researcher; industry co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
 | [[entities/fan-fan\|Fan Fan]] | Huawei Institute of Media Technology and Experience Design researcher; industry co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
+| [[entities/shanjun-li\|Shanjun Li]] | Harbin Engineering University — SPSA-based broadband ANC, impulsive noise control | 2026-12-06 |
+| [[entities/guoyong-jin\|Guoyong Jin]] | Harbin Engineering University — secondary-path-model-free ANC (simultaneous equations method, SPSA), active vibration control | 2026-12-06 |
+| [[entities/muyun-wu\|Muyun Wu]] | Wuhan Second Ship Design and Research Institute — stochastic-approximation ANC algorithms | 2026-12-06 |
+| [[entities/yukun-chen\|Yukun Chen]] | Harbin Engineering University — active noise control, impulsive noise control, adaptive filtering | 2026-12-06 |
+| [[entities/tiangui-ye\|Tiangui Ye]] | Harbin Engineering University — active noise control, impulsive noise control, adaptive filtering | 2026-12-06 |
 

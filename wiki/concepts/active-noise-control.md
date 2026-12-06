@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-10
-updated: 2026-12-05
+updated: 2026-12-06
 sources:
+  - raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
   - raw/papers/serizel-2010-integrated-anc-nr-hearing-aids/full-text.md
   - raw/papers/zhang-2024-active-noise-control-soundfield-interpolation-pinn/full-text.md
   - raw/papers/guo-2024-anc-saturation-survey/full-text.md
@@ -81,6 +82,7 @@ Traditional ANC algorithms are limited by linear assumptions and cannot handle n
 ## Key Challenges
 
 - **Secondary path estimation**: The path from loudspeaker to error sensor (including DAC, amplifier, speaker, acoustic path, ADC) must be estimated accurately — or avoided entirely, e.g. by [[concepts/simultaneous-perturbation|simultaneous perturbation]] adaptation ([[sources/maeda-1999-anc-simultaneous-perturbation|Maeda & Yoshida 1999]])
+- **Background noise in broadband control**: with broadband primary noise, background noise uncorrelated with the reference dominates the measured error power, so gradient-measuring controllers pick up an interference term they can never cancel. [[concepts/bn-spsa|BN-SPSA]] ([[sources/li-2023-spsa-broadband-noise-control|Li et al. 2023]]) removes it by minimizing a reference–error cross-correlation objective instead of error power
 - **Stability**: Phase shifts in the secondary path can cause negative feedback to become positive feedback
 - **Predictability**: Performance depends on how predictable the primary noise is; narrow-band noise works better than broadband noise
 - **Nonlinear distortion**: Low-cost speakers and high-SPL scenarios introduce nonlinearities that linear algorithms cannot model
@@ -127,6 +129,7 @@ Traditional ANC algorithms are limited by linear assumptions and cannot handle n
 - [[concepts/relative-transfer-matrix|Relative Transfer Matrix (ReTM)]] — spatial-mapping approach to multichannel feedback neutralization
 - [[concepts/covariance-subtraction|Covariance Subtraction]] — identifies the mapping without a noise-free training window
 - [[concepts/control-filter-perturbation|Control-Filter Perturbation]] — path identifiability from two control-filter settings
+- [[concepts/bn-spsa|BN-SPSA]] — broadband secondary-path-free control via a cross-correlation cost function
 - [[concepts/pi-cfg|PI-CFG]] — learned control-filter generation from perturbed observations
 - [[concepts/event-triggered-filter-regeneration|Event-Triggered Filter Regeneration]] — regenerate only when the acoustic condition changes
 

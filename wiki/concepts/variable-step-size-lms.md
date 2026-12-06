@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-27
-updated: 2026-04-27
+updated: 2026-12-06
 sources:
+  - raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
   - raw/papers/akhtar-2006-vss-lms-online-spm/full-text.txt
 tags:
   - adaptive-filtering
@@ -50,11 +51,20 @@ In ANC online secondary path modeling:
 - Achieves −12.35 dB NMSE (cited in Fareedha 2026)
 - Outperformed by [[concepts/deep-secondary-path-estimation|DeepSPE]] which achieves −16.27 dB NMSE
 
+## Error-Ratio Scheduling in Perturbation-Based ANC
+
+[[concepts/bn-spsa|BN-SPSA]] ([[sources/li-2023-spsa-broadband-noise-control|Li, Jin, Wu, Chen & Ye 2023]]) applies the same conventional principle — large steps early, small steps at steady state — but drives it from the smoothed error-to-desired power ratio and schedules **two** parameters at once, the perturbation coefficient and the step size:
+
+$$c(n) = \sigma_{c}\frac{A_{e}(n)}{A_{d}(n)} + \tau, \qquad a(n) = \sigma_{a}\frac{A_{e}(n)}{A_{d}(n)} + \tau$$
+
+Both decay as the algorithm converges, spike when the secondary path is abruptly reversed, and decay again — the variable schedule beats the constant-parameter version on convergence speed and steady-state error both before and after the path change. Unlike Akhtar's inverse strategy, this is the ordinary direction, because the quantity being scheduled is a measured-gradient step rather than a modeling filter's step in a decreasing-disturbance setting.
+
 ## Related Concepts
 
 - [[concepts/filtered-x-lms-algorithm|Filtered-x LMS Algorithm]]
 - [[concepts/online-secondary-path-modeling|Online Secondary-Path Modeling]]
 - [[concepts/deep-secondary-path-estimation|Deep Secondary Path Estimation]]
+- [[concepts/bn-spsa|BN-SPSA]] — error-ratio scheduling of both perturbation coefficient and step size
 - [[concepts/active-noise-control|Active Noise Control]]
 
 ## Related Sources

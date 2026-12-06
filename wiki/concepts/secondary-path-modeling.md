@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-17
-updated: 2026-10-31
+updated: 2026-12-06
 sources:
+  - raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
   - raw/papers/serizel-2010-integrated-anc-nr-hearing-aids/full-text.md
   - raw/papers/fareedha-2026-joint-deep-spe-anc/full-text.txt
   - raw/papers/akhtar-2006-vss-lms-online-spm/full-text.txt
@@ -72,6 +73,8 @@ Uses deep neural networks (Conv1D + BiLSTM + Attention) to predict $S(z)$ from A
 
 Two families of methods sidestep $S(z)$ identification rather than performing it: the [[concepts/simultaneous-equations-method|simultaneous equations method]] ([[sources/fujii-2006-simultaneous-equations-anc|Fujii et al. 2006]]) solves for the optimal filter through an auxiliary overall-path filter, and [[concepts/heuristic-anc-algorithms|population-based heuristic controllers]] such as the [[concepts/conditional-reinitialized-pso|PSO/CRPSO]] training of [[sources/rout-2012-pso-anc-without-secondary-path|Rout, Das & Panda 2012]] optimize directly on block-averaged residual error, making them immune to secondary-path time variation (at the cost of generation-granular updates and a $P$-filter population). Among the earliest members of this avoidance family is the [[concepts/simultaneous-perturbation|simultaneous perturbation]] ANC of [[sources/maeda-1999-anc-simultaneous-perturbation|Maeda & Yoshida 1999]]: all control-filter taps are perturbed simultaneously by a random $\pm c$ sign vector, and the gradient of the block error power is *measured* from one or two error-microphone observations — no $S(z)$ model, no filtered reference, no injected noise (a 1999 duct experiment on a TMS320C30 DSP achieved ~25 dB at 200 Hz; the one-measurement time-difference variant ~15 dB). Kajikawa & Nomura developed a closely related perturbation ANC in parallel (IEICE J82-A 1999; ISCAS 2000), evolved into the frequency-domain FDSP with variable perturbation — error-power-scaled perturbation magnitude enabling a ~75× larger step size at ~3× lower cost than FxLMS — by [[sources/kajikawa-2003-fdsp-variable-perturbation|Kajikawa & Nomura 2003]].
 
+The avoidance family also includes cost-function engineering on top of perturbation-based gradients: [[sources/li-2023-spsa-broadband-noise-control|Li, Jin, Wu, Chen & Ye 2023]]'s [[concepts/bn-spsa|BN-SPSA]] replaces the error-power objective with a reference–error cross-correlation objective, so background noise uncorrelated with the reference no longer contaminates the measured gradient. On real-world cabin mechanical noise it reaches 11.2 dB (60–500 Hz) against 13.8 dB for FxLMS with an *exact* path model, and it reconverges after a full sign reversal of $S(n)$ without re-estimating anything.
+
 ## Impact of Modeling Errors
 
 The [[filtered-x-lms-algorithm|Filtered-x LMS Algorithm]] can tolerate a phase error of up to **$\pm 90^\circ$** between the true secondary path and its estimate $\hat{S}(z)$. If the error exceeds this limit, the algorithm will diverge.
@@ -95,6 +98,7 @@ In hearing aids the secondary path is the propagation from the device loudspeake
 - [[concepts/open-fitting-noise-leakage|Open-Fitting Noise Leakage]]
 - [[concepts/conditional-reinitialized-pso|Conditional Reinitialized PSO]] — trains the controller without any $S(z)$ model
 - [[concepts/simultaneous-perturbation|Simultaneous Perturbation]] — measures the error-surface gradient via random coefficient perturbations; no $S(z)$ model
+- [[concepts/bn-spsa|BN-SPSA]] — perturbation gradient with a reference–error cross-correlation objective, so background noise does not contaminate it
 - [[concepts/virtual-in-ear-sensing|Virtual In-ear Sensing]] — open-ear wearables use the offline estimate in the loss and as FiLM conditioning
 - [[concepts/acoustic-equalization-system|Acoustic Equalization System (AES)]]
 

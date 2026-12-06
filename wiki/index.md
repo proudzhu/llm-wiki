@@ -773,6 +773,11 @@
 | [[entities/yuxuan-ma\|Yuxuan Ma]] | SUSTech researcher; speech extraction for hearables; co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
 | [[entities/yue-qiao\|Yue Qiao]] | Huawei Institute of Media Technology and Experience Design researcher; industry co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
 | [[entities/fan-fan\|Fan Fan]] | Huawei Institute of Media Technology and Experience Design researcher; industry co-author of RC-TF-SkiMNet sound-bubble extraction. | 2026-12-03 |
+| [[entities/shanjun-li\|Shanjun Li]] | Harbin Engineering University — SPSA-based broadband ANC, impulsive noise control | 2026-12-06 |
+| [[entities/guoyong-jin\|Guoyong Jin]] | Harbin Engineering University — secondary-path-model-free ANC (simultaneous equations method, SPSA), active vibration control | 2026-12-06 |
+| [[entities/muyun-wu\|Muyun Wu]] | Wuhan Second Ship Design and Research Institute — stochastic-approximation ANC algorithms | 2026-12-06 |
+| [[entities/yukun-chen\|Yukun Chen]] | Harbin Engineering University — active noise control, impulsive noise control, adaptive filtering | 2026-12-06 |
+| [[entities/tiangui-ye\|Tiangui Ye]] | Harbin Engineering University — active noise control, impulsive noise control, adaptive filtering | 2026-12-06 |
 
 ---
 
@@ -1485,6 +1490,7 @@
 | [[concepts/pi-cfg\|PI-CFG (Perturbation-Informed Control Filter Generation)]] | Neural control-filter generator for hearable ANC conditioned on perturbed observations that make the primary and secondary paths identifiable; 0.33 M params, 83.62 MMACs per 512-tap FIR. | 2026-12-05 |
 | [[concepts/control-filter-perturbation\|Control-Filter Perturbation]] | Applying two different control filters makes the primary and secondary paths identifiable from reference–error signals, yielding the optimal filter in closed form without auxiliary noise. | 2026-12-05 |
 | [[concepts/event-triggered-filter-regeneration\|Event-Triggered Filter Regeneration]] | Online policy that recomputes a neural control filter only when an NR-degradation or spectral-flux detector fires with persistence, avoiding periodic re-acquisition. | 2026-12-05 |
+| [[concepts/bn-spsa\|BN-SPSA]] | Secondary-path-model-free ANC pairing simultaneous perturbation with a reference–error cross-correlation cost function; rejects background noise uncorrelated with the reference (8.2 dB vs 6.8/6.0 dB for error-power SPSA variants) | 2026-12-06 |
 
 ---
 
@@ -1809,6 +1815,7 @@
 | [[sources/chen-2024-sound-bubbles\|Chen, Itani, Eskimez, Yoshioka & Gollakota 2024]] | Sound bubbles: ANC hearables that keep all speakers within a programmable 1–2 m radius and suppress everything outside (>49 dB in unseen rooms) via a causal distance-conditioned TF-GridNet derivative running 8 ms chunks in 6.36 ms on a Raspberry Pi 4B, trained on a 15.85 h robotic-mannequin + human headset corpus. | 2026-12-03 |
 | [[sources/he-2026-sound-bubble-extraction\|He, Ling, Shen, Ma, Qiao, Fan & Wang 2026]] | RC-TF-SkiMNet + radius-paired contrastive training: continuous-radius sound-bubble extraction on an 8-mic headset at 0.13 M params / 1.05 GMACs/s (~8x below the reproduced Sound Bubble baseline), cutting real-recording selection failure rates from 7.5% to 0.5% via VAD supervision, CVaR tail losses, and query-pair contrastive learning. | 2026-12-03 |
 | [[sources/wang-2026-perturbation-informed-anc\|Wang, Luo, Shi, Ji & Gan 2026]] | Perturbation-Informed Control Filter Generation (PI-CFG) makes the acoustic paths of a hearable ANC system identifiable from the existing reference and error signals, without auxiliary noise and without iterative adaptation. | 2026-12-05 |
+| [[sources/li-2023-spsa-broadband-noise-control\|Li, Jin, Wu, Chen & Ye 2023]] | Existing simultaneous perturbation (SPSA) ANC algorithms were built for periodic disturbances and ignore the background noise present in a broadband control problem. | 2026-12-06 |
 
 ---
 
@@ -1867,10 +1874,10 @@
 
 ## Statistics
 
-- **Total pages**: 1816
-- **Entities**: 763
-- **Concepts**: 703
-- **Sources**: 315
+- **Total pages**: 1823
+- **Entities**: 768
+- **Concepts**: 704
+- **Sources**: 316
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-05
+- **Last updated**: 2026-12-06

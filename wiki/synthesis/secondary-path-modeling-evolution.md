@@ -1,12 +1,13 @@
 ---
 type: synthesis
 created: 2026-04-25
-updated: 2026-12-05
+updated: 2026-12-06
 sources:
   - zotero://select/items/0_QVJMFTWC
   - raw/papers/rout-2012-pso-anc-without-secondary-path/full-text.txt
   - raw/papers/maeda-1999-anc-simultaneous-perturbation/full-text.md
   - raw/papers/kajikawa-2003-fdsp-variable-perturbation/full-text.md
+  - raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
   - raw/papers/kuo-2006-anc-headphones/full-text.txt
   - raw/papers/wang-2026-perturbation-informed-anc/full-text.md
 tags:
@@ -87,8 +88,9 @@ The most radical route — do not model $\hat{S}(z)$ at all, and eliminate the d
 
 | Method | Principle | Cost |
 |------|------|------|
-| **Stochastic perturbation** (Maeda 1999) | Random $\pm c$ sign perturbations of all taps measure the gradient of block error power from the error mic alone — one (TDSP) or two (SP) measurements per update | Perturbation noise in the output; block-granular convergence; demonstrated only on a 5-tap FIR / sinusoidal noise |
+| **Stochastic perturbation** (Maeda 1999) | Random $\pm c$ sign perturbations of all taps measure the gradient of block error power from the error mic alone — one (TDSP) or two (SP) measurements per update | Perturbation noise in the output; block-granular convergence; error-power objective, so background noise contaminates the measured gradient — demonstrated only on a 5-tap FIR / sinusoidal noise |
 | **FDSP + variable perturbation** (Kajikawa 2003) | Frequency-domain per-bin gradient estimation from perturbed/unperturbed half-block error FFTs; perturbation magnitude scaled to error power, permitting a ~75× larger step size at ~3× lower cost than FxLMS | Needs the scalar secondary-path *gain* $G$ (not the full model); perturbation still injected into the output; block-granular updates |
+| **Cross-correlation cost** (Li 2023, BN-SPSA) | Same measured gradient, but the objective is the energy of the error component correlated with the reference, $J_R = \frac{1}{2}\boldsymbol{\xi}_R^T\boldsymbol{\xi}_R$, $\boldsymbol{\xi}_R = \mathrm{E}[\boldsymbol{X}e]$ — background noise uncorrelated with the reference drops out, so the gradient loses its interference term | Simulation-only (measured headrest paths); slower convergence and slightly higher steady-state error than FxLMS; more parameters to tune; single-channel |
 | **SPR condition** (Zhou 2007) | Strictly positive-real condition guarantees stability without $\hat{S}(z)$ | The condition is stringent and hard to satisfy in practice |
 | **Evolutionary search** (GA/PSO) | Genetic algorithm / particle swarm directly searches for the optimal $W(z)$ | Large population computational overhead (e.g., $P=200$ parallel filters); update granularity is per generation, not per sample |
 | **Careful Control** (Lopes 2022) | Dual-control framework with alternating least squares | Slow convergence, but no need for $\hat{S}(z)$ |
@@ -101,6 +103,8 @@ The stochastic-perturbation entry is among the earliest on this route: [[sources
 
 Liang (2026)'s delayed MPC is an interesting case: the MPC state-space model requires a parameterized form of $S(z)$ (obtained via vector fitting), but once the model is built, the QP solver directly outputs the optimal control signal — the step of filtering the reference signal through $\hat{S}(z)$ is no longer needed. **$S(z)$ degrades from "a filter used every sample" to "a model parameter calibrated once."**
 
+The perturbation branch's remaining weakness was the *objective*, not the estimator. Every SPSA-ANC variant up to 2021 minimized some function of the error power — block quadratic sum (Zhou 2008), negative kurtosis (Chen 2021) — which makes the measured gradient report the whole error, including background noise $\varepsilon(n)$ the controller can never cancel. [[sources/li-2023-spsa-broadband-noise-control|Li, Jin, Wu, Chen & Ye 2023]]'s [[concepts/bn-spsa|BN-SPSA]] changes the objective to the energy of the error component correlated with the reference, $J_R = \frac{1}{2}\boldsymbol{\xi}_R^T\boldsymbol{\xi}_R$ with $\boldsymbol{\xi}_R = \mathrm{E}[\boldsymbol{X}(n)e(n)]$ over a *spaced* reference vector. Uncorrelated components drop out, and the total-differential expansion of the perturbed cost loses its interference term: $\mathrm{E}[\Delta J_R/\Delta w_i] \approx [\partial J_R/\partial w_i]_{\text{cont}}$. **That is what moves the perturbation route from periodic to broadband control** — 8.2 dB on 60–1000 Hz noise with 10 dB SNR background against 6.8 dB (SPSA) and 6.0 dB (NS-SPSA), and 11.2 dB against 13.8 dB for FxLMS *given the true path as its model* on real-world cabin mechanical noise, with full reconvergence after a $180^\circ$ reversal of $S(n)$. It also shows the route's cost is now mostly the estimator's, not the objective's: slower convergence than FxLMS, slightly higher steady-state error, more parameters ($c$, $a$, $\lambda$, $\rho$, $M$), and simulation-only evidence.
+
 ## Decision Matrix
 
 | Scenario | Recommended route | Rationale |
@@ -111,6 +115,7 @@ Liang (2026)'s delayed MPC is an interesting case: the MPC state-space model req
 | Earphones, abrupt $S(z)$ changes with attenuation budget during acquisition | Route 3b (control-filter perturbation) | Identifies $P$ and $S$ jointly in 2 × 250 ms at ≈10 dB; ≈27 dB within 1 s of the change |
 | Earphones, abrupt $S(z)$ changes (leakage/removal) | Route 5 (constraint checking) | 6-MAC detection + smooth fallback, no auxiliary noise needed |
 | Severe nonlinearity/nonstationarity | Route 4 (MPC or meta-learning) | Bypasses the $S(z)$ identification bottleneck |
+| Broadband noise with heavy background noise, no path model available | Route 4 (BN-SPSA) | Cross-correlation objective drops uncorrelated background from the measured gradient; 8.2 dB at 60–1000 Hz vs 6.8/6.0 dB for error-power SPSA variants (simulation-only so far) |
 
 ## The Impact Chain of Modeling Error
 
@@ -133,6 +138,7 @@ Kuo (1999)'s classic result: under slow-adaptation conditions, FXLMS can tolerat
 4. **From identification to bypass**: the ultimate goal is to eliminate the dependence on $\hat{S}(z)$ entirely — stochastic perturbation (Maeda 1999 / Kajikawa & Nomura 1999–2000, in parallel) achieved it first by *measuring* the gradient, evolutionary search (Rout 2012's online PSO/CRPSO) from a population-based gradient-free angle, while MPC approaches this goal under specific conditions
 5. **From iterative to deep learning**: Fareedha (2026)'s [[concepts/deep-secondary-path-estimation|DeepSPE]] replaces iterative adaptation with Conv1D + BiLSTM + Attention, achieving −16.27 dB NMSE with frame-level inference, a 3.92 dB improvement over Akhtar's VSS-LMS
 6. **From estimation to identifiability**: the newest turn does not estimate $S$ at all but asks whether $P$ and $S$ can be *made observable* by the control filter's own excitation — [[concepts/control-filter-perturbation|control-filter perturbation]] (Wang 2026) solves the pair algebraically from two settings and lets a network absorb the residual estimation error, which is what makes the deep-learning route above cheap enough for a hearable co-processor (0.33 M params, 83.62 MMACs, event-triggered)
+7. **From error power to correlation objectives**: within the perturbation route the estimator was settled by 1999; what kept it on periodic disturbances was the *objective*. Replacing error power with a reference–error cross-correlation (Li 2023) removes the interference term from the measured gradient and extends the route to broadband noise with background noise — the first SPSA variant to do so
 
 ## Related Pages
 
@@ -144,6 +150,7 @@ Kuo (1999)'s classic result: under slow-adaptation conditions, FXLMS can tolerat
 - [[concepts/deep-secondary-path-estimation|Deep Secondary Path Estimation]]
 - [[concepts/conditional-reinitialized-pso|Conditional Reinitialized PSO]]
 - [[concepts/simultaneous-perturbation|Simultaneous Perturbation]] — the earliest Route 4 method (Maeda & Yoshida 1999)
+- [[concepts/bn-spsa|BN-SPSA]] — Route 4 with a cross-correlation objective: broadband control with background noise
 - [[concepts/control-filter-perturbation|Control-Filter Perturbation]] — Route 3b: identifiability from two control-filter settings
 - [[concepts/pi-cfg|PI-CFG]] — the learned generator that consumes the perturbation-based path estimate
 - [[concepts/event-triggered-filter-regeneration|Event-Triggered Filter Regeneration]] — when Route 3b is re-run online

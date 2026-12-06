@@ -707,4 +707,5 @@
 | [[concepts/pi-cfg\|PI-CFG (Perturbation-Informed Control Filter Generation)]] | Neural control-filter generator for hearable ANC conditioned on perturbed observations that make the primary and secondary paths identifiable; 0.33 M params, 83.62 MMACs per 512-tap FIR. | 2026-12-05 |
 | [[concepts/control-filter-perturbation\|Control-Filter Perturbation]] | Applying two different control filters makes the primary and secondary paths identifiable from reference–error signals, yielding the optimal filter in closed form without auxiliary noise. | 2026-12-05 |
 | [[concepts/event-triggered-filter-regeneration\|Event-Triggered Filter Regeneration]] | Online policy that recomputes a neural control filter only when an NR-degradation or spectral-flux detector fires with persistence, avoiding periodic re-acquisition. | 2026-12-05 |
+| [[concepts/bn-spsa\|BN-SPSA]] | Secondary-path-model-free ANC pairing simultaneous perturbation with a reference–error cross-correlation cost function; rejects background noise uncorrelated with the reference (8.2 dB vs 6.8/6.0 dB for error-power SPSA variants) | 2026-12-06 |
 

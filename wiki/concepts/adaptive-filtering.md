@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-18
-updated: 2026-10-17
+updated: 2026-12-06
 sources:
+- raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
 - raw/papers/hoshuyama-1999-robust-adaptive-beamformer-ccaf/full-text.md
 - raw/papers/maeda-1999-anc-simultaneous-perturbation/full-text.md
 - raw/papers/kajikawa-2003-fdsp-variable-perturbation/full-text.md
@@ -23,6 +24,7 @@ Adaptive filtering algorithms adjust their parameters in real-time to minimize a
 | [[momentum-lms\|Momentum LMS]] | LMS + momentum | Faster convergence, $\beta = 1/(1-\alpha)$ rate multiplier |
 | FxLMS | Modified LMS for ANC | Compensates for secondary path |
 | [[concepts/simultaneous-perturbation\|Simultaneous Perturbation]] | Stochastic gradient approximation | Measures the gradient via random $\pm c$ perturbations of all taps; ANC adaptation without a secondary-path model |
+| [[concepts/bn-spsa\|BN-SPSA]] | Perturbation + cross-correlation cost | Same measured gradient, but the objective is the reference–error cross-correlation; rejects background noise uncorrelated with the reference (8.2 dB vs 6.8/6.0 dB for error-power SPSA variants) |
 | RLS | Recursive least squares | Fast convergence, high complexity |
 | [[concepts/rls-nkp\|RLS-NKP]] | Low-rank RLS | Nearest Kronecker product decomposition: two coupled short filters, faster tracking of long echo paths |
 | [[kalman-filter\|Kalman Filter]] | Optimal recursive estimator | Minimum MSE, requires state-space model |
@@ -59,6 +61,7 @@ The per-coefficient box is the most expressive of the three: because the interva
 - [[concepts/extended-kalman-filter|Extended Kalman Filter]]
 - [[concepts/filtered-x-lms-algorithm|Filtered-x LMS Algorithm]]
 - [[concepts/simultaneous-perturbation|Simultaneous Perturbation]]
+- [[concepts/bn-spsa|BN-SPSA]]
 - [[concepts/wiener-filter|Wiener Filter]]
 - [[concepts/adaptive-convolution|Adaptive Convolution]]
 

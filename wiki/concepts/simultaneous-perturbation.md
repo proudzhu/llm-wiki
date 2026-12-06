@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-12-06
 sources:
   - raw/papers/maeda-1999-anc-simultaneous-perturbation/full-text.md
   - raw/papers/kajikawa-2003-fdsp-variable-perturbation/full-text.md
+  - raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
 aliases:
 - Simultaneous Perturbation Method
 - SPSA
@@ -71,6 +72,23 @@ In [[concepts/active-noise-control|Active Noise Control]], the objective is the 
 
 The approach was developed at Kansai University in two parallel lines: Maeda & Yoshida's time-domain version (ACTIVE 99), and Kajikawa & Nomura's closely related perturbation ANC (IEICE J82-A 1999; ISCAS 2000), later extended into frequency-domain variants with variable perturbation ([[sources/kajikawa-2003-fdsp-variable-perturbation|Kajikawa & Nomura 2003]]; Mori, Kajikawa & Nomura 2003) and improved stability/cancellation performance (Tokoro, Kajikawa & Nomura 2007).
 
+### Cross-Correlation Cost Functions (BN-SPSA)
+
+The cost function is a free design choice in SPSA-ANC, and it determines what the measured gradient actually measures. [[sources/li-2023-spsa-broadband-noise-control|Li, Jin, Wu, Chen & Ye 2023]] replace the error-power objective with the energy of the error component **correlated with the reference**:
+
+$$
+J_{R}(\boldsymbol{w}_{p}) = \frac{1}{2}\boldsymbol{\xi}_{R}^{T}(\boldsymbol{w}_{p})\boldsymbol{\xi}_{R}(\boldsymbol{w}_{p}), \qquad
+\boldsymbol{\xi}_{R} = \mathrm{E}[\boldsymbol{X}(n)e(n)]
+$$
+
+where $\boldsymbol{X}(n)$ is a *spaced* reference vector ($[x(n), x(n-r), \ldots, x(n - r(L-1))]^{T}$), estimated recursively with a forgetting factor $\rho$. Because background noise $\varepsilon(n)$ uncorrelated with the reference drops out of $\boldsymbol{\xi}_{R}$, the total-differential expansion of the perturbed cost loses its interference term:
+
+$$
+\mathrm{E}\!\left[\frac{\Delta J_{R}}{\Delta w_{i}}\right] \approx \left[\frac{\partial J_{R}}{\partial w_{i}}\right]_{\text{cont}}
+$$
+
+whereas a conventional objective carries an extra $[\cdot]_{\text{intf}}$ term from the uncontrolled frequency range. This makes BN-SPSA the first SPSA variant aimed at **broadband** rather than periodic disturbances: 8.2 dB noise reduction on 60–1000 Hz noise against 6.8 dB (block quadratic sum, Zhou 2008) and 6.0 dB (negative kurtosis, Chen 2021), and 11.2 dB against FxLMS's 13.8 dB on real-world cabin mechanical noise. See [[concepts/bn-spsa|BN-SPSA]].
+
 ## Relation to Other Gradient-Free Methods
 
 Unlike [[concepts/heuristic-anc-algorithms|population-based heuristic methods]] (GA, PSO) that evaluate *many* candidate solutions per generation, simultaneous perturbation evaluates *one or two* points per iteration — cheaper per step and closer to a true stochastic gradient method, but with no global-optimum guarantee and a convergence speed that degrades as the disturbance frequency rises (the motivation for the frequency-domain, variable-perturbation extensions).
@@ -82,8 +100,10 @@ Unlike [[concepts/heuristic-anc-algorithms|population-based heuristic methods]] 
 - [[concepts/adaptive-filtering|Adaptive Filtering]]
 - [[concepts/heuristic-anc-algorithms|Heuristic ANC Algorithms]]
 - [[concepts/simultaneous-equations-method|Simultaneous Equations Method]] — the other route to secondary-path-model-free feedforward ANC
+- [[concepts/bn-spsa|BN-SPSA]] — cross-correlation cost function for broadband control with background noise
 
 ## Related Sources
 
 - [[sources/maeda-1999-anc-simultaneous-perturbation|Maeda & Yoshida 1999: ANC Using Simultaneous Perturbation]] — first application to ANC; no secondary-path estimation, duct experiment on TMS320C30
 - [[sources/kajikawa-2003-fdsp-variable-perturbation|Kajikawa & Nomura 2003: FDSP with Variable Perturbation]] — frequency-domain updating with per-bin gradient estimation and error-scaled perturbation magnitude; ~75× larger step size, ~3× cheaper than FxLMS
+- [[sources/li-2023-spsa-broadband-noise-control|Li, Jin, Wu, Chen & Ye 2023: SPSA Algorithm for Broadband Noise Control]] — replaces the error-power objective with a reference–error cross-correlation cost; first SPSA variant for broadband noise with background noise
