@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-08-27
-updated: 2026-10-01
+updated: 2026-12-09
 sources:
   - raw/papers/rafaely-2000-constrained-fdlms/full-text.md
   - raw/papers/guldenschuh-2014-secondary-path-irregularities/full-text.md
   - raw/papers/cheng-2026-anc-gain-constraint/full-text.txt
+  - raw/papers/zhou-2020-frequency-band-constrained-fxlms/full-text.md
 tags:
   - adaptive-filtering
   - frequency-domain
@@ -61,6 +62,8 @@ Constrained FDLMS is the frequency-domain antecedent of the later time-domain [[
 
 The idea also has a **fixed-filter, design-time descendant**: [[sources/cheng-2026-anc-gain-constraint|Cheng et al. 2026]] impose per-band gain limits on a *pre-trained* control filter — an ∞-norm constraint on the low-frequency DFT bins plus an ℓ2 anchor to the Wiener solution elsewhere (see [[concepts/frequency-response-constrained-anc|ANC-FRC]]) — solved as a convex QP rather than adapted online. The frequency-selective philosophy survives: only the violating band is constrained, and the free band is explicitly preserved.
 
+In the **time domain**, [[concepts/frequency-band-constrained-fxlms|FcFxLMS]] ([[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020]]) achieves frequency-selective control-filter regularization online at $O(L)$ complexity ($6L+2L_A$ ops) via a stochastic white-noise spectrum-shaping branch $A(z)$, using a soft spectral quadratic weighting rather than Constrained FDLMS's hard one-sided penalty $|W(k)|^2 < L(k)$.
+
 ## Cost Benchmark
 
 [[sources/guldenschuh-2014-secondary-path-irregularities|Guldenschuh & de Callafon 2014]] benchmark the constrained FDLMS (12-tap $W$, 2×24-pt FFTs + IFFT) against their own [[concepts/dc-gain-stability-constraint|DC-gain stability constraint]] on ANC headphones:
@@ -80,9 +83,11 @@ The result illustrates the frequency-selective advantage of penalty-function con
 - [[concepts/robust-stability-constraint|Robust Stability Constraint]] — one of the supported constraint types
 - [[concepts/internal-model-control|Internal Model Control]] — feedback configuration for the robust-stability constraint
 - [[concepts/multidelay-block-frequency-domain-adaptive-filter|Multidelay Block Frequency-Domain Adaptive Filter]] — related block frequency-domain adaptation family
+- [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]] — $O(L)$ time-domain counterpart using soft spectral shaping via white noise
 - [[concepts/active-noise-control|Active Noise Control]]
 
 ## Related Sources
 
 - [[sources/rafaely-2000-constrained-fdlms|Rafaely & Elliott 2000: Computationally Efficient Frequency-Domain LMS with Constraints]]
 - [[sources/cheng-2026-anc-gain-constraint|Cheng et al. 2026: Active Noise Control With a Gain Constraint for Micro-Loudspeakers]] — design-time fixed-filter descendant: per-band gain limits solved as a convex QP
+- [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020: Frequency Band Constrained FxLMS for Feedback ANC]] — time-domain $O(L)$ frequency-band-selective regularization via stochastic spectrum shaping

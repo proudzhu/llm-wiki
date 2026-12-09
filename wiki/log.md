@@ -6914,3 +6914,15 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Pages created**: `wiki/sources/jiang-2026-unified-survey-monaural-speech-enhancement.md`, `wiki/entities/wenbin-jiang.md`, `wiki/concepts/hybrid-predictive-generative-speech-enhancement.md`, `wiki/concepts/multi-branch-speech-enhancement-architecture.md`
 - **Pages updated**: `wiki/entities/wangyou-zhang.md`, `wiki/entities/jie-zhang.md`, `wiki/entities/lei-xie.md`, `wiki/entities/kai-yu.md` (contribution bullets); 25 concept pages gained the source in frontmatter plus a Related Sources bullet (cmgan, diffusion-models-for-speech, dnsmos, generative-vs-discriminative-speech-enhancement, gtcrn, hybrid-speech-enhancement, lisennet, mamba, metricgan, mp-senet, neural-architecture-search, one-step-generative-models, pesq, pguse, segan, self-supervised-speech-representation, semamba, si-sdr, speech-enhancement, speech-enhancement-hallucination, state-space-model, tf-gridnet, universal-speech-enhancement, urgent-challenge, voicebank-demand); `wiki/synthesis/deep-speech-enhancement.md` (frontmatter, Sources Synthesized row, Insight 7 paragraph on the 43-method benchmark, Related Concepts/Sources)
 - **Notes**: Citation discrepancies recorded — the survey reports GTCRN at 48.2 K params / 33.9 M MACs/s (original: 23.7 K / 39.6 MMACs/s) and LiSenNet at SI-SNR 11.00 dB / PESQ 3.01 (original: PESQ 3.07 / STOI 0.939), the latter because the authors retrained methods whose checkpoints were unavailable; originals treated as authoritative.
+
+---
+
+## [2026-12-09] ingest | A frequency band constrained filtered–x least mean square algorithm for feedback active control systems (Zhou, Zou & Qiu 2020)
+
+- **Source**: `raw/papers/zhou-2020-frequency-band-constrained-fxlms/full-text.md` (Zotero: `2BEENVVV`)
+- **Authors**: Chaohui Zhou, Haishan Zou, Xiaojun Qiu
+- **Published**: The Journal of the Acoustical Society of America (JASA) 2020, Vol. 148, No. 4, pp. 1947–1951
+- **DOI**: 10.1121/10.0002003
+- **Summary**: Proposes the $O(L)$ frequency band constrained FxLMS (FcFxLMS) algorithm for IMC feedback ANC, replacing GLFxLMS's Toeplitz leakage matrix with a stochastic white-noise spectrum-shaping branch and achieving $>8\times$ lower complexity with identical noise reduction (13.6 dB) and waterbed suppression (1.8 dB).
+- **Pages created**: [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020]], [[entities/chaohui-zhou|Chaohui Zhou]], [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]]
+- **Pages updated**: [[entities/haishan-zou|Haishan Zou]], [[entities/xiaojun-qiu|Xiaojun Qiu]], [[concepts/waterbed-effect|Waterbed Effect]], [[concepts/leaky-fxlms-algorithm|Leaky FxLMS Algorithm]], [[concepts/filtered-x-lms-algorithm|Filtered-x LMS Algorithm]], [[concepts/feedback-anc|Feedback ANC]], [[concepts/internal-model-control|Internal Model Control]], [[concepts/output-constraint-anc-algorithms|Output Constraint ANC Algorithms]], [[concepts/constrained-fdlms|Constrained FDLMS]], [[concepts/frequency-response-constrained-anc|ANC-FRC]], [[synthesis/feedback-anc-filter-design|Feedback ANC Filter Design]]

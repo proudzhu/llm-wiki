@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-04-10
-updated: 2026-08-27
+updated: 2026-12-09
 sources:
   - raw/papers/guo-2024-anc-saturation-survey/full-text.md
   - raw/papers/rafaely-2000-constrained-fdlms/full-text.md
   - raw/papers/guldenschuh-2014-secondary-path-irregularities/full-text.md
+  - raw/papers/zhou-2020-frequency-band-constrained-fxlms/full-text.md
 tags:
 - adaptive-algorithms
 - signal-processing
@@ -52,6 +53,8 @@ Beyond its stability role in feedback ANC, the Leaky FxLMS is one of the foundat
 
 The Extended and Optimal variants are part of the broader family surveyed in [[concepts/output-constraint-anc-algorithms|Output Constraint ANC Algorithms]].
 
+To obtain GLFxLMS's frequency-selective penalty without its $O(L\log_2 L)$ Toeplitz matrix-vector product ($6L\log_2 L + 6L$ ops), [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020]] introduce [[concepts/frequency-band-constrained-fxlms|FcFxLMS]], which replaces $\gamma\mathbf{w}^\mathrm{T}\mathbf{A}\mathbf{w}$ with $E[b^2(n)]$ from a parallel branch filtering unit-variance white noise through an $L_A$-tap shaping filter $A(z)$ and $W(z)$. This preserves GLFxLMS's ensemble cost at linear $6L + 2L_A$ complexity ($O(L)$), achieving 13.6 dB NR and 1.8 dB 1000–2000 Hz waterbed amplification (vs. 10.6 dB NR for scalar LFxLMS) at $>8\times$ lower cost than GLFxLMS for $L = L_A = 512$.
+
 ## Limitations vs. Explicit Constraints (Rafaely & Elliott 2000)
 
 The leaky algorithm applies its penalty **globally**: [[sources/rafaely-2000-constrained-fdlms|Rafaely & Elliott 2000]] showed in a sound-equalization study that a leaky frequency-domain LMS tuned to limit filter gain to ≈4 dB degrades the response at **all frequencies** — limiting peaks in one band sacrifices equalization in others. An explicit penalty-function constraint ([[concepts/constrained-fdlms|constrained FDLMS]]) affects only the frequencies actually violating the bound. Two further drawbacks of the leak:
@@ -72,6 +75,7 @@ Note the two distinct instability channels in this setting: the leak addresses t
 ## Related Concepts
 
 - [[filtered-x-lms-algorithm|Filtered-x LMS Algorithm]]
+- [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]] — $O(L)$ stochastic-gradient realization of frequency-selective GLFxLMS
 - [[concepts/constrained-fdlms|Constrained FDLMS]] — explicit frequency-selective alternative to the global leak
 - [[simplified-adaptive-feedback-anc|Simplified Adaptive Feedback ANC]]
 - [[active-noise-control|Active Noise Control]]
@@ -82,3 +86,4 @@ Note the two distinct instability channels in this setting: the leak addresses t
 
 - [[sources/guo-2024-anc-saturation-survey|Guo et al. 2024: ANC Algorithms Overcoming Output Saturation]] — survey covering Leaky, Extended Leaky, and OLFxLMS variants as part of the output constraint family
 - [[sources/rafaely-2000-constrained-fdlms|Rafaely & Elliott 2000: Computationally Efficient Frequency-Domain LMS with Constraints]] — leaky-FDLMS comparison showing the global-penalty drawback
+- [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020: Frequency Band Constrained FxLMS for Feedback ANC]] — achieves GLFxLMS's band-selective waterbed suppression at $O(L)$ cost (13.6 dB NR vs. 10.6 dB for scalar LFxLMS)

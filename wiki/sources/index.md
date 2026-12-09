@@ -321,4 +321,5 @@
 | [[sources/wang-2026-perturbation-informed-anc\|Wang, Luo, Shi, Ji & Gan 2026]] | Perturbation-Informed Control Filter Generation (PI-CFG) makes the acoustic paths of a hearable ANC system identifiable from the existing reference and error signals, without auxiliary noise and without iterative adaptation. | 2026-12-05 |
 | [[sources/li-2023-spsa-broadband-noise-control\|Li, Jin, Wu, Chen & Ye 2023]] | Existing simultaneous perturbation (SPSA) ANC algorithms were built for periodic disturbances and ignore the background noise present in a broadband control problem. | 2026-12-06 |
 | [[sources/jiang-2026-unified-survey-monaural-speech-enhancement\|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026]] | Unified survey of monaural SE: predictive/generative/hybrid paradigms, representation and architecture taxonomies, and a 43-method VoiceBank + DEMAND benchmark. | 2026-12-06 |
+| [[sources/zhou-2020-frequency-band-constrained-fxlms\|Zhou, Zou & Qiu 2020]] | This paper proposes the frequency band constrained filtered-x least mean square (FcFxLMS) algorithm (FcFxLMS) for feedback active noise control (ANC) systems based on internal model control (IMC). | 2026-12-09 |
 

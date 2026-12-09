@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-10
-updated: 2026-12-06
+updated: 2026-12-09
 sources:
   - raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
   - raw/papers/serizel-2010-integrated-anc-nr-hearing-aids/full-text.md
@@ -13,6 +13,7 @@ sources:
   - raw/papers/yuan-2026-open-ear-anc-smart-glasses/full-text.md
   - raw/papers/kuo-2006-anc-headphones/full-text.txt
   - raw/papers/huang-2026-integrated-anc-hear-through/full-text.md
+  - raw/papers/zhou-2020-frequency-band-constrained-fxlms/full-text.md
 tags:
 - adaptive-algorithms
 - lms
@@ -73,6 +74,7 @@ When no reference microphone exists (headphones), the reference itself must be s
 ## Variants
 
 - [[leaky-fxlms-algorithm|Leaky FxLMS Algorithm]] — Adds a leakage coefficient to limit filter gain, improving stability
+- [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]] — $O(L)$ stochastic-gradient realization of GLFxLMS using an auxiliary white-noise spectrum-shaping branch to constrain specific frequency bands without Toeplitz matrix multiplications ([[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020]])
 - Normalized FxLMS — Adapts step size based on reference signal power
 
 ## Statistics-Based Counterpart: FxMWF
@@ -122,6 +124,7 @@ The same shift of the $\hat{S}(z)$ burden from run time to training time is avai
 - [[concepts/hybrid-partitioned-convolution|Hybrid Partitioned Convolution]] — real-time engine applying the network-generated filters
 - [[concepts/balanced-truncation-model-reduction|Balanced Truncation Model Reduction]] — turns offline FxLMS-trained FIR filters into low-order IIRs for real-time use
 - [[concepts/acoustic-equalization-system|Acoustic Equalization System (AES)]]
+- [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]] — $O(L)$ stochastic spectrum-shaping regularization for IMC feedback ANC
 
 ## Related Sources
 
@@ -138,3 +141,4 @@ The same shift of the $\hat{S}(z)$ burden from run time to training time is avai
 - [[sources/yuan-2026-open-ear-anc-smart-glasses|Yuan, Liu & Xiao 2026: Active Noise Cancellation on Open-Ear Smart Glasses]] — no FxLMS loop is possible without an error mic; control filters are network-generated instead, with $\hat{S}(z)$ shifted into training-time FiLM conditioning
 - [[sources/kuo-2006-anc-headphones|Kuo, Mitra & Gan 2006: Active Noise Control System for Headphone Applications]] — real-time AFANC headphone on TMS320C32: IMC reference synthesis + FxLMS (65-tap $\hat{S}$, 110-tap $W$, $\mu=0.3$), 50+ dB sinusoidal cancellation up to 2 kHz
 - [[sources/huang-2026-integrated-anc-hear-through|Huang, Chang & Kuo 2026: Integrated ANC and Hear-Through for Speech Clarity]] — offline FxLMS training of both the ANC and HT filters, frozen and IIR-reduced for a fixed-filter real-time in-ear system
+- [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020: Frequency Band Constrained FxLMS for Feedback ANC]] — adds an $O(L)$ auxiliary white-noise shaping branch to constrain specific bands without GLFxLMS's Toeplitz matrix cost

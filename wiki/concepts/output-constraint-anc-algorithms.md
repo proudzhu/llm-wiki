@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-08-10
-updated: 2026-10-01
+updated: 2026-12-09
 sources:
   - raw/papers/guo-2024-anc-saturation-survey/full-text.md
   - raw/papers/rafaely-2000-constrained-fdlms/full-text.md
   - raw/papers/cheng-2026-anc-gain-constraint/full-text.txt
+  - raw/papers/zhou-2020-frequency-band-constrained-fxlms/full-text.md
 tags:
   - active-noise-control
   - adaptive-filtering
@@ -62,6 +63,8 @@ OLFxLMS and Optimal MOV FxLMS are the two algorithms that explicitly converge to
 
 Both require an estimate of the secondary-path power gain $G_s$, traditionally obtained offline via inverse modeling of the secondary path. **MOV-Modified FxLMS** removes this bottleneck by estimating $G_s$ online as the ratio $\sigma_{x'}^2 / \sigma_x^2$ via a moving-average filter, allowing the algorithm to track time-varying noise and acoustic environments while still converging to the constrained optimum.
 
+For **frequency-band-selective** penalties (e.g., suppressing low-frequency $<100\text{ Hz}$ transducer distortion alongside feedback waterbed amplification), [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020]] replace the $O(L^2)$/$O(L\log_2 L)$ matrix leakage of Extended/GLFxLMS with an $O(L)$ stochastic penalty signal $b(n) = \mathbf{w}^\mathrm{T}\mathbf{a}(n)$ shaped by $A(z)$ ([[concepts/frequency-band-constrained-fxlms|FcFxLMS]], $6L+2L_A$ ops/sample), lowering $<100\text{ Hz}$ control-filter output by ~10 dB with only 0.5 dB NR trade-off.
+
 ## Complexity and Practicality
 
 Compared with the [[nonlinear-active-noise-control|nonlinear adaptive]] family:
@@ -89,9 +92,11 @@ The families above limit **output power or amplitude online**, protecting the am
 - [[concepts/quadratic-programming|Quadratic Programming]] — QCQP formulation
 - [[concepts/secondary-path-modeling|Secondary Path Modeling]] — inverse modeling for power-gain estimation
 - [[concepts/minimum-variance-control|Minimum Variance Control]] — related but distinct (output-variance vs. output-power constraint)
+- [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]] — $O(L)$ stochastic-shaping alternative to matrix-leakage Extended/GLFxLMS
 
 ## Related Sources
 
 - [[sources/guo-2024-anc-saturation-survey|Guo et al. 2024: ANC Algorithms Overcoming Output Saturation]]
 - [[sources/rafaely-2000-constrained-fdlms|Rafaely & Elliott 2000: Computationally Efficient Frequency-Domain LMS with Constraints]] — frequency-domain penalty-function precursor of the family
 - [[sources/cheng-2026-anc-gain-constraint|Cheng et al. 2026: Active Noise Control With a Gain Constraint for Micro-Loudspeakers]] — design-time counterpart: ∞-norm frequency-response gain constraint on the fixed control filter, protecting the loudspeaker rather than the amplifier
+- [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020: Frequency Band Constrained FxLMS for Feedback ANC]] — $O(L)$ frequency-band-constrained update reducing both waterbed amplification and $<100\text{ Hz}$ control output

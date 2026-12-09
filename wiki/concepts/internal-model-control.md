@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-04-10
-updated: 2026-10-31
+updated: 2026-12-09
 sources:
   - raw/papers/kuo-2006-anc-headphones/full-text.txt
   - raw/papers/klatt-2025-laguerre-feedback-anc/full-text.md
+  - raw/papers/zhou-2020-frequency-band-constrained-fxlms/full-text.md
 tags:
 - active-noise-control
 - control-theory
@@ -37,6 +38,7 @@ This effectively estimates the primary noise by subtracting the contribution of 
 ## Advantages
 
 - Transforms a feedback system into an equivalent **feedforward configuration**, allowing the [[filtered-x-lms-algorithm|Filtered-x LMS Algorithm]] update rule to be applied within the IMC structure (mathematically)
+- Supports frequency-selective online regularization via [[concepts/frequency-band-constrained-fxlms|FcFxLMS]] ([[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020]]), which augments the IMC FxLMS loop with a parallel white-noise spectrum-shaping branch $\sigma(n) \to A(z) \to a(n) \to W(z) \to b(n)$ to curb waterbed amplification or low-frequency output at $O(L)$ cost
 - Stability depends on the complementary sensitivity function, which is simpler to analyze than non-adaptive system robustness
 - Can be interpreted as an **adaptive predictor** of the primary noise; performance depends on noise predictability
 
@@ -69,6 +71,7 @@ The SimpAFB system eliminates the IMC's convolution step by using the error sign
 
 - [[active-noise-control|Active Noise Control]]
 - [[filtered-x-lms-algorithm|Filtered-x LMS Algorithm]]
+- [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]]
 - [[simplified-adaptive-feedback-anc|Simplified Adaptive Feedback ANC]]
 - [[uncertainty-modeling-for-anc|Uncertainty Modeling for ANC]]
 - [[robust-stability-constraint|Robust Stability Constraint]]
@@ -79,3 +82,4 @@ The SimpAFB system eliminates the IMC's convolution step by using the error sign
 - [[sources/hilgemann-2024-data-driven-uncertainty-anc|Hilgemann 2024: Data-Driven Uncertainty Modeling for Robust Feedback ANC]] — IMC-based fixed controller optimization with data-driven uncertainty models
 - [[sources/kuo-2006-anc-headphones|Kuo, Mitra & Gan 2006: Active Noise Control System for Headphone Applications]] — IMC-based adaptive feedback ANC headphone (TMS320C32): reference synthesized via $\hat{x}(n) = e(n) + \hat{s}(n)*y(n)$, 50+ dB cancellation up to 2 kHz
 - [[sources/klatt-2025-laguerre-feedback-anc|Klatt & Martin 2025: Laguerre Filter-based Robust Feedback Active Noise Control]] — Laguerre-Q parameterization preserving convexity of the IMC optimization
+- [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020: Frequency Band Constrained FxLMS for Feedback ANC]] — adds an $O(L)$ stochastic white-noise spectrum-shaping branch to IMC FxLMS for band-selective waterbed suppression

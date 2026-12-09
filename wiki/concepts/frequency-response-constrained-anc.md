@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-10-01
-updated: 2026-10-01
+updated: 2026-12-09
 sources:
   - raw/papers/cheng-2026-anc-gain-constraint/full-text.txt
+  - raw/papers/zhou-2020-frequency-band-constrained-fxlms/full-text.md
 tags:
   - active-noise-control
   - fixed-filter-anc
@@ -59,6 +60,7 @@ ANC-FRC differs from the online constraint families in **when** and **what** is 
 |:-------|:-----|:------------------|
 | [[concepts/output-constraint-anc-algorithms\|Output constraint ANC algorithms]] | Online (adaptive) | Output **power/amplitude** (amplifier saturation) |
 | [[concepts/constrained-fdlms\|Constrained FDLMS]] | Online (adaptive) | Per-bin magnitude / output power / stability margins, via penalty functions |
+| [[concepts/frequency-band-constrained-fxlms\|FcFxLMS]] | Online (adaptive) | Soft frequency-band filter magnitude via $O(L)$ stochastic shaping branch $A(z)$ (waterbed + low-frequency output) |
 | **ANC-FRC** | **Design time (fixed filter)** | Filter **frequency-response gain** (loudspeaker mechanical limit) |
 
 The design-time placement makes it a natural pre-training stage for [[concepts/selective-fixed-filter-anc|fixed-filter ANC]] libraries — every pre-trained filter can be guaranteed load-safe before deployment, with no per-condition online constraint logic.
@@ -73,9 +75,11 @@ The design-time placement makes it a natural pre-training stage for [[concepts/s
 - [[concepts/constrained-fdlms|Constrained FDLMS]]
 - [[concepts/output-saturation-effect|Output Saturation Effect]]
 - [[concepts/soft-constrained-anc|Soft-Constrained ANC]]
+- [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]] — online adaptive counterpart constraining target bands via $A(z)$
 - [[concepts/wiener-filter|Wiener Filter]]
 - [[concepts/quadratic-programming|Quadratic Programming]]
 
 ## Related Sources
 
 - [[sources/cheng-2026-anc-gain-constraint|Cheng, Zhou, Liu, Zhao & Shi 2026: Active Noise Control With a Gain Constraint for Micro-Loudspeakers]]
+- [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020: Frequency Band Constrained FxLMS for Feedback ANC]] — online $O(L)$ adaptive counterpart constraining low-frequency output and waterbed bands via stochastic spectrum shaping

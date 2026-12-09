@@ -1,10 +1,11 @@
 ---
 type: synthesis
 created: 2026-04-12
-updated: 2026-11-01
+updated: 2026-12-09
 sources:
   - raw/papers/schepker-2016-sdp-minmax-acoustic-feedback/full-text.md
   - raw/papers/klatt-2025-laguerre-feedback-anc/full-text.md
+  - raw/papers/zhou-2020-frequency-band-constrained-fxlms/full-text.md
   - zotero://select/items/0_2LKM9QRI
   - zotero://select/items/0_XLZPIW68
   - zotero://select/items/0_VRSLTC2L
@@ -137,6 +138,10 @@ Vaudrey & Baumann (2003) identified the **fundamental stability constraint** for
 | Loop delay | Physical delay limits bandwidth | < 0.5 ms for 1 kHz cancellation |
 
 The **phase constraint** is the most restrictive: if the secondary path model $\hat{S}(z)$ has more than 90° phase error from the true $S(z)$ at any frequency, the adaptive loop becomes **unconditionally unstable** at that frequency.
+
+### Online Frequency-Band Waterbed Suppression (Zhou, Zou & Qiu 2020)
+
+Standard IMC + FxLMS does not constrain out-of-band [[concepts/waterbed-effect|waterbed]] amplification online, and scalar [[concepts/leaky-fxlms-algorithm|Leaky FxLMS]] reduces gain globally across all frequencies (sacrificing in-band NR). Generalized Leaky FxLMS (GLFxLMS, Wu et al. 2018) uses a symmetric Toeplitz penalty matrix $\gamma\mathbf{A}$ to constrain specific bands, at $O(L\log_2 L)$ fast-convolution cost ($6L\log_2 L + 6L$ ops/sample). [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020]] eliminate the matrix-vector multiplication via [[concepts/frequency-band-constrained-fxlms|FcFxLMS]]: an auxiliary unit-variance Gaussian white-noise signal $\sigma(n)$ is shaped by an $L_A$-tap filter $A(z)$ and passed through a copy of $W(z)$ to produce penalty signal $b(n)$, yielding the $O(L)$ stochastic gradient update $\mathbf{w}(n+1) = \mathbf{w}(n) - 2\mu[e(n)\mathbf{r}(n) + b(n)\mathbf{a}(n)]$ at $6L + 2L_A$ ops/sample. On measured active-headrest paths ($L=L_A=512$), FcFxLMS matches GLFxLMS exactly (13.6 dB overall NR vs. 10.6 dB for LFxLMS; 1000–2000 Hz amplification cut from 9.1 dB to 1.8 dB) at **4096 vs. 33792 ops/sample** ($>8\times$ reduction), and also supports simultaneous two-band constraints (e.g., additionally cutting $<100\text{ Hz}$ output by ~10 dB at 13.1 dB NR).
 
 ---
 
@@ -355,6 +360,11 @@ What type of feedback ANC do you need?
 │   → Stability: Phase error < 90°, $\mu$ bounded, delay < 0.5 ms
 │   → Step-size: VSS (Akhtar 2006) + Leaky FxLMS safety net
 │
+├─ Linear, non-stationary noise + band-selective waterbed/output limit → IMC + FcFxLMS (Zhou 2020)
+│   → Design: Parallel white-noise shaping branch $A(z)$ targeting waterbed/overload bands
+│   → Complexity: $6L + 2L_A$ ops/sample ($>8\times$ cheaper than GLFxLMS at $L=512$)
+│   → Trade-off: Preserves in-band NR (13.6 dB vs. 10.6 dB LFxLMS) while capping target-band boost (1.8 dB)
+│
 ├─ Linear, uncertain plant → H∞ robust controller
 │   → Design: Min ‖W₁·S_sens‖∞ with robustness constraint
 │   → Stability: ‖Ŝ·W‖∞ < 1/δ
@@ -405,6 +415,7 @@ Every feedback ANC design faces the same trade-off:
 |--------|:----------:|:----------:|:---------:|
 | MVC (fixed) | ★★★ | ★ | ★★★ |
 | IMC + FxLMS | ★★★★ | ★★ | ★★ |
+| IMC + FcFxLMS (Zhou 2020) | ★★★★ (band-selective) | ★★★ | ★★★ |
 | H∞ robust | ★★ | ★★★★★ | ★★★★★ |
 | Constrained LMS | ★★★ | ★★★★ | ★★★★ |
 | Reduced FLNN | ★★★★ (nonlinear) | ★★ | ★★★ |
@@ -426,6 +437,8 @@ Every feedback ANC design faces the same trade-off:
 - [[concepts/minimum-variance-control|Minimum Variance Control]]
 - [[concepts/variable-step-size-lms|Variable Step Size LMS]]
 - [[concepts/leaky-fxlms-algorithm|Leaky FxLMS Algorithm]]
+- [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]]
+- [[concepts/waterbed-effect|Waterbed Effect]]
 - [[concepts/uncertainty-modeling-for-anc|Uncertainty Modeling for ANC]]
 - [[concepts/robust-stability-constraint|Robust Stability Constraint]]
 - [[concepts/online-secondary-path-modeling|Online Secondary Path Modeling]]
@@ -443,3 +456,4 @@ Every feedback ANC design faces the same trade-off:
 - [[sources/guldenschuh-2014-secondary-path-irregularities|Guldenschuh & de Callafon 2014: Detection of Secondary-Path Irregularities in ANC Headphones]]
 - [[sources/klatt-2025-laguerre-feedback-anc|Klatt & Martin 2025: Laguerre Filter-based Robust Feedback Active Noise Control]] — Laguerre-basis Q filter for the same convex IMC program (order-17 ≈ order-255 FIR)
 - [[sources/schepker-2016-sdp-minmax-acoustic-feedback|Schepker & Doclo 2016: SDP Min-Max Acoustic Feedback Cancellation]] — common-part decomposition with MSG-maximizing min-max SDP for hearing aids
+- [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020: Frequency Band Constrained FxLMS for Feedback ANC]] — $O(L)$ stochastic white-noise spectrum-shaping branch suppressing waterbed amplification online (13.6 dB NR, 1.8 dB boost)

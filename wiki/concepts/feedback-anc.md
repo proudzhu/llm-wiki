@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-22
-updated: 2026-10-31
+updated: 2026-12-09
 sources:
   - wiki/sources/kuo-1999-active-noise-control-tutorial-review.md
   - wiki/sources/pawelczyk-1997-anc-feedback-fixed-adaptive.md
@@ -15,6 +15,7 @@ sources:
   - wiki/sources/liebich-2022-occlusion-effect-cancellation.md
   - raw/papers/kuo-2006-anc-headphones/full-text.txt
   - raw/papers/klatt-2025-laguerre-feedback-anc/full-text.md
+  - raw/papers/zhou-2020-frequency-band-constrained-fxlms/full-text.md
 tags:
   - active-noise-control
   - control-theory
@@ -55,7 +56,7 @@ Stability is the primary bottleneck. According to **Vaudrey & Baumann (2003)**, 
 ### Internal Model Control (IMC)
 The most common structure for **Adaptive Feedback ANC**. It uses a model of the secondary path $\hat{S}(z)$ to estimate the primary noise (regenerate the reference signal):
 $$\hat{x}(n) = e(n) + \sum_{m=0}^{M-1} \hat{s}_m y(n-m)$$
-The regenerated $\hat{x}(n)$ is then used as a reference for the standard [[wiki/concepts/filtered-x-lms-algorithm|FxLMS Algorithm]].
+The regenerated $\hat{x}(n)$ is then used as a reference for the standard [[wiki/concepts/filtered-x-lms-algorithm|FxLMS Algorithm]]. To suppress out-of-band [[concepts/waterbed-effect|waterbed]] amplification online without the global attenuation loss of scalar [[wiki/concepts/leaky-fxlms-algorithm|LFxLMS]] or the $O(L\log_2 L)$ Toeplitz matrix-vector product of GLFxLMS, [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020]] introduce [[concepts/frequency-band-constrained-fxlms|FcFxLMS]], which adds an $O(L)$ stochastic white-noise spectrum-shaping penalty branch ($6L+2L_A$ ops/sample) to match GLFxLMS's 13.6 dB NR and 1.8 dB 1–2 kHz amplification at $>8\times$ lower cost ($L=512$).
 
 For **fixed (non-adaptive) feedback controllers**, the IMC structure simplifies controller design. The controller transfer function is:
 $$K(z) = \frac{Q(z)}{1 - \hat{G}(z) Q(z)}$$
@@ -127,6 +128,7 @@ Feedback control also underpins [[concepts/occlusion-effect-cancellation|Occlusi
 - [[sources/xiao-2026-robust-spatially-selective-anc|Xiao, Roden, Blau & Doclo 2026: Robust Soft-Constrained Spatially Selective ANC for Hearables under Secondary Path Variations]]
 - [[sources/liebich-2022-occlusion-effect-cancellation|Liebich & Vary 2022: Occlusion Effect Cancellation in Headphones and Hearing Devices]]
 - [[sources/kuo-2006-anc-headphones|Kuo, Mitra & Gan 2006: Active Noise Control System for Headphone Applications]] — complete real-time AFANC headphone (TMS320C32) with error-mic placement chosen to flatten $|S(z)|$; benchmarks against a commercial Bose QC2
+- [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020: Frequency Band Constrained FxLMS for Feedback ANC]] — $O(L)$ adaptive FcFxLMS suppressing waterbed amplification and $<100\text{ Hz}$ output in IMC feedback ANC
 
 ## Related Concepts
 
@@ -135,4 +137,5 @@ Feedback control also underpins [[concepts/occlusion-effect-cancellation|Occlusi
 - [[wiki/concepts/filtered-x-lms-algorithm|FxLMS Algorithm]]
 - [[wiki/concepts/internal-model-control]]
 - [[wiki/concepts/leaky-fxlms-algorithm|Leaky FxLMS Algorithm]]
+- [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]]
 - [[wiki/concepts/simplified-adaptive-feedback-anc]]
