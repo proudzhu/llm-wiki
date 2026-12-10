@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-18
-updated: 2026-12-06
+updated: 2026-12-11
 sources:
+- raw/papers/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor/full-text.md
 - raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
 - raw/papers/hoshuyama-1999-robust-adaptive-beamformer-ccaf/full-text.md
 - raw/papers/maeda-1999-anc-simultaneous-perturbation/full-text.md
@@ -27,6 +28,7 @@ Adaptive filtering algorithms adjust their parameters in real-time to minimize a
 | [[concepts/bn-spsa\|BN-SPSA]] | Perturbation + cross-correlation cost | Same measured gradient, but the objective is the reference–error cross-correlation; rejects background noise uncorrelated with the reference (8.2 dB vs 6.8/6.0 dB for error-power SPSA variants) |
 | RLS | Recursive least squares | Fast convergence, high complexity |
 | [[concepts/rls-nkp\|RLS-NKP]] | Low-rank RLS | Nearest Kronecker product decomposition: two coupled short filters, faster tracking of long echo paths |
+| [[concepts/vff-rls-cd\|VFF-RLS-CD]] | Line-search RLS | Coordinate-descent solve of the auxiliary normal equations plus a non-parametric [[concepts/variable-forgetting-factor\|variable forgetting factor]]: $\mathcal{O}(L)$ per sample, no propagated inverse, accuracy/tracking balance without tuning |
 | [[kalman-filter\|Kalman Filter]] | Optimal recursive estimator | Minimum MSE, requires state-space model |
 | [[extended-kalman-filter\|EKF]] | Nonlinear Kalman | Handles nonlinear dynamics via Jacobians |
 
@@ -64,6 +66,8 @@ The per-coefficient box is the most expressive of the three: because the interva
 - [[concepts/bn-spsa|BN-SPSA]]
 - [[concepts/wiener-filter|Wiener Filter]]
 - [[concepts/adaptive-convolution|Adaptive Convolution]]
+- [[concepts/vff-rls-cd|VFF-RLS-CD]] — coordinate-descent RLS with a variable forgetting factor
+- [[concepts/variable-forgetting-factor|Variable Forgetting Factor]] — the RLS-side analogue of variable step size
 
 ## Related Sources
 
@@ -73,3 +77,4 @@ The per-coefficient box is the most expressive of the three: because the interva
 - [[sources/maeda-1999-anc-simultaneous-perturbation|Maeda & Yoshida 1999: ANC Using Simultaneous Perturbation]] — adapts an FIR control filter by perturbation-measured stochastic gradients, eliminating the secondary-path model from the adaptation
 - [[sources/kajikawa-2003-fdsp-variable-perturbation|Kajikawa & Nomura 2003: FDSP with Variable Perturbation]] — frequency-domain updating with error-scaled perturbation magnitude; ~75× larger step size, ~3× cheaper than FxLMS
 - [[sources/elisei-iliescu-2019-low-rank-rls|Elisei-Iliescu et al. 2019: Recursive Least-Squares Algorithms for the Identification of Low-Rank Systems]] — introduces RLS-NKP: low-rank RLS via nearest Kronecker product decomposition
+- [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026: Low-Complexity RLS with Variable Forgetting Factor]] — introduces [[concepts/vff-rls-cd|VFF-RLS-CD]]: coordinate-descent RLS with a non-parametric variable forgetting factor at $\mathcal{O}(L)$ per sample

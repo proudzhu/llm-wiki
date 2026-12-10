@@ -6926,3 +6926,16 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Summary**: Proposes the $O(L)$ frequency band constrained FxLMS (FcFxLMS) algorithm for IMC feedback ANC, replacing GLFxLMS's Toeplitz leakage matrix with a stochastic white-noise spectrum-shaping branch and achieving $>8\times$ lower complexity with identical noise reduction (13.6 dB) and waterbed suppression (1.8 dB).
 - **Pages created**: [[sources/zhou-2020-frequency-band-constrained-fxlms|Zhou, Zou & Qiu 2020]], [[entities/chaohui-zhou|Chaohui Zhou]], [[concepts/frequency-band-constrained-fxlms|Frequency-Band-Constrained FxLMS (FcFxLMS)]]
 - **Pages updated**: [[entities/haishan-zou|Haishan Zou]], [[entities/xiaojun-qiu|Xiaojun Qiu]], [[concepts/waterbed-effect|Waterbed Effect]], [[concepts/leaky-fxlms-algorithm|Leaky FxLMS Algorithm]], [[concepts/filtered-x-lms-algorithm|Filtered-x LMS Algorithm]], [[concepts/feedback-anc|Feedback ANC]], [[concepts/internal-model-control|Internal Model Control]], [[concepts/output-constraint-anc-algorithms|Output Constraint ANC Algorithms]], [[concepts/constrained-fdlms|Constrained FDLMS]], [[concepts/frequency-response-constrained-anc|ANC-FRC]], [[synthesis/feedback-anc-filter-design|Feedback ANC Filter Design]]
+
+---
+
+## [2026-12-11] ingest | A Low-Complexity RLS Adaptive Algorithm with Variable Forgetting Factor (Otopeleanu 2026)
+
+- **Source**: `raw/papers/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor/full-text.md` (Zotero: XMHDEWGP)
+- **Authors**: Radu-Andrei Otopeleanu, Cristian-Lucian Stanciu, Constantin Paleologu, Jacob Benesty
+- **Published**: 2026 IEEE 32nd International Symposium for Design and Technology in Electronic Packaging (SIITME), 2026, pp. 29–33
+- **DOI**: 10.1109/SIITME71923.2026.11811577
+- **Summary**: VFF-RLS-CD — coordinate-descent RLS with a non-parametric variable forgetting factor; O(L) per sample, no propagated inverse, and the misalignment of a large constant forgetting factor with the tracking speed of a small one.
+- **Pages created**: `wiki/sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor.md`, `wiki/entities/radu-andrei-otopeleanu.md`, `wiki/concepts/vff-rls-cd.md`, `wiki/concepts/variable-forgetting-factor.md`
+- **Pages updated**: `wiki/entities/constantin-paleologu.md`, `wiki/entities/cristian-stanciu.md`, `wiki/entities/jacob-benesty.md` (contribution + related-source bullets); `wiki/concepts/adaptive-filtering.md`, `wiki/concepts/system-identification.md`, `wiki/concepts/acoustic-echo-cancellation.md`, `wiki/concepts/rls-nkp.md` (algorithm tables/notes, frontmatter, reciprocal links); `wiki/synthesis/adaptive-algorithm-tradeoffs.md` (new row in the convergence-speed trade-off table, refining the "variable schemes need tuning" claim); `wiki/synthesis/computational-efficiency-evolution.md` (line-search resolution of the fast-RLS instability argument)
+- **Skill maintenance**: added `SIITME` to `KNOWN_CONFERENCE_ABBRS` in `.agents/skills/paper-reader/scripts/update_entities.py` so venue strings abbreviate to `(SIITME 2026)`

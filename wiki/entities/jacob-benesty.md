@@ -1,7 +1,7 @@
 ---
 type: entity
 created: 2026-04-30
-updated: 2026-10-03
+updated: 2026-12-11
 tags:
   - researcher
   - array-processing
@@ -37,6 +37,7 @@ tags:
 - Co-authored "An Approach to Microphone Array Self-Awareness Through a Residual Model of the Covariance Matrix" (IEEE TASLP 2026) — defines interferences and background noise via coherence matrices and extracts unknown new sources from the covariance-matrix residual — [[sources/pan-2026-array-self-awareness|Pan, Chen & Benesty 2026]]
 - Co-author of "Recursive Least-Squares Algorithms for the Identification of Low-Rank Systems" (IEEE/ACM TASLP 2019) — RLS-NKP family of low-rank adaptive filters for echo-path identification, with variable regularization and DCD-based solving — [[sources/elisei-iliescu-2019-low-rank-rls|Elisei-Iliescu et al. 2019]]
 - Co-author of "Steering Study of Linear Differential Microphone Arrays" (IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 29, pp. 158–170, 2021) — proved first-order LDMAs non-steerable, derived Nth-order steering conditions, and proposed null-constrained steerable LDMA design — [[sources/jin-2021-steering-study-ldma|Jin, Huang, Wang, Chen, Benesty & Cohen 2021]]
+- Co-author of "Low-Complexity RLS with Variable Forgetting Factor" (SIITME 2026) — coordinate-descent RLS with a non-parametric variable forgetting factor (VFF-RLS-CD), O(L) per sample — [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026]]
 
 
 ## Affiliations
@@ -63,3 +64,4 @@ tags:
 - [[sources/pan-2026-array-self-awareness|Pan, Chen & Benesty 2026: Microphone Array Self-Awareness via a Residual Model of the Covariance Matrix]]
 - [[sources/elisei-iliescu-2019-low-rank-rls|Elisei-Iliescu et al. 2019: Recursive Least-Squares Algorithms for the Identification of Low-Rank Systems]]
 - [[sources/jin-2021-steering-study-ldma|Jin, Huang, Wang, Chen, Benesty & Cohen 2021: Steering Study of Linear Differential Microphone Arrays]]
+- [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026: Low-Complexity RLS with Variable Forgetting Factor]]

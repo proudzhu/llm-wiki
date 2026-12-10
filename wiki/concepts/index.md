@@ -711,4 +711,6 @@
 | [[concepts/hybrid-predictive-generative-speech-enhancement\|Hybrid Predictive–Generative Speech Enhancement]] | Three integration frameworks — cascaded pipelines, joint end-to-end optimization, plug-and-play inference — for combining deterministic point estimation with generative modeling | 2026-12-06 |
 | [[concepts/multi-branch-speech-enhancement-architecture\|Multi-Branch Speech Enhancement Architecture]] | Parallel-branch SE designs: multi-representation fusion (CMGAN, DeepFilterNet) and separate magnitude/phase modeling (PHASEN, MP-SENet, SEMamba) | 2026-12-06 |
 | [[concepts/frequency-band-constrained-fxlms\|Frequency-Band-Constrained FxLMS (FcFxLMS)]] | O(L) adaptive feedback ANC algorithm replacing GLFxLMS's Toeplitz matrix leakage with a white-noise spectrum-shaping branch. | 2026-12-09 |
+| [[concepts/vff-rls-cd\|VFF-RLS-CD]] | Coordinate-descent RLS with a non-parametric variable forgetting factor — O(L) per sample, no propagated inverse | 2026-12-11 |
+| [[concepts/variable-forgetting-factor\|Variable Forgetting Factor]] | Time-varying RLS memory parameter that balances steady-state accuracy against tracking speed without a change detector | 2026-12-11 |
 

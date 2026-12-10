@@ -1,7 +1,10 @@
 ---
 type: concept
 created: 2026-09-18
-updated: 2026-09-18
+updated: 2026-12-11
+sources:
+  - raw/papers/elisei-iliescu-2019-low-rank-rls/full-text.txt
+  - raw/papers/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor/full-text.md
 tags:
   - adaptive-filtering
   - echo-cancellation
@@ -43,6 +46,7 @@ The SNR is estimated online as $\widehat{\mathrm{SNR}}(t) = \hat{\sigma}_y^2(t) 
 - **Tracking**: with the same forgetting-factor setting, RLS-NKP ($P \geq 3$) matches RLS's convergence and steady-state misalignment but reacts markedly faster to abrupt echo-path changes, because it adapts two short filters instead of one long one.
 - **Complexity**: for $L = 500$ ($L_1 = 25$, $L_2 = 20$), RLS-NKP is cheaper than RLS for $P < 16$; VR-RLS-NKP-DCD stays below RLS even for large $P$ and is comparable to QRD-LSL for $P \ll L_2$.
 - **Relation to beamforming analogues**: the bilinear fix-one-optimize-the-other strategy is the two-filter special case of the alternating updates used in [[concepts/kronecker-product-beamforming|Kronecker product beamforming]].
+- **Sibling low-complexity route**: the same group also attacks RLS cost from the *solver* side rather than the model side — [[concepts/vff-rls-cd|VFF-RLS-CD]] ([[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu et al. 2026]]) solves the full-length auxiliary normal equations with coordinate-descent iterations and replaces the constant forgetting factor with a non-parametric [[concepts/variable-forgetting-factor|variable forgetting factor]], reaching $\mathcal{O}(L)$ per sample on a full $L = 128$ echo path. Where RLS-NKP reduces the *dimension* of the identification problem (two short filters), VFF-RLS-CD reduces the *cost per solve* and the *tuning burden*; the two are complementary, not competing, since RLS-NKP's own limitation is precisely that the Kronecker mixing destroys the time-shift structure that fast solvers exploit.
 
 ## Related Concepts
 
@@ -54,9 +58,12 @@ The SNR is estimated online as $\widehat{\mathrm{SNR}}(t) = \hat{\sigma}_y^2(t) 
 - [[concepts/wiener-filter|Wiener Filter]] — the time-invariant predecessor framework (iterative Wiener filter with NKP decomposition)
 - [[concepts/robust-adaptive-filtering|Robust Adaptive Filtering]] — variable regularization as a robustness mechanism
 - [[concepts/kronecker-product-beamforming|Kronecker Product Beamforming]] — the beamforming-side analogue
+- [[concepts/vff-rls-cd|VFF-RLS-CD]] — the same group's solver-side route to cheap RLS (coordinate descent + variable forgetting factor)
+- [[concepts/variable-forgetting-factor|Variable Forgetting Factor]] — alternative to variable regularization for controlling RLS memory
 
 ## Related Sources
 
 - [[sources/elisei-iliescu-2019-low-rank-rls|Elisei-Iliescu et al. 2019: Recursive Least-Squares Algorithms for the Identification of Low-Rank Systems]] — the paper introducing the algorithm family
 - [[sources/wang-2021-kronecker-adaptive-beamforming|Wang et al. 2021: Kronecker Product Adaptive Beamforming]] — rank-$P$ Kronecker decomposition with alternating updates, applied to MVDR beamforming
 - [[sources/zhu-2025-kronecker-superdirective-beamforming|Zhu et al. 2025: Low-Rank Robust Superdirective Beamforming]] — N-way rank-$P$ Kronecker decomposition, the beamforming analogue of the bilinear strategy
+- [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026: Low-Complexity RLS with Variable Forgetting Factor]] — the solver-side sibling route: [[concepts/vff-rls-cd|VFF-RLS-CD]] on a full-length echo path

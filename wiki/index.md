@@ -780,6 +780,7 @@
 | [[entities/tiangui-ye\|Tiangui Ye]] | Harbin Engineering University — active noise control, impulsive noise control, adaptive filtering | 2026-12-06 |
 | [[entities/wenbin-jiang\|Wenbin Jiang]] | First author of the unified predictive/generative/hybrid survey of monaural speech enhancement (IEEE/ACM TASLP 2026); Hangzhou Dianzi University | 2026-12-06 |
 | [[entities/chaohui-zhou\|Chaohui Zhou]] | Researcher at Nanjing University; first author of FcFxLMS for feedback ANC (JASA 2020). | 2026-12-09 |
+| [[entities/radu-andrei-otopeleanu\|Radu-Andrei Otopeleanu]] | POLITEHNICA Bucharest — low-complexity RLS adaptive algorithms with variable forgetting factor | 2026-12-11 |
 
 ---
 
@@ -1496,6 +1497,8 @@
 | [[concepts/hybrid-predictive-generative-speech-enhancement\|Hybrid Predictive–Generative Speech Enhancement]] | Three integration frameworks — cascaded pipelines, joint end-to-end optimization, plug-and-play inference — for combining deterministic point estimation with generative modeling | 2026-12-06 |
 | [[concepts/multi-branch-speech-enhancement-architecture\|Multi-Branch Speech Enhancement Architecture]] | Parallel-branch SE designs: multi-representation fusion (CMGAN, DeepFilterNet) and separate magnitude/phase modeling (PHASEN, MP-SENet, SEMamba) | 2026-12-06 |
 | [[concepts/frequency-band-constrained-fxlms\|Frequency-Band-Constrained FxLMS (FcFxLMS)]] | O(L) adaptive feedback ANC algorithm replacing GLFxLMS's Toeplitz matrix leakage with a white-noise spectrum-shaping branch. | 2026-12-09 |
+| [[concepts/vff-rls-cd\|VFF-RLS-CD]] | Coordinate-descent RLS with a non-parametric variable forgetting factor — O(L) per sample, no propagated inverse | 2026-12-11 |
+| [[concepts/variable-forgetting-factor\|Variable Forgetting Factor]] | Time-varying RLS memory parameter that balances steady-state accuracy against tracking speed without a change detector | 2026-12-11 |
 
 ---
 
@@ -1823,6 +1826,7 @@
 | [[sources/li-2023-spsa-broadband-noise-control\|Li, Jin, Wu, Chen & Ye 2023]] | Existing simultaneous perturbation (SPSA) ANC algorithms were built for periodic disturbances and ignore the background noise present in a broadband control problem. | 2026-12-06 |
 | [[sources/jiang-2026-unified-survey-monaural-speech-enhancement\|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026]] | Unified survey of monaural SE: predictive/generative/hybrid paradigms, representation and architecture taxonomies, and a 43-method VoiceBank + DEMAND benchmark. | 2026-12-06 |
 | [[sources/zhou-2020-frequency-band-constrained-fxlms\|Zhou, Zou & Qiu 2020]] | This paper proposes the frequency band constrained filtered-x least mean square (FcFxLMS) algorithm (FcFxLMS) for feedback active noise control (ANC) systems based on internal model control (IMC). | 2026-12-09 |
+| [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor\|Otopeleanu, Stanciu, Paleologu & Benesty 2026]] | VFF-RLS-CD: coordinate-descent RLS with a non-parametric variable forgetting factor, O(L) per sample and no propagated inverse | 2026-12-11 |
 
 ---
 
@@ -1881,10 +1885,10 @@
 
 ## Statistics
 
-- **Total pages**: 1830
-- **Entities**: 770
-- **Concepts**: 707
-- **Sources**: 318
+- **Total pages**: 1834
+- **Entities**: 771
+- **Concepts**: 709
+- **Sources**: 319
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-09
+- **Last updated**: 2026-12-11

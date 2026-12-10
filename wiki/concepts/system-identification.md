@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-12
-updated: 2026-10-31
+updated: 2026-12-11
 sources:
+  - raw/papers/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor/full-text.md
   - raw/papers/jiang-2025-ai-driven-avnc-review/full-text.md
   - raw/papers/kuo-2006-anc-headphones/full-text.txt
   - in active noise and vibration control.md
@@ -28,6 +29,7 @@ In [[active-noise-control|Active Noise Control]] and [[active-vibration-control|
 4. **Subspace Identification**: Algorithms like N4SID that estimate state-space matrices directly from time-series data.
 5. **Low-Rank Kronecker Decomposition**: modeling a long impulse response ($L = L_1 L_2$ taps) as a sum of $P$ Kronecker products of two short filters, identified online with the [[concepts/rls-nkp|RLS-NKP]] algorithm — lower complexity and markedly faster tracking for long echo paths, since two short filters adapt instead of one long one.
 6. **Musical excitation**: replacing white noise/chirp with spectrally dense music for adaptive identification — [[sources/kuo-2006-anc-headphones|Kuo, Mitra & Gan 2006]] show a 65-tap FIR model of the headphone secondary path identified with "O Fortuna" frames (near-flat 0–4 kHz) matches white-noise and chirp-identified models, removing the annoyance of audible calibration noise.
+7. **Line-search RLS**: solving the auxiliary normal equations for the coefficient increment with conjugate-gradient or coordinate-descent iterations instead of propagating $\mathbf{R}_{\mathbf{x}}^{-1}(t)$ — numerically stable, and with coordinate descent (single iteration per sample) only $\mathcal{O}(L)$ per sample. [[concepts/vff-rls-cd|VFF-RLS-CD]] ([[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu et al. 2026]]) pairs this solver with a [[concepts/variable-forgetting-factor|variable forgetting factor]] so the same filter is accurate in steady state and fast after an abrupt path change.
 
 ## Challenges in ANC
 
@@ -43,6 +45,8 @@ In [[active-noise-control|Active Noise Control]] and [[active-vibration-control|
 - [[deep-secondary-path-estimation|Deep Secondary Path Estimation]]
 - [[state-space-model|State-Space Model]]
 - [[model-predictive-control|Model Predictive Control]]
+- [[concepts/vff-rls-cd|VFF-RLS-CD]] — line-search RLS at $\mathcal{O}(L)$ per sample
+- [[concepts/variable-forgetting-factor|Variable Forgetting Factor]]
 
 ## Related Sources
 
@@ -52,3 +56,4 @@ In [[active-noise-control|Active Noise Control]] and [[active-vibration-control|
 - [[sources/jiang-2025-ai-driven-avnc-review|Jiang et al. 2025: AI-Driven AVNC Review]]
 - [[sources/elisei-iliescu-2019-low-rank-rls|Elisei-Iliescu et al. 2019: Recursive Least-Squares Algorithms for the Identification of Low-Rank Systems]] — low-rank Kronecker decomposition method (RLS-NKP) for long echo paths
 - [[sources/kuo-2006-anc-headphones|Kuo, Mitra & Gan 2006: Active Noise Control System for Headphone Applications]] — music-based adaptive identification of the headphone secondary path
+- [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026: Low-Complexity RLS with Variable Forgetting Factor]] — line-search RLS identification of a G168 echo path: coordinate-descent solve of the auxiliary normal equations plus a variable forgetting factor

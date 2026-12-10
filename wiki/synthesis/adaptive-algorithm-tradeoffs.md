@@ -1,8 +1,9 @@
 ---
 type: synthesis
 created: 2026-04-12
-updated: 2026-08-10
+updated: 2026-12-11
 sources:
+  - raw/papers/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor/full-text.md
   - zotero://select/items/0_IZATI7ZF
   - zotero://select/items/0_9KNF4YUC
   - zotero://select/items/0_FERIFUEJ
@@ -209,6 +210,9 @@ $$\text{Convergence Speed} \propto \mu \quad \text{vs} \quad \text{Steady-State 
 | GMCC | Score function bounds the effective step size | Shape parameter $\beta$ affects both |
 | MPC | Batch optimization over horizon | Prediction horizon $N_p$ vs compute |
 | Simplified FB | Uses leaky FxLMS internally | Same as FxLMS |
+| [[concepts/vff-rls-cd\|VFF-RLS-CD]] | [[concepts/variable-forgetting-factor\|Variable forgetting factor]] readjusts $\lambda(t)$ online from two smoothed error powers; no change detector | One smoothing ratio ($c$, order of tens) plus the bounded-noise estimate; tested only in echo-cancellation system identification |
+
+The RLS row is the one this corpus had been missing: the [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu et al. 2026]] result refines the standing claim that variable-parameter schemes cost tuning parameters — its VFF law, $\lambda(t) = 1 - \frac{1}{L}\left[1 - \frac{\sigma_w(t)}{\varsigma + \sigma_e(t)}\right]_0^1$, is derived from the a priori/a posteriori error relation rather than a heuristic, and on a G168 path it simultaneously attains the misalignment of $\lambda = 1 - 1/(50L)$ and the recovery speed of $\lambda = 1 - 1/(10L)$.
 
 ---
 
@@ -255,3 +259,4 @@ Where $L$ = filter length, $L_{\hat{S}}$ = secondary path length, $N_{state}$ = 
 - [[sources/liang-2026-delayed-mpc-anc-paper-reading-note|Liang 2026: Delayed MPC for ANC Paper Reading Note]]
 - [[sources/fujii-2006-simultaneous-equations-anc|Fujii et al. 2006: Verification of Simultaneous Equations Method]] — Frequency-domain adaptive algorithm with faster convergence than filtered-x NLMS, no secondary path model required
 - [[sources/guo-2024-anc-saturation-survey|Guo et al. 2024: ANC Algorithms Overcoming Output Saturation]] — introduces the output-constraint family (Section 1.7) as the practical default for severe saturation; provides per-algorithm complexity table and the mild-vs-severe saturation regime distinction
+- [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026: Low-Complexity RLS with Variable Forgetting Factor]] — the RLS-side data point for Section 4: a tuning-free variable forgetting factor removes the fixed-$\lambda$ accuracy/tracking compromise at $\mathcal{O}(L)$ cost

@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-06-06
-updated: 2026-10-19
+updated: 2026-12-11
 sources:
+  - raw/papers/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor/full-text.md
   - raw/papers/hoshuyama-2026-sound-object-echo-control/full-text.md
   - raw/papers/gustafsson-2002-psychoacoustic-aec-nr/full-text.md
 tags:
@@ -33,6 +34,7 @@ The goal is to estimate and subtract the echo component, or equivalently learn a
 | **Linear echo canceller (LAEC)** | DSP-based adaptive filter | Foundation for hybrid systems |
 | **Delay compensation** | Aligns mic and far-end signals | Critical for AEC performance |
 | **Low-rank RLS ([[concepts/rls-nkp\|RLS-NKP]])** | Rank-$P$ nearest Kronecker product decomposition of the echo path | Two short filters instead of one long one — faster tracking; VR-RLS-NKP-DCD variant handles double-talk via online-SNR variable regularization without a DTD |
+| **Line-search RLS with VFF ([[concepts/vff-rls-cd\|VFF-RLS-CD]])** | Coordinate-descent solve of the auxiliary normal equations + non-parametric [[concepts/variable-forgetting-factor\|variable forgetting factor]] | $\mathcal{O}(L)$ per sample, no propagated inverse; on a G168 path with an abrupt sign flip it holds the misalignment of a large constant forgetting factor while re-adapting almost as fast as a small one |
 
 ## Deep Learning Approaches
 
@@ -110,6 +112,8 @@ The canonical *combined* structure — a conventional NLMS echo canceler plus a 
 - [[concepts/urgent-challenge|URGENT Challenge]]
 - [[concepts/sound-object-based-echo-control|Sound-Object-Based Echo Control]]
 - [[concepts/voice-switched-half-duplex|Voice-Switched Half-Duplex]]
+- [[concepts/vff-rls-cd|VFF-RLS-CD]] — $\mathcal{O}(L)$ line-search RLS with a variable forgetting factor
+- [[concepts/variable-forgetting-factor|Variable Forgetting Factor]] — tuning-free accuracy/tracking control for RLS echo-path identification
 
 ## Related Sources
 
@@ -125,3 +129,4 @@ The canonical *combined* structure — a conventional NLMS echo canceler plus a 
 - [[sources/wung-2011-residual-echo-suppression-system|Wung et al. 2011: A System Approach to RES]] — robust AEC with ERN + batch adaptation (DTD-free) feeding a system-level residual echo estimate and psychoacoustic postfilter
 - [[sources/hoshuyama-2026-sound-object-echo-control|Hoshuyama 2026: Sound-Object-Based Echo Control]] — shifts echo control from path estimation to sound object identification for inter-terminal loops
 - [[sources/elisei-iliescu-2019-low-rank-rls|Elisei-Iliescu et al. 2019: Recursive Least-Squares Algorithms for the Identification of Low-Rank Systems]] — low-rank RLS (RLS-NKP) identification of long echo paths, with a double-talk-robust variable-regularized variant
+- [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026: Low-Complexity RLS with Variable Forgetting Factor]] — [[concepts/vff-rls-cd|VFF-RLS-CD]]: $\mathcal{O}(L)$ coordinate-descent RLS with a non-parametric variable forgetting factor, tested on a G168 path with an abrupt sign flip

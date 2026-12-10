@@ -1,8 +1,9 @@
 ---
 type: synthesis
 created: 2026-04-12
-updated: 2026-11-29
+updated: 2026-12-11
 sources:
+  - raw/papers/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor/full-text.md
   - raw/papers/benslimane-2026-rt-tango-binaural-speech-enhancement/full-text.md
   - raw/papers/liu-2024-lightweight-dl-survey/full-text.md
   - zotero://select/items/0_WLMRLH9W
@@ -84,6 +85,8 @@ Forward prediction error ──→ Reflection coefficient update ──→ Backw
 **Why it mattered**: RLS converges 10× faster than LMS but was $N$× more expensive. Fast RLS made it feasible for real-time ANC with $N < 100$.
 
 **Why it faded**: Fast RLS is numerically unstable in finite precision — small rounding errors accumulate and cause divergence. LMS, while slower, is robust.
+
+**The line-search resolution (2026).** [[concepts/vff-rls-cd|VFF-RLS-CD]] ([[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026]]) reaches the same $\mathcal{O}(L)$ cost *without* the instability, by a different route: the auxiliary system $\mathbf{R}_{\mathbf{x}}(t)\Delta\mathbf{h}(t) = \mathbf{p}_{e,\mathbf{x}}(t)$ is solved with a **single coordinate-descent iteration** per sample ($p = \arg\max_n|r_n|$, $\alpha = r_p/R_{p,p}$, one column update), so no inverse is ever propagated. Paired with a non-parametric [[concepts/variable-forgetting-factor|variable forgetting factor]] — which removes the fixed-$\lambda$ accuracy/tracking tuning — its misalignment curve on a G168 path with an abrupt sign flip overlaps the $\mathcal{O}(L^2)$ VFF-RLS and VFF-RLS-CG variants. This is the third entry in the corpus's "cheaper RLS" lineage, alongside fast transversal/lattice RLS (unstable) and [[concepts/rls-nkp|RLS-NKP]] (stable, but quadratic in the short filter lengths because Kronecker mixing destroys the time-shift structure the fast solvers need).
 
 ---
 
@@ -345,4 +348,5 @@ As we move toward multi-modal platforms (e.g., ANC + awareness + gaze-guided inp
 - [[sources/liu-2024-lightweight-dl-survey|Liu, Galindo, Xie, Wong, Shuai, Li & Cheng 2024: Lightweight Deep Learning for Resource-Constrained Environments]]
 - [[sources/fu-2026-one-model-many-latencies|Fu, Chao, Yang, Huang, Jukić, Tsao & Wang 2026: One Model, Many Latencies]] — twelfth axis: latency-target amortization, one checkpoint covering 30 (exit depth × look-ahead) configurations at 2.0–3.7M params; 12-block config exceeds RTF 1 at a 20 ms hop
 - [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — the linear MACs–MOS law on real recordings; parallel-GRU grouping and 1×1-conv add-skips as line-breaking modifications; classical suppressors still win quality-per-MAC
+- [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026: Low-Complexity RLS with Variable Forgetting Factor]] — the line-search resolution of Section 1: $\mathcal{O}(L)$ RLS via coordinate descent with no propagated inverse, so the fast-RLS instability argument no longer applies
 
