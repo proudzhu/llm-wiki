@@ -89,6 +89,7 @@ KNOWN_CONFERENCE_ABBRS = {
     'APSIPA ASC': 'APSIPA ASC',
     'HSCMA': 'HSCMA',
     'ICCE-ASIA': 'ICCE-Asia',
+    'SIITME': 'SIITME',
     'AICIT': 'AICIT',
     'EURONOISE': 'Euronoise',
     'ISMIR': 'ISMIR',
