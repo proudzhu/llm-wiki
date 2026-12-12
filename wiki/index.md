@@ -1505,6 +1505,8 @@
 | [[concepts/iccrn-plus\|ICCRN+]] | Liu et al. 2025 binaural inplace cepstral CRN — non-U-Net topology of 9 CFBs + T-LSTMs + F-BLSTMs; 0.55M params, 3.2G MACs, 10 ms system delay. | 2026-12-12 |
 | [[concepts/binaural-cue-preservation\|Binaural Cue Preservation]] | Keeping ITD/ILD in a two-ear enhancer's output; DITD/DILD evaluation shows cue error does not track denoising quality. | 2026-12-12 |
 | [[concepts/low-latency-stft-spectral-mapping\|Low-Latency STFT Spectral Mapping]] | Streaming scheme where system delay equals the frame shift, with learnable analysis/synthesis windows; 5/10/30 ms comparison. | 2026-12-12 |
+| [[concepts/icse\|ICSE]] | Inplace Cepstral Speech Enhancement — six-microphone hearing-aid system with cepstral-space + per-bin spatial filtering at a 5 ms system delay; won the simulated-set ranking of the ICASSP 2023 Clarity Challenge. | 2026-12-12 |
+| [[concepts/clarity-challenge\|ICASSP 2023 Clarity Challenge]] | ICASSP 2023 Signal Processing Grand Challenge on speech enhancement for BTE hearing aids: 10,000 simulated scenes plus real-recording evaluation, ranked by average HASPI and HASQI. | 2026-12-12 |
 
 ---
 
@@ -1834,6 +1836,7 @@
 | [[sources/zhou-2020-frequency-band-constrained-fxlms\|Zhou, Zou & Qiu 2020]] | This paper proposes the frequency band constrained filtered-x least mean square (FcFxLMS) algorithm (FcFxLMS) for feedback active noise control (ANC) systems based on internal model control (IMC). | 2026-12-09 |
 | [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor\|Otopeleanu, Stanciu, Paleologu & Benesty 2026]] | VFF-RLS-CD: coordinate-descent RLS with a non-parametric variable forgetting factor, O(L) per sample and no propagated inverse | 2026-12-11 |
 | [[sources/liu-2025-iccrn-plus-binaural\|Liu, Li, Chen, Wu & Zhang 2025]] | ICCRN+ for binaural SE: non-U-Net inplace topology (9 CFBs, dense/inter-group/LSTM-split links) with cepstral full-band modeling; best on every metric at 0.55M params / 3.2G MACs, plus DITD/DILD cue-preservation and 5/10/30 ms latency studies. | 2026-12-12 |
+| [[sources/liu-2023-inplace-cepstral-clarity-challenge\|Liu & Zhang 2023]] | This two-page report describes ICSE (Inplace Cepstral Speech Enhancement), the authors' submission to the ICASSP 2023 Clarity Challenge on speech enhancement for hearing aids. | 2026-12-12 |
 
 ---
 
@@ -1892,10 +1895,10 @@
 
 ## Statistics
 
-- **Total pages**: 1841
+- **Total pages**: 1844
 - **Entities**: 774
-- **Concepts**: 712
-- **Sources**: 320
+- **Concepts**: 714
+- **Sources**: 321
 - **Synthesis**: 25
 - **Queries**: 10
 - **Last updated**: 2026-12-12

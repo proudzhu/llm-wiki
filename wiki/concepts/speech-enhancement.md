@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-12-06
+updated: 2026-12-12
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -24,6 +24,7 @@ sources:
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/braun-2021-cruse/full-text.md
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - speech-processing
   - audio-enhancement
@@ -97,6 +98,7 @@ Worked example: concatenating $2Q{+}1$ log-magnitude spectra (161 frequency poin
 - [[sources/low-2004-hybrid-bss-anc|Low & Nordholm 2004: A Hybrid Speech Enhancement System Employing BSS and Adaptive Noise Cancellation]] — subband BSS + kurtosis selection + ANC cascade; 8.7–20.6 dB SNR improvement with 2–5 microphones
 
 - [[sources/zhu-2026-g-map-se-guided-speech-enhancement|G-MaP-SE: Guided Speech Enhancement via GMM-Based Prior Matching (Interspeech 2026)]]
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — binaural hearing-aid SE at a 5 ms system delay; first place on the simulated evaluation set of the ICASSP 2023 Clarity Challenge
 - [[sources/shetu-2024-hybrid-low-complexity-aenr|Shetu et al. 2024: Hybrid Low-Complexity AENR]]
 - [[sources/liu-2026-sse-net|Liu et al. 2026: SSE-Net]] — spike-native SNN-based monaural speech enhancement (SOTA among SNN-SE, power proxy 19.70 M Ops/s)
 - [[sources/chao-2024-mamba-speech-enhancement|Chao et al. 2024: An Investigation of Incorporating Mamba for Speech Enhancement]] — first Mamba-based SE; SOTA PESQ 3.69 on VoiceBank-DEMAND

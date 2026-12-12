@@ -8,6 +8,7 @@ sources:
   - raw/papers/zhao-2024-sicrn/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -112,6 +113,7 @@ Result: PESQ 2.34 / SI-SDR 11.8 dB / STOI 0.90 (v2) vs EBEN's 2.08 / 10.9 / 0.89
 
 - **[[concepts/igcrn|IGCRN]]** (Liu & Zhang 2021, Interspeech — [[sources/liu-2021-igcrn|source]]) — inplace gated CRN for dual-channel SE; uses [[concepts/inplace-convolution|inplace convolutions]] and a [[concepts/channel-wise-lstm|channel-wise LSTM reused across frequency bins]] to preserve per-bin spatial cues. Also applied to mono and stereo AEC.
 - **ICCRN** (Liu & Zhang 2023, ICASSP) — replaces GLU with CFB; introduces cepstral-space processing; achieves SOTA low-SNR STOI on WSJ0 SI-84 at minimum complexity.
+- **[[concepts/icse|ICSE]]** (Liu & Zhang 2023, ICASSP — [[sources/liu-2023-inplace-cepstral-clarity-challenge|source]]) — the same CFB idea deployed as a six-microphone hearing-aid system for the [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]]: 128 channels, 256 bins, an F-chBLSTM instead of the `Conv3×1` TF branch, and the [[concepts/low-latency-stft-spectral-mapping|low-latency STFT]] front end. First place on the simulated evaluation set (Eval 1 HASPI/HASQI average 0.693) at 4.15 M parameters.
 - **[[concepts/sicrn|SICRN]]** (Zhao, He & Zhang 2024 — [[sources/zhao-2024-sicrn|source]]) — replaces the CRN's strided convolutions entirely with SIC blocks combining an S4ND state-space model (full-band/global correlations) with 2D inplace convolution (local structure); strictly causal, 2.16 M params, approaching FullSubNet quality on the DNS Challenge. Where ICCRN recovers full-band capacity via the cepstral transform, SICRN recovers it via the state-space model — two answers to the same pure-inplace limitation.
 - **[[concepts/iccrn-plus|ICCRN+]]** (Liu, Li, Chen, Wu & Zhang 2025, IEEE/ACM TASLP — [[sources/liu-2025-iccrn-plus-binaural|source]]) — the binaural successor. Keeps the CFB unchanged and exploits frequency-resolution invariance to **abandon the U-Net**: 9 CFBs + 2 T-LSTMs + 2 F-BLSTMs in three dense groups with sequential inter-group chains and channel-split LSTM outputs. One CFB *fewer* than ICCRN (9 vs 10) yet better on every metric; 0.55 M params, 3.2 G MACs, causal at 10 ms system delay.
 
@@ -137,6 +139,7 @@ The authors note that ICCRN's improved single-channel SE is expected to also lif
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]] — predecessor; introduces the inplace CRN design that ICCRN inherits
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — multi-channel, 5 ms-delay challenge deployment of the CFB
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — binaural successor; reuses the CFB unchanged in a non-U-Net topology, 9 CFBs / 16 channels + 96-channel T-LSTMs
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]] — successor in the inplace-CRN lineage; S4ND supplies the full-band modeling that pure inplace convolutions lack
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — DPCRN and DPCRN(CSM) are baselines; ICCRN beats both on STOI in every condition at ~half the parameters

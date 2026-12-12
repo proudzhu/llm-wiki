@@ -20,9 +20,11 @@ tags:
 - Proposed **ICCRN** (Inplace Cepstral Convolutional Recurrent Neural Network), extending the IGCRN architecture with a Cepstral Frequency Block that processes speech in a cepstral space reached via real-valued FFT; achieved state-of-the-art low-SNR STOI on WSJ0 SI-84 with Auditec babble/cafeteria noise while being the most compact model in the comparison (ICASSP 2023) — [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]]
 - Co-developed the **IGCRN** (Inplace Gated Convolutional Recurrent Neural Network) for dual-channel speech enhancement, replacing CRN frequency downsampling with channel-wise LSTM to preserve per-bin spatial cues (Interspeech 2021). IGCRN was subsequently applied to mono and stereo acoustic echo cancellation.
 - First author of "ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement" (IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 33, pp. 2775–2787, 2025) — ICCRN+: non-U-Net inplace topology (9 CFBs + dense/inter-group/LSTM-split connectivity) for binaural speech enhancement; best on every metric in dereverberation, reverberant denoising and anechoic denoising at 0.55 M params / 3.2 G MACs; skip connections shown to drive binaural cue preservation — [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025]]
+- First author of "ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge" (ICASSP 2023) — ICSE won the simulated-set ranking of the ICASSP 2023 Clarity Challenge (Eval 1 HASPI/HASQI average 0.693); introduces the low-latency STFT scheme (5 ms system delay, trainable windows) and a 128-channel inplace cepstral binaural network (4.15 M params, 140 G MACs per ear) — [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023]]
 
 ## Related Sources
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN]]
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]]
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]]
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]]

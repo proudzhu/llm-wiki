@@ -19,6 +19,7 @@ sources:
   - raw/papers/pandey-2025-ultra-low-compute/full-text.md
   - raw/papers/wen-2025-neural-directed-speech-enhancement/full-text.md
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - speech-enhancement
   - multi-channel
@@ -41,6 +42,7 @@ tags:
 ## Key Techniques
 
 - **Beamforming**: Spatial filtering to enhance signals from target direction
+- **Fixed neural beamformer for hearing aids** ([[concepts/icse|ICSE]], Liu & Zhang 2023): a MISO network that takes all six BTE microphone spectra (12 real/imaginary channels, 256 bins) and estimates one ear, with weights shared between ears by head symmetry. Per-bin spatial filtering comes from channel-wise LSTMs in an inplace (no-downsampling) stack; full-band modeling comes from [[concepts/cepstral-space-speech-enhancement|cepstral-space processing]]. First place on the simulated evaluation set of the [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]] at 4.15 M params / 140 G MACs per ear — and a documented failure mode: a cepstral model overfits the official set's 24 speakers (SI-SDR 4.51 dB, below the same authors' non-cepstral CEC2 system's 5.26 dB) until the training set is extended.
 - **Inplace binaural filtering** ([[concepts/iccrn-plus|ICCRN+]], Liu et al. 2025): end-to-end dual-channel network with **no frequency downsampling**, so it acts as a per-bin spatial filter like wideband beamforming and keeps the per-bin ILD/ITD the beamformer would otherwise alias. Full-band modeling comes from [[concepts/cepstral-space-speech-enhancement|cepstral-space processing]] rather than from compression. 0.55 M params / 3.2 G MACs, best on every metric in dereverberation, reverberant denoising, and anechoic denoising against GCRN/DCCRN/DPCRN/IGCRN/ICCRN — but its ILD error is worse than the narrowband [[concepts/igcrn|IGCRN]]'s, so the noise-reduction/cue-preservation trade-off survives into end-to-end models.
 - **Multi-Channel Wiener Filter (MWF)**: Optimal linear filter minimizing MSE
 - **MVDR Beamformer**: Minimum Variance Distortionless Response
@@ -114,6 +116,7 @@ tags:
 - [[sources/li-2020-online-gciva|Li, Koishida & Makino 2020: Online Directional Speech Enhancement Using Geometrically Constrained IVA]] — real-time (< 16 ms/frame) dual-mic directional SE via online GCAV-IVA
 - [[sources/hu-2023-gc-auxiva-iss-realistic|Hu & Chen 2023: The Performance of GC-AuxIVA-ISS Method in a Realistic Environment]] — real-recording validation of GC-AuxIVA-ISS with hearing-aid-relevant arrays; boundary at RT60 ≈ 600 ms + 70 dBA diffuse noise
 - [[sources/oviste-2026-neural-vslf-speech-enhancement|Oviste 2026: Neural VSLF for Speech Enhancement]]
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — six-microphone MISO neural beamformer, 5 ms delay, first place on the challenge's simulated evaluation set
 - [[sources/serizel-2010-integrated-anc-nr-hearing-aids|Serizel, Moonen, Wouters & Jensen 2010: Integrated ANC and NR in Hearing Aids]] — MWF-NR in the open-fitting hearing-aid context; leakage and secondary-path effects
 - [[sources/liu-2026-scm-reconstruction-speech-enhancement|Liu 2026: SCM Reconstruction for Speech Enhancement]]
 - [[sources/zaidel-2026-linearly-constrained-deep-beamformer|Zaidel et al. 2026: Linearly Constrained Deep Beamformer]]

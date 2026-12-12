@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-11-20
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
@@ -10,6 +10,7 @@ sources:
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - evaluation-metric
   - speech-intelligibility
@@ -53,6 +54,7 @@ This is the cleanest experimental separation of the two metrics in the corpus: S
 
 - [[sources/fu-2019-metricgan|Fu, Liao, Tsao & Lin 2019: MetricGAN]] — the score-assignment experiment separating STOI's speech-content sensitivity from PESQ's noise sensitivity
 - [[sources/kim-2026-faster-enhancer|Kim 2026: faster-enhancer.c]] — STOI's 0–5 kHz observation band as a fullband-evaluation caveat
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — development-set STOI 0.866 → 0.914 across data extension and perceptual loss, against the authors' CEC2 system's 0.821
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — STOI's blindness to output-scale drift
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — near-ceiling data point: STOI 0.96 on VoiceBank+DEMAND, 95.23% (with reverb) / 97.68% (no reverb) on DNS 2020
 - [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020: MetricGAN Post-Processing]] — STOI's band limit as a *training* hazard: surrogate fine-tuning can generate high-frequency noise the metric ignores; STOI still rises 0.932 → 0.946 as a side effect of PESQ optimization

@@ -7,6 +7,7 @@ sources:
   - raw/papers/wang-2025-multi-modal-deep-filtering-bc/full-text.md
   - raw/papers/li-2024-dbccrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - signal-processing
   - audio-processing
@@ -88,6 +89,7 @@ This is a useful counterweight to the general rule that time-domain and complex-
 
 - [[sources/hao-2025-l3c-deepmfc|Hao et al. 2025: L3C-DeepMFC]] — Gain-shape complex spectrum mapping for hearing aid feedback cancellation
 - [[sources/dai-2026-speech-preserving-deep-anc|Dai 2026: Speech-Preserving Deep ANC]]
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — MISO CSM for hearing aids: 12 input channels (6 BTE microphones × real/imaginary) mapped to one ear's clean spectrum, weights shared between ears; $L_1$ on real, imaginary and magnitude terms plus a wav2vec perceptual term
 - [[sources/pandey-2019-cnn-speech-enhancement-time-domain|Pandey & Wang 2019: CNN-Based Speech Enhancement in the Time Domain]]
 - [[sources/zheng-2023-survey-frequency-domain-speech-enhancement|Zheng et al. 2023: Sixty Years of Frequency-Domain Monaural Speech Enhancement]] — surveys complex-spectrum DNNs (GCRN, DPCRN, Uformer, DCCRN) and the magnitude-phase "compensation effect" in RI-MSE loss
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN]] — uses a [[concepts/mask-mapping-amplitude-prediction|mask + mapping + phase]] target rather than pure CSM, decomposing the prediction into amplitude mask, amplitude mapping, and normalized phase. The ablation (Table 3) shows this explicit decomposition outperforms direct complex spectral mapping (GCRN(CS)) at low SNR, because amplitude and phase are coupled in the complex spectrum and predicting them separately is more effective. IGCRN's successor ICCRN reverts to a pure CSM target with a weighted L1 RI+amplitude loss.

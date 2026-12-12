@@ -25,6 +25,7 @@ sources:
   - raw/papers/kim-2026-faster-enhancer/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - speech-enhancement
   - multi-task
@@ -73,6 +74,7 @@ Neither trend is independently novel. The **new insight** from the 2025–2026 c
 | [[sources/zhao-2025-lightweight-transformer\|LCT-GAN (Zhao & Madhu)]] | 2025 | NS (single-task) | **32 ms** causal / 48 ms with 1-frame look-ahead | **0.14M params, 0.35 GMAC/s**; PESQ 3.06 (3.20 +PCS) | FTF transformers + cross-axis parameter sharing + 1 s-capped causal MHA |
 | [[sources/fu-2026-one-model-many-latencies\|Real-time RE-USE (Fu)]] | 2026 | Universal SE (7 degradations, 5 languages, 7 sample rates) | **40 / 60 / 80 ms** (look-ahead 0/1/2) | 2.0M–3.7M params, 19.15–31.67 G MAC/s; 10.09–25.05 ms/frame (A100) | Parallel look-ahead conv branches + early exit over a TF-Mamba stack; user selects both latencies |
 | [[sources/liu-2025-iccrn-plus-binaural|ICCRN+ (Liu et al.)]] | 2025 | NS + DR (joint, binaural) | **5 / 10 / 30 ms** (delay = frame shift) | 0.55M params, 3.2 G MACs | Inplace CRN (no frequency downsampling) with cepstral-space full-band modeling; learnable analysis/synthesis windows |
+| [[sources/liu-2023-inplace-cepstral-clarity-challenge|ICSE (Liu & Zhang)]] | 2023 | NS + DR (binaural hearing aids, 6 microphones) | **5 ms** (delay = frame shift; 23 ms window) | 4.15M params, 140 G MACs per ear | Origin of the delay-equals-frame-shift scheme: 512-sample FFT at 22050 Hz, 5 ms shift, 18 ms cold-start zero padding, trainable square-initialized windows; won the simulated-set ranking of the ICASSP 2023 Clarity Challenge |
 
 ## Insight 1: Multi-Task Fusion Strategies Form a Spectrum
 
@@ -138,7 +140,7 @@ The cost: smaller synthesis windows produce more spectral leakage, requiring car
 
 ### Tier 2b — Delay = Frame Shift (5–30 ms)
 
-[[concepts/low-latency-stft-spectral-mapping|Low-Latency STFT spectral mapping]] takes a third route to the same budget: keep a long analysis window and make the **system delay equal the frame shift**, by forcing the network to predict the part of each frame that lies in the future. [[concepts/iccrn-plus|ICCRN+]] (Liu et al. 2025) prepends $L-T$ ms of zeros, frames with length $L$ and shift $T$, and emits each $T$-ms segment by overlapping the first $T$ ms of the current frame with earlier frames' predictions of it — with **learnable** analysis and synthesis windows, initialized rectangular and trained through the same time-domain round trip that enforces [[concepts/stft-consistency|STFT consistency]]. At equal spectral resolution the cost is monotonic and roughly linear: dereverberation STOI/MBSTOI 90.85/86.07 (30 ms) → 89.27/83.82 (10 ms) → 88.09/82.45 (5 ms), with the binaural metric MBSTOI hit hardest. The 5 ms system doubles the frame count and so the compute; a compute-matched shrunk variant (`5 ms (S)`) loses substantially more (86.62/80.52), which the authors read as headroom for better low-latency architectures rather than a floor.
+[[concepts/low-latency-stft-spectral-mapping|Low-Latency STFT spectral mapping]] takes a third route to the same budget: keep a long analysis window and make the **system delay equal the frame shift**, by forcing the network to predict the part of each frame that lies in the future. The scheme was built for the 5 ms look-ahead rule of the [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]] by [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023]]: at 22050 Hz with a 512-sample (≈23 ms) FFT and a 5 ms frame shift, 18 ms of zeros are prepended at cold start, the first 5 ms of each estimated frame is the current clean signal and the remaining 18 ms is a prediction of future signal, and square-initialized analysis/synthesis windows are learned. Their [[concepts/icse|ICSE]] system took first place on that challenge's simulated evaluation set with this front end. [[concepts/iccrn-plus|ICCRN+]] (Liu et al. 2025) then generalized it into the controlled study: it prepends $L-T$ ms of zeros, frames with length $L$ and shift $T$, and emits each $T$-ms segment by overlapping the first $T$ ms of the current frame with earlier frames' predictions of it — with **learnable** analysis and synthesis windows, initialized rectangular and trained through the same time-domain round trip that enforces [[concepts/stft-consistency|STFT consistency]]. At equal spectral resolution the cost is monotonic and roughly linear: dereverberation STOI/MBSTOI 90.85/86.07 (30 ms) → 89.27/83.82 (10 ms) → 88.09/82.45 (5 ms), with the binaural metric MBSTOI hit hardest. The 5 ms system doubles the frame count and so the compute; a compute-matched shrunk variant (`5 ms (S)`) loses substantially more (86.62/80.52), which the authors read as headroom for better low-latency architectures rather than a floor.
 
 Two structural differences from Tier 2's asymmetric STFT: the synthesis window is *learned* rather than hand-designed, and the mechanism pays for its low delay in **prediction difficulty** (the network must synthesize $L-T$ ms of future waveform) rather than in spectral leakage. The learned windows confirm the trade-off — they weight the current segment far more than the future one, yet still assign the next 10 ms more than half the current weight, which the authors attribute to speech being stationary over 20–32 ms.
 
@@ -156,7 +158,7 @@ Two structural differences from Tier 2's asymmetric STFT: the synthesis window i
 |--------------|----------------|-----------|------------|
 | ≥20 ms | DeepVQE | Standard STFT, 20 ms frame | Teams, desktop comms |
 | 8–10 ms | RT-Tango, DeepMFC | Asymmetric STFT / standard STFT small hop | Hearing aids (borderline) |
-| 5–30 ms | ICCRN+ | Delay = frame shift + learnable windows | Hearing aids (10 ms main configuration) |
+| 5–30 ms | ICSE, ICCRN+ | Delay = frame shift + learnable windows | Hearing aids (5 ms challenge entry; 10 ms main configuration) |
 | 4 ms | L3C-DeepMFC | Modified OLA, 2 ms hop | Hearing aids |
 | 2 ms | OVC | Time-domain TasNet | Far-field streaming, earables |
 | 0 ms added | HALO, Ashur FT | Plug-in / fine-tuning | Any backbone (orthogonal) |
@@ -348,6 +350,7 @@ For a practitioner choosing a multi-task SE architecture under a latency budget 
 - [[concepts/asymmetric-stft\|Asymmetric STFT]]
 - [[concepts/low-latency-stft-spectral-mapping|Low-Latency STFT Spectral Mapping]] — delay = frame shift via future-frame prediction with learnable windows
 - [[concepts/iccrn-plus|ICCRN+]] — the 5/10/30 ms comparison and its compute-matched 5 ms variant
+- [[concepts/icse|ICSE]] · [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]] — the 5 ms configuration that introduced the delay-equals-frame-shift scheme, and the challenge whose 5 ms look-ahead rule motivated it
 - [[concepts/stft-consistency|STFT Consistency]] — the time-domain round trip that also trains the windows
 - [[concepts/erb-scale\|ERB Scale]]
 - [[concepts/grouped-recurrent-neural-network\|Grouped Recurrent Neural Network]]

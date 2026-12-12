@@ -6,6 +6,7 @@ sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - neural-network
   - recurrent-network
@@ -69,6 +70,7 @@ Note: the GCRN row is IGCRN's dual-channel ungrouped reimplementation; the origi
 
 The "channel-wise" terminology in the ICCRN paper is therefore overloaded: in IGCRN it means per-frequency-bin; in ICCRN it means per-(frequency|cepstral)-bin depending on the block, but the design principle — process each bin independently and reuse the LSTM across bins — is the same.
 
+- **[[concepts/icse|ICSE]]** (Liu & Zhang 2023 — [[sources/liu-2023-inplace-cepstral-clarity-challenge|source]]) — uses both variants in every block at 128 hidden units per direction: **T-chLSTM(128)** over time for each of the 256 frequency bins (the neural spatial filter) and **F-chBLSTM(128)** across frequency bins within a frame (the TF-domain branch of the [[concepts/cepstral-frequency-block|CFB]]). Four such blocks are stacked flat, with the CFB output concatenated with the block input before each T-chLSTM.
 - **[[concepts/iccrn-plus|ICCRN+]]** (Liu, Li, Chen, Wu & Zhang 2025) — uses the per-bin idea on two axes at once: **T-LSTM** (per frequency bin, along time — spatial filtering, 96 channels, two instances) and **F-BLSTM** (per frame, across frequency bins — a second, frequency-axis modeling direction, two instances at the input and output ends). The paper reports that the LSTMs *must* sit inside the dense connections; wired outside them, the extra connectivity brings no significant gain.
 
 ## Related Concepts
@@ -85,6 +87,7 @@ The "channel-wise" terminology in the ICCRN paper is therefore overloaded: in IG
 ## Related Sources
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — T-chLSTM(128) per frequency bin plus F-chBLSTM(128) per frame, four blocks deep
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — original monaural GCRN complexity figures (18.16 M ungrouped); the 71.8 M GCRN row above is IGCRN's reimplementation
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — T-LSTM (96 ch, per bin along time) + F-BLSTM (across bins per frame); LSTM must be inside the dense connections to pay off

@@ -7,6 +7,7 @@ sources:
   - raw/papers/liu-2023-iccrn/full-text.md
   - raw/papers/gerkmann-2012-mmse-noise-psd-tracking/full-text.md
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - speech-enhancement
   - cepstral-analysis
@@ -70,6 +71,12 @@ The first explicit architectural instantiation of cepstral-space speech enhancem
 
 The FFT is preferred over a learnable transform because it is orthogonal, parameterless, physically interpretable, and has linearithmic complexity (0.15 G MAC in ICCRN vs. ~0.95 G MAC for a DFT/neural transform).
 
+## Multi-Channel, Low-Latency Deployment: ICSE
+
+[[concepts/icse|ICSE]] ([[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023]]) carries the paradigm from monaural enhancement to a six-microphone hearing-aid system: a flat stack of four `CFB → concat → T-chLSTM` blocks at 128 channels and 256 frequency bins, with no downsampling, trained as a fixed neural beamformer for the [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]]. Two things distinguish the deployment. The cepstral branch is paired with a frequency-axis BLSTM (not the `Conv3×1` residual of ICCRN), so the network models the frequency axis directly as well as cepstrally. And the system has to hold a 5 ms delay, which the authors' [[concepts/low-latency-stft-spectral-mapping|low-latency STFT]] front end provides by making the delay equal the frame shift.
+
+The challenge result also exposes a weakness specific to cepstral modeling: because speaker characteristics are easily represented in the cepstral space, training on the official set's 24 speakers overfits them, and the system scored lower SI-SDR (4.51 dB) than the authors' own non-cepstral CEC2 system (5.26 dB) despite better STOI and PESQ. Extending the training set with 10,000 LibriSpeech-based mixtures lifted SI-SDR to 7.02 dB.
+
 ## Related Cepstral-Analysis Work in Speech Enhancement
 
 Several other deep-learning-based algorithms have benefited from cepstral analysis, though with different mechanisms than ICCRN's CFB:
@@ -116,6 +123,7 @@ The paradigm is not limited to discriminative enhancement. [[sources/bao-2025-ex
 ## Related Sources
 
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — six-microphone, 5 ms-delay deployment; cepstral speaker modeling overfits small speaker sets
 - [[sources/gerkmann-2012-mmse-noise-psd-tracking|Gerkmann & Hendriks 2012: Improved MMSE-Based Noise PSD Tracking Using Temporal Cepstrum Smoothing]] — classical cepstral-domain processing: selective smoothing keyed on quefrency index and the detected pitch peak
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — generative reuse of cepstral-space processing for harmonic extrapolation in bandwidth extension
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — binaural validation of the cepstral branch (IGCRN vs ICCRN vs ICCRN+); $O(n\log n)$ full-band modeling argument

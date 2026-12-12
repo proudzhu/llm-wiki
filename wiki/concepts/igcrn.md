@@ -7,6 +7,7 @@ sources:
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -80,6 +81,7 @@ Note: the GCRN row above is Liu & Zhang's own **dual-channel ungrouped reimpleme
 
 - **IGCRN** (Liu & Zhang 2021, Interspeech) — inplace gated CRN for dual-channel SE; channel-wise LSTM preserves per-bin spatial cues. Also applied to mono and stereo AEC.
 - **ICCRN** (Liu & Zhang 2023, ICASSP) — replaces GLU with the [[concepts/cepstral-frequency-block|Cepstral Frequency Block (CFB)]]; introduces cepstral-space processing; achieves SOTA low-SNR STOI on WSJ0 SI-84 at minimum complexity.
+- **[[concepts/icse|ICSE]]** (Liu & Zhang 2023, ICASSP — [[sources/liu-2023-inplace-cepstral-clarity-challenge|source]]) — takes the inplace design to six hearing-aid microphones and a 5 ms delay budget. The paper names IGCRN's two weaknesses on that task explicitly: low spatial sparsity (reverberation plus several interferers) and no full-band modeling; ICSE answers the second with the CFB and the first with 128-wide channel-wise LSTMs. First place on the simulated evaluation set of the [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]].
 - **SICRN** (Zhao, He & Zhang 2024, arXiv) — first model outside the original Liu/Zhang line to adopt the inplace design; from the same lab ([[entities/xueliang-zhang|Xueliang Zhang]]'s group at Inner Mongolia University). Replaces standard convolution with the [[concepts/sic-block|SIC block]] (2D inplace conv + [[concepts/s4nd|S4ND]] + sigmoid attention) and addresses the same full-band-modeling gap that ICCRN's CFB addresses — but via a parallel state-space global branch rather than a cepstral transform. Targets single-channel SE on the [[concepts/dns-challenge|DNS Challenge]] rather than multi-channel SE.
 
 The ICCRN paper notes that IGCRN's monaural performance was relatively weak because discarding frequency downsampling also discards full-band modeling capacity; ICCRN recovers that capacity by replacing the GLU with the CFB, which models speech in the cepstral space where harmonic structure is sparsely represented. SICRN tackles the same limitation by augmenting inplace convolution with a global S4ND branch in the SIC block, instead of changing the spectral domain.
@@ -113,6 +115,7 @@ The ICCRN paper notes that IGCRN's monaural performance was relatively weak beca
 ## Related Sources
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — six-microphone hearing-aid system built on IGCRN's inplace design plus a cepstral branch
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]]
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the original monaural GCRN whose dual-channel reimplementation serves as IGCRN's baseline (71.8 M vs the original 18.16 M params)

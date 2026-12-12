@@ -6,6 +6,7 @@ sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2023-iccrn/full-text.md
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -86,6 +87,20 @@ The FFT is not only parameterless but asymptotically cheaper than the alternativ
 
 [[concepts/iccrn-plus|ICCRN+]] uses **the same CFB** as ICCRN — only the topology around it changes. The block is configured at 16 channels (vs 20 in the ICCRN baseline): `Conv1×1` projection, gate $g$ from `LN → Conv1×1 → Sig`, masked branch $P\odot g$ into the Ceps Unit, residual branch $P\odot(1-g)$ into `LN → Conv3×1`, summed. Inside the Ceps Unit the rFFT maps 160 frequency bins to 81 quefrency bins, the RI concatenation doubles 16 → 32 channels, and `LN → Ceps-chBLSTM(16)×1 → Conv1×1` produces the complex mask that is multiplied with the unprocessed cepstral feature before the irFFT returns to 160 bins.
 
+## ICSE Configuration (Clarity Challenge, 5 ms Delay)
+
+[[concepts/icse|ICSE]] ([[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023]]) is the six-microphone, 128-channel deployment of the block, and it wires the two branches differently from [[concepts/iccrn|ICCRN]]:
+
+| | ICCRN (monaural) | ICSE (binaural hearing aid) |
+|---|---|---|
+| **Channels** | 20 | 128 |
+| **Frequency bins** | 160 (rFFT → 81 quefrency bins) | 256 (rFFT → 129 quefrency bins) |
+| **TF branch** | `LN → Conv3×1` | `LN → F-chBLSTM(128)` |
+| **Ceps Unit core** | cepstral LN + Ceps-chBLSTM | `LN → Conv3×1` on the RI-stacked cepstral feature |
+| **Gate** | splits the projected feature between the two branches | same, but the text assigns $g$ to the F-chBLSTM branch and $1-g$ to the Ceps Unit while Figure 3 labels them the other way round |
+
+The CFB is therefore not a fixed module: what runs inside the cepstral space (a BLSTM over quefrency bins in ICCRN and ICCRN+, a $3\times1$ convolution in ICSE) and what runs in the TF branch swap between deployments. ICSE also keeps the paper's own sparsity argument for the cepstral branch — harmonics are near-periodic in frequency, hence sparse in the cepstral space.
+
 ## Generative Reuse: Harmonic Extrapolation for Bandwidth Extension
 
 [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] reuse the CFB inside [[concepts/iccrn|ICCRN]] as the GAN generator of an extreme bandwidth-extension system (600 Hz → full-band). The same cepstral sparsity that separates speech from noise at low SNR is repurposed for *synthesis*: because harmonics collapse to sparse periodic pitch peaks, the cepstral branch can predict and extend harmonic structure into frequency bands the degraded input does not contain, preserving timbral fidelity. The resulting spectrograms show clearer harmonic structure than EBEN's time-domain U-Net output. See [[concepts/iccrn#Extreme Bandwidth Extension Variant (Bao & Zhang 2025)|the ICCRN BWE variant]] for the architecture.
@@ -103,5 +118,6 @@ The FFT is not only parameterless but asymptotically cheaper than the alternativ
 ## Related Sources
 
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — 128-channel, 256-bin CFB with an F-chBLSTM TF branch and a `Conv3×1` Ceps Unit
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — CFB reused generatively: cepstral pitch peaks drive high-frequency harmonic synthesis
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — same CFB at 16 channels in a non-U-Net binaural model; FFT transform costs 0.1 G of 3.38 G MACs

@@ -6957,3 +6957,15 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - `wiki/synthesis/deep-speech-enhancement.md` — ICCRN+ as the fifth encoder/decoder philosophy (Insight 4a topology axis) and the corpus's only end-to-end binaural cue-error comparison (Insight 6)
   - `wiki/synthesis/joint-multitask-ultra-low-latency-se.md` — delay-equals-frame-shift scheme as Tier 2b of the latency hierarchy
 - **Notes**: Baseline complexity figures in this paper are the authors' own reimplementations and differ from the original papers (GCRN 9.77 M here vs 18.16 M ungrouped / 3.48 M at G=8; IGCRN 0.42 M vs 1.4 M; ICCRN 0.55 M vs 0.46 M; DPCRN 0.81 M / 4.2 G vs 0.8 M / 3.18 G) — recorded as a caveat on the source page. DITD/DILD units are not stated in the paper.
+
+---
+
+## [2026-12-12] ingest | Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge (Liu & Zhang 2023)
+
+- **Source**: `raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md` (Zotero: WSSBC8SB)
+- **Authors**: Jinjiang Liu, Xueliang Zhang
+- **Published**: ICASSP 2023, pp. 1–2
+- **DOI**: 10.1109/ICASSP49357.2023.10095674
+- **Summary**: ICSE — Inplace Cepstral Speech Enhancement, the authors' submission to the ICASSP 2023 Clarity Challenge for hearing aids. Combines a low-latency STFT scheme (23 ms window, 5 ms frame shift, 18 ms cold-start zero padding, trainable windows, so the system delay equals the frame shift), a 128-channel / 256-bin inplace cepstral network of four `CFB → concat → T-chLSTM` blocks that acts as a per-bin neural spatial filter, and a wav2vec-embedding Wasserstein perceptual loss on top of the $L_1$ complex-spectral loss. 4.15 M params, 140 G MACs per ear. Ranked first of ten entries on the simulated evaluation set (Eval 1 HASPI/HASQI average 0.693) and fifth on the real-recording set (Eval 2 average 0.199).
+- **Pages created**: `wiki/sources/liu-2023-inplace-cepstral-clarity-challenge.md`, `wiki/concepts/icse.md`, `wiki/concepts/clarity-challenge.md`
+- **Pages updated**: `wiki/entities/jinjiang-liu.md`, `wiki/entities/xueliang-zhang.md` (contribution + Related Sources bullets); `wiki/concepts/low-latency-stft-spectral-mapping.md` (origin section with Figures 1–2, the 5 ms configuration); `wiki/concepts/cepstral-frequency-block.md` (ICSE configuration: F-chBLSTM TF branch, `Conv3×1` Ceps Unit, gate-assignment discrepancy); `wiki/concepts/cepstral-space-speech-enhancement.md` (multi-channel low-latency deployment, speaker overfitting); `wiki/concepts/iccrn.md`, `wiki/concepts/igcrn.md`, `wiki/concepts/inplace-convolution.md`, `wiki/concepts/channel-wise-lstm.md`, `wiki/concepts/multi-channel-speech-enhancement.md`, `wiki/concepts/tf-gridnet.md`, `wiki/concepts/audio-latency.md`, `wiki/concepts/complex-spectrum-mapping.md`, `wiki/concepts/speech-enhancement.md`, `wiki/concepts/si-sdr.md`, `wiki/concepts/pesq.md`, `wiki/concepts/stoi.md` (source in frontmatter + ICSE findings); `wiki/synthesis/deep-speech-enhancement.md` (Lineage B challenge-scale member, Insight 6 leaderboard as cross-domain test); `wiki/synthesis/joint-multitask-ultra-low-latency-se.md` (Tier 2b origin, latency hierarchy row)

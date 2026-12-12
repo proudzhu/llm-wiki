@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-19
-updated: 2026-12-06
+updated: 2026-12-12
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -12,6 +12,7 @@ sources:
   - raw/papers/chen-2024-sound-bubbles/full-text.md
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - loss-function
   - speech-enhancement
@@ -88,6 +89,7 @@ Beyond the silent-target case, [[sources/he-2026-sound-bubble-extraction|He et a
 
 - [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021: A Consolidated View of Loss Functions]] — trains on scale-*variant* SDR by explicit choice ("a scaled output signal ... is undesired"), uses SI-SDR only for evaluation, and shows SI-SDR ranks losses differently from PESQ (best: cMAE mixture 9.75 dB, vs. 9.42 dB for the PESQ-best compressed mixture)
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — SI-SDR as the headline quality metric (12.42 dB for AC/BC fusion at −15…5 dB)
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — SI-SDR moves opposite to intelligibility and quality here: adding the wav2vec perceptual loss raises STOI 0.897 → 0.914 and PESQ 2.25 → 2.32 while SI-SDR falls 7.02 → 6.57 dB
 - [[sources/pan-2025-data-driven-acoustics|Pan 2025: Fundamentals of Data-Driven Approaches to Acoustic Signal Detection, Filtering, and Transformation]] — derives the SI-SDR–correlation-coefficient equivalence in Section 7.2.3
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — angle-only derivation of SI-SNR/OSI-SNR scale blindness; proposes SA-SNR and ScaleError
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — SI-SDR 18.28 dB on VCTK+DEMAND and 12.56 dB on the DAPS+Saki ablation set (48 kHz); evaluation metric only, training uses compressed RI + magnitude MSE

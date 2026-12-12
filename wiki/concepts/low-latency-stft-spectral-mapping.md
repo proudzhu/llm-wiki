@@ -4,6 +4,7 @@ created: 2026-12-12
 updated: 2026-12-12
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
+  - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
 tags:
   - speech-enhancement
   - low-latency
@@ -40,6 +41,16 @@ Because only $T$ ms of new signal has to be waited for, the system delay is $T$ 
 ![[raw/papers/liu-2025-iccrn-plus-binaural/figures/5f0397ed93bccff55ed2a7721e3dc764ced733a32b3a48450b2a226502d1846b.jpg|(b) Learned synthesis windows]]
 *Figure 10 (Liu et al. 2025): adaptively learned analysis and synthesis windows in the 10 ms system-delay configuration, for ICCRN+, ICCRN, IGCRN, DCCRN, DPCRN, and GCRN.*
 
+## Origin: ICSE's 5 ms Configuration
+
+The scheme was introduced for the [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]] by [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023]], whose [[concepts/icse|ICSE]] system has to meet the challenge's 5 ms look-ahead limit. Its configuration: 22050 Hz sampling rate, **512-sample FFT (≈23 ms)** with a **5 ms frame shift**, **18 ms of zeros** prepended at cold start, and square-initialized trainable analysis/synthesis windows. Each estimated frame's first 5 ms is the current clean signal; the remaining 18 ms is a prediction of future signal.
+
+![[raw/papers/liu-2023-inplace-cepstral-clarity-challenge/figures/6fb90defb47564055e2640cedff6588963e397b5bc5a33485ffed696f6c9d3b0.jpg|LL-STFT spectral mapping strategy]]
+*Figure 1 (Liu & Zhang 2023): the LL-STFT spectral mapping strategy — analysis frames (18 ms context + 5 ms current, zero-padded at cold start) map one-to-one to synthesis frames, so the latency equals the 5 ms shift.*
+
+![[raw/papers/liu-2023-inplace-cepstral-clarity-challenge/figures/d09c62936f3b6a7de4e7a0b4d85fd1437c6e240e1c376a7a22dc89af4e5b67bc.jpg|Learned analysis and synthesis windows]]
+*Figure 2 (Liu & Zhang 2023): the learned analysis (blue) and synthesis (red) windows over History / Current / Future (predict). The analysis window weights the current and previous 5 ms most; the synthesis window weights the current 5 ms estimate significantly more than the predicted future — the same asymmetry later measured across six models at a 10 ms delay.*
+
 ## Delay–Quality Trade-off
 
 [[concepts/iccrn-plus|ICCRN+]] evaluated at equal spectral resolution (STOI/MBSTOI %, PESQ, SI-SDR dB):
@@ -68,4 +79,5 @@ Because only $T$ ms of new signal has to be waited for, the system delay is $T$ 
 ## Related Sources
 
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — scheme description, learnable windows, 5/10/30 ms comparison
+- [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — the originating paper: 23 ms window, 5 ms shift, 18 ms cold-start padding, trainable square-initialized windows
 - [[sources/benslimane-2026-rt-tango-binaural-speech-enhancement|Benslimane et al. 2026: RT-Tango]] — asymmetric-STFT route to 8 ms algorithmic latency for distributed binaural SE

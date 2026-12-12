@@ -716,4 +716,6 @@
 | [[concepts/iccrn-plus\|ICCRN+]] | Liu et al. 2025 binaural inplace cepstral CRN — non-U-Net topology of 9 CFBs + T-LSTMs + F-BLSTMs; 0.55M params, 3.2G MACs, 10 ms system delay. | 2026-12-12 |
 | [[concepts/binaural-cue-preservation\|Binaural Cue Preservation]] | Keeping ITD/ILD in a two-ear enhancer's output; DITD/DILD evaluation shows cue error does not track denoising quality. | 2026-12-12 |
 | [[concepts/low-latency-stft-spectral-mapping\|Low-Latency STFT Spectral Mapping]] | Streaming scheme where system delay equals the frame shift, with learnable analysis/synthesis windows; 5/10/30 ms comparison. | 2026-12-12 |
+| [[concepts/icse\|ICSE]] | Inplace Cepstral Speech Enhancement — six-microphone hearing-aid system with cepstral-space + per-bin spatial filtering at a 5 ms system delay; won the simulated-set ranking of the ICASSP 2023 Clarity Challenge. | 2026-12-12 |
+| [[concepts/clarity-challenge\|ICASSP 2023 Clarity Challenge]] | ICASSP 2023 Signal Processing Grand Challenge on speech enhancement for BTE hearing aids: 10,000 simulated scenes plus real-recording evaluation, ranked by average HASPI and HASQI. | 2026-12-12 |
 
