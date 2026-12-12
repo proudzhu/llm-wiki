@@ -5,6 +5,7 @@ updated: 2026-12-12
 sources:
   - raw/papers/zhao-2024-sicrn/full-text.md
   - raw/papers/jiang-2026-lightweight-speech-enhancement-ssm-dsc/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -138,6 +139,8 @@ Where IGCRN/ICCRN address the full-band-modeling gap by changing *where* the inp
 - [[concepts/dns-challenge|DNS Challenge]] — evaluation dataset
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — same group; TF-SkiMNet answers the same full-band gap of inplace networks with an F-BiLSTM plus Skipping Memory instead of an S4ND branch
 
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]]
 - [[sources/jiang-2026-lightweight-speech-enhancement-ssm-dsc|Jiang, Gao, Wang, Zou & Liu 2026: Lightweight Speech Enhancement with State-Space Model and Depthwise Separable Convolution]]

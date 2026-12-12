@@ -9,6 +9,7 @@ sources:
   - raw/papers/le-2021-dpcrn/full-text.md
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -136,6 +137,8 @@ The authors note that ICCRN's improved single-channel SE is expected to also lif
 - [[concepts/speech-enhancement|Speech Enhancement]]
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — strongest single-channel baseline of similar complexity: TF-SkiMNet beats it by 1.14 points STOI and 0.10 PESQ at -5 dB babble (2.70 G against 2.09 G MACs)
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]] — predecessor; introduces the inplace CRN design that ICCRN inherits
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]

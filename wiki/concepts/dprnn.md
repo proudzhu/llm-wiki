@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-16
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/luo-2022-band-split-rnn/full-text.md
@@ -13,6 +13,7 @@ sources:
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
   - raw/papers/braun-2021-cruse/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - neural-network
   - speech-separation
@@ -110,6 +111,8 @@ Its ordering ablation is the reference data set for "which dual-path order is be
 - [[concepts/dual-path-transformer|Dual-Path Transformer]] — the transformer-operator branch of the family
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — SkiM, the mechanism TF-SkiMNet extends to the time-frequency domain, replaces the inter-chunk RNN of DPRNN
 
 - [[sources/he-2025-vibomni|He, Guo, Hou & Yan 2025: VibOmni]]
 - [[sources/yan-2025-lisennet|Yan, Zhang, Fan, Zhou & Liu 2025: LiSenNet]] — causal DPR module with ConvGLU channel mixer and tiny GRUs (24/12 hidden)

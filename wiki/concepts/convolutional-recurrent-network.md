@@ -13,6 +13,7 @@ sources:
   - raw/papers/le-2021-dpcrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
   - raw/papers/braun-2021-cruse/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - deep-learning
   - neural-network-architecture
@@ -85,6 +86,8 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 - [[concepts/direction-of-arrival-estimation|Direction-of-Arrival Estimation]]
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — the counter-example: CRN encoders downsample the frequency features and decoders reconstruct them, which TF-SkiMNet avoids by being inplace
 
 - [[sources/dai-2026-speech-preserving-deep-anc|Dai 2026: Speech-Preserving Deep ANC]]
 - [[sources/tan-2018-convolutional-recurrent-network-speech-enhancement|Tan & Wang 2018: CRN for Real-Time Speech Enhancement (original proposal)]]

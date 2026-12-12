@@ -325,4 +325,5 @@
 | [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor\|Otopeleanu, Stanciu, Paleologu & Benesty 2026]] | VFF-RLS-CD: coordinate-descent RLS with a non-parametric variable forgetting factor, O(L) per sample and no propagated inverse | 2026-12-11 |
 | [[sources/liu-2025-iccrn-plus-binaural\|Liu, Li, Chen, Wu & Zhang 2025]] | ICCRN+ for binaural SE: non-U-Net inplace topology (9 CFBs, dense/inter-group/LSTM-split links) with cepstral full-band modeling; best on every metric at 0.55M params / 3.2G MACs, plus DITD/DILD cue-preservation and 5/10/30 ms latency studies. | 2026-12-12 |
 | [[sources/liu-2023-inplace-cepstral-clarity-challenge\|Liu & Zhang 2023]] | This two-page report describes ICSE (Inplace Cepstral Speech Enhancement), the authors' submission to the ICASSP 2023 Clarity Challenge on speech enhancement for hearing aids. | 2026-12-12 |
+| [[sources/li-2025-tf-skimnet\|Li, He, Bai & Zhang 2025]] | TF-SkiMNet is a fully causal inplace network for single- and multi-channel speech enhancement. | 2026-12-12 |
 

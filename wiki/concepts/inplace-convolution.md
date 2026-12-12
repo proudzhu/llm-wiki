@@ -7,6 +7,7 @@ sources:
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -95,6 +96,8 @@ A second consequence is topological. Because every layer has identical feature s
 - [[concepts/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]] — broader task
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — uses the stride-1 frequency-axis convolution as its Local-F module and generalises inplace modeling from the IGCRN family to full-sub band architectures
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — inplace design at 128 channels / 256 bins for a six-microphone hearing-aid array

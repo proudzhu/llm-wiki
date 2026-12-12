@@ -8,6 +8,7 @@ sources:
   - raw/papers/zhao-2024-sicrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -113,6 +114,8 @@ The ICCRN paper notes that IGCRN's monaural performance was relatively weak beca
 - [[concepts/mvdr-beamformer|MVDR Beamformer]] — oracle baseline
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — multi-channel baseline (4.27 G MACs, 0.37 M params): TF-SkiMNet beats it at lower cost, which the paper reads as evidence for full-band temporal modeling inside an inplace network
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — six-microphone hearing-aid system built on IGCRN's inplace design plus a cepstral branch

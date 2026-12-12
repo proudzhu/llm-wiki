@@ -6992,3 +6992,15 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - `wiki/concepts/speech-enhancement.md` — added SICRN to Related Sources
   - `wiki/concepts/time-domain-speech-enhancement.md` — added SICRN as a time-domain loss applied to a spectral model
   - `wiki/index.md`, `wiki/sources/index.md` — source row date; statistics refreshed
+
+---
+
+## [2026-12-13] ingest | TF-SkiMNet: Speech Enhancement Based on Inplace Modeling and Skipping Memory in Time-Frequency Domain (Li et al. 2025)
+
+- **Source**: `raw/papers/li-2025-tf-skimnet/full-text.md` (MinerU extraction, 2 figures) (Zotero: S2PW5AS3)
+- **Authors**: Zixuan Li, Shulin He, Jinglin Bai, Xueliang Zhang
+- **Published**: Proc. Interspeech 2025, pp. 5143–5147
+- **DOI**: 10.21437/Interspeech.2025-391
+- **Summary**: TF-SkiMNet, a fully causal inplace network for single- and multi-channel speech enhancement, attributes the success of full-sub band architectures to their inplace modeling and replaces the global attention of TF-CrossNet with Skipping Memory: the frame-wise states of a frequency-axis BiLSTM are modeled over time by two small LSTMs. 0.49 M params / 2.70 G MACs, within 1.5 points STOI of TF-CrossNet at 13% of its MACs; best STOI, PESQ, SNR and WER at the lowest MACs on 5-channel moving-speaker enhancement.
+- **Pages created**: `wiki/sources/li-2025-tf-skimnet.md`, `wiki/concepts/tf-skimnet.md`, `wiki/entities/zixuan-li.md`, `wiki/entities/jinglin-bai.md`
+- **Pages updated**: `wiki/entities/shulin-he.md`, `wiki/entities/xueliang-zhang.md` (new contribution bullets); `wiki/concepts/complex-spectral-mapping.md`, `wiki/concepts/convolutional-recurrent-network.md`, `wiki/concepts/dpcrn.md`, `wiki/concepts/dprnn.md`, `wiki/concepts/iccrn.md`, `wiki/concepts/igcrn.md`, `wiki/concepts/inplace-convolution.md`, `wiki/concepts/rc-tf-skimnet.md`, `wiki/concepts/sicrn.md`, `wiki/concepts/stft-consistency.md`, `wiki/concepts/sub-band-full-band-architecture.md`, `wiki/concepts/tf-gridnet.md` (source added, Related Sources bullet); `wiki/synthesis/deep-speech-enhancement.md` (Sources Synthesized row and a Lineage B paragraph on the Skipping Memory member of the inplace line); `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md`

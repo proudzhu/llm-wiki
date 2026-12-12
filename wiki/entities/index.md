@@ -778,4 +778,6 @@
 | [[entities/hao-li\|Hao Li]] | SUSTech (EEE) — co-author of ICCRN+ for binaural speech enhancement | 2026-12-12 |
 | [[entities/fei-chen\|Fei Chen]] | SUSTech professor — speech perception and assistive hearing technology; co-author of ICCRN+ | 2026-12-12 |
 | [[entities/zhiyong-wu\|Zhiyong Wu]] | Tsinghua Shenzhen International Graduate School professor — speech enhancement and synthesis; co-author of ICCRN+ | 2026-12-12 |
+| [[entities/zixuan-li\|Zixuan Li]] | Inner Mongolia University researcher; first author of TF-SkiMNet (Interspeech 2025). | 2026-12-12 |
+| [[entities/jinglin-bai\|Jinglin Bai]] | Inner Mongolia University researcher; co-author of TF-SkiMNet (Interspeech 2025) and first author of the Attention-based Beamformer for Multi-channel Speech Enhancement (arXiv 2024). | 2026-12-12 |
 

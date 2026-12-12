@@ -8,6 +8,7 @@ sources:
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
   - raw/papers/braun-2021-cruse/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - speech-enhancement
   - signal-processing
@@ -66,6 +67,8 @@ FastEnhancer (Ahn et al. 2026) — uses a *training-time* consistency loss ($\ma
 - [[concepts/complex-spectrum-mapping|Complex Spectrum Mapping]]
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — the L1 RI + magnitude loss is computed on the STFT-consistent spectrum
 
 - [[sources/seidel-2024-bark-scale-nn-residual-suppression|Seidel, Mowlaee & Fingscheidt 2024]] — uses STFT consistency in conjunction with CCMSE for training the Bark-scale postfilter
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]] — applies STFT consistency for the weighted L1 RI+amplitude loss in [[concepts/complex-spectrum-mapping|CSM]] training: the estimated complex spectrum is inverted to the time domain and re-transformed back to the TF domain before computing the loss

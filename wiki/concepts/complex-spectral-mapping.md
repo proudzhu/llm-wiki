@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-16
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/wang-2021-magnitude-phase-compensation/full-text.md
@@ -12,6 +12,7 @@ sources:
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -69,6 +70,8 @@ Real-valued DNNs are natively poor at both phase and spatial information: on a c
 - [[concepts/pguse|PGUSE]] — CSM as phase provider and diffusion initializer in a parallel hybrid
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — TF-SkiMNet maps the noisy complex spectrum directly to the clean complex spectrum; all single-channel baselines were retrained as causal complex-mapping models
 
 - [[sources/wang-2022-fusing-bc-ac-complex-domain-se|Wang, Zhang & Wang 2022: Fusing BC and AC for Complex-Domain SE]]
 - [[sources/wang-2021-magnitude-phase-compensation|Wang, Wichern & Le Roux 2021: On the Compensation Between Magnitude and Phase in Speech Separation]] — analyzes the RI loss's implicit magnitude-phase compensation

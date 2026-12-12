@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-11-08
-updated: 2026-11-08
+updated: 2026-12-12
 sources:
   - raw/papers/kuang-2025-low-complexity-bc-speech-enhancement/full-text.md
   - raw/papers/wang-2025-multi-modal-deep-filtering-bc/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - speech-enhancement
   - bone-conduction
@@ -84,6 +85,8 @@ CoFi-Lite and this architecture both split coarse/fine duties for lightweight mo
 - [[concepts/multi-modal-deep-filtering|Multi-Modal Deep Filtering]]
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — analyses full-band + sub-band ("full-sub band") architectures and attributes their success to inplace modeling
 
 - [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025: Low-Complexity BC-Aided Speech Enhancement Leveraging Sub-Band and Full-Band Architecture]] — introduces the architecture
 - [[sources/schroter-2022-deepfilternet|Schröter et al. 2022: DeepFilterNet]] — prior ERB-gain + deep-filtering cascade with a shared encoder

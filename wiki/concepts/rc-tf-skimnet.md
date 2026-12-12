@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-12
 sources:
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - hearables
   - target-speaker-extraction
@@ -91,6 +92,8 @@ Simulated LibriSpeech mixtures (COMSOL headset responses + image-method 8-ch RIR
 - [[concepts/interaural-level-difference|Interaural Level Difference]] — ILD/IPD spatial features
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — builds on the TF-SkiMNet backbone (see its own page)
 
 - [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]]
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — the predecessor system

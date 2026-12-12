@@ -5,6 +5,7 @@ updated: 2026-12-12
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - speech-enhancement
   - neural-network-architecture
@@ -105,6 +106,8 @@ DPCRN is the backbone or explicit baseline of: [[concepts/gtcrn|GTCRN]] (grouped
 - [[concepts/dns-challenge|DNS Challenge]] — DNS-3 3rd place, wideband scenario track
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — baseline on both tasks (causal complex-mapping reimplementation)
 
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — proposing paper
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band successor; cites DPCRN's DNS-3 efficiency figures

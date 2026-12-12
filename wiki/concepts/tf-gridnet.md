@@ -8,6 +8,7 @@ sources:
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/li-2025-tf-skimnet/full-text.md
 tags:
   - speech-separation
   - speech-enhancement
@@ -52,6 +53,8 @@ TF-GridNet exploits the complementarity that motivates hybrid systems: beamforme
 - [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] — TF-SkiMNet-based successor that beats the small TF-GridNet sound-bubble baseline at matched cost
 
 ## Related Sources
+
+- [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — cited as a full-sub band architecture whose success rests on inplace modeling
 
 - [[sources/haeb-umbach-2024-microphone-array-deep-learning|Haeb-Umbach et al. 2024: Microphone Array Signal Processing and Deep Learning for Speech Enhancement]] — Section IV-C treatment as the prototypical joint hybrid
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — cites TF-GridNet as the CEC2 winner whose time-and-frequency LSTM, no-downsampling design it follows
