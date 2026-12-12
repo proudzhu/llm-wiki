@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-09-27
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/veluri-2023-semantic-hearing/full-text.md
 tags:
   - target-sound-extraction
@@ -80,9 +81,15 @@ flowchart TB
 - In-the-wild spatial-cue study: perceived-direction median error 9° vs 5° for clean sounds; 90th percentile 42° vs 38°.
 - Robust to listener/source motion at 30–90 °/s.
 
+## The Speech-Enhancement Variant (Liu et al. 2025)
+
+[[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025]] attack the same two-channel problem with a speech-enhancement (rather than class-query) formulation: an end-to-end network maps the noisy binaural spectra directly to clean binaural spectra, so no clue encoder or query is needed and the noise cue does not have to be preserved. Their cue evaluation is the mean absolute error of ITD and ILD (DITD/DILD) instead of Veluri's ΔITD/ΔILD, and the six-model comparison shows that cue error and enhancement quality do not rank models the same way. See [[concepts/binaural-cue-preservation|Binaural Cue Preservation]].
+
 ## Related Concepts
 
 - [[concepts/target-sound-extraction|Target Sound Extraction]]
+- [[concepts/binaural-cue-preservation|Binaural Cue Preservation]] — DITD/DILD error and its trade-off against noise reduction
+- [[concepts/iccrn-plus|ICCRN+]] — the speech-enhancement variant of the same two-channel problem
 - [[concepts/semantic-hearing|Semantic Hearing]]
 - [[concepts/waveformer|Waveformer]]
 - [[concepts/interaural-time-difference|Interaural Time Difference (ITD)]]
@@ -92,3 +99,4 @@ flowchart TB
 ## Related Sources
 
 - [[sources/veluri-2023-semantic-hearing|Veluri et al. 2023: Semantic Hearing]]
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — speech-enhancement formulation (no class query); DITD/DILD across six models

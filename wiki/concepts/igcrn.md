@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
@@ -13,6 +14,8 @@ tags:
   - convolutional-recurrent-network
   - inplace-model
   - beamforming
+  - binaural-speech-enhancement
+  - spatial-cue-preservation
 ---
 
 # IGCRN
@@ -81,9 +84,20 @@ Note: the GCRN row above is Liu & Zhang's own **dual-channel ungrouped reimpleme
 
 The ICCRN paper notes that IGCRN's monaural performance was relatively weak because discarding frequency downsampling also discards full-band modeling capacity; ICCRN recovers that capacity by replacing the GLU with the CFB, which models speech in the cepstral space where harmonic structure is sparsely represented. SICRN tackles the same limitation by augmenting inplace convolution with a global S4ND branch in the SIC block, instead of changing the spectral domain.
 
+## Binaural Evaluation (Liu et al. 2025)
+
+[[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025]] reimplement IGCRN at 32 GLU / 64 LSTM channels as the narrowband binaural baseline (0.42 M params, 3.7 G MACs) on a 100,000-scene KEMAR benchmark with a moving target talker. The result sharpens what the 2021 paper could only imply:
+
+- **Dereverberation holds up.** IGCRN matches DPCRN and DCCRN on the reverberant-only test (SI-SDR 1.50, PESQ 2.72, MBSTOI 78.38 %) — full spectral resolution is what per-bin dereverberation needs, as in WPE.
+- **The 1 kHz narrowband limit is a spectrum-identification limit, not a spatial-filtering limit.** The gap to DPCRN/DCCRN is largest on the real Street/Subway recordings (MBSTOI 67.67 / 68.23 %) and narrows sharply in anechoic single-interferer conditions, where IGCRN even beats DPCRN on STOI and SI-SDR.
+- **Severe reverberation needs full-band modeling anyway.** IGCRN degrades fastest as $T_{60}$ grows, even though the reverberation process itself is per-bin.
+- **Best binaural cue preservation of all six models.** DILD 2.7035 (reverb) / 2.4961 (anechoic) against 4.2–4.9 for every other model, with DITD matching the much stronger ICCRN+. Cue error falls with left-right consistency, which a narrowband network produces easily — so the weakest denoiser is the best cue preserver. See [[concepts/binaural-cue-preservation|Binaural Cue Preservation]].
+
 ## Related Concepts
 
 - [[concepts/inplace-convolution|Inplace Convolution]] — the core architectural choice
+- [[concepts/binaural-cue-preservation|Binaural Cue Preservation]] — IGCRN is the best ILD preserver in the six-model comparison
+- [[concepts/iccrn-plus|ICCRN+]] — binaural successor; best DITD, worse DILD
 - [[concepts/channel-wise-lstm|Channel-wise LSTM with Model Reuse]] — the compact recurrent bottleneck
 - [[concepts/mask-mapping-amplitude-prediction|Mask + Mapping + Phase Target]] — the proposed training target
 - [[concepts/iccrn|ICCRN]] — successor in the inplace-CRN lineage
@@ -102,3 +116,4 @@ The ICCRN paper notes that IGCRN's monaural performance was relatively weak beca
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]]
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the original monaural GCRN whose dual-channel reimplementation serves as IGCRN's baseline (71.8 M vs the original 18.16 M params)
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — IGCRN as the narrowband binaural baseline (0.42 M params); best DILD of all compared models, worst MBSTOI in complex real noise

@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
 tags:
@@ -12,6 +13,7 @@ tags:
   - speech-enhancement
   - multi-channel
   - inplace-model
+  - binaural-speech-enhancement
 ---
 
 # Channel-wise LSTM with Model Reuse
@@ -67,9 +69,12 @@ Note: the GCRN row is IGCRN's dual-channel ungrouped reimplementation; the origi
 
 The "channel-wise" terminology in the ICCRN paper is therefore overloaded: in IGCRN it means per-frequency-bin; in ICCRN it means per-(frequency|cepstral)-bin depending on the block, but the design principle — process each bin independently and reuse the LSTM across bins — is the same.
 
+- **[[concepts/iccrn-plus|ICCRN+]]** (Liu, Li, Chen, Wu & Zhang 2025) — uses the per-bin idea on two axes at once: **T-LSTM** (per frequency bin, along time — spatial filtering, 96 channels, two instances) and **F-BLSTM** (per frame, across frequency bins — a second, frequency-axis modeling direction, two instances at the input and output ends). The paper reports that the LSTMs *must* sit inside the dense connections; wired outside them, the extra connectivity brings no significant gain.
+
 ## Related Concepts
 
 - [[concepts/igcrn|IGCRN]] — the model that introduces the channel-wise LSTM with model reuse
+- [[concepts/iccrn-plus|ICCRN+]] — T-LSTM (per-bin, along time) and F-BLSTM (across bins, per frame)
 - [[concepts/inplace-convolution|Inplace Convolution]] — the encoder/decoder design that makes channel-wise LSTM effective (preserves per-bin spatial cues)
 - [[concepts/iccrn|ICCRN]] — successor that uses channel-wise LSTMs in three roles
 - [[concepts/cepstral-frequency-block|Cepstral Frequency Block (CFB)]] — ICCRN's novel block that uses a Ceps-chBLSTM variant
@@ -82,3 +87,4 @@ The "channel-wise" terminology in the ICCRN paper is therefore overloaded: in IG
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — original monaural GCRN complexity figures (18.16 M ungrouped); the 71.8 M GCRN row above is IGCRN's reimplementation
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — T-LSTM (96 ch, per bin along time) + F-BLSTM (across bins per frame); LSTM must be inside the dense connections to pay off

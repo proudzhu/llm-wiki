@@ -170,6 +170,7 @@ Median (IQR); parameter counts in millions for generator (Gen) and discriminator
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]] — the generator architecture and its original discriminative SE formulation (weighted RI+magnitude L1 loss, replaced here by adversarial + feature-matching losses)
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — independent use of PQMF subband discriminators; DBMIF concatenates bands channel-wise with dilation variants, while this paper keeps EBEN's per-band critics and adds low-band context
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — documents the degraded-input PESQ paradox that Table 1 here reproduces (input PESQ 2.42 > every system)
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — the journal successor of the ICCRN backbone used here, now on binaural SE with a non-U-Net topology
 
 ## Related Synthesis
 

@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
 tags:
   - speech-enhancement
@@ -88,9 +89,14 @@ where $\hat{E}$, $\hat{D}$ are the per-frame mean/variance over all $NK$ entries
 
 DPCRN is the backbone or explicit baseline of: [[concepts/gtcrn|GTCRN]] (grouped, 23.7 K params), [[concepts/dparn|DPARN]] (full-band 48 kHz, intra-MHA + SCM), [[concepts/adaptcrn|AdaptCRN]] / adaptive convolution (DPCRN-light/middle/large scales), HALO (half-frame-rate operator), [[concepts/iccrn|ICCRN]] (baseline), and the Sun 2024 hybrid TSE post-filter (DPCRN-3 modified: iLN removed, DPRNN hidden 128→134 to absorb DVAD input).
 
+## As a Binaural Baseline (Liu et al. 2025)
+
+[[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025]] use DPCRN as the strongest *downsampling* baseline on a 100,000-scene KEMAR binaural benchmark (their reimplementation: 0.81 M params, 4.2 G MACs — the text says 3.2 G, Figure 11 says 4.2 G). Because only two of its five encoder convolutions downsample (1/4 compression against GCRN's and DCCRN's 1/32), it leads the downsampling models on MBSTOI, STOI, and PESQ in both reverberant and anechoic conditions — yet loses to [[concepts/igcrn|IGCRN]] on SI-SDR, so even two compression stages cost waveform fidelity. It is also the **worst** model on both binaural cue metrics (DITD 0.4206 / 0.3724, DILD 4.8873 / 4.8217). The paper cites DPCRN's own ablation — a notable drop when a third downsampling convolution is added — as evidence for the trend toward less frequency compression.
+
 ## Related Concepts
 
 - [[concepts/dprnn|Dual-Path RNN (DPRNN)]] — the paradigm transplanted to T-F domain
+- [[concepts/binaural-cue-preservation|Binaural Cue Preservation]] — DPCRN has the worst DITD/DILD in the six-model binaural comparison
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — the encoder-decoder skeleton
 - [[concepts/complex-ratio-mask|Complex Ratio Mask]] — estimation target
 - [[concepts/dtln|DTLN]] — source of iLN
@@ -104,3 +110,4 @@ DPCRN is the backbone or explicit baseline of: [[concepts/gtcrn|GTCRN]] (grouped
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — full-band successor; cites DPCRN's DNS-3 efficiency figures
 - [[sources/rong-2024-gtcrn-speech-enhancement-ultralow|Rong et al. 2024: GTCRN]] — grouped ultralightweight rebuild of the DPCRN backbone
 - [[sources/sun-2024-lightweight-hybrid-speech-extraction|Sun, Lei & Zhang 2024: Hybrid Multi-Channel Speech Extraction]] — modified DPCRN-3 as DVAD-conditioned post-filter
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — DPCRN as the strongest downsampling baseline in a six-model binaural comparison (0.81 M / 4.2 G); worst DITD and DILD

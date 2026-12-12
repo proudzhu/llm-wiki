@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
 tags:
   - speech-enhancement
@@ -97,7 +98,7 @@ Decoder input channels are doubled by encoder skip concatenations. Every ConvGLU
 
 On WSJ0 SI-84 + Auditec babble/cafeteria (average, untrained speakers): STOI 80.75 / 90.12 / 94.39% and PESQ 2.13 / 2.65 / 3.03 at −5 / 0 / 5 dB (G=2). Beats the Fu et al. CNN for CSM by +13.14 pp STOI at −5 dB; the noncausal Bi-GCRN variant adds +4.83 pp STOI / +0.36 PESQ at −5 dB. Estimated phase (from RI outputs) reduces phase distance by up to 8.2° vs. noisy phase and improves STOI/PESQ even with the noisy magnitude kept fixed.
 
-**Parameter-count caveat**: later papers (e.g. [[sources/liu-2021-igcrn|IGCRN]]) cite a "GCRN" baseline at 71.8 M params / 28.8 G MACs — that is their own dual-channel ungrouped reimplementation, not the original monaural model documented here (18.16 M ungrouped, 3.48 M at G=8).
+**Parameter-count caveat**: later papers (e.g. [[sources/liu-2021-igcrn|IGCRN]]) cite a "GCRN" baseline at 71.8 M params / 28.8 G MACs — that is their own dual-channel ungrouped reimplementation, not the original monaural model documented here (18.16 M ungrouped, 3.48 M at G=8). A third figure comes from [[sources/liu-2025-iccrn-plus-binaural|Liu et al. 2025]], whose binaural GCRN baseline is 9.77 M params / 2.42 G MACs — the same 9.77 M as this page's $G=2$ row, i.e. a grouped configuration close to the original model rather than an inflated reimplementation.
 
 ## Related Concepts
 
@@ -115,3 +116,4 @@ On WSJ0 SI-84 + Auditec babble/cafeteria (average, untrained speakers): STOI 80.
 - [[sources/tan-2018-convolutional-recurrent-network-speech-enhancement|Tan & Wang 2018: CRN for Real-Time Speech Enhancement]] — the ungated predecessor
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]] — GCRN as WSJ0 SI-84 baseline
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN]] — dual-channel GCRN reimplementation baseline (71.8 M params)
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — GCRN as the 5-downsampling-layer (1/32 compression) binaural baseline at 9.77 M / 2.42 G; weakest of six models on every metric

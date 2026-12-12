@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-25
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/wang-2025-multi-modal-deep-filtering-bc/full-text.md
   - raw/papers/li-2024-dbccrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
@@ -94,3 +95,4 @@ This is a useful counterweight to the general rule that time-domain and complex-
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: Multi-Modal Deep-Filtering-Based Speech Enhancement via BC Speech]] — complex-domain model wins on ASR CER (24.8% vs. 27.3%) while losing on PESQ/STOI to the time-domain baseline; spectral-detail preservation as a recognition-specific argument for CSM
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024: DBCCRN]] — structured-RI-parts argument for complex-domain learning; dual-branch complex masking with SA-SNR, PESQ 3.16 on VoiceBank+DEMAND
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the original monaural CSM model: GLU-gated CRN, dual RI decoders, grouped LSTMs; TCS target ordering and phase-distance evaluation
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — **binaural** CSM: real and imaginary parts of both ears stacked in the channel dimension (4 channels in, 4 out), so one network maps noisy binaural spectra to clean binaural spectra; same weighted-$L_1$ RI + magnitude loss with the time-domain round trip as ICCRN

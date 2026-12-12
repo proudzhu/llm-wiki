@@ -775,4 +775,7 @@
 | [[entities/wenbin-jiang\|Wenbin Jiang]] | First author of the unified predictive/generative/hybrid survey of monaural speech enhancement (IEEE/ACM TASLP 2026); Hangzhou Dianzi University | 2026-12-06 |
 | [[entities/chaohui-zhou\|Chaohui Zhou]] | Researcher at Nanjing University; first author of FcFxLMS for feedback ANC (JASA 2020). | 2026-12-09 |
 | [[entities/radu-andrei-otopeleanu\|Radu-Andrei Otopeleanu]] | POLITEHNICA Bucharest — low-complexity RLS adaptive algorithms with variable forgetting factor | 2026-12-11 |
+| [[entities/hao-li\|Hao Li]] | SUSTech (EEE) — co-author of ICCRN+ for binaural speech enhancement | 2026-12-12 |
+| [[entities/fei-chen\|Fei Chen]] | SUSTech professor — speech perception and assistive hearing technology; co-author of ICCRN+ | 2026-12-12 |
+| [[entities/zhiyong-wu\|Zhiyong Wu]] | Tsinghua Shenzhen International Graduate School professor — speech enhancement and synthesis; co-author of ICCRN+ | 2026-12-12 |
 

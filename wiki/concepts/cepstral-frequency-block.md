@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-12-02
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2023-iccrn/full-text.md
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
 tags:
@@ -12,6 +13,7 @@ tags:
   - normalization
   - cross-domain-modeling
   - fft
+  - binaural-speech-enhancement
 ---
 
 # Cepstral Frequency Block (CFB)
@@ -76,6 +78,14 @@ Removing the cepstral branch (`ICCRN(-ceps)`) is far more damaging than removing
 
 - **FFC-SE** (Shchekotov et al., Interspeech 2022) — uses Fast Fourier Convolution (FFC) inspired by computer vision. Applies $1 \times 1$ convolutions in the FFT domain, suited to image content with little shared pattern. The CFB instead uses a cepstral BLSTM that models the cepstral-bin sequence with both short- and long-term patterns, exploiting the fairly fixed cepstral pattern of speech. FFC-SE uses batch normalization; the CFB uses layer normalization, which the authors argue is better suited to cepstral-feature distributions.
 
+## Cost of the Space Transform
+
+The FFT is not only parameterless but asymptotically cheaper than the alternatives for *full-band* perception: $O(n\log n)$ against the $O(n^2)$ of frequency mapping or frequency attention, where $n$ is the number of frequency bins. [[sources/liu-2025-iccrn-plus-binaural|Liu et al. 2025]] measure the transform itself at **0.1 G MACs** against 3.28 G MACs for the neural part of [[concepts/iccrn-plus|ICCRN+]] — the full-band view costs about 3 % of the network (ICCRN 2023 reported 0.15 G of 2.09 G for the same role).
+
+## Unchanged in the Binaural Successor
+
+[[concepts/iccrn-plus|ICCRN+]] uses **the same CFB** as ICCRN — only the topology around it changes. The block is configured at 16 channels (vs 20 in the ICCRN baseline): `Conv1×1` projection, gate $g$ from `LN → Conv1×1 → Sig`, masked branch $P\odot g$ into the Ceps Unit, residual branch $P\odot(1-g)$ into `LN → Conv3×1`, summed. Inside the Ceps Unit the rFFT maps 160 frequency bins to 81 quefrency bins, the RI concatenation doubles 16 → 32 channels, and `LN → Ceps-chBLSTM(16)×1 → Conv1×1` produces the complex mask that is multiplied with the unprocessed cepstral feature before the irFFT returns to 160 bins.
+
 ## Generative Reuse: Harmonic Extrapolation for Bandwidth Extension
 
 [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] reuse the CFB inside [[concepts/iccrn|ICCRN]] as the GAN generator of an extreme bandwidth-extension system (600 Hz → full-band). The same cepstral sparsity that separates speech from noise at low SNR is repurposed for *synthesis*: because harmonics collapse to sparse periodic pitch peaks, the cepstral branch can predict and extend harmonic structure into frequency bands the degraded input does not contain, preserving timbral fidelity. The resulting spectrograms show clearer harmonic structure than EBEN's time-domain U-Net output. See [[concepts/iccrn#Extreme Bandwidth Extension Variant (Bao & Zhang 2025)|the ICCRN BWE variant]] for the architecture.
@@ -87,8 +97,11 @@ Removing the cepstral branch (`ICCRN(-ceps)`) is far more damaging than removing
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — CRN family
 - [[concepts/complex-spectrum-mapping|Complex Spectrum Mapping]] — training paradigm
 - [[concepts/stft-consistency|STFT Consistency]] — loss-construction technique
+- [[concepts/iccrn-plus|ICCRN+]] — binaural successor; same CFB, different topology
+- [[concepts/channel-wise-lstm|Channel-wise LSTM with Model Reuse]] — Ceps-chBLSTM, the recurrent core of the cepstral branch
 
 ## Related Sources
 
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — CFB reused generatively: cepstral pitch peaks drive high-frequency harmonic synthesis
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — same CFB at 16 channels in a non-U-Net binaural model; FFT transform costs 0.1 G of 3.38 G MACs

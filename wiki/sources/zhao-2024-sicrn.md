@@ -177,6 +177,7 @@ S4ND's gain is consistent across all metrics and conditions, and is **more prono
 ## Related Sources
 
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the gated CRN whose frequency-downsampling design the inplace-CRN lineage (IGCRN/ICCRN/SICRN) reacts against
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — the same full-band-modeling gap in a binaural setting, answered with the cepstral transform rather than S4ND; generalizes the inplace design to a non-U-Net topology
 
 ## Related Synthesis
 

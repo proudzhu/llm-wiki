@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-05-27
-updated: 2026-11-22
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/xiang-2025-wiener-gain-reverberant/full-text.md
   - raw/papers/xiang-2024-multichannel-cdr-estimation/full-text.md
@@ -14,6 +15,8 @@ tags:
   - speech-enhancement
   - reverberation
   - multichannel
+  - binaural-speech-enhancement
+  - inplace-model
 ---
 
 # Dereverberation
@@ -60,9 +63,27 @@ Classical CDR estimators, however, ignore additive noise and are therefore biase
 
 [[sources/haeb-umbach-2024-microphone-array-deep-learning|Haeb-Umbach et al. 2024]] present the two model-based pillars alongside their hybrid extensions: (i) a **state-space view** of the convolutive transfer function model, dereverberated by an EM algorithm whose E-step is a Kalman filter (Schwartz, Gannot & Habets 2014); and (ii) [[concepts/weighted-prediction-error|WPE]], which models late reverberation as an auto-regressive process over past frames with prediction lag $\Delta$ (protecting speech's own AR structure from whitening) and a zero-mean complex-Gaussian early component with time-varying variance $\lambda_{t,f}$. On the hybrid side, the iterative alternation of AR parameters and $\lambda_{t,f}$ can be short-circuited by a **neural PSD estimator** for $\lambda_{t,f}$ (Kinoshita et al. 2017) — a canonical Class-2 (combined parameter estimation) hybrid — and neural source models similarly couple to IVA/IVE for joint dereverberation and separation. The article cites WPE + the spatial mixture model as the CHiME-6/7 baseline choices, evidencing model-based robustness under extreme acoustics.
 
+## Inplace Neural Dereverberation (Liu et al. 2025)
+
+Reverberation is a **frequency-wise independent convolution**: with frequency-domain RIR $\alpha_f = (a_{f,0},\dots,a_{f,T-1})^{T}$, $X_{f,t} = \sum_{\tau=0}^{T-1} a_{f,\tau} S_{f,t-\tau}$, so causal dereverberation is per-bin linear prediction, $\hat{S}_{f,t} = \sum_{\tau=d}^{L} W^{H}_{f,\tau} X_{f,t-\tau}$ — the WPE structure, with prediction interval $d$ protecting the speech source and spectral envelope. [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025]] argue that downsampling across frequency destroys the fine-grained reverberation structure this filter needs, and report the first binaural comparison of inplace versus downsampling CRNs:
+
+| Model | Frequency compression | SI-SDR | PESQ | STOI (%) | MBSTOI (%) |
+|-------|-----------------------|--------|------|----------|------------|
+| Unprocessed | — | −4.96 | 2.16 | 69.73 | 61.14 |
+| GCRN | 1/32 (5 layers) | 0.91 | 2.63 | 85.33 | 78.57 |
+| DCCRN | 1/32 (5 layers) | 1.64 | 2.70 | 85.67 | 79.05 |
+| DPCRN | 1/4 (2 layers) | 1.12 | 2.73 | 86.13 | 79.20 |
+| IGCRN | none | 1.50 | 2.72 | 85.20 | 78.38 |
+| ICCRN | none + cepstral | 4.02 | 2.87 | 88.30 | 82.59 |
+| **ICCRN+** | none + cepstral | **4.70** | **2.93** | **89.28** | **83.82** |
+
+Two readings. Among downsampling models, lower compression wins on PESQ/STOI/MBSTOI (DPCRN's 1/4 over DCCRN/GCRN's 1/32), while the complex DCCRN wins SI-SDR through better phase estimation. And the narrowband inplace IGCRN is already competitive without any full-band module — because dereverberation *is* per-bin. But full-band modeling is still required at high $T_{60}$: IGCRN degrades fastest as reverberation time grows, while the cepstral models degrade slowest, and the ICCRN+ → ICCRN gap widens with $T_{60}$.
+
 ## Related Concepts
 
 - [[concepts/coherent-to-diffuse-power-ratio|Coherent-to-Diffuse Power Ratio (CDR)]]
+- [[concepts/inplace-convolution|Inplace Convolution]] — preserves the per-bin structure linear prediction needs
+- [[concepts/iccrn-plus|ICCRN+]] · [[concepts/iccrn|ICCRN]] · [[concepts/igcrn|IGCRN]] — the inplace dereverberation comparison above
 - [[concepts/spatial-coherence|Spatial Coherence]]
 - [[concepts/diffuse-sound-extraction|Diffuse Sound Extraction]]
 - [[concepts/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]]
@@ -88,3 +109,4 @@ Classical CDR estimators, however, ignore additive noise and are therefore biase
 - [[sources/ueda-2024-online-joint-optimization|Ueda, Nakatani, Ikeshita, Kinoshita, Araki & Makino 2024: Blind and Spatially-Regularized Online Joint Optimization]] — first blind online joint optimization of dereverberation and separation (online-WPE×IVE) under a single ML criterion; 8 ms algorithmic delay, 10.01 ms total
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — single-channel complex-TF dereverberation with [[concepts/cmgan|CMGAN]] on REVERB. PESQ-guided training gives near/far average CD 1.96/2.54 and FWSegSNR 13.18/10.30 dB. CMGAN-LLR changes the surrogate target to normalized LLR and the target score from 1 to 0; it trades some CD/FWSegSNR for higher SRMR, reaching real-recording SRMR 7.71 near and 7.62 far.
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — full/sub-band dual-path transformer; reverberant-condition margin on DNS attributed to sub-band temporal modeling (same trend as FullSubNet)
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — per-bin (WPE-style) view of dereverberation; first binaural comparison of inplace vs downsampling CRNs, incl. a $T_{60}$ sweep

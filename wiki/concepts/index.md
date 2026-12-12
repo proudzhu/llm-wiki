@@ -713,4 +713,7 @@
 | [[concepts/frequency-band-constrained-fxlms\|Frequency-Band-Constrained FxLMS (FcFxLMS)]] | O(L) adaptive feedback ANC algorithm replacing GLFxLMS's Toeplitz matrix leakage with a white-noise spectrum-shaping branch. | 2026-12-09 |
 | [[concepts/vff-rls-cd\|VFF-RLS-CD]] | Coordinate-descent RLS with a non-parametric variable forgetting factor — O(L) per sample, no propagated inverse | 2026-12-11 |
 | [[concepts/variable-forgetting-factor\|Variable Forgetting Factor]] | Time-varying RLS memory parameter that balances steady-state accuracy against tracking speed without a change detector | 2026-12-11 |
+| [[concepts/iccrn-plus\|ICCRN+]] | Liu et al. 2025 binaural inplace cepstral CRN — non-U-Net topology of 9 CFBs + T-LSTMs + F-BLSTMs; 0.55M params, 3.2G MACs, 10 ms system delay. | 2026-12-12 |
+| [[concepts/binaural-cue-preservation\|Binaural Cue Preservation]] | Keeping ITD/ILD in a two-ear enhancer's output; DITD/DILD evaluation shows cue error does not track denoising quality. | 2026-12-12 |
+| [[concepts/low-latency-stft-spectral-mapping\|Low-Latency STFT Spectral Mapping]] | Streaming scheme where system delay equals the frame shift, with learnable analysis/synthesis windows; 5/10/30 ms comparison. | 2026-12-12 |
 

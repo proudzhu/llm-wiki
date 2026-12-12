@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-07-07
-updated: 2026-12-03
+updated: 2026-12-12
 tags:
   - audio-signal-processing
   - realtime-processing
@@ -13,6 +13,7 @@ sources:
   - raw/papers/chiba-2027-wideband-anc-coaxial-loudspeaker/full-text.txt
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
   - raw/papers/chen-2024-sound-bubbles/full-text.md
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
 ---
 
 # Audio Latency
@@ -64,6 +65,12 @@ Two measurement pitfalls the decomposition exposes:
 
 Because the two terms are controlled by different mechanisms ([[concepts/parallel-look-ahead-convolutions|look-ahead branches]] vs. [[concepts/early-exit-speech-enhancement|exit depth]]), the allocation between them is a design variable: for perceptual quality extra depth pays better than extra look-ahead, whereas for ASR accuracy one look-ahead frame buys most of the available gain.
 
+## Delay = Frame Shift (Liu et al. 2025)
+
+A different way to cut STFT latency: keep a long analysis window and make the **system delay equal the frame shift** by forcing the network to predict the future part of every frame ([[concepts/low-latency-stft-spectral-mapping|Low-Latency STFT Spectral Mapping]]). With delay budget $T$ and window $L$, $L-T$ ms of zeros are prepended, frames advance by $T$, and the emitted segment overlays the first $T$ ms of the current frame with earlier frames' predictions of it. Analysis and synthesis windows are learnable.
+
+[[concepts/iccrn-plus|ICCRN+]] at equal spectral resolution, dereverberation / denoising: 30 ms → 89.27/83.82 and 83.24/76.28 STOI/MBSTOI at 10 ms → 88.09/82.45 and 81.61/74.65 at 5 ms; the binaural metric MBSTOI suffers most. The 5 ms system doubles the frame count and so the compute; a compute-matched shrunk variant (`5 ms (S)`) loses substantially more (86.62/80.52 and 80.07/72.62), which the authors read as headroom rather than a hard limit.
+
 ## ANC-Specific Latency: The Causality Budget
 
 In feedforward ANC the latency budget is far tighter than the perceptual budgets above — it is set by the [[concepts/causality|causality constraint]]: the total secondary-path delay must stay below the primary-minus-reference acoustic delay difference, typically tens to hundreds of µs in headphones. Within that budget, [[sources/chiba-2027-wideband-anc-coaxial-loudspeaker|Chiba et al. 2027]] decompose the delay as electronic + acoustic + mechanical and note that the **loudspeaker mechanical term** (group delay near the compact driver's fundamental resonance, hundreds of Hz) and the **acoustic propagation term** (diaphragm-to-ear distance) are delay sources specific to wearable ANC hardware — reducible by loudspeaker design ([[concepts/delay-oriented-driver-allocation|delay-oriented driver allocation]]) rather than by faster codecs or smaller blocks. Their ADSP-21569 platform evidence: 192 kHz / 8-sample frames with 24 kHz internal processing sustain an 83.3 µs pass-through peak, with foreground (27.7 µs of a 41.7 µs frame deadline) and background (≤ 79.7% of block deadline) processes both meeting deadlines under adaptive load.
@@ -75,3 +82,4 @@ In feedforward ANC the latency budget is far tighter than the perceptual budgets
 - [[sources/chiba-2027-wideband-anc-coaxial-loudspeaker|Chiba, Kamado, Kako & Noguchi 2027: Wideband ANC for Open-Ear Headphones with a Coaxial Loudspeaker]] — µs-scale ANC causality budget decomposed into electronic/acoustic/mechanical terms; DSP frame-schedule and execution-time evidence at 83.3 µs pass-through
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — explicit algorithmic/computational latency decomposition; 30 selectable latency configurations in one model; 12-block config violates RTF < 1 at 20 ms hop
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — 12 ms algorithmic latency on embedded CPUs (6.36 ms per 8 ms chunk); STFT chunk/lookahead ablation
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — delay = frame shift with learnable windows; 5/10/30 ms comparison incl. a compute-matched 5 ms variant

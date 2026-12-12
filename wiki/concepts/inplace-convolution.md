@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
 tags:
@@ -11,6 +12,8 @@ tags:
   - convolution
   - multi-channel
   - inplace-model
+  - binaural-speech-enhancement
+  - dereverberation
 ---
 
 # Inplace Convolution
@@ -53,11 +56,27 @@ The IGCRN paper provides a striking ablation (Table 5) showing that **performanc
 
 The `IGCRN80` variant (wider channels, no downsampling) matches `IGCRN64-1DS` in MAC count but beats it on both STOI and PESQ — confirming that widening the inplace model is more parameter-efficient than reintroducing downsampling.
 
+## Why Binaural Processing Needs It (Liu et al. 2025)
+
+[[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025]] turn IGCRN's empirical downsampling sweep into an argument from physics: the three operations binaural enhancement performs are all *per-frequency-bin*, so spectral compression destroys exactly what the task depends on.
+
+| Operation | Per-bin formulation | What downsampling costs |
+|-----------|----------------------|--------------------------|
+| Wideband beamforming | $\hat{X}_{f,t} = \frac{1}{M}\sum_m A_{f,t,m}e^{j\phi_{f,t,m}}X_{f,t,m}$ | Aliases the IPD the beamformer compensates |
+| Dereverberation (WPE-style) | $\hat{S}_{f,t} = \sum_{\tau=d}^{L} W^{H}_{f,\tau}X_{f,t-\tau}$ | Loses the fine-grained reverberation structure the prediction filter needs |
+| ILD | $10\log_{10}\frac{\sum_k |X^L_{f,t}(k)|^2}{\sum_k |X^R_{f,t}(k)|^2}$ | Encoder obscures per-bin level difference |
+| ITD | $\arg\max_\tau \mathrm{CCF}(f,t,\tau)$ | Encoder obscures per-bin cross-correlation peak |
+
+The damage is twofold: the encoder obscures per-bin detail, and — whatever the encoder keeps — a convolutional decoder cannot recover adjacent bins from their mixture with 100 % accuracy (Tang et al., ICML 2023). The paper reads the recent literature as converging on the same conclusion from the other side: DPCRN downsamples only twice, the TF-LSTM AEC model once, and TF-GridNet, SpatialNet, and TF-CrossNet not at all in their best configurations.
+
+A second consequence is topological. Because every layer has identical feature shape, **any two layers can be connected directly** — no bridge layers needed, unlike a U-Net whose levels differ in size. [[concepts/iccrn-plus|ICCRN+]] uses that freedom to leave the U-Net paradigm entirely.
+
 ## Use in the Inplace-CRN Family
 
 - **[[concepts/igcrn|IGCRN]]** (Liu & Zhang 2021) — introduces inplace convolution as the encoder/decoder building block for dual-channel SE.
 - **[[concepts/iccrn|ICCRN]]** (Liu & Zhang 2023) — inherits the inplace design (no frequency downsampling, $f = 160$ throughout) and replaces the GLU with the [[concepts/cepstral-frequency-block|Cepstral Frequency Block (CFB)]]. ICCRN's authors note that IGCRN's monaural performance was relatively weak because discarding frequency downsampling also discards full-band modeling capacity; ICCRN recovers that capacity by modeling speech in the cepstral space, where harmonic structure is sparsely represented, instead of relying on frequency downsampling to discover it.
 - **[[concepts/sicrn|SICRN]]** (Zhao, He & Zhang 2024) — the first model outside the original Liu/Zhang IGCRN/ICCRN line to adopt inplace convolution. SICRN uses 2D inplace convolution as the **local-feature branch** of a novel [[concepts/sic-block|SIC block]], paired with an [[concepts/s4nd|S4ND]] global branch that recovers the full-band correlations a pure inplace design misses. This is the same full-band-modeling gap that ICCRN addressed via the cepstral space; SICRN addresses it via state-space global modeling instead.
+- **[[concepts/iccrn-plus|ICCRN+]]** (Liu, Li, Chen, Wu & Zhang 2025) — the binaural member of the family. Inplace convolution is what makes its non-U-Net topology legal (uniform feature shape ⇒ arbitrary layer connections), and the paper's six-model binaural comparison is the first to test the inplace claim against DITD/DILD directly.
 
 ## Related Concepts
 
@@ -68,6 +87,9 @@ The `IGCRN80` variant (wider channels, no downsampling) matches `IGCRN64-1DS` in
 - [[concepts/sic-block|SIC Block]] — the S4ND + inplace-conv module of SICRN
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — the conventional CRN that uses frequency downsampling
 - [[concepts/beamforming|Beamforming]] — the traditional per-frequency-bin processing that motivates inplace convolution
+- [[concepts/binaural-cue-preservation|Binaural Cue Preservation]] — per-bin ILD/ITD are what downsampling destroys
+- [[concepts/dereverberation|Dereverberation]] — per-bin linear prediction (WPE), the second per-bin operation
+- [[concepts/iccrn-plus|ICCRN+]] — exploits shape invariance for a non-U-Net topology
 - [[concepts/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]] — broader task
 
 ## Related Sources
@@ -75,3 +97,4 @@ The `IGCRN80` variant (wider channels, no downsampling) matches `IGCRN64-1DS` in
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]]
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — theoretical case for inplace filtering in binaural SE (beamforming, dereverberation, ILD/ITD are all per-bin); shape invariance enables a non-U-Net topology

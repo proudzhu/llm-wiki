@@ -781,6 +781,9 @@
 | [[entities/wenbin-jiang\|Wenbin Jiang]] | First author of the unified predictive/generative/hybrid survey of monaural speech enhancement (IEEE/ACM TASLP 2026); Hangzhou Dianzi University | 2026-12-06 |
 | [[entities/chaohui-zhou\|Chaohui Zhou]] | Researcher at Nanjing University; first author of FcFxLMS for feedback ANC (JASA 2020). | 2026-12-09 |
 | [[entities/radu-andrei-otopeleanu\|Radu-Andrei Otopeleanu]] | POLITEHNICA Bucharest — low-complexity RLS adaptive algorithms with variable forgetting factor | 2026-12-11 |
+| [[entities/hao-li\|Hao Li]] | SUSTech (EEE) — co-author of ICCRN+ for binaural speech enhancement | 2026-12-12 |
+| [[entities/fei-chen\|Fei Chen]] | SUSTech professor — speech perception and assistive hearing technology; co-author of ICCRN+ | 2026-12-12 |
+| [[entities/zhiyong-wu\|Zhiyong Wu]] | Tsinghua Shenzhen International Graduate School professor — speech enhancement and synthesis; co-author of ICCRN+ | 2026-12-12 |
 
 ---
 
@@ -1499,6 +1502,9 @@
 | [[concepts/frequency-band-constrained-fxlms\|Frequency-Band-Constrained FxLMS (FcFxLMS)]] | O(L) adaptive feedback ANC algorithm replacing GLFxLMS's Toeplitz matrix leakage with a white-noise spectrum-shaping branch. | 2026-12-09 |
 | [[concepts/vff-rls-cd\|VFF-RLS-CD]] | Coordinate-descent RLS with a non-parametric variable forgetting factor — O(L) per sample, no propagated inverse | 2026-12-11 |
 | [[concepts/variable-forgetting-factor\|Variable Forgetting Factor]] | Time-varying RLS memory parameter that balances steady-state accuracy against tracking speed without a change detector | 2026-12-11 |
+| [[concepts/iccrn-plus\|ICCRN+]] | Liu et al. 2025 binaural inplace cepstral CRN — non-U-Net topology of 9 CFBs + T-LSTMs + F-BLSTMs; 0.55M params, 3.2G MACs, 10 ms system delay. | 2026-12-12 |
+| [[concepts/binaural-cue-preservation\|Binaural Cue Preservation]] | Keeping ITD/ILD in a two-ear enhancer's output; DITD/DILD evaluation shows cue error does not track denoising quality. | 2026-12-12 |
+| [[concepts/low-latency-stft-spectral-mapping\|Low-Latency STFT Spectral Mapping]] | Streaming scheme where system delay equals the frame shift, with learnable analysis/synthesis windows; 5/10/30 ms comparison. | 2026-12-12 |
 
 ---
 
@@ -1827,6 +1833,7 @@
 | [[sources/jiang-2026-unified-survey-monaural-speech-enhancement\|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026]] | Unified survey of monaural SE: predictive/generative/hybrid paradigms, representation and architecture taxonomies, and a 43-method VoiceBank + DEMAND benchmark. | 2026-12-06 |
 | [[sources/zhou-2020-frequency-band-constrained-fxlms\|Zhou, Zou & Qiu 2020]] | This paper proposes the frequency band constrained filtered-x least mean square (FcFxLMS) algorithm (FcFxLMS) for feedback active noise control (ANC) systems based on internal model control (IMC). | 2026-12-09 |
 | [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor\|Otopeleanu, Stanciu, Paleologu & Benesty 2026]] | VFF-RLS-CD: coordinate-descent RLS with a non-parametric variable forgetting factor, O(L) per sample and no propagated inverse | 2026-12-11 |
+| [[sources/liu-2025-iccrn-plus-binaural\|Liu, Li, Chen, Wu & Zhang 2025]] | ICCRN+ for binaural SE: non-U-Net inplace topology (9 CFBs, dense/inter-group/LSTM-split links) with cepstral full-band modeling; best on every metric at 0.55M params / 3.2G MACs, plus DITD/DILD cue-preservation and 5/10/30 ms latency studies. | 2026-12-12 |
 
 ---
 
@@ -1885,10 +1892,10 @@
 
 ## Statistics
 
-- **Total pages**: 1834
-- **Entities**: 771
-- **Concepts**: 709
-- **Sources**: 319
+- **Total pages**: 1841
+- **Entities**: 774
+- **Concepts**: 712
+- **Sources**: 320
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-11
+- **Last updated**: 2026-12-12

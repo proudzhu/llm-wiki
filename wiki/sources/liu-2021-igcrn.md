@@ -236,6 +236,7 @@ The reuse mechanism of the channel-wise LSTM makes IGCRN extremely compact: **1.
 ## Related Sources
 
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the original monaural GCRN; IGCRN's 71.8 M-param GCRN baseline is a dual-channel ungrouped reimplementation (original: 18.16 M ungrouped, 3.48 M at G=8)
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — re-evaluates IGCRN as the narrowband binaural baseline (0.42 M params, 32 GLU / 64 LSTM channels) on 100,000 KEMAR scenes: competitive in dereverberation, worst MBSTOI in complex real noise, and **best ILD preservation** of all six models
 
 ## Related Synthesis
 

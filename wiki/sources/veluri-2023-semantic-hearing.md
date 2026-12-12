@@ -145,6 +145,11 @@ The dual-channel framework matches parallel/single-channel SI-SNRi at ~50% of th
 - [[concepts/cocktail-party-problem|Cocktail-Party Problem]]
 - [[concepts/sound-event-detection|Sound Event Detection]]
 - [[concepts/device-specific-hrtf|Device-Specific HRTF]]
+- [[concepts/binaural-cue-preservation|Binaural Cue Preservation]] — DITD/DILD and the noise-reduction trade-off in the speech-enhancement formulation
+
+## Related Sources
+
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — the speech-enhancement (no class query) formulation of the same two-channel cue-preservation problem: direct binaural complex-spectrum mapping, with mean absolute ITD/ILD error (DITD/DILD) across six models instead of ΔITD/ΔILD
 
 ## Related Synthesis
 

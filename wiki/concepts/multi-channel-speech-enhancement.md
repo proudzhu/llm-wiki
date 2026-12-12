@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-29
-updated: 2026-10-05
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/hu-2023-gc-auxiva-iss-realistic/full-text.md
   - raw/papers/li-2020-geometrically-constrained-iva/full-text.md
   - raw/papers/li-2020-online-gciva/full-text.md
@@ -40,6 +41,7 @@ tags:
 ## Key Techniques
 
 - **Beamforming**: Spatial filtering to enhance signals from target direction
+- **Inplace binaural filtering** ([[concepts/iccrn-plus|ICCRN+]], Liu et al. 2025): end-to-end dual-channel network with **no frequency downsampling**, so it acts as a per-bin spatial filter like wideband beamforming and keeps the per-bin ILD/ITD the beamformer would otherwise alias. Full-band modeling comes from [[concepts/cepstral-space-speech-enhancement|cepstral-space processing]] rather than from compression. 0.55 M params / 3.2 G MACs, best on every metric in dereverberation, reverberant denoising, and anechoic denoising against GCRN/DCCRN/DPCRN/IGCRN/ICCRN — but its ILD error is worse than the narrowband [[concepts/igcrn|IGCRN]]'s, so the noise-reduction/cue-preservation trade-off survives into end-to-end models.
 - **Multi-Channel Wiener Filter (MWF)**: Optimal linear filter minimizing MSE
 - **MVDR Beamformer**: Minimum Variance Distortionless Response
 - **GEV Beamformer**: Generalized Eigenvalue Decomposition-based beamformer

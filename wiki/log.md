@@ -6939,3 +6939,21 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Pages created**: `wiki/sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor.md`, `wiki/entities/radu-andrei-otopeleanu.md`, `wiki/concepts/vff-rls-cd.md`, `wiki/concepts/variable-forgetting-factor.md`
 - **Pages updated**: `wiki/entities/constantin-paleologu.md`, `wiki/entities/cristian-stanciu.md`, `wiki/entities/jacob-benesty.md` (contribution + related-source bullets); `wiki/concepts/adaptive-filtering.md`, `wiki/concepts/system-identification.md`, `wiki/concepts/acoustic-echo-cancellation.md`, `wiki/concepts/rls-nkp.md` (algorithm tables/notes, frontmatter, reciprocal links); `wiki/synthesis/adaptive-algorithm-tradeoffs.md` (new row in the convergence-speed trade-off table, refining the "variable schemes need tuning" claim); `wiki/synthesis/computational-efficiency-evolution.md` (line-search resolution of the fast-RLS instability argument)
 - **Skill maintenance**: added `SIITME` to `KNOWN_CONFERENCE_ABBRS` in `.agents/skills/paper-reader/scripts/update_entities.py` so venue strings abbreviate to `(SIITME 2026)`
+
+---
+
+## [2026-12-12] ingest | Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement (Liu et al. 2025)
+
+- **Source**: `raw/papers/liu-2025-iccrn-plus-binaural/full-text.md` (Zotero: 7ZB26N7I)
+- **Authors**: Jinjiang Liu, Hao Li, Fei Chen, Zhiyong Wu, Xueliang Zhang
+- **Published**: IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 33, pp. 2775–2787, 2025
+- **DOI**: 10.1109/TASLPRO.2025.3577360
+- **Summary**: ICCRN+ brings the inplace cepstral CRN line to binaural speech enhancement and drops the U-Net: frequency-resolution invariance lets any two layers connect directly, so 9 CFBs + 2 T-LSTMs + 2 F-BLSTMs are wired in dense groups with inter-group chains — one CFB fewer than ICCRN yet best on every metric in dereverberation, reverberant denoising, and anechoic denoising at 0.55 M params / 3.2 G MACs.
+- **Pages created**: `wiki/sources/liu-2025-iccrn-plus-binaural.md`, `wiki/concepts/iccrn-plus.md`, `wiki/concepts/binaural-cue-preservation.md`, `wiki/concepts/low-latency-stft-spectral-mapping.md`, `wiki/entities/hao-li.md`, `wiki/entities/fei-chen.md`, `wiki/entities/zhiyong-wu.md`
+- **Pages updated**:
+  - `wiki/entities/jinjiang-liu.md`, `wiki/entities/xueliang-zhang.md` — appended the ICCRN+ contribution bullet and Related Sources row
+  - `wiki/concepts/iccrn.md`, `wiki/concepts/igcrn.md`, `wiki/concepts/inplace-convolution.md`, `wiki/concepts/cepstral-frequency-block.md`, `wiki/concepts/channel-wise-lstm.md`, `wiki/concepts/cepstral-space-speech-enhancement.md`, `wiki/concepts/dereverberation.md`, `wiki/concepts/interaural-time-difference.md`, `wiki/concepts/interaural-level-difference.md`, `wiki/concepts/binaural-target-sound-extraction.md`, `wiki/concepts/multi-channel-speech-enhancement.md`, `wiki/concepts/dpcrn.md`, `wiki/concepts/gcrn.md`, `wiki/concepts/complex-spectrum-mapping.md`, `wiki/concepts/stft-consistency.md`, `wiki/concepts/audio-latency.md`, `wiki/concepts/convolutional-recurrent-network.md` — new findings, binaural results, Related Concepts/Sources rows
+  - `wiki/sources/liu-2021-igcrn.md`, `wiki/sources/liu-2023-iccrn.md`, `wiki/sources/zhao-2024-sicrn.md`, `wiki/sources/bao-2025-extreme-bandwidth-extension.md`, `wiki/sources/le-2021-dpcrn.md`, `wiki/sources/tan-2020-gcrn.md`, `wiki/sources/veluri-2023-semantic-hearing.md` — bidirectional Related Sources notes for the baselines this paper cites
+  - `wiki/synthesis/deep-speech-enhancement.md` — ICCRN+ as the fifth encoder/decoder philosophy (Insight 4a topology axis) and the corpus's only end-to-end binaural cue-error comparison (Insight 6)
+  - `wiki/synthesis/joint-multitask-ultra-low-latency-se.md` — delay-equals-frame-shift scheme as Tier 2b of the latency hierarchy
+- **Notes**: Baseline complexity figures in this paper are the authors' own reimplementations and differ from the original papers (GCRN 9.77 M here vs 18.16 M ungrouped / 3.48 M at G=8; IGCRN 0.42 M vs 1.4 M; ICCRN 0.55 M vs 0.46 M; DPCRN 0.81 M / 4.2 G vs 0.8 M / 3.18 G) — recorded as a caveat on the source page. DITD/DILD units are not stated in the paper.

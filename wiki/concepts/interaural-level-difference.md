@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-09-27
-updated: 2026-12-03
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/veluri-2023-semantic-hearing/full-text.md
   - raw/papers/chen-2024-sound-bubbles/full-text.md
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
@@ -29,11 +30,23 @@ In [[concepts/binaural-target-sound-extraction|binaural target sound extraction]
 
 [[sources/he-2026-sound-bubble-extraction|He et al. 2026]] extend the feature design to an **8-microphone dual-earcup array** (center + 3 outer mics per earcup, 2.8 cm circles) with explicit pair sets: sin/cos IPD over 7 pairs (within-earcup center pairs + the cross-earcup center pair), ILD over those plus 6 more center-to-outer pairs. Their ablation frames the features as *reliability* mechanisms: removing ILD multiplies the real-recording selection failure rate by 9.5× (0.5%→4.75%), removing IPD by 2.5× (→1.25%) — mean SI-SDR barely moves, so average metrics alone would miss the features' contribution.
 
+## Per-Bin Computation and the Cue-Preservation Paradox (Liu et al. 2025)
+
+ILD is computed frequency-independently from the per-bin power ratio:
+
+$$\mathrm{ILD}_{f,t} = 10\log_{10}\frac{\sum_k \left|X^L_{f,t}(k)\right|^2}{\sum_k \left|X^R_{f,t}(k)\right|^2}$$
+
+Since it is a per-bin quantity, spectral downsampling obscures it — one half of the argument [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025]] make for inplace (frequency-resolution-invariant) networks in binaural SE. Preserved-ness is scored as $\mathrm{DILD} = |\mathrm{ILD}_{S} - \mathrm{ILD}_{\hat{S}}|$.
+
+The six-model comparison exposes a paradox: the **weakest denoiser preserves ILD best**. The narrowband [[concepts/igcrn|IGCRN]] reaches DILD 2.7035 (reverb) / 2.4961 (anechoic) against 4.2–4.9 for every other model, while scoring lowest on MBSTOI. Cue error falls both with accurate binaural estimation *and* with high left-right consistency, and a narrowband network produces consistency easily — the same reason the classical common-gain mask "naturally" preserves cues. So even for neural methods, stronger nonlinear modeling trades ILD consistency for noise reduction. Unlike DITD, DILD is barely affected by reverberation. See [[concepts/binaural-cue-preservation|Binaural Cue Preservation]].
+
 ## Related Concepts
 
 - [[concepts/interaural-time-difference|Interaural Time Difference (ITD)]]
 - [[concepts/head-related-transfer-function|Head-Related Transfer Function (HRTF)]]
 - [[concepts/binaural-target-sound-extraction|Binaural Target Sound Extraction]]
+- [[concepts/binaural-cue-preservation|Binaural Cue Preservation]] — DITD/DILD error and the noise-reduction trade-off
+- [[concepts/inplace-convolution|Inplace Convolution]] — per-bin cue preservation without frequency downsampling
 - [[concepts/sound-source-localization|Sound Source Localization]]
 - [[concepts/sound-bubbles|Sound Bubbles]] — interchannel ILD/IPD as near-field distance features
 - [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] — 8-mic dual-earcup ILD/IPD pair sets
@@ -43,3 +56,4 @@ In [[concepts/binaural-target-sound-extraction|binaural target sound extraction]
 - [[sources/veluri-2023-semantic-hearing|Veluri et al. 2023: Semantic Hearing]]
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — ILD generalized from binaural cue to array-wide distance feature
 - [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — ILD/IPD pair sets on 8 mics; ablation shows they carry selection reliability
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — per-bin ILD definition; DILD across six models; IGCRN preserves ILD best while denoising worst

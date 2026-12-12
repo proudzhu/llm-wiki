@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-12-02
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2023-iccrn/full-text.md
   - raw/papers/gerkmann-2012-mmse-noise-psd-tracking/full-text.md
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
@@ -13,6 +14,7 @@ tags:
   - noise-estimation
   - deep-learning
   - cross-domain-modeling
+  - binaural-speech-enhancement
 ---
 
 # Cepstral-Space Speech Enhancement
@@ -77,6 +79,23 @@ Several other deep-learning-based algorithms have benefited from cepstral analys
 
 ICCRN differs by performing neural processing *inside* the cepstral space (rather than using cepstral constraints or decompositions as auxiliary losses/representations).
 
+## Complexity Argument: $O(n\log n)$ Full-Band Modeling
+
+The other reason to use the FFT is cost. From a network standpoint the DFT is a linear layer whose coefficient matrix is fixed, so the fast Fourier transform is an efficient implementation of an ordered full-band analyzer with complexity $O(n\log n)$ in the number of frequency bins $n$ — against $O(n^2)$ for the usual full-band mechanisms, frequency mapping (convolutive prediction) and frequency attention. In [[concepts/iccrn-plus|ICCRN+]] the domain transform costs **0.1 G MACs** against 3.28 G MACs for the neural part, so full-band perception is nearly free. The same argument is why the cepstral transform composes with an inplace network: it adds a global view without touching frequency resolution.
+
+## Binaural Validation (Liu et al. 2025)
+
+[[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025]] isolate the contribution of cepstral modeling by comparing [[concepts/igcrn|IGCRN]] (inplace, no CFB — a ≈1 kHz narrowband model) against [[concepts/iccrn|ICCRN]] and [[concepts/iccrn-plus|ICCRN+]] (inplace + CFB) on the same binaural benchmark:
+
+| Test | IGCRN | ICCRN | ICCRN+ |
+|------|-------|-------|--------|
+| Dereverberation MBSTOI (%) | 78.38 | 82.59 | **83.82** |
+| Reverberant denoising MBSTOI (%) | 68.96 | 74.18 | **76.28** |
+| Reverberant denoising SI-SDR (dB) | 0.18 | 2.64 | **3.38** |
+| Anechoic denoising MBSTOI (%) | 81.48 | 85.17 | **86.47** |
+
+The gap is largest exactly where spectrum identification is hardest — complex real-world noise and severe reverberation — and smallest in anechoic single-interferer conditions, where IGCRN nearly catches the downsampling baselines. The authors' reading: cepstral space modeling "integrates well with inplace dereverberation and inplace spatial filtering", and full-band modeling is what lets an inplace network *identify* the speech spectrum once the noise mixture is spectrally complex.
+
 ## Beyond Enhancement: Cepstral Harmonic Synthesis
 
 The paradigm is not limited to discriminative enhancement. [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] reuse [[concepts/iccrn|ICCRN]]'s cepstral-space processing as the GAN generator of an extreme bandwidth-extension system: the sparse pitch-peak representation that makes speech separable from noise also lets the network *extrapolate* harmonic structure into frequency bands absent from a 600 Hz low-passed input. Cepstral sparsity thus serves both analysis (noise robustness) and synthesis (high-frequency generation).
@@ -85,6 +104,8 @@ The paradigm is not limited to discriminative enhancement. [[sources/bao-2025-ex
 
 - [[concepts/iccrn|ICCRN]] — first explicit cepstral-space SE architecture
 - [[concepts/cepstral-frequency-block|Cepstral Frequency Block (CFB)]] — the core module
+- [[concepts/iccrn-plus|ICCRN+]] — binaural successor; 0.1 G MACs of FFT transforms for full-band perception
+- [[concepts/igcrn|IGCRN]] — the narrowband inplace model the cepstral branch is measured against
 - [[concepts/temporal-cepstrum-smoothing|Temporal Cepstrum Smoothing (TCS)]] — the classical, hand-designed counterpart exploiting the same cepstral sparsity
 - [[concepts/mmse-based-noise-psd-estimation|MMSE-Based Noise PSD Estimation]] — the noise tracker TCS was applied to
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — CRN family
@@ -97,3 +118,4 @@ The paradigm is not limited to discriminative enhancement. [[sources/bao-2025-ex
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/gerkmann-2012-mmse-noise-psd-tracking|Gerkmann & Hendriks 2012: Improved MMSE-Based Noise PSD Tracking Using Temporal Cepstrum Smoothing]] — classical cepstral-domain processing: selective smoothing keyed on quefrency index and the detected pitch peak
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — generative reuse of cepstral-space processing for harmonic extrapolation in bandwidth extension
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — binaural validation of the cepstral branch (IGCRN vs ICCRN vs ICCRN+); $O(n\log n)$ full-band modeling argument

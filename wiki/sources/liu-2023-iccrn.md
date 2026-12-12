@@ -203,6 +203,7 @@ The authors contrast ICCRN with the contemporaneous FFC-SE (Shchekotov et al., I
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN]] — predecessor; introduces the inplace CRN design (inplace convolutions + channel-wise LSTM with model reuse) for dual-channel SE. ICCRN inherits the inplace design and replaces the GLU blocks with the Cepstral Frequency Block to recover the full-band modeling capacity that IGCRN sacrificed by discarding frequency downsampling.
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — GCRN baseline on WSJ0 SI-84; its TCS target is the origin of the complex-spectrum-mapping loss ICCRN weights with an amplitude term
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — the journal successor: reuses the CFB unchanged (16 channels) but replaces the U-Net topology, and evaluates the original U-Net ICCRN as a binaural baseline (0.55 M / 3.3 G; MBSTOI 82.59 % dereverberation, 74.18 % reverberant denoising)
 
 ## Related Synthesis
 

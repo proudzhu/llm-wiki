@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-07-17
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
+  - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/seidel-2024-bark-scale-nn-residual-suppression/full-text.md
   - raw/papers/yan-2025-lisennet/full-text.md
   - raw/papers/ahn-2026-fastenhancer/full-text.md
@@ -71,3 +72,4 @@ FastEnhancer (Ahn et al. 2026) — uses a *training-time* consistency loss ($\ma
 - [[sources/yan-2025-lisennet|Yan, Zhang, Fan, Zhou & Liu 2025: LiSenNet]] — the *inference-time* analogue: a 2-iteration Griffin–Lim projection onto the consistent STFT subspace refines the phase before synthesis (see [[concepts/gla-phase-refinement|GLA Phase Refinement]]), rather than enforcing consistency during training
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026: FastEnhancer]] — training-time consistency loss $\|\mathbf{Y}_c - \mathrm{STFT}_c(\hat{\mathbf{y}})\|_2^2$ (weight 0.3) inside the five-term composite loss
 - [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — STFT-consistent CCMSE + level normalization as the fixed training recipe for the whole NSnet2/CRUSE efficiency comparison
+- [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — the round trip does double duty in [[concepts/iccrn-plus|ICCRN+]]: it enforces consistency for the weighted-$L_1$ binaural loss *and* is what makes the learnable analysis/synthesis windows trainable under the delay-equals-frame-shift scheme ([[concepts/low-latency-stft-spectral-mapping|Low-Latency STFT Spectral Mapping]])
