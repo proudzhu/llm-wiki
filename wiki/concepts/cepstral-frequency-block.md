@@ -7,6 +7,7 @@ sources:
   - raw/papers/liu-2023-iccrn/full-text.md
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/zhao-2024-sicrn/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -121,3 +122,4 @@ The CFB is therefore not a fixed module: what runs inside the cepstral space (a 
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — 128-channel, 256-bin CFB with an F-chBLSTM TF branch and a `Conv3×1` Ceps Unit
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — CFB reused generatively: cepstral pitch peaks drive high-frequency harmonic synthesis
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — same CFB at 16 channels in a non-U-Net binaural model; FFT transform costs 0.1 G of 3.38 G MACs
+- [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN]] — the alternative answer to the same full-band gap: an S4ND state-space global branch instead of a cepstral transform; [[concepts/sic-block|SIC block]] vs CFB comparison in [[concepts/sic-block|SIC Block]]

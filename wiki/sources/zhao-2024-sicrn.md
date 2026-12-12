@@ -1,9 +1,10 @@
 ---
 type: source
 created: 2026-08-01
-updated: 2026-11-29
+updated: 2026-12-12
 sources:
   - raw/papers/zhao-2024-sicrn/full-text.md
+  - https://doi.org/10.1109/ICASSP48485.2024.10446396
   - https://doi.org/10.48550/arXiv.2402.14225
   - zotero://select/items/0_DRNH5RMU
 tags:
@@ -13,22 +14,27 @@ tags:
   - neural-network
   - causal
   - lightweight
+  - dns-challenge
+  - icassp-2024
 ---
 
 # Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement
 
 - **Authors**: [[entities/changjiang-zhao|Changjiang Zhao]], [[entities/shulin-he|Shulin He]], [[entities/xueliang-zhang|Xueliang Zhang]]
-- **Institution**: Inner Mongolia University, School of Computer Science
-- **Venue**: arXiv preprint (Feb 2024)
-- **Type**: Preprint
-- **DOI**: [10.48550/arXiv.2402.14225](https://doi.org/10.48550/arXiv.2402.14225)
-- **arXiv**: [2402.14225](http://arxiv.org/abs/2402.14225)
+- **Institution**: College of Computer Science, Inner Mongolia University, China
+- **Venue**: ICASSP 2024 — IEEE International Conference on Acoustics, Speech and Signal Processing, Seoul, Korea
+- **Published**: pp. 10506–10510, 2024
+- **Type**: Conference Paper
+- **DOI**: [10.1109/ICASSP48485.2024.10446396](https://doi.org/10.1109/ICASSP48485.2024.10446396)
+- **arXiv**: [2402.14225](https://arxiv.org/abs/2402.14225) (preprint, Feb 2024)
 - **Zotero**: [DRNH5RMU](zotero://select/items/0_DRNH5RMU)
 - **Funding**: China National Nature Science Foundation (No. 61876214)
 
+> **Version note**: this page documents the published ICASSP version (extracted from the IEEE PDF). The wiki's first ingest (2026-08-01) used the arXiv preprint. All reported numbers are identical in the two versions; the camera-ready adds that S4ND "lacks detailed subband feature information" (so the pairing with inplace convolution is mutual) and describes S4ND as a dual-path model capturing global frequency dependency and long-term temporal dependencies.
+
 ## Summary
 
-SICRN is a single-channel speech enhancement network that replaces the standard strided convolutions of a [[concepts/convolutional-recurrent-network|CRN]] with a novel **SIC block** combining a multidimensional state space model ([[concepts/s4nd|S4ND]]) for global feature modeling with a 2D [[concepts/inplace-convolution|inplace convolution]] for local feature modeling. By avoiding frequency downsampling throughout, SICRN preserves the original spectral structure; by adding S4ND it recovers the full-band correlations that pure inplace convolutions miss. On the INTERSPEECH 2020 [[concepts/dns-challenge|DNS Challenge]] test set, SICRN approaches FullSubNet's quality with **only 2.16 M parameters (0.38×) and 4.24 G/s MACs (0.14×)**, while being strictly causal (0 ms look-ahead).
+SICRN is a single-channel speech enhancement network that replaces the standard strided convolutions of a [[concepts/convolutional-recurrent-network|CRN]] with a novel **SIC block** combining a multidimensional state space model ([[concepts/s4nd|S4ND]]) for global feature modeling with a 2D [[concepts/inplace-convolution|inplace convolution]] for local feature modeling. By avoiding frequency downsampling throughout, SICRN preserves the original spectral structure; by adding S4ND it recovers the full-band correlations that pure inplace convolutions miss. On the INTERSPEECH 2020 [[concepts/dns-challenge|DNS Challenge]] test set, SICRN approaches FullSubNet's quality with **only 2.16 M parameters (0.38×) and 4.24 G/s MACs (0.14×)** of FullSubNet, while being strictly causal with 0 ms look-ahead.(0 ms look-ahead).
 
 ## Problem Formulation
 
@@ -37,7 +43,7 @@ The standard CRN encoder downsamples the frequency dimension with stride-2 convo
 1. **Frequency downsampling destroys the inherent feature structure of speech** — amplitude-spectrum harmonics and "spatial position information" are aliased when the frequency axis is shrunk. (This argument echoes the multi-channel motivation in [[concepts/igcrn|IGCRN]], but applied here to single-channel SE.)
 2. **Convolutional layers lack temporal modeling ability** — a separate recurrent layer is needed, and the convolutional encoder/decoder cannot by themselves capture long-range dependencies.
 
-The authors further note that pure inplace convolution (no downsampling) preserves local structure but cannot easily obtain **full-band correlations**, because each frequency bin is processed independently — exactly the limitation that motivated the [[concepts/cepstral-frequency-block|Cepstral Frequency Block]] in [[concepts/iccrn|ICCRN]]. SICRN addresses this by adding S4ND, which acts as a convolution kernel with infinite receptive field along every axis.
+The authors further note that pure inplace convolution (no downsampling) preserves local structure but cannot easily obtain **full-band correlations**, because each frequency bin is processed independently — exactly the limitation that motivated the [[concepts/cepstral-frequency-block|Cepstral Frequency Block]] in [[concepts/iccrn|ICCRN]]. SICRN addresses this by adding S4ND, which acts as a convolution kernel with infinite receptive field along every axis. The pairing is mutual: inplace convolution excels at local features without compromising feature integrity but lacks full-band correlation, whereas S4ND captures global features while preserving feature integrity but lacks detailed sub-band information.
 
 The training objective is the [[concepts/time-domain-speech-enhancement|time-domain]] scale-invariant signal-to-noise ratio (SI-SNR) loss:
 
@@ -51,18 +57,15 @@ where $\hat{\mathbf{s}}$ and $\mathbf{s}$ are the estimated and clean time-domai
 
 ![[raw/papers/zhao-2024-sicrn/figures/fig1.png|SICRN architecture overview]]
 
-*Figure 1: Overview of the proposed SICRN system. (a) Overall network — inplace conv → SIC blocks (encoder) → 2-layer LSTM → SIC blocks (decoder) → complex mask. (b) SIC block — channel-bifurcated design combining 2D inplace conv (local) with S4ND (global) via an attention map. (c) S4ND block — S4ND → ELU → linear → residual → batch norm.*
+*Figure 1: Overview of the proposed SICRN system (Figure 1 of Zhao, He & Zhang 2024). (a) Overall network — inplace conv → SIC block → 2-layer LSTM → two SIC-block branches → complex mask. (b) SIC block — channel-bifurcated design combining 2D inplace conv (local) with S4ND (global) via an attention map. (c) S4ND block — S4ND → ELU → linear → residual → batch norm.*
 
-### Overall Architecture
+### Model Structure, Inputs, and Outputs
 
-SICRN follows the "overall-detailed" U-shape of CRN-style networks, taking the complex spectrum as input:
+Single network, end to end. A 16 kHz noisy waveform is analyzed by an STFT (510-point DFT, 510-sample Hann window, 160-sample hop) into a 256-dimensional complex spectrum. A 3×3 inplace convolution with batch normalization and ELU adapts the channel dimension, then **one SIC block** acts as the encoder and a **2-layer LSTM** performs temporal modeling. The LSTM output feeds two parallel branches, one for the real and one for the imaginary component; each is a second SIC block followed by a 3×3 inplace convolution, batch normalization and tanh. Each branch output is multiplied element-wise by its skip connection (taken from the first SIC block's output), the two are concatenated into a complex mask, and the mask is multiplied with the original real/imaginary spectrum to give the enhanced complex spectrum, which the iSTFT returns to a 16 kHz waveform.
 
-1. **Input projection** — an inplace convolution adapts the input channel dimension.
-2. **Encoder** — a stack of [[concepts/sic-block|SIC blocks]] extracts and integrates global (S4ND) and local (inplace conv) features from the real and imaginary components.
-3. **Temporal bottleneck** — a 2-layer LSTM performs temporal modeling. (Note: a plain LSTM, not a [[concepts/channel-wise-lstm|channel-wise LSTM]] as in [[concepts/igcrn|IGCRN]] — the S4ND branch already provides per-frequency global context.)
-4. **Decoder** — symmetric SIC-block decoder reconstructs real/imaginary spectra; a complex mask is estimated and multiplied with the original input spectrum to produce the enhanced output.
+Scale: 2.16 M parameters, 4.24 G/s MACs, 0 ms look-ahead (the current frame is enhanced from only the current and past frames). One variant is defined for the ablation: **IICRN**, in which the 4 S4ND blocks inside each SIC block are replaced by 4 inplace-convolution layers. The configuration is 2 SIC-block layers with channel sizes 16 and 32, 2 LSTM layers in the middle, and per SIC block 3 inplace-convolution layers and 4 S4ND blocks.
 
-The configuration is: 2 SIC-block encoder layers with channel sizes 16 and 32; 2 LSTM layers in the middle; 3 inplace-convolution layers per SIC block; 4 S4ND blocks per SIC block.
+The figure, mermaid data-flow diagram and spec table are collected in [[concepts/sicrn#Architecture|SICRN — Architecture]].
 
 ### SIC Block (the novel module)
 
@@ -79,11 +82,17 @@ This is the mechanism by which S4ND's global view "harmonizes" the inplace convo
 
 ### S4ND Block
 
-The [[concepts/s4nd|S4ND block]] applies S4ND for global feature extraction, followed by ELU, a linear layer, a residual connection, and batch normalization. The authors justify choosing S4ND over LSTM or 2D convolutions as the global-modeling branch by noting that (i) S4ND's global capacity exceeds LSTM at smaller parameter and computational cost, and (ii) S4 (the 1D precursor) processes frequency bins independently and therefore cannot capture frequency-axis correlations, whereas S4ND's multidimensional PDE formulation captures correlations along every axis.
+The [[concepts/s4nd|S4ND block]] applies S4ND for global feature extraction, followed by ELU, a linear layer, a residual connection, and batch normalization. The residual connection addresses gradient vanishing or exploding. The authors justify choosing S4ND over LSTM or 2D convolutions as the global-modeling branch by noting that (i) S4ND's global capacity exceeds LSTM at smaller parameter and computational cost, (ii) S4 (the 1D precursor) processes frequency bins independently and therefore cannot capture frequency-axis correlations, whereas S4ND's multidimensional PDE formulation captures correlations along every axis, and (iii) Nguyen et al. (2022) showed S4ND outperforming 2D convolution.
 
-### Loss Function
+### Training Losses
 
-SI-SNR (time domain) — see Problem Formulation above.
+A single loss trains the whole network, applied in the time domain to the iSTFT output: the scale-invariant signal-to-noise ratio (SI-SNR) loss. The estimated and clean signals are $\hat{\mathbf{s}}, \mathbf{s} \in \mathbb{R}^{1 \times T}$ and $\|\mathbf{s}\|^2 = \langle \mathbf{s}, \mathbf{s} \rangle$ is the signal power.
+
+$$\mathbf{s}_{\text{target}} = \frac{\langle\hat{\mathbf{s}}, \mathbf{s}\rangle \mathbf{s}}{\|\mathbf{s}\|^{2}}, \qquad \mathbf{e}_{\text{noise}} = \hat{\mathbf{s}} - \mathbf{s}_{\text{target}}$$
+
+$$\mathcal{L} = \mathcal{L}_{\text{si-snr}} = 10 \log_{10} \frac{\|\mathbf{s}_{\text{target}}\|^{2}}{\|\mathbf{e}_{\text{noise}}\|^{2}}$$
+
+There are no other loss terms and no weighting coefficients. The complex mask is never supervised directly: the loss reaches it only through the enhanced waveform.
 
 ## Experimental Setup
 
@@ -178,7 +187,9 @@ S4ND's gain is consistent across all metrics and conditions, and is **more prono
 
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — the gated CRN whose frequency-downsampling design the inplace-CRN lineage (IGCRN/ICCRN/SICRN) reacts against
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — the same full-band-modeling gap in a binaural setting, answered with the cepstral transform rather than S4ND; generalizes the inplace design to a non-U-Net topology
+- [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]] — SICRN's reference [9]; the sibling answer to the full-band gap of pure inplace convolution (a cepstral-space branch instead of S4ND)
+- [[sources/tan-2018-convolutional-recurrent-network-speech-enhancement|Tan & Wang 2018: CRN]] — SICRN's reference [7]; the conventional CRN whose stride-2 frequency downsampling motivates the SIC block
 
 ## Related Synthesis
 
-(none — SICRN is a single-task SE paper; the existing synthesis pages focus on multi-task + ultra-low-latency or ANC efficiency, neither of which is materially advanced by SICRN's contribution.)
+- [[synthesis/deep-speech-enhancement|Deep Speech Enhancement]] — SICRN appears in the Sources Synthesized table (backbone axis) and in the inplace-CRN lineage (Lineage B)

@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-09-12
+updated: 2026-12-12
 sources:
   - raw/papers/zhao-2024-sicrn/full-text.md
   - raw/papers/jiang-2026-lightweight-speech-enhancement-ssm-dsc/full-text.md
@@ -17,7 +17,7 @@ tags:
 
 # SICRN
 
-**SICRN** (State-space-model + Inplace-Convolution Recurrent Network) is a single-channel speech enhancement network proposed by Zhao, He & Zhang (arXiv 2024) that combines a multidimensional state space model ([[concepts/s4nd|S4ND]]) with 2D [[concepts/inplace-convolution|inplace convolution]] inside a [[concepts/convolutional-recurrent-network|CRN]]-style U-shape. It is the **first model to combine state space models with the inplace-convolution design** introduced by [[concepts/igcrn|IGCRN]] and refined by [[concepts/iccrn|ICCRN]], and the first application of S4ND to monaural speech enhancement. The model is notable for achieving near-FullSubNet quality on the [[concepts/dns-challenge|DNS Challenge]] at 0.38× the parameters and 0.14× the MACs, with **0 ms look-ahead** (strictly causal).
+**SICRN** (State-space-model + Inplace-Convolution Recurrent Network) is a single-channel speech enhancement network proposed by Zhao, He & Zhang (ICASSP 2024) that combines a multidimensional state space model ([[concepts/s4nd|S4ND]]) with 2D [[concepts/inplace-convolution|inplace convolution]] inside a [[concepts/convolutional-recurrent-network|CRN]]-style U-shape. It is the **first model to combine state space models with the inplace-convolution design** introduced by [[concepts/igcrn|IGCRN]] and refined by [[concepts/iccrn|ICCRN]], and the first application of S4ND to monaural speech enhancement. The model is notable for achieving near-FullSubNet quality on the [[concepts/dns-challenge|DNS Challenge]] at 0.38× the parameters and 0.14× the MACs, with **0 ms look-ahead** (strictly causal).
 
 ## Motivation
 
@@ -37,11 +37,47 @@ SICRN follows the overall CRN shape:
 3. **Temporal bottleneck** — a 2-layer LSTM (a plain LSTM, not the [[concepts/channel-wise-lstm|channel-wise LSTM]] of IGCRN — S4ND already provides per-frequency global context).
 4. **Decoder** — symmetric SIC-block decoder reconstructs real/imaginary spectra and estimates a complex mask, which is multiplied with the original input spectrum to produce the enhanced output.
 
-Configuration (from the paper): 2 SIC-block encoder layers with channel sizes 16 and 32; 2 LSTM layers in the middle; 3 inplace-convolution layers and 4 S4ND blocks per SIC block.
-
 ![[raw/papers/zhao-2024-sicrn/figures/fig1.png|SICRN architecture overview]]
 
 *Figure 1: SICRN system overview. (a) Overall network. (b) SIC block — channel-bifurcated design combining 2D inplace conv (local) with S4ND (global) via an attention map. (c) S4ND block — S4ND → ELU → linear → residual → batch norm.*
+
+```mermaid
+flowchart TB
+    X["Noisy waveform x(t), 16 kHz"] --> STFT["STFT: 510-point DFT, 510-sample Hann window, 160-sample hop"]
+    STFT --> C0["Complex spectrum: 256 bins, real + imaginary"]
+    C0 --> P["3×3 inplace conv → BatchNorm → ELU"]
+    P --> SIC1["SIC block (channels 16 → 32)"]
+    SIC1 --> LSTM["2-layer LSTM"]
+    LSTM --> SR["Real branch: SIC block → 3×3 inplace conv → BatchNorm → tanh"]
+    LSTM --> SI["Imag branch: SIC block → 3×3 inplace conv → BatchNorm → tanh"]
+    SIC1 -.->|"skip connection"| SR
+    SIC1 -.->|"skip connection"| SI
+    SR --> MR["Point multiply with skip"]
+    SI --> MI["Point multiply with skip"]
+    MR --> CAT["Concatenate real + imaginary"]
+    MI --> CAT
+    CAT --> MASK["Complex mask"]
+    C0 -->|"noisy real + imaginary"| MUL
+    MASK --> MUL["Element-wise multiply"]
+    MUL --> ISTFT["iSTFT → enhanced waveform"]
+```
+
+### Specification
+
+| Item | Value |
+|------|-------|
+| Input | 256-bin complex spectrum (real + imaginary), 16 kHz, 510-point DFT, 510-sample Hann window, 160-sample hop (10 ms) |
+| Encoder | 3×3 inplace convolution + BatchNorm + ELU, then one SIC block (channels 16 → 32) |
+| Bottleneck | 2-layer LSTM |
+| Decoder | Two parallel branches (real and imaginary), each a SIC block followed by 3×3 inplace convolution + BatchNorm + tanh, multiplied by its skip connection |
+| Output | Complex mask, applied to the noisy complex spectrum; 256 bins at the frame rate, iSTFT back to 16 kHz |
+| Parameters / compute | 2.16 M / 4.24 G/s MACs |
+| Latency | 0 ms look-ahead (causal) |
+| Training data | DNS Challenge (Interspeech 2020): over 500 h clean speech, over 180 h noise, 75 % reverberant, SNR −5 to 20 dB |
+| Role | Single-channel speech enhancement |
+| Variant | IICRN: the 4 S4ND blocks in each SIC block are replaced by 4 inplace-convolution layers (ablation only) |
+
+Per SIC block: 3 inplace-convolution layers and 4 S4ND blocks. Loss and training configuration: [[sources/zhao-2024-sicrn#Training Losses|source page]].
 
 ### STFT Configuration
 

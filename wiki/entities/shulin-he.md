@@ -1,7 +1,7 @@
 ---
 type: entity
 created: 2026-08-01
-updated: 2026-12-03
+updated: 2026-12-12
 tags:
   - researcher
   - speech-enhancement
@@ -17,7 +17,7 @@ tags:
 
 ## Key Contributions
 
-- Co-authored "SICRN: advancing speech enhancement through state space model and inplace convolution techniques" (arXiv 2024) — [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN]]. Contributed to the SIC block design (combining S4ND with 2D inplace convolution via an attention map) and the SICRN architecture, evaluated on the INTERSPEECH 2020 DNS Challenge dataset.
+- Co-authored "SICRN: advancing speech enhancement through state space model and inplace convolution techniques" (ICASSP 2024) — [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN]]. Contributed to the SIC block design (combining S4ND with 2D inplace convolution via an attention map) and the SICRN architecture, evaluated on the INTERSPEECH 2020 DNS Challenge dataset.
 - First author of "Efficient and Reliable Sound Bubble Extraction for Hearables" (arXiv 2026) — [[sources/he-2026-sound-bubble-extraction|He et al. 2026]]; proposed RC-TF-SkiMNet and radius-paired contrastive training for reliable continuous-radius extraction on an 8-mic headset.
 
 ## Related Sources

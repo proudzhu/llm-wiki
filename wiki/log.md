@@ -6969,3 +6969,26 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Summary**: ICSE — Inplace Cepstral Speech Enhancement, the authors' submission to the ICASSP 2023 Clarity Challenge for hearing aids. Combines a low-latency STFT scheme (23 ms window, 5 ms frame shift, 18 ms cold-start zero padding, trainable windows, so the system delay equals the frame shift), a 128-channel / 256-bin inplace cepstral network of four `CFB → concat → T-chLSTM` blocks that acts as a per-bin neural spatial filter, and a wav2vec-embedding Wasserstein perceptual loss on top of the $L_1$ complex-spectral loss. 4.15 M params, 140 G MACs per ear. Ranked first of ten entries on the simulated evaluation set (Eval 1 HASPI/HASQI average 0.693) and fifth on the real-recording set (Eval 2 average 0.199).
 - **Pages created**: `wiki/sources/liu-2023-inplace-cepstral-clarity-challenge.md`, `wiki/concepts/icse.md`, `wiki/concepts/clarity-challenge.md`
 - **Pages updated**: `wiki/entities/jinjiang-liu.md`, `wiki/entities/xueliang-zhang.md` (contribution + Related Sources bullets); `wiki/concepts/low-latency-stft-spectral-mapping.md` (origin section with Figures 1–2, the 5 ms configuration); `wiki/concepts/cepstral-frequency-block.md` (ICSE configuration: F-chBLSTM TF branch, `Conv3×1` Ceps Unit, gate-assignment discrepancy); `wiki/concepts/cepstral-space-speech-enhancement.md` (multi-channel low-latency deployment, speaker overfitting); `wiki/concepts/iccrn.md`, `wiki/concepts/igcrn.md`, `wiki/concepts/inplace-convolution.md`, `wiki/concepts/channel-wise-lstm.md`, `wiki/concepts/multi-channel-speech-enhancement.md`, `wiki/concepts/tf-gridnet.md`, `wiki/concepts/audio-latency.md`, `wiki/concepts/complex-spectrum-mapping.md`, `wiki/concepts/speech-enhancement.md`, `wiki/concepts/si-sdr.md`, `wiki/concepts/pesq.md`, `wiki/concepts/stoi.md` (source in frontmatter + ICSE findings); `wiki/synthesis/deep-speech-enhancement.md` (Lineage B challenge-scale member, Insight 6 leaderboard as cross-domain test); `wiki/synthesis/joint-multitask-ultra-low-latency-se.md` (Tier 2b origin, latency hierarchy row)
+
+---
+
+## [2026-12-12] ingest (re) | SICRN: Advancing Speech Enhancement through State Space Model and Inplace Convolution Techniques (Zhao, He & Zhang 2024)
+
+- **Source**: `raw/papers/zhao-2024-sicrn/full-text.md` (re-extracted from the published ICASSP PDF via MinerU; Zotero: DRNH5RMU, PDF PX52VMFY)
+- **Authors**: Changjiang Zhao, Shulin He, Xueliang Zhang
+- **Published**: IEEE ICASSP 2024, Seoul, Korea, pp. 10506–10510
+- **DOI**: 10.1109/ICASSP48485.2024.10446396
+- **Reason**: the 2026-08-01 ingest documented the arXiv preprint; the published version is now in Zotero, and the source page predated the mandatory neural-network sections
+- **Summary**: Camera-ready re-ingest. Reported numbers are identical to the preprint. The source page gains published-venue metadata, `### Model Structure, Inputs, and Outputs`, and `### Training Losses`; the SICRN concept page gains an `## Architecture` section (mermaid data-flow diagram and spec table); three concept pages gained reciprocal references.
+- **Pages created**: none
+- **Pages updated**:
+  - `wiki/sources/zhao-2024-sicrn.md` — published-venue metadata, version note, NN sections, figure caption, two Related Sources rows, Related Synthesis link
+  - `wiki/concepts/sicrn.md` — `## Architecture` with mermaid diagram and specification table
+  - `wiki/entities/changjiang-zhao.md` — venue arXiv → ICASSP 2024
+  - `wiki/entities/shulin-he.md` — venue arXiv → ICASSP 2024
+  - `wiki/entities/xueliang-zhang.md` — venue arXiv → ICASSP 2024
+  - `wiki/concepts/igcrn.md` — SICRN citation venue arXiv → ICASSP
+  - `wiki/concepts/cepstral-frequency-block.md` — added SICRN as the alternative to the CFB
+  - `wiki/concepts/speech-enhancement.md` — added SICRN to Related Sources
+  - `wiki/concepts/time-domain-speech-enhancement.md` — added SICRN as a time-domain loss applied to a spectral model
+  - `wiki/index.md`, `wiki/sources/index.md` — source row date; statistics refreshed

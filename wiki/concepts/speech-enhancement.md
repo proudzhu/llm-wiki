@@ -25,6 +25,7 @@ sources:
   - raw/papers/braun-2021-cruse/full-text.md
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/zhao-2024-sicrn/full-text.md
 tags:
   - speech-processing
   - audio-enhancement
@@ -116,3 +117,4 @@ Worked example: concatenating $2Q{+}1$ log-magnitude spectra (161 frequency poin
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — 0.89 M-param full-band SE; partially learnable SCM (601→256 bins) + intra-MHA/inter-LSTM dual path; PESQ 2.92 on VCTK+DEMAND
 - [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — quality-under-budget framing: NSnet2 vs CRUSE efficiency ablations on ~1000 h reverberation-aware data; near-linear MACs–MOS law on real recordings, broken only by architectural modifications
 - [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — the unified monaural-SE survey: two orthogonal axes (learning regime × modeling paradigm), a four-category speech-representation taxonomy, the predictive/generative/hybrid method taxonomy, and a 43-method VoiceBank + DEMAND comparison across signal fidelity, perceptual quality, downstream information preservation and compute
+- [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN]] — S4ND + inplace-convolution CRN: near-FullSubNet quality on the DNS Challenge at 0.38× parameters, 0.14× MACs, 0 ms look-ahead
