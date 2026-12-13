@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-07-16
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/indenbom-2023-deepvqe/full-text.md
@@ -27,6 +27,7 @@ sources:
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - speech-enhancement
   - multi-task
@@ -77,6 +78,7 @@ Neither trend is independently novel. The **new insight** from the 2025–2026 c
 | [[sources/liu-2025-iccrn-plus-binaural|ICCRN+ (Liu et al.)]] | 2025 | NS + DR (joint, binaural) | **5 / 10 / 30 ms** (delay = frame shift) | 0.55M params, 3.2 G MACs | Inplace CRN (no frequency downsampling) with cepstral-space full-band modeling; learnable analysis/synthesis windows |
 | [[sources/liu-2023-inplace-cepstral-clarity-challenge|ICSE (Liu & Zhang)]] | 2023 | NS + DR (binaural hearing aids, 6 microphones) | **5 ms** (delay = frame shift; 23 ms window) | 4.15M params, 140 G MACs per ear | Origin of the delay-equals-frame-shift scheme: 512-sample FFT at 22050 Hz, 5 ms shift, 18 ms cold-start zero padding, trainable square-initialized windows; won the simulated-set ranking of the ICASSP 2023 Clarity Challenge |
 | [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|ICRN (Zhang et al.)]] | 2023 | AEC + DR (joint, multi-channel/multi-microphone) | 20 ms (causal, 10 ms hop) | 0.76M params / 8.92 G MACs/s; ICRN-S **0.29M / 1.32 G MACs/s, 2.96 ms/frame** on a 2.3 GHz laptop CPU | MIMO inplace CRN: one pass cancels echo from *all* microphones; the 50 ms early-signal target makes AEC and dereverberation one mapping; four-head multi-task output + cross-domain loss is the largest single ablation gain |
+| [[sources/zhang-2022-inplace-crn-aec|single-channel ICRN (Zhang et al.)]] | 2022 | AEC only (no NS, no DR) | 20 ms frame, 10 ms hop | **0.21M params / 1.76 G MACs/s, 3.95 ms/frame, RTF 0.395** on a 2.3 GHz laptop CPU | Introduces the multi-task *output head* (two decoders: mask+mapping, phase) and evaluates **only on unmatched conditions**; the head is applied to the CRN baseline as well, separating head from backbone (ERLE 26.22 → 41.96 dB on the baseline alone) |
 
 ## Insight 1: Multi-Task Fusion Strategies Form a Spectrum
 
@@ -122,6 +124,17 @@ Instead of bolting tasks onto a shared backbone, **reframe** the task so a pretr
 **Key takeaway**: Strategy B is the most latency-friendly because it adds zero architectural overhead. Strategy A is most flexible for joint optimization but pays the backbone's latency cost. Strategy C is forced by physical deployment constraints (separated earpieces) and adds an inter-node bandwidth dimension.
 
 **A fourth sense of "multi-task": the output head, not the task set (Zhang et al. 2023).** [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|ICRN (Zhang et al. 2023)]] is a Strategy-A shared backbone in the trivial sense — one network does AEC *and* dereverberation because its target is the early near-end signal (direct sound plus reflections within 50 ms) rather than the reverberant one — but its multi-task learning module (MTLM) is a different construct from anything in the table above. Four decoder output channels feed four parallel linear layers that estimate the phase (as real/imaginary components), the mapped magnitude, and a ratio mask **simultaneously**, and the results are recombined as $\hat{S} = (|\hat{S}|_{map} + |Y|\otimes M)\times\hat{\Psi}$. The tasks are not AEC/NS/DR; they are alternative parameterizations of one output. Its ablation isolates the effect: on top of a cross-domain loss, adding MTLM lifts ERLE by 7–21 dB and PESQ by 0.04–0.14 depending on the setting, and it helps a *different* backbone (a classical CRN baseline) by a comparable amount — so the mechanism is a regularizer on the output target, not a property of the ICRN architecture. The lineage is the same group's [[concepts/mask-mapping-amplitude-prediction|mask + mapping + phase target]] (IGCRN, 2021), and it is the output-side counterpart of Insight 5's training-paradigm innovations: here the *target parameterization*, not the loss, carries the gain.
+
+**The head predates the MIMO system, and its cost is measurable.** [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022]] introduce the same construct a year earlier as the **multi-task learning strategy (MTLS)** — two decoders (amplitude: mask + mapping; phase: normalized RI) in a single-microphone, single-loudspeaker model — and state the motivation this synthesis's Insight 1 does not otherwise capture: jointly learning several related tasks "can achieve a regularization effect for improving the generalization". Their ablation is the corpus's cleanest head-versus-backbone separation, because the head is bolted onto the *downsampling* CRN baseline too, and it is the head, not the architecture, that moves the echo-suppression metric:
+
+| Single-channel AEC, 0 dB SER | Music-echo ERLE (dB) | Near-end-music SDR (dB) |
+|---|---:|---:|
+| CRN (9.07 M params) | 26.22 | 4.54 |
+| CRN+MTLS | 41.96 | 4.64 |
+| ICRN-MTLS (0.21 M, no head) | 30.70 | 10.35 |
+| ICRN (0.21 M, with head) | 45.74 | 11.22 |
+
+Two readings for this synthesis. First, the head is **backbone-agnostic and nearly free** — it is four linear layers on the decoder output, and the whole model stays at 0.21 M parameters / 1.76 G MACs/s / 3.95 ms per 10 ms hop on a 2.3 GHz laptop CPU, which is the cheapest end-to-end AEC entry in the corpus (against EchoFree's 0.28 M / 30 MMACs/s, TinyVQE's 0.11 M / 0.48 MMACs per frame on a DSP, and DeepVQE-S's 0.82 M). Second, the two axes are **additive rather than competing**: on the hardest mismatch, the head is worth +6.58 dB SDR on the CRN baseline and the inplace backbone +5.81 dB on the same target. A latency-tier reading: Strategy A' (embedded compression) buys its budget by shrinking a large backbone; this is the opposite route — a backbone small enough that the multi-task head, the STFT, and the real-time budget all fit with room to spare, at the price of a narrower operating point (single channel, single loudspeaker).
 
 **The blind model-based counterpart (Ueda et al. 2024)**: the corpus's task-dissolution and sub-10 ms stories are otherwise entirely neural, but [[sources/ueda-2024-online-joint-optimization|Ueda et al. 2024]] reach the same joint objective — separation + dereverberation + noise reduction in **one** optimization problem — with no trained network at all: a single forgetting-factor ML criterion whose per-frame updates (rank-1 iterative-projection/steering updates for IVE, Kalman-gain recursion for WPE) are orchestrated inside a [[concepts/convolutional-beamformer|convolutional beamformer]]. Its 8 ms algorithmic delay comes purely from the STFT frame size (frames can be far shorter than RT60 because the model is blind), landing it in Tier 2 of the latency hierarchy alongside RT-Tango — evidence that the joint-multitask + sub-10 ms co-design insight is a property of the *problem*, not of neural architectures. Its distinctive failure mode is also model-based: IVE's scale ambiguity breaks DOA-based spatial alignment unless a scale regularization penalizes filter power (RMSN 2773 → 0.93, permutation error to 0%).
 

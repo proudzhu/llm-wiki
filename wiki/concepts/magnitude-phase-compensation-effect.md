@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-09-06
-updated: 2026-11-29
+updated: 2026-12-13
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/zhao-2026-spectrally-adaptive-loss/full-text.md
   - raw/papers/wang-2021-magnitude-phase-compensation/full-text.md
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/le-2021-dpcrn/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -59,6 +60,10 @@ The reading is the compensation effect seen from the other side: a complex loss 
 
 The loss-side remedy is motivated directly by the effect's two properties: the frequency sigmoid targets the mid-to-high concentration, and the signal-dependent weight targets the magnitude-phase accuracy correlation.
 
+## AEC instance: the magnitude term in ICRN's objective
+
+[[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022]] are the clearest AEC case of the standard remedy. Their objective is RI $L_1$ plus a magnitude $L_1$ on the reconstructed magnitude $\sqrt{\hat{S}_r^2 + \hat{S}_i^2}$, and the paper's justification for the third term is exactly the compensation argument — "combine complex spectrum domain loss with a magnitude domain loss could improve the speech quality" — citing the same multi-metric-learning and target-cancellation literature Braun & Tashev later systematize. Because the model must estimate **both** magnitude and phase from one delayed microphone, the phase error is largest exactly where the paper's hardest mismatch tests sit (unseen nonlinear distortion at −5 dB SER gives PESQ 2.21), so the magnitude term is what keeps the near-end speech from being over-attenuated there. The group's 2023 extension keeps the term and adds a time-domain SDR one on top ([[concepts/cross-domain-loss|Cross-Domain Loss]]).
+
 ## Related Concepts
 
 - [[concepts/spectrally-adaptive-loss|Spectrally Adaptive Loss]] — loss-side remedy
@@ -78,3 +83,4 @@ The loss-side remedy is motivated directly by the effect's two properties: the f
 - [[sources/hu-2022-light-weight-full-band-se|Hu, Hou, Le & Lu 2022: DPARN]] — standard RI+Mag remedy at $\gamma = 2/3$: equal-weight compressed RI MSE plus compressed magnitude MSE, the magnitude term anchoring the phase-aware term
 - [[sources/zheng-2023-survey-frequency-domain-speech-enhancement|Zheng et al. 2023: Sixty Years of Frequency-Domain Monaural Speech Enhancement]] — surveys the effect in RI-MSE losses and the architectural-decoupling response
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — early SE instance: DPCRN-2's log(RI+magnitude MSE) term improves PESQ/STOI at a small SDR cost, the predicted compensation trade
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — AEC instance: RI $L_1$ + magnitude $L_1$ (Eq. 5), later absorbed as $\mathcal{L}_{IMAE}$ in the cross-domain loss

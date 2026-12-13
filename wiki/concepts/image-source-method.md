@@ -6,6 +6,7 @@ sources:
   - raw/papers/grumiaux-2022-ssl-deep-learning-survey/full-text.txt
   - raw/papers/zhang-2026-feedback-path-mitigation-mcanc/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - acoustics
   - room-simulation
@@ -83,6 +84,22 @@ The RIR corpus behind the [[concepts/icrn|ICRN]] multi-channel / multi-microphon
 
 The far-end and near-end rooms are assumed identical, so the same RIR set serves both sides but is used independently. The measured Aachen RIRs are the mismatch test for a model trained entirely on image-method simulations.
 
+## AEC Simulation Parameters (Zhang et al. 2022) — the single-channel ICRN corpus
+
+The corpus the MIMO table above extends, defined in the ICASSP 2022 single-channel paper ([[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022]]):
+
+| Parameter | Value |
+|-----------|-------|
+| Rooms | $l \times w \times h$ with $l$ from 4 to 10 m, $w$ from 5 to 11 m in 1 m steps, $h \in \{3, 4\}$ m |
+| Microphone–loudspeaker distance | uniform over $\{0.5, 0.7, 0.9\}$ m |
+| $T_{60}$ | uniform over $\{0.2, 0.3, 0.4, 0.5, 0.6\}$ s |
+| Total RIRs | 10,000 |
+| Mixing | SER uniform over $\{-9,-6,-3,0,3,6,9\}$ dB, measured in the double-talk period |
+| Mixtures | 32,000 (~71 h): 30,000 train / 2,000 validation; 200 TIMIT speaker pairs |
+| Real-RIR test | Aachen Impulse Response Database, meeting rooms |
+
+Two differences from the 2023 recipe matter when comparing the two papers' numbers. The 2022 corpus is **single-microphone, single-loudspeaker** and draws **10,000** RIRs over a continuous room-size range; the 2023 corpus fixes a two-microphone/two-loudspeaker geometry, uses 6000 RIRs over 20 discrete rooms, and replaces the three nonlinear function types of Table 3 with the single exponential $x^{nl}(k) = 1 - e^{-0.3x(k)}$ (which is Type II at $\varepsilon = 3$).
+
 ## Related Concepts
 
 - [[active-noise-control|Active Noise Control]]
@@ -93,5 +110,6 @@ The far-end and near-end rooms are assumed identical, so the same RIR set serves
 ## Related Sources
 
 - [[sources/dai-2026-speech-preserving-deep-anc|Dai 2026: Speech-Preserving Deep ANC]]
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — 10,000 ISM RIRs for the single-channel ICRN corpus, with measured Aachen meeting-room RIRs as the mismatch test
 - [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — 6000 ISM RIRs across 20 rooms for multi-channel/multi-microphone AEC, plus measured Aachen RIRs as the mismatch test
 - [[sources/zhang-2026-feedback-path-mitigation-mcanc|Zhang, Abhayapala, Samarasinghe & Bastine 2026: Acoustic Feedback Path Mitigation for Multichannel ANC]] — ISM-generated primary/secondary/feedback paths for a multichannel ANC room simulation

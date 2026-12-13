@@ -25,6 +25,7 @@ sources:
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - evaluation-metric
   - speech-quality
@@ -95,6 +96,7 @@ The consequence is visible in their own table: the PESQ-optimal mixture weight g
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — PESQ 2.18 → 2.32 across data extension and perceptual loss, while SI-SDR falls; the challenge ranking itself uses HASPI/HASQI rather than PESQ
 - [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — PESQ as the near-end speech quality axis of AEC: 3.38 (matched) and 2.85 (unmatched near-end music) for the echo-path model, second to the end-to-end ICCRN on the matched set but best on the unmatched one
 - [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — PESQ as the near-end quality axis of multi-channel/multi-microphone AEC (ICRN 2.92–3.47 across settings and $T_{60}$), and a clean illustration of the metric's domain limit: when the near-end signal is music the paper **replaces PESQ with SDR**, since PESQ is designed to measure speech quality
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — PESQ as the discriminator between two architectural choices in single-channel AEC: ICRN wins all 18 cells, and the gap over the CRN baseline is widest on measured RIRs (+0.26 at −5 dB SER) and narrowest under unseen nonlinearity (+0.11). The paper's reason for switching to SDR on the near-end-music test — "PESQ hardly evaluates the near-end music signal quality during double-talk" — is the domain limit in one sentence. Also the one place in the corpus where PESQ and ERLE rank the same two models *differently* in the same table: the non-causal BLSTM wins two ERLE cells while losing every PESQ cell
 - [[sources/chao-2024-mamba-speech-enhancement|Chao et al. 2024: An Investigation of Incorporating Mamba for Speech Enhancement]] — SOTA PESQ 3.69 with SEMamba + PCS
 - [[sources/wang-2021-magnitude-phase-compensation|Wang, Wichern & Le Roux 2021: On the Compensation Between Magnitude and Phase in Speech Separation]] — analyzes PESQ's magnitude-dominant behavior
 - [[sources/lee-2016-dnn-plc|Lee & Chang 2016: PLC Based on DNNs for Digital Speech Transmission]] — PESQ (with LSD and MOS) as the objective metric for DNN-regression PLC on AMR-WB at 5–30% packet loss

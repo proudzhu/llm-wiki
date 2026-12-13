@@ -9,6 +9,7 @@ sources:
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/li-2025-tf-skimnet/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -78,6 +79,7 @@ A second consequence is topological. Because every layer has identical feature s
 ## Use in the Inplace-CRN Family
 
 - **[[concepts/igcrn|IGCRN]]** (Liu & Zhang 2021) — introduces inplace convolution as the encoder/decoder building block for dual-channel SE.
+- **[[concepts/icrn|ICRN]]** (Zhang, Liu & Zhang 2022, ICASSP — [[sources/zhang-2022-inplace-crn-aec|source]]) — the first application of inplace convolution to **acoustic echo cancellation**, and the reason the operation generalizes beyond multi-channel SE. The paper's argument is about the *target* rather than about spatial cues: "the target information" that frequency downsampling loses is the near-end speech sitting in individual bins, so keeping the frequency axis intact is what preserves it. The evidence is the cleanest in the corpus because it holds the training target fixed — ICRN-MTLS (inplace, no multi-task head) beats the downsampling CRN on PESQ in every tested condition at 43× fewer parameters (0.21 M vs 9.07 M), while MACs rise only 11 % (1.76 vs 1.60 G/s).
 - **[[concepts/icse|ICSE]]** (Liu & Zhang 2023) — the six-microphone hearing-aid system for the [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]]. No downsampling anywhere means the per-bin spatial cues of a 7.6 mm BTE array survive into the channel-wise LSTM; the price is a model that needs the cepstral branch to see across frequency at all. 128 channels at 256 bins, 4.15 M params, 140 G MACs per ear.
 - **[[concepts/iccrn|ICCRN]]** (Liu & Zhang 2023) — inherits the inplace design (no frequency downsampling, $f = 160$ throughout) and replaces the GLU with the [[concepts/cepstral-frequency-block|Cepstral Frequency Block (CFB)]]. ICCRN's authors note that IGCRN's monaural performance was relatively weak because discarding frequency downsampling also discards full-band modeling capacity; ICCRN recovers that capacity by modeling speech in the cepstral space, where harmonic structure is sparsely represented, instead of relying on frequency downsampling to discover it.
 - **[[concepts/sicrn|SICRN]]** (Zhao, He & Zhang 2024) — the first model outside the original Liu/Zhang IGCRN/ICCRN line to adopt inplace convolution. SICRN uses 2D inplace convolution as the **local-feature branch** of a novel [[concepts/sic-block|SIC block]], paired with an [[concepts/s4nd|S4ND]] global branch that recovers the full-band correlations a pure inplace design misses. This is the same full-band-modeling gap that ICCRN addressed via the cepstral space; SICRN addresses it via state-space global modeling instead.
@@ -102,6 +104,7 @@ A second consequence is topological. Because every layer has identical feature s
 
 ## Related Sources
 
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — first AEC application; inplace-without-MTLS beats the downsampling CRN on PESQ at 43× fewer parameters
 - [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — inplace convolution as the encoder/decoder of a MIMO MCAEC model; 0.76 M params at 8.92 G MACs/s
 
 - [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — uses the stride-1 frequency-axis convolution as its Local-F module and generalises inplace modeling from the IGCRN family to full-sub band architectures

@@ -14,6 +14,7 @@ sources:
   - raw/papers/tan-2020-gcrn/full-text.md
   - raw/papers/li-2025-tf-skimnet/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -78,6 +79,12 @@ Two consequences the paper draws out. First, the supervised formulation sidestep
 
 The mapping target is the *early* near-end signal (direct sound plus reflections within 50 ms), so the same network performs echo cancellation and dereverberation together. Empirically, the CSM formulation beats the magnitude-mask baseline of Cheng et al. on PESQ in every setting, which the paper reads as phase being enhanced simultaneously with magnitude.
 
+## The single-channel AEC instance (Zhang et al. 2022)
+
+[[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022]] apply CSM to single-channel AEC with a specific argument for *which* CSM loss to use: "recent studies demonstrate that combine complex spectrum domain loss with a magnitude domain loss could improve the speech quality", so the objective is the RI $L_1$ pair plus a magnitude $L_1$ on the reconstructed magnitude — the same three-term form the group's 2023 paper later names $\mathcal{L}_{IMAE}$ and embeds in the [[concepts/cross-domain-loss|cross-domain loss]]. The input representation is minimal: the four channels $[X_r, X_i, Y_r, Y_i]$ (far-end reference and microphone, real and imaginary), so CSM here is a *two-signal* mapping rather than the multi-microphone RI stacking of the MIMO extension.
+
+The evaluation is pure mismatch testing, which is where CSM's phase-awareness earns its keep: with music as the near-end signal at 0 dB SER, the inplace CSM model reaches 11.22 dB SDR against 4.54 dB for the CRN baseline and −1.92 dB for the classical WebRTC-AEC3. Note that the paper's own ablation isolates CSM-with-multi-task-head (ICRN) from plain CSM (ICRN-MTLS): 11.22 vs 10.35 dB SDR, i.e. most of the gain comes from the mapping itself, not the head.
+
 ## Related Concepts
 
 - [[concepts/icrn|ICRN]] — the MIMO CSM model for AEC
@@ -90,6 +97,7 @@ The mapping target is the *early* near-end signal (direct sound plus reflections
 
 ## Related Sources
 
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — single-channel AEC CSM from $[X_r, X_i, Y_r, Y_i]$ with the three-term RI + magnitude $L_1$ objective
 - [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — MIMO complex spectral mapping for SCMM/MCSM/MCMM AEC without decorrelation
 
 - [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — TF-SkiMNet maps the noisy complex spectrum directly to the clean complex spectrum; all single-channel baselines were retrained as causal complex-mapping models

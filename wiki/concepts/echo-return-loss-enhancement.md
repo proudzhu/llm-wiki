@@ -7,6 +7,7 @@ sources:
   - raw/papers/gustafsson-2002-psychoacoustic-aec-nr/full-text.md
   - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - evaluation-metric
   - acoustic-echo-cancellation
@@ -49,6 +50,12 @@ In practice ERLE is still reported on mixed test sets: [[sources/zhao-2024-deep-
 
 Two cautions apply. First, the absolute values reflect a *simulated* setup with a well-defined echo-only period, so they are not directly comparable with real-device ERLE or with the double-talk-contaminated values other papers report. Second, ERLE and near-end quality move in opposite directions under this paper's loss ablation (from $\mathcal{L}_{MSE}$ to $\mathcal{L}_{IMAE}$ to $\mathcal{L}_{CD}$, ERLE first rises then falls while PESQ does the reverse), so a higher ERLE alone is not evidence of a better system.
 
+### ERLE under the single-channel ICRN (Zhang et al. 2022)
+
+The ICASSP 2022 predecessor reports the same metric on its own single-channel setup, and its ERLE column is the one place in the inplace-CRN literature where a *non-causal* baseline wins: [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022]]'s BLSTM baseline (Zhang & Wang 2018) reaches 56.89 / 58.03 dB on measured RIRs at SER = −5 / 0 dB against ICRN's 54.56 / 56.12 dB, because "it is a noncausal system that utilizes future frames". ICRN takes the column back at 5 dB SER (58.95 dB) and leads everywhere else — 32.36–32.71 dB under unseen nonlinear distortion, 47.95–41.90 dB with music as the far-end signal.
+
+The multi-task head is what moves ERLE, and it moves it far more than it moves PESQ: with the head removed (ICRN-MTLS) the music-echo ERLE at 0 dB SER is 30.70 dB, essentially the CRN baseline's 26.22 dB; with the head it is 45.74 dB. The same jump appears on the baseline architecture (CRN+MTLS: 41.96 dB). Read as a metric property: **ERLE in this corpus tracks the aggressiveness of the output head, PESQ tracks the near-end preservation of the architecture** — an ERLE gain bought by a head that also raises PESQ (as here) is a genuine improvement, whereas an ERLE gain bought by harder suppression would show up as falling PESQ.
+
 ### Typical Targets
 
 - ITU-T G.167 recommends **>45 dB ERLE** during single talk and **~30 dB** during double talk for hands-free teleconferencing systems (cited in [[sources/wung-2011-residual-echo-suppression-system|Wung et al. 2011]]).
@@ -66,3 +73,4 @@ Two cautions apply. First, the absolute values reflect a *simulated* setup with 
 - [[sources/wung-2011-residual-echo-suppression-system|Wung et al. 2011]] — uses tERLE to evaluate a system-level RES approach.
 - [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — ERLE reported on a test set that includes near-end speech; echo-path model 29.65 dB vs end-to-end ICCRN 33.4 dB, while the ranking flips on SDR
 - [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — textbook single-talk ERLE (Eq. 16) across the SCMM/MCSM/MCMM settings; ICRN reaches 67–78 dB in simulation
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — single-channel ERLE under four unmatched conditions; the multi-task head is worth ~15 dB ERLE at 0 dB SER, and a non-causal BLSTM still wins two real-RIR cells

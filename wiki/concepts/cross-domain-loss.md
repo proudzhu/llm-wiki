@@ -4,6 +4,7 @@ created: 2026-12-13
 updated: 2026-12-13
 sources:
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - loss-function
   - acoustic-echo-cancellation
@@ -34,6 +35,14 @@ $$\mathcal{L}_{SDR} = 10\log_{10}\frac{\|s(k)\|_2^2}{\|s(k) - \hat{s}(k)\|_2^2}$
 
 The paper's reason for including it is that "it implicitly includes the phase information in the time domain." Note two details when reproducing or comparing: this is the **plain, scale-dependent SDR**, not [[concepts/si-sdr|SI-SDR]], and it enters with a **negative sign**, so higher SDR lowers the loss.
 
+## The $\mathcal{L}_{IMAE}$ term predates the name
+
+The three-term $\mathcal{L}_{IMAE}$ appears a year earlier, in the single-channel ICRN paper, as the paper's entire training objective:
+
+$$\mathcal{L} = \|\hat{S}_r - S_r\|_1 + \|\hat{S}_i - S_i\|_1 + \big\|\sqrt{\hat{S}_r^2 + \hat{S}_i^2} - |S|\big\|_1$$
+
+[[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022]] justify the third term by citing the same finding Braun & Tashev later systematize — "combine complex spectrum domain loss with a magnitude domain loss could improve the speech quality" — and justify $L_1$ over $L_2$ implicitly through the label noise of simulated echo targets. What the 2023 paper adds is the time-domain SDR term and the name.
+
 ## Why it is a distinct concept
 
 The general principle — mixing magnitude and complex terms — is the [[concepts/mixed-magnitude-complex-loss|mixed magnitude-complex loss]] systematized by Braun & Tashev 2021, whose sweep found that every magnitude/complex pair improves PESQ when mixed, with an interior optimum in the mixing weight. What makes $\mathcal{L}_{CD}$ worth a page of its own is the *third* domain: the waveform-level SDR term added on top of the spectral mixture.
@@ -61,5 +70,6 @@ Zhang et al.'s ablation shows the trade-off is real rather than uniformly positi
 ## Related Sources
 
 - [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — defines $\mathcal{L}_{CD}$ (Eqs. 12–14) and ablates it against $\mathcal{L}_{MSE}$ and $\mathcal{L}_{IMAE}$
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — the same three-term complex + magnitude $L_1$ objective, used alone (Eq. 5), one year before the cross-domain name
 - [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021: A Consolidated View of Loss Functions for Supervised Deep Learning-Based Speech Enhancement]] — the magnitude/complex mixture taxonomy and its always-improves result
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]] — the same group's related spectral objective: weighted RI + magnitude $L_1$ with [[concepts/stft-consistency|STFT consistency]]

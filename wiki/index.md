@@ -1858,6 +1858,7 @@
 | [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement\|Cheng, Dou, Zhou, Wang & Tao 2023]] | This paper proposes BSEGAN-SI, a generative adversarial blind-enhancement model that maps bone-conducted (BC) speech onto air-conducted (AC) speech in the WORLD mel-cepstral (MCEP) domain, so that a speaker-independent system can recover the high-frequency components that BC recording loses. | 2026-12-13 |
 | [[sources/zhao-2024-deep-echo-path-modeling\|Zhao, Zhang, He, Liu & Zhang 2024]] | Predicts a per-frame time-frequency echo path with an ICCRN, trained single-talk first and then regularized on double-talk; 121.3 K params, best SDR 19.85 dB matched and best PESQ/SDR on near-end music. | 2026-12-13 |
 | [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec\|Zhang, Liu, Li & Zhang 2023]] | Decorrelation-free neural MCAEC: MIMO ICRN cancels echo from all microphones in one pass; 0.76 M params, ICRN-S 0.29 M at 2.96 ms/frame | 2026-12-13 |
+| [[sources/zhang-2022-inplace-crn-aec\|Zhang, Liu & Zhang 2022]] | This is the paper that introduces ICRN (inplace convolution recurrent network) for end-to-end single-channel acoustic echo cancellation — the model later extended to the multi-channel/multi-microphone MIMO system of Zhang, Liu, Li & Zhang 2023. | 2026-12-13 |
 
 ---
 
@@ -1916,10 +1917,10 @@
 
 ## Statistics
 
-- **Total pages**: 1865
+- **Total pages**: 1866
 - **Entities**: 783
 - **Concepts**: 721
-- **Sources**: 326
+- **Sources**: 327
 - **Synthesis**: 25
 - **Queries**: 10
 - **Last updated**: 2026-12-13

@@ -7065,3 +7065,32 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Summary**: Brings deep learning to the full multi-channel / multi-microphone AEC problem without decorrelating the loudspeaker references — ICRN, a MIMO inplace convolutional recurrent network with complex spectral mapping, cancels echo from all microphones in a single pass (0.76 M params / 8.92 G MACs; ICRN-S at 0.29 M / 1.32 G runs in 2.96 ms per frame on a 2.3 GHz laptop CPU). A cross-domain loss (magnitude + complex + time-domain SDR) plus a four-head multi-task output module gives the largest single ablation gain (ERLE +7–21 dB). Best ERLE and PESQ in every matched, unseen-nonlinearity, real-RIR, music and time-delay condition tested.
 - **Pages created**: `wiki/sources/zhang-2023-neural-multi-channel-multi-microphone-aec.md`, `wiki/concepts/icrn.md`, `wiki/concepts/multi-channel-aec.md`, `wiki/concepts/cross-domain-loss.md`
 - **Pages updated**: [[entities/chenggang-zhang|Chenggang Zhang]], [[entities/jinjiang-liu|Jinjiang Liu]], [[entities/hao-li|Hao Li]], [[entities/xueliang-zhang|Xueliang Zhang]] (contribution + related-source bullets via script); [[concepts/inplace-convolution|Inplace Convolution]] (ICRN as the AEC member; params-vs-MACs inversion), [[concepts/channel-wise-lstm|Channel-wise LSTM]] (frequency-wise LSTM section), [[concepts/mask-mapping-amplitude-prediction|Mask + Mapping + Phase Target]] (MTLM reuse for AEC), [[concepts/complex-spectral-mapping|Complex Spectral Mapping]] (MIMO CSM section), [[concepts/acoustic-echo-cancellation|AEC]] (MIMO MCAEC row + non-uniqueness challenge), [[concepts/multi-channel-speech-enhancement|Multi-Channel SE]] (beamformer-free MIMO AEC bullet), [[concepts/beamforming|Beamforming]] (AEC/beamformer orderings), [[concepts/mvdr-beamformer|MVDR]] (ideal-MVDR-assisted AEC baseline), [[concepts/dereverberation|Dereverberation]] (early-signal target section), [[concepts/room-impulse-response|RIR]] + [[concepts/image-source-method|Image Source Method]] (6000-RIR corpus and Aachen mismatch test), [[concepts/echo-return-loss-enhancement|ERLE]] (single-talk ERLE table), [[concepts/pesq|PESQ]] (SDR substitution for music near-end), [[concepts/si-sdr|SI-SDR]] (plain-SDR training term), [[concepts/convolutional-recurrent-network|CRN]] (ICRN entry), [[concepts/deep-echo-path-modeling|Deep Echo Path Modeling]] (MIMO vs path-prediction comparison); [[sources/liu-2021-igcrn|IGCRN]], [[sources/liu-2023-iccrn|ICCRN]], [[sources/zhao-2024-deep-echo-path-modeling|Zhao 2024]], [[sources/zhao-2024-sicrn|SICRN]], [[sources/liu-2025-iccrn-plus-binaural|ICCRN+]], [[sources/li-2025-tf-skimnet|TF-SkiMNet]] (reciprocal Related Sources); [[synthesis/deep-speech-enhancement|Deep Speech Enhancement]] (Sources Synthesized row, Insight 4a Lineage B paragraph, Insight 5 params-vs-MACs paragraph), [[synthesis/multi-channel-speech-enhancement|Multi-Channel SE]] (Sources Synthesized row, new Insight 8, takeaway 8), [[synthesis/joint-multitask-ultra-low-latency-se|Joint Multi-Task SE]] (Sources Synthesized row, output-head sense of multi-task); `wiki/index.md`, `wiki/sources/index.md`, `wiki/concepts/index.md` (rows + stats)
+
+---
+
+## [2026-12-13] ingest | A Complex Spectral Mapping with Inplace Convolution Recurrent Neural Networks for Acoustic Echo Cancellation (Zhang, Liu & Zhang 2022)
+
+- **Source**: `raw/papers/zhang-2022-inplace-crn-aec/full-text.md` (Zotero: 2JXR3IA9)
+- **Authors**: Chenggang Zhang, Jinjiang Liu, Xueliang Zhang
+- **Published**: ICASSP 2022, pp. 751–755
+- **DOI**: 10.1109/ICASSP43922.2022.9747459
+- **Summary**: Introduces ICRN (inplace convolution recurrent network) for end-to-end single-channel acoustic echo cancellation — stride-1 frequency-axis convolutions plus a channel-wise LSTM shared across bins, with two decoders (amplitude: mask + mapping; phase: normalized RI) under a multi-task learning strategy; 0.21 M parameters / 1.76 G MACs/s (43× smaller than the 9.07 M CRN baseline at +11 % MACs), evaluated only on unmatched conditions.
+- **Pages created**: `wiki/sources/zhang-2022-inplace-crn-aec.md`
+- **Pages updated**:
+  - `wiki/concepts/icrn.md` — single-channel origin subsection: architecture figure, mermaid data-flow diagram, layer-by-layer and network-level spec tables, ICASSP 2022 results
+  - `wiki/concepts/inplace-convolution.md` — first AEC application; target-preservation argument with the ICRN-MTLS vs CRN ablation
+  - `wiki/concepts/channel-wise-lstm.md` — "channel-wise temporal features modeling" (2 layers, hidden 48, shared across bins)
+  - `wiki/concepts/mask-mapping-amplitude-prediction.md` — the MTLS instance and its cross-architecture ablation
+  - `wiki/concepts/cross-domain-loss.md` — the three-term complex + magnitude $L_1$ objective predates the cross-domain name
+  - `wiki/concepts/complex-spectral-mapping.md` — single-channel AEC instance from $[X_r, X_i, Y_r, Y_i]$
+  - `wiki/concepts/convolutional-recurrent-network.md` — single-channel ICRN entry (0.21 M / 1.76 G vs 9.07 M / 1.60 G)
+  - `wiki/concepts/acoustic-echo-cancellation.md` — deep-learning table row and the generalization-first evaluation paragraph
+  - `wiki/concepts/echo-return-loss-enhancement.md` — single-channel ERLE section; the non-causal BLSTM cells and the head's ~15 dB effect
+  - `wiki/concepts/pesq.md` — PESQ as the architecture discriminator; PESQ/ERLE ranking disagreement; the SDR substitution on near-end music
+  - `wiki/concepts/magnitude-phase-compensation-effect.md` — AEC instance of the RI + magnitude remedy
+  - `wiki/concepts/image-source-method.md` · `wiki/concepts/room-impulse-response.md` — the 10,000-RIR single-channel corpus and how the 2023 recipe differs
+  - `wiki/concepts/igcrn.md` — lineage entry for the AEC successor
+  - `wiki/synthesis/deep-speech-enhancement.md` — Lineage B origin paragraph, Sources Synthesized row, and the params-vs-MACs / mismatch-protocol findings under Insight 5
+  - `wiki/synthesis/joint-multitask-ultra-low-latency-se.md` — Sources Synthesized row and the head-predates-MIMO paragraph with the head-vs-backbone separation table
+  - `wiki/entities/chenggang-zhang.md` · `wiki/entities/jinjiang-liu.md` · `wiki/entities/xueliang-zhang.md` — contribution and Related Sources bullets
+  - `wiki/index.md` · `wiki/sources/index.md` — new source row; statistics recounted (1866 pages)

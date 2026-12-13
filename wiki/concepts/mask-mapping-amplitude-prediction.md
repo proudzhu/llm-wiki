@@ -5,6 +5,7 @@ updated: 2026-12-13
 sources:
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -70,6 +71,16 @@ $$\hat{\Psi} = \frac{P_r + jP_i}{\sqrt{P_r^2 + P_i^2}}, \qquad |\hat{S}| = |\hat
 
 Two things change relative to IGCRN. First, the target is the **early** near-end signal $S^{\text{early}}$ (direct sound plus reflections within 50 ms), so the same head does echo cancellation and dereverberation at once. Second, the output is **multi-output**: in the MCMM setting the head emits the spectra of all $Q$ microphones, making the whole system MIMO. The paper credits the module with a "dramatic" improvement and reads the mechanism as regularization for generalization rather than as a better-conditioned target — its ablation shows MTLM lifting ERLE by 7–21 dB and PESQ by 0.04–0.14 on top of the [[concepts/cross-domain-loss|cross-domain loss]], and helping a *different* architecture (Zhang & Wang's CRN) by a comparable amount.
 
+## The AEC Instance: MTLS (Zhang et al. 2022)
+
+The target reached acoustic echo cancellation before the MIMO extension did. [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022]] call it the **multi-task learning strategy (MTLS)** and make it a headline contribution of the single-channel [[concepts/icrn|ICRN]]:
+
+- Two structurally identical decoders — an **amplitude decoder** and a **phase decoder** — each ending in two parallel linear layers (four heads in total). The mask head applies a sigmoid.
+- Reconstruction is unchanged from IGCRN: $|\hat{S}| = |Y| \otimes M + |\hat{S}|_{map}$, $\Psi = (P_r + jP_i)/\sqrt{P_r^2 + P_i^2}$, $\hat{S} = |\hat{S}| \otimes \Psi$.
+- The stated motivation is **generalization, not a better-conditioned target**: multiple related tasks learned jointly "can achieve a regularization effect for improving the generalization" — which is exactly the property an unmatched-condition AEC evaluation rewards.
+
+The ablation is the strongest evidence in this wiki that the head acts as a regularizer rather than as an architectural trick, because it transfers to a *different* backbone: `CRN+MTLS` beats `CRN` in every condition, and `ICRN` beats `ICRN-MTLS` in every condition. On the hardest mismatch (near-end music, 0 dB SER) the two effects are additive and comparable — the head alone adds 6.58 dB SDR to the CRN baseline, and the inplace architecture alone adds 5.81 dB SDR to the same target.
+
 ## Distinction from Complex Spectrum Mapping
 
 The mask + mapping + phase target is **related to but distinct from** [[concepts/complex-spectrum-mapping|Complex Spectrum Mapping (CSM)]]:
@@ -94,4 +105,5 @@ The IGCRN ablation shows that the explicit decomposition outperforms direct CSM 
 ## Related Sources
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — introduces the target to AEC as the MTLS (two decoders, four heads) and shows it transfers to the CRN baseline
 - [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the MTLM: four parallel linear heads estimating phase, mapped magnitude and ratio mask for all microphones at once

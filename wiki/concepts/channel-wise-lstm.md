@@ -8,6 +8,7 @@ sources:
   - raw/papers/tan-2020-gcrn/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - neural-network
   - recurrent-network
@@ -65,6 +66,7 @@ Note: the GCRN row is IGCRN's dual-channel ungrouped reimplementation; the origi
 ## Use in the Inplace-CRN Family
 
 - **[[concepts/igcrn|IGCRN]]** (Liu & Zhang 2021) — introduces the channel-wise LSTM with model reuse as the bottleneck of the inplace CRN. Two-layer Bi-LSTM, hidden 64, frequency-fold-into-batch reshape.
+- **[[concepts/icrn|ICRN]]** (Zhang, Liu & Zhang 2022, ICASSP — [[sources/zhang-2022-inplace-crn-aec|source]]) — the first AEC use, under the paper's own name *channel-wise temporal features modeling*. After inplace encoding "the extracted frequency bin only contain frequency dimension features without channel-wise features", so two unidirectional LSTM layers (hidden 48, 24 channels in) model time per bin, and a channel-wise linear layer restores the input shape. The paper's justification for sharing one LSTM across bins is stated in one sentence — "the context information are similar among different frequency bins" — and the payoff is measured: the whole network is 0.21 M parameters, 43× below the 9.07 M CRN baseline.
 - **[[concepts/iccrn|ICCRN]]** (Liu & Zhang 2023) — inherits the channel-wise LSTM design but uses it in two roles:
     - **F-chBLSTM** (frequency-channel-wise BLSTM) at the encoder projection, lifting the 2-channel input to a higher-dimensional feature.
     - **T-chLSTM** (time-channel-wise LSTM) at the bottleneck, computing a mask multiplied with the encoder output (a 2-layer T-chLSTM with hidden $2c$).
@@ -92,6 +94,7 @@ The "channel-wise" terminology in the ICCRN paper is therefore overloaded: in IG
 ## Related Sources
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — introduces the bottleneck to AEC as "channel-wise temporal features modeling": 2 layers, hidden 48, shared across all bins, 0.21 M total parameters
 - [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the frequency-wise LSTM (2 layers, hidden $2C_h$) as the bottleneck of a MIMO MCAEC model
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — T-chLSTM(128) per frequency bin plus F-chBLSTM(128) per frame, four blocks deep
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]

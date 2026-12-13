@@ -9,6 +9,7 @@ sources:
   - raw/papers/tan-2020-gcrn/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/li-2025-tf-skimnet/full-text.md
+  - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -81,6 +82,7 @@ Note: the GCRN row above is Liu & Zhang's own **dual-channel ungrouped reimpleme
 ## Position in the Inplace-CRN Lineage
 
 - **IGCRN** (Liu & Zhang 2021, Interspeech) — inplace gated CRN for dual-channel SE; channel-wise LSTM preserves per-bin spatial cues. Also applied to mono and stereo AEC.
+- **[[concepts/icrn|ICRN]]** (Zhang, Liu & Zhang 2022, ICASSP — [[sources/zhang-2022-inplace-crn-aec|source]]) — the same group's first AEC model, and the point where both of IGCRN's mechanisms leave the multi-channel setting: inplace convolution is justified by *target* preservation rather than by spatial cues, and the mask + mapping + phase target is renamed the multi-task learning strategy. At 0.21 M parameters / 1.76 G MACs per second it is 6.7× smaller and ~11× cheaper than IGCRN64 (1.4 M / 19.9 G), the gap coming from the narrower width (24 vs 64 channels) and the shorter frequency axis (161 vs 256 bins) rather than from the design.
 - **ICCRN** (Liu & Zhang 2023, ICASSP) — replaces GLU with the [[concepts/cepstral-frequency-block|Cepstral Frequency Block (CFB)]]; introduces cepstral-space processing; achieves SOTA low-SNR STOI on WSJ0 SI-84 at minimum complexity.
 - **[[concepts/icse|ICSE]]** (Liu & Zhang 2023, ICASSP — [[sources/liu-2023-inplace-cepstral-clarity-challenge|source]]) — takes the inplace design to six hearing-aid microphones and a 5 ms delay budget. The paper names IGCRN's two weaknesses on that task explicitly: low spatial sparsity (reverberation plus several interferers) and no full-band modeling; ICSE answers the second with the CFB and the first with 128-wide channel-wise LSTMs. First place on the simulated evaluation set of the [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]].
 - **SICRN** (Zhao, He & Zhang 2024, ICASSP) — first model outside the original Liu/Zhang line to adopt the inplace design; from the same lab ([[entities/xueliang-zhang|Xueliang Zhang]]'s group at Inner Mongolia University). Replaces standard convolution with the [[concepts/sic-block|SIC block]] (2D inplace conv + [[concepts/s4nd|S4ND]] + sigmoid attention) and addresses the same full-band-modeling gap that ICCRN's CFB addresses — but via a parallel state-space global branch rather than a cepstral transform. Targets single-channel SE on the [[concepts/dns-challenge|DNS Challenge]] rather than multi-channel SE.
@@ -118,6 +120,7 @@ The ICCRN paper notes that IGCRN's monaural performance was relatively weak beca
 - [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — multi-channel baseline (4.27 G MACs, 0.37 M params): TF-SkiMNet beats it at lower cost, which the paper reads as evidence for full-band temporal modeling inside an inplace network
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
+- [[sources/zhang-2022-inplace-crn-aec|Zhang, Liu & Zhang 2022: ICRN — Complex Spectral Mapping with Inplace CRNs for AEC]] — same group; carries both mechanisms (inplace convolution, mask + mapping + phase) into single-channel echo cancellation at 0.21 M parameters
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — six-microphone hearing-aid system built on IGCRN's inplace design plus a cepstral branch
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]]
