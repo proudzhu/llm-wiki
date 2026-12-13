@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/li-2025-tf-skimnet/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -16,6 +17,7 @@ tags:
   - inplace-model
   - binaural-speech-enhancement
   - dereverberation
+  - acoustic-echo-cancellation
 ---
 
 # Inplace Convolution
@@ -80,6 +82,7 @@ A second consequence is topological. Because every layer has identical feature s
 - **[[concepts/iccrn|ICCRN]]** (Liu & Zhang 2023) — inherits the inplace design (no frequency downsampling, $f = 160$ throughout) and replaces the GLU with the [[concepts/cepstral-frequency-block|Cepstral Frequency Block (CFB)]]. ICCRN's authors note that IGCRN's monaural performance was relatively weak because discarding frequency downsampling also discards full-band modeling capacity; ICCRN recovers that capacity by modeling speech in the cepstral space, where harmonic structure is sparsely represented, instead of relying on frequency downsampling to discover it.
 - **[[concepts/sicrn|SICRN]]** (Zhao, He & Zhang 2024) — the first model outside the original Liu/Zhang IGCRN/ICCRN line to adopt inplace convolution. SICRN uses 2D inplace convolution as the **local-feature branch** of a novel [[concepts/sic-block|SIC block]], paired with an [[concepts/s4nd|S4ND]] global branch that recovers the full-band correlations a pure inplace design misses. This is the same full-band-modeling gap that ICCRN addressed via the cepstral space; SICRN addresses it via state-space global modeling instead.
 - **[[concepts/iccrn-plus|ICCRN+]]** (Liu, Li, Chen, Wu & Zhang 2025) — the binaural member of the family. Inplace convolution is what makes its non-U-Net topology legal (uniform feature shape ⇒ arbitrary layer connections), and the paper's six-model binaural comparison is the first to test the inplace claim against DITD/DILD directly.
+- **[[concepts/icrn|ICRN]]** (Zhang, Liu, Li & Zhang 2023, IEEE/ACM TASLP) — the acoustic-echo-cancellation member. Six inplace convolutions + six inplace deconvolutions, kernel $5\times1$ with stride $(1,1)$, so the 161-bin frequency axis is constant through the network; the bottleneck is a frequency-wise LSTM rather than a [[concepts/cepstral-frequency-block|CFB]]. The argument is made specifically for [[concepts/multi-channel-aec|multi-channel and multi-microphone AEC]]: downsampling "may confuse the spatial cues between the frequencies, which tend to be processed independently", and per-frequency independence is exactly what beamforming and conventional AEC exploit. At 0.76 M parameters it is ~1/10 the size of the CRN baselines it is compared against — but 8.92 G MACs/s, ~5× theirs, because keeping the frequency axis uncompressed means the per-bin computation is repeated at full width.
 
 ## Related Concepts
 
@@ -94,8 +97,12 @@ A second consequence is topological. Because every layer has identical feature s
 - [[concepts/dereverberation|Dereverberation]] — per-bin linear prediction (WPE), the second per-bin operation
 - [[concepts/iccrn-plus|ICCRN+]] — exploits shape invariance for a non-U-Net topology
 - [[concepts/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]] — broader task
+- [[concepts/icrn|ICRN]] — the AEC member of the inplace family
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] — the task ICRN applies inplace convolution to
 
 ## Related Sources
+
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — inplace convolution as the encoder/decoder of a MIMO MCAEC model; 0.76 M params at 8.92 G MACs/s
 
 - [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — uses the stride-1 frequency-axis convolution as its Local-F module and generalises inplace modeling from the IGCRN family to full-sub band architectures
 

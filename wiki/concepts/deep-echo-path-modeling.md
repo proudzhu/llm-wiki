@@ -4,6 +4,7 @@ created: 2026-12-13
 updated: 2026-12-13
 sources:
   - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - acoustic-echo-cancellation
   - echo-path-modeling
@@ -82,8 +83,24 @@ flowchart TB
 | **Role** | teacher: learns a clean echo path that becomes the auxiliary label | deployed canceller; constrained by $F_1$'s path through $\mathcal{L}_{\mathrm{rir}}$ |
 | **Cost** | – | 121.3 K parameters, 0.86 G MACs (ICCRN-E2E baseline: 120.2 K, 0.84 G) |
 
+## Relation to Neural MCAEC (Zhang et al. 2023)
+
+[[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023]] are the source of the corpus this method trains on — [[sources/zhao-2024-deep-echo-path-modeling|Zhao et al. 2024]] describe their data as "the AEC corpus generated in the ICRN work". The two papers represent opposite points on the same design axis:
+
+| | Deep echo path modeling (Zhao 2024) | Neural MCAEC (Zhang 2023) |
+|---|---|---|
+| Backbone | [[concepts/iccrn|ICCRN]] (inplace + cepstral) | [[concepts/icrn|ICRN]] (inplace + frequency-wise LSTM) |
+| Network output | the echo **path**, per frame | the near-end **spectrum** |
+| Cancellation | subtract the predicted path applied to the reference | synthesize the near-end signal directly |
+| Channels | single microphone | all $P$ loudspeakers × all $Q$ microphones, MIMO |
+| Size | 121.3 K params / 0.86 G MACs | 0.76 M params / 8.92 G MACs (ICRN-S: 0.29 M / 1.32 G) |
+
+Both are supervised, both avoid the classical non-uniqueness problem of multi-channel adaptive filtering, and both are trained on simulated RIRs with a designed mismatch test. The path-predicting formulation generalizes better when the near-end signal type changes (music instead of speech), which is the same direction Zhang et al. report when they replace [[concepts/pesq|PESQ]] with SDR for music near-end signals.
+
 ## Related Concepts
 
+- [[concepts/icrn|ICRN]] — the MIMO MCAEC model from the same group; its corpus is the one this method trains on
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] — the multi-loudspeaker / multi-microphone taxonomy
 - [[concepts/iccrn|ICCRN]] — the predictor backbone; here its cepstral harmonic view is used to relate the far-end reference to the echo rather than to separate speech from noise
 - [[concepts/cepstral-frequency-block|Cepstral Frequency Block (CFB)]] — the block inside the predictor
 - [[concepts/acoustic-echo-cancellation|Acoustic Echo Cancellation]] — task context and baseline families
@@ -93,3 +110,4 @@ flowchart TB
 ## Related Sources
 
 - [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — introduces per-frame T-F echo path prediction and the two-stage single-talk → double-talk training scheme
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the ICRN corpus this method inherits, and the end-to-end counterpart (synthesize the near-end spectrum instead of predicting the path)

@@ -399,6 +399,7 @@ ICCRN+'s neural part costs 3.28 G MACs and the FFT domain transforms only 0.1 G 
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — the strongest downsampling baseline (2 frequency-downsampling layers)
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — 5-downsampling-layer baseline
 - [[sources/veluri-2023-semantic-hearing|Veluri et al. 2023: Semantic Hearing]] — binaural extraction with ΔITD/ΔILD evaluation on a different (class-query) formulation
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the same group's multi-channel/multi-microphone AEC member of the inplace line (ICRN), where the per-bin argument is made for echo cancellation rather than binaural enhancement
 
 ## Related Synthesis
 

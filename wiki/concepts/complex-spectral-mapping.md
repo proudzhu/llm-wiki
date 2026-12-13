@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-16
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/wang-2021-magnitude-phase-compensation/full-text.md
@@ -13,10 +13,12 @@ sources:
   - raw/papers/hu-2022-light-weight-full-band-se/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
   - raw/papers/li-2025-tf-skimnet/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
   - complex-domain
+  - acoustic-echo-cancellation
 ---
 
 # Complex Spectral Mapping
@@ -62,14 +64,33 @@ $$L = \|S_r - \hat{S}_r\|_1 + \|S_i - \hat{S}_i\|_1 + \||S| - |\hat{S}|\|_1$$
 
 Real-valued DNNs are natively poor at both phase and spatial information: on a compact array, spatial diversity manifests as **inter-channel phase differences**, i.e., again a phase quantity. [[sources/haeb-umbach-2024-microphone-array-deep-learning|Haeb-Umbach et al. 2024]] trace the remedies: explicit IPD features appended to spectral features, and — decisively — the **same RI-stacking trick** that fixed phase for single-channel CSM, applied across channels: the multichannel input becomes a (time × frequency × channel × RI) tensor in which real and imaginary parts of all $D$ channels are stacked. This enables **multi-microphone complex spectral mapping** (Wang, Wang & Wang 2021) for utterance-wise and continuous speech separation, and is the input representation of alternating full-/sub-band architectures such as [[concepts/tf-gridnet|TF-GridNet]].
 
+## MIMO Complex Spectral Mapping for AEC (Zhang et al. 2023)
+
+[[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang (IEEE/ACM TASLP 2023)]] extend CSM from "one microphone in, one out" to the full multi-channel / multi-microphone case, and the extension is what makes the compute argument work. Instead of running a separate network per microphone (and a beamformer afterwards), one network consumes the stacked real/imaginary spectra of **all** $Q$ microphones and **all** $P$ loudspeaker references and emits the echo-free spectra of every microphone in a single pass:
+
+| Setting | Mapping | Input channels | Output |
+|---|---|---|---|
+| SCMM | $S_1 = \mathcal{F}_{SCMM}(X_1, \mathbf{Y}; \Omega)$ | $2(Q+1)$ | one spectrum |
+| MCSM | $S_1 = \mathcal{F}_{MCSM}(\mathbf{X}, Y_1; \Theta)$ | $2(P+1)$ | one spectrum |
+| MCMM | $\mathbf{S} = \mathcal{F}_{MCMM}(\mathbf{X}, \mathbf{Y}; \Upsilon)$ | $2(P+Q)$ | $Q$ spectra |
+
+Two consequences the paper draws out. First, the supervised formulation sidesteps the **non-unique solution** that makes multi-channel adaptive filtering ill-posed when the far-end signals are strongly correlated — no decorrelation preprocessing is needed, so nothing degrades spatial perception. Second, because the far-end references are available as inputs, the correlation structure that breaks the linear problem becomes a usable feature. See [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] and [[concepts/icrn|ICRN]].
+
+The mapping target is the *early* near-end signal (direct sound plus reflections within 50 ms), so the same network performs echo cancellation and dereverberation together. Empirically, the CSM formulation beats the magnitude-mask baseline of Cheng et al. on PESQ in every setting, which the paper reads as phase being enhanced simultaneously with magnitude.
+
 ## Related Concepts
 
+- [[concepts/icrn|ICRN]] — the MIMO CSM model for AEC
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] — the four-scenario taxonomy and the non-uniqueness problem
+- [[concepts/cross-domain-loss|Cross-Domain Loss]] — the objective ICRN trains with
 - [[concepts/bone-conduction|Bone Conduction]]
 - [[concepts/bcs-guided-speech-enhancement|BCS-Guided Speech Enhancement]]
 - [[concepts/magnitude-phase-compensation-effect|Magnitude-Phase Compensation Effect]] — why the magnitude term in the RI+Mag loss is needed
 - [[concepts/pguse|PGUSE]] — CSM as phase provider and diffusion initializer in a parallel hybrid
 
 ## Related Sources
+
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — MIMO complex spectral mapping for SCMM/MCSM/MCMM AEC without decorrelation
 
 - [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — TF-SkiMNet maps the noisy complex spectrum directly to the clean complex spectrum; all single-channel baselines were retrained as causal complex-mapping models
 

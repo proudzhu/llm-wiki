@@ -722,4 +722,7 @@
 | [[concepts/two-stage-bc-quality-restoration\|Two-Stage BC Quality Restoration]] | BC-only speech restoration (Li, Yang & Yang 2024): adversarially trained U-Net maps the BC log Mel spectrogram to the AC one, then a DiffWave vocoder synthesizes the waveform; MOS 4.43 on ESMB | 2026-12-13 |
 | [[concepts/bsegan-si\|BSEGAN-SI]] | Speaker-independent blind BC speech enhancement (Cheng et al. 2023): a fully convolutional LSGAN maps BC mel-cepstra onto AC mel-cepstra with an L1 spectral-distance constraint; WORLD resynthesizes; STOI 0.809–0.842 on three Mandarin corpora | 2026-12-13 |
 | [[concepts/deep-echo-path-modeling\|Deep Echo Path Modeling]] | Neural per-frame T-F echo path prediction (ICCRN backbone, single-talk then double-talk training) instead of adaptive filtering or direct near-end synthesis. | 2026-12-13 |
+| [[concepts/icrn\|ICRN]] | Inplace convolutional recurrent network for multi-channel/multi-microphone AEC — MIMO complex spectral mapping, 0.76 M params | 2026-12-13 |
+| [[concepts/multi-channel-aec\|Multi-Channel and Multi-Microphone AEC]] | AEC with several loudspeakers and/or microphones: four-scenario taxonomy, the non-uniqueness problem, and beamformer-free neural schemes | 2026-12-13 |
+| [[concepts/cross-domain-loss\|Cross-Domain Loss]] | Training objective mixing magnitude, complex-spectrum and time-domain (SDR) terms — L_IMAE − 0.1·L_SDR for ICRN | 2026-12-13 |
 

@@ -178,3 +178,4 @@ The stage-1 echo-path constraint buys speech quality and signal balance (+0.03 P
 
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]] — the backbone used as echo-path predictor, and the source of the ICCRN-E2E baseline
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — the other non-enhancement reuse of the same backbone (GAN generator for bandwidth extension); both keep the inplace/cepstral skeleton and change only the output head
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the source of the corpus this paper trains on ("the AEC corpus generated in the ICRN work"): TIMIT-derived, image-method RIRs, SER-swept; its ICRN model is the end-to-end counterpart of this paper's echo-path predictor

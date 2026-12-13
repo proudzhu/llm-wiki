@@ -1,12 +1,13 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2021-igcrn/full-text.md
   - raw/papers/tan-2020-gcrn/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - neural-network
   - recurrent-network
@@ -15,6 +16,7 @@ tags:
   - multi-channel
   - inplace-model
   - binaural-speech-enhancement
+  - acoustic-echo-cancellation
 ---
 
 # Channel-wise LSTM with Model Reuse
@@ -72,6 +74,7 @@ The "channel-wise" terminology in the ICCRN paper is therefore overloaded: in IG
 
 - **[[concepts/icse|ICSE]]** (Liu & Zhang 2023 — [[sources/liu-2023-inplace-cepstral-clarity-challenge|source]]) — uses both variants in every block at 128 hidden units per direction: **T-chLSTM(128)** over time for each of the 256 frequency bins (the neural spatial filter) and **F-chBLSTM(128)** across frequency bins within a frame (the TF-domain branch of the [[concepts/cepstral-frequency-block|CFB]]). Four such blocks are stacked flat, with the CFB output concatenated with the block input before each T-chLSTM.
 - **[[concepts/iccrn-plus|ICCRN+]]** (Liu, Li, Chen, Wu & Zhang 2025) — uses the per-bin idea on two axes at once: **T-LSTM** (per frequency bin, along time — spatial filtering, 96 channels, two instances) and **F-BLSTM** (per frame, across frequency bins — a second, frequency-axis modeling direction, two instances at the input and output ends). The paper reports that the LSTMs *must* sit inside the dense connections; wired outside them, the extra connectivity brings no significant gain.
+- **[[concepts/icrn|ICRN]]** (Zhang, Liu, Li & Zhang 2023) — the same design under a different name and a different task: a **frequency-wise LSTM**, i.e. the encoder output is reshaped from $[B, C_h, F, T]$ to $[B\times F, T, C_h]$ and passed through a 2-layer LSTM with hidden $2C_h$, then a frequency-wise linear layer back to $C_h$. The paper states the principle in one line — "each frequency is modeled independently. To reduce the number of the parameters, all the frequencies share the same model" — and explicitly frames it as sub-band processing against the classical CRN's full-band LSTM. The MAC cost is the trade: the shared weights make the model small (0.76 M), while the uncompressed frequency axis keeps per-second MACs high (8.92 G).
 
 ## Related Concepts
 
@@ -83,10 +86,13 @@ The "channel-wise" terminology in the ICCRN paper is therefore overloaded: in IG
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — the conventional CRN that uses a full-band LSTM
 - [[concepts/beamforming|Beamforming]] — the per-frequency-bin processing that motivates the design
 - [[concepts/long-short-term-memory|Long Short-Term Memory]] — the underlying recurrent cell
+- [[concepts/icrn|ICRN]] — the frequency-wise LSTM as an AEC bottleneck
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] — the task
 
 ## Related Sources
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the frequency-wise LSTM (2 layers, hidden $2C_h$) as the bottleneck of a MIMO MCAEC model
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — T-chLSTM(128) per frequency bin plus F-chBLSTM(128) per frame, four blocks deep
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN — Inplace Cepstral Convolutional Recurrent Neural Network]]
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — original monaural GCRN complexity figures (18.16 M ungrouped); the 71.8 M GCRN row above is IGCRN's reimplementation

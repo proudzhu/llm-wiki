@@ -189,6 +189,7 @@ S4ND's gain is consistent across all metrics and conditions, and is **more prono
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — the same full-band-modeling gap in a binaural setting, answered with the cepstral transform rather than S4ND; generalizes the inplace design to a non-U-Net topology
 - [[sources/liu-2023-iccrn|Liu & Zhang 2023: ICCRN]] — SICRN's reference [9]; the sibling answer to the full-band gap of pure inplace convolution (a cepstral-space branch instead of S4ND)
 - [[sources/tan-2018-convolutional-recurrent-network-speech-enhancement|Tan & Wang 2018: CRN]] — SICRN's reference [7]; the conventional CRN whose stride-2 frequency downsampling motivates the SIC block
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — another member of the same lab's inplace-CRN line, from the same group: ICRN keeps stride-1 frequency convolutions but uses a frequency-wise LSTM and no state-space or cepstral global branch
 
 ## Related Synthesis
 

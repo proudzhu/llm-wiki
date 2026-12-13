@@ -6,6 +6,7 @@ sources:
   - raw/papers/fang-2020-robust-residual-echo-suppression/full-text.md
   - raw/papers/gustafsson-2002-psychoacoustic-aec-nr/full-text.md
   - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - evaluation-metric
   - acoustic-echo-cancellation
@@ -34,6 +35,20 @@ ERLE is only well-defined when the near-end signal is absent (single talk). Duri
 
 In practice ERLE is still reported on mixed test sets: [[sources/zhao-2024-deep-echo-path-modeling|Zhao et al. 2024]] list ERLE for a matched test set whose caption states it contains both far-end and near-end speech, so their ERLE column (29.65 dB for the proposed echo-path model, 33.4 dB for the end-to-end ICCRN baseline) is not a pure single-talk measurement and should not be compared against single-talk targets.
 
+### Single-talk ERLE in the neural MCAEC literature (Zhang et al. 2023)
+
+[[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023]] use the textbook definition — Eq. (16), "calculated during the period when no near-end signal is present" — so their numbers *are* clean single-talk ERLE and can be read against the G.167 targets. The scale is very different from the numbers above:
+
+| Method (MCMM, $T_{60} = 0.45$ s, SER = −5 dB) | ERLE (dB) |
+|---|---:|
+| Yang (Wiener spectral suppressor) | 13.15 (MCSM row) |
+| Cheng et al. (CRN, magnitude mask) | 47.70 |
+| Zhang & Wang (CRN, complex spectral mapping) | 38.74 |
+| ICRN-S | 67.03 |
+| **ICRN** | **76.43** |
+
+Two cautions apply. First, the absolute values reflect a *simulated* setup with a well-defined echo-only period, so they are not directly comparable with real-device ERLE or with the double-talk-contaminated values other papers report. Second, ERLE and near-end quality move in opposite directions under this paper's loss ablation (from $\mathcal{L}_{MSE}$ to $\mathcal{L}_{IMAE}$ to $\mathcal{L}_{CD}$, ERLE first rises then falls while PESQ does the reverse), so a higher ERLE alone is not evidence of a better system.
+
 ### Typical Targets
 
 - ITU-T G.167 recommends **>45 dB ERLE** during single talk and **~30 dB** during double talk for hands-free teleconferencing systems (cited in [[sources/wung-2011-residual-echo-suppression-system|Wung et al. 2011]]).
@@ -50,3 +65,4 @@ In practice ERLE is still reported on mixed test sets: [[sources/zhao-2024-deep-
 - [[sources/fang-2020-robust-residual-echo-suppression|Fang 2020]] — uses segmental ERLE to compare AEC-only, baseline RES, and proposed RES.
 - [[sources/wung-2011-residual-echo-suppression-system|Wung et al. 2011]] — uses tERLE to evaluate a system-level RES approach.
 - [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — ERLE reported on a test set that includes near-end speech; echo-path model 29.65 dB vs end-to-end ICCRN 33.4 dB, while the ranking flips on SDR
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — textbook single-talk ERLE (Eq. 16) across the SCMM/MCSM/MCMM settings; ICRN reaches 67–78 dB in simulation

@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-29
-updated: 2026-10-11
+updated: 2026-12-13
 sources:
   - raw/papers/heymann-2016-neural-spectral-mask-beamforming/full-text.md
   - raw/papers/erdogan-2016-improved-mvdr-mask-prediction/full-text.md
@@ -31,6 +31,7 @@ sources:
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
   - raw/papers/yamaoka-2021-bin-wise-beamformer-combination/full-text.md
   - raw/papers/warsitz-2007-blind-gev-beamforming/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - beamforming
   - speech-enhancement
@@ -188,6 +189,8 @@ The MVDR beamformer with $M$ microphones can suppress at most $M-1$ interferers,
 - [[concepts/kronecker-product-beamforming|Kronecker Product Beamforming]]
 
 ## Related Sources
+
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — uses an **ideal** MVDR (true target/echo covariance matrices, principal-eigenvector steering vector) as a deliberately strong multi-microphone AEC baseline: per-microphone Wiener suppression + ideal MVDR gains 4–6 dB ERLE and 0.1–0.2 PESQ over the suppressor alone, and still trails the beamformer-free MIMO network
 
 - [[sources/hoshuyama-1999-robust-adaptive-beamformer-ccaf|Hoshuyama, Sugiyama & Hirano 1999: A Robust Adaptive Beamformer with a Blocking Matrix Using Constrained Adaptive Filters]] — coefficient-constrained GSC blocking matrix as a non-covariance route to steering-error robustness
 - [[sources/lorenz-2005-robust-minimum-variance-beamforming|Lorenz & Boyd 2005: Robust Minimum Variance Beamforming]]

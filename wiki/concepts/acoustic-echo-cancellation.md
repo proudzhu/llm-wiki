@@ -7,6 +7,7 @@ sources:
   - raw/papers/hoshuyama-2026-sound-object-echo-control/full-text.md
   - raw/papers/gustafsson-2002-psychoacoustic-aec-nr/full-text.md
   - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - speech-enhancement
   - echo-cancellation
@@ -46,6 +47,9 @@ The goal is to estimate and subtract the echo component, or equivalently learn a
 | **Cross-attention alignment** | Soft alignment in feature space | Replaces DSP delay compensator |
 | **Hybrid diffusion AEC** | Discriminative estimate + single-step score-based refinement | Generative modeling of near-end speech (DiffVQE) |
 | **Deep echo path modeling** | Network predicts a per-frame T-F echo path; echo is subtracted, near-end speech is never synthesized | 121.3 K params / 0.86 G MACs; best SDR 19.85 dB matched, best PESQ + SDR on near-end music |
+| **MIMO neural MCAEC** | One network cancels echo from all microphones simultaneously, no decorrelation of the loudspeaker references | [[concepts/icrn|ICRN]]: 0.76 M params; lightweight ICRN-S 0.29 M at 2.96 ms/frame on a laptop CPU |
+
+**Multi-channel and multi-microphone (MCAEC)**: [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023]] treat the three multi-* scenarios (SCMM / MCSM / MCMM) with one MIMO [[concepts/complex-spectral-mapping|complex spectral mapping]] network and no decorrelation preprocessing — see [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]]. The key moves are (i) an end-to-end supervised mapping, which has no non-uniqueness problem when the far-end signals are correlated; (ii) one forward pass for all microphones, so cost does not scale with the microphone count, and a beamformer-free SCMM scheme; (iii) a target of $S^{\text{early}}$, so echo cancellation and dereverberation happen together; and (iv) a cross-domain loss plus a multi-task output head whose combination the ablation identifies as the single largest contributor (ERLE +7 to +21 dB). The lightweight ICRN-S (0.29 M params, 1.32 G MACs/s) still beats every CRN baseline while running in 2.96 ms per frame on a 2.3 GHz laptop CPU.
 
 **Diffusion-based AEC**: [[sources/lugo-2026-diffvqe|DiffVQE (Lugo et al. 2026)]] is the first fully reproducible diffusion-based AEC model (non-causal). A discriminative Cond DNN estimates near-end speech from the concatenated mic + far-end signals, and a score-based Score DNN applies a single-step diffusion refinement (EffDiffSE-style hybrid, 1 NFE). It outperforms a retrained DeepVQE on most quality metrics (DT/ST Other, PESQ, ESTOI, LPS) at ~10–13% of DeepVQE's FLOPS and with fewer parameters; DeepVQE retains a small edge on DT/ST Echo.
 
@@ -57,6 +61,7 @@ The goal is to estimate and subtract the echo component, or equivalently learn a
 - **Time-varying echo paths**: Room acoustics change with movement
 - **Long delays**: Echo delays up to 1 second in large rooms
 - **Nonlinear distortion**: Loudspeaker and microphone nonlinearities
+- **Non-uniqueness in multi-channel setups**: strongly correlated far-end signals make the adaptive filter ill-posed, which is why classical MCAEC decorrelates the references first
 
 ## Beyond Path Estimation: Inter-Terminal Echo Loops
 
@@ -119,8 +124,13 @@ The canonical *combined* structure — a conventional NLMS echo canceler plus a 
 - [[concepts/vff-rls-cd|VFF-RLS-CD]] — $\mathcal{O}(L)$ line-search RLS with a variable forgetting factor
 - [[concepts/variable-forgetting-factor|Variable Forgetting Factor]] — tuning-free accuracy/tracking control for RLS echo-path identification
 - [[concepts/deep-echo-path-modeling|Deep Echo Path Modeling]] — neural per-frame T-F echo path prediction, two-stage single-talk → double-talk training
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] — the four-scenario taxonomy and the three learned schemes
+- [[concepts/icrn|ICRN]] — the MIMO neural MCAEC model
+- [[concepts/cross-domain-loss|Cross-Domain Loss]] — the magnitude + complex + time-domain objective ICRN trains with
 
 ## Related Sources
+
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — decorrelation-free neural MCAEC; MIMO cancellation of all microphones in one pass; 0.29 M-parameter real-time variant
 
 - [[sources/gustafsson-2002-psychoacoustic-aec-nr|Gustafsson, Martin, Jax & Vary 2002: A Psychoacoustic Approach to Combined AEC and Noise Reduction]] — canonical echo canceler + sending-path postfilter structure for joint residual echo and noise reduction
 - [[sources/indenbom-2023-deepvqe|Indenbom et al. 2023: DeepVQE]]

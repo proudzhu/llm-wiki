@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-12
-updated: 2026-10-25
+updated: 2026-12-13
 sources:
   - raw/papers/boeddeker-2018-neural-mask-beamforming/full-text.md
   - raw/papers/hoshuyama-1999-robust-adaptive-beamformer-ccaf/full-text.md
@@ -17,6 +17,7 @@ sources:
   - raw/papers/doclo-2002-gsvd-optimal-filtering/full-text.md
   - raw/papers/yamaoka-2021-bin-wise-beamformer-combination/full-text.md
   - raw/papers/warsitz-2007-blind-gev-beamforming/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
 - acoustics
 - antenna-theory
@@ -125,8 +126,15 @@ The dual-microphone limit above — masking methods beating small-array beamform
 
 [[sources/boeddeker-2018-neural-mask-beamforming|Boeddeker, Erdogan, Yoshioka & Haeb-Umbach 2018]] stress-test the CHiME-winning mask-based beamformer (DNN masks → [[concepts/spatial-covariance-matrix|SCMs]] → [[concepts/mvdr-beamformer|MVDR]]/[[concepts/gev-beamformer|GEV]]) in a commercial far-field ASR scenario: two microphone arrays (7-mic, 4.25 cm radius; 8-mic, 8 cm radius), two large-data acoustic models, 400 of 800 test utterances from moving speakers. The beamformer beats BeamformIt and even a well-engineered differential beamformer on the array it was tuned to, despite the mask network being trained on mismatched CHiME-3 simulated data — evidence that the components are modular (any device × beamformer × acoustic model). A feature-level [[concepts/logmel-mse-loss|LogMel MSE]] training criterion and two [[concepts/online-mask-based-beamforming|online processing]] schemes (frame-level and segment-level) are also introduced; segment-level streaming nearly matches offline WER with a far-field acoustic model.
 
+## Beamforming Beside AEC — Two Orderings (Zhang et al. 2023)
+
+In a multi-microphone device, a beamformer and an echo canceller can be cascaded in either order, and the choice is a real trade-off rather than a convention. [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023]] state both options: **AEC per microphone then beamform** costs compute proportional to the microphone count but lets each canceller converge, because echo paths are slowly time-varying; **beamform then one AEC** is the cheapest but leaves the canceller without a stable solution, since the beamformer weights are time-varying. The literature generally prefers AEC-then-beamforming, with the complexity/convergence trade-off unresolved.
+
+Their benchmark makes the stage's value concrete. Running a Wiener spectral echo suppressor per microphone and combining its outputs with an **ideal** MVDR beamformer (true target/echo covariance matrices, steering vector from the principal eigenvector of the target covariance) adds 4–6 dB ERLE and 0.1–0.2 PESQ over the suppressor alone — yet the paper's single beamformer-free MIMO network still beats that oracle-assisted cascade by 40+ dB ERLE in the matched setting. See [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]].
+
 ## Related Concepts
 
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] — the AEC/beamformer orderings and their trade-offs
 - [[concepts/coefficient-constrained-adaptive-filter|Coefficient-Constrained Adaptive Filter (CCAF)]]
 - [[concepts/adaptive-blocking-matrix|Adaptive Blocking Matrix (ABM)]]
 - [[concepts/norm-constrained-adaptive-filter|Norm-Constrained Adaptive Filter (NCAF)]]
@@ -161,6 +169,8 @@ The dual-microphone limit above — masking methods beating small-array beamform
 - [[concepts/target-steering-vector|Target Steering Vector (TSV) Feature]] — conjugate steering vectors handed to a neural network as a geometry-conditioning feature (Li & Doclo 2026)
 
 ## Related Sources
+
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the two AEC/beamforming orderings and their complexity/convergence trade-off, plus an ideal-MVDR-assisted AEC baseline
 
 - [[sources/hoshuyama-1999-robust-adaptive-beamformer-ccaf|Hoshuyama, Sugiyama & Hirano 1999: A Robust Adaptive Beamformer with a Blocking Matrix Using Constrained Adaptive Filters]] — robustness by constraining the GSC's adaptive stages rather than the covariance
 - [[sources/pan-2020-microphone-array-beamforming|Pan, Huang & Chen 2020: Microphone Array Beamforming Methods for Speech Communication and Interaction]] — review unifying six method families via the DF–WNG–frequency-invariance framework

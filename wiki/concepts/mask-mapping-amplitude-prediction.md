@@ -1,15 +1,17 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2021-igcrn/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - neural-network
   - speech-enhancement
   - training-target
   - amplitude
   - phase
+  - acoustic-echo-cancellation
 ---
 
 # Mask + Mapping + Phase Target
@@ -60,6 +62,14 @@ The IGCRN paper provides an ablation (Table 3, -3 dB SNR) showing that each addi
 
 `GCRN(Msk+Ps)` beats `GCRN(CS)` because amplitude and phase are coupled in the complex spectrum — predicting them separately is more effective than mapping the complex spectrum directly. Adding the amplitude mapping term (`GCRN(Msk+Map+Ps)`) further improves performance, especially at low SNR where the mapping branch pays more attention to the amplitude. The proposed target still falls well short of the full IGCRN model, confirming that the [[concepts/inplace-convolution|inplace architecture]] (not just the target) drives most of the gain.
 
+## Reuse for Acoustic Echo Cancellation (Zhang et al. 2023)
+
+[[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang (IEEE/ACM TASLP 2023)]] carry the target over to [[concepts/multi-channel-aec|multi-channel and multi-microphone AEC]] as the **multi-task learning module (MTLM)** of [[concepts/icrn|ICRN]]. Four output channels of the decoder feed four individual linear layers that estimate $(P_r, P_i)$, the mapped magnitude $|\hat{S}|_{map}$ and a ratio mask $M$ simultaneously, with the same three-step reconstruction:
+
+$$\hat{\Psi} = \frac{P_r + jP_i}{\sqrt{P_r^2 + P_i^2}}, \qquad |\hat{S}| = |\hat{S}|_{map} + |Y| \otimes M, \qquad \hat{S} = |\hat{S}| \times \hat{\Psi}$$
+
+Two things change relative to IGCRN. First, the target is the **early** near-end signal $S^{\text{early}}$ (direct sound plus reflections within 50 ms), so the same head does echo cancellation and dereverberation at once. Second, the output is **multi-output**: in the MCMM setting the head emits the spectra of all $Q$ microphones, making the whole system MIMO. The paper credits the module with a "dramatic" improvement and reads the mechanism as regularization for generalization rather than as a better-conditioned target — its ablation shows MTLM lifting ERLE by 7–21 dB and PESQ by 0.04–0.14 on top of the [[concepts/cross-domain-loss|cross-domain loss]], and helping a *different* architecture (Zhang & Wang's CRN) by a comparable amount.
+
 ## Distinction from Complex Spectrum Mapping
 
 The mask + mapping + phase target is **related to but distinct from** [[concepts/complex-spectrum-mapping|Complex Spectrum Mapping (CSM)]]:
@@ -77,7 +87,11 @@ The IGCRN ablation shows that the explicit decomposition outperforms direct CSM 
 - [[concepts/ideal-ratio-mask|Ideal Ratio Mask]] — foundational mask-based prediction
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — typical architecture used with this target
 - [[concepts/iccrn|ICCRN]] — successor that uses pure CSM instead, illustrating the trade-off
+- [[concepts/icrn|ICRN]] — reuses this target as a multi-task output head for MIMO AEC
+- [[concepts/cross-domain-loss|Cross-Domain Loss]] — the objective ICRN trains the head with
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] — the task
 
 ## Related Sources
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN — Inplace Gated Convolutional Recurrent Neural Network]]
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the MTLM: four parallel linear heads estimating phase, mapped magnitude and ratio mask for all microphones at once

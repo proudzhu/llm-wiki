@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-29
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/hu-2023-gc-auxiva-iss-realistic/full-text.md
@@ -20,6 +20,7 @@ sources:
   - raw/papers/wen-2025-neural-directed-speech-enhancement/full-text.md
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - speech-enhancement
   - multi-channel
@@ -73,6 +74,8 @@ tags:
 
 - **[[concepts/cdunet|CDUNet]] (Wen et al. 2025)**: Minimal-footprint directed enhancement with only **two** microphones — a causal U-Net (74.4K params) consumes three beamformer outputs steered at the target and two width-derived edge angles ([[concepts/triple-steering-spatial-selection|triple-steering spatial selection]]), with the enhancement width as a runtime input. Beats DAS/GSC/JNF and un-steered U-Net baselines on PESQ at 0–5 dB SNR (2.50/2.82 fixed-target avg.) and on downstream NeMo ASR WER (4.35%/3.11%), and — unlike fixed-area models that collapse when the target moves (U-Net 1.56) — stays consistent across target directions (2.47–2.60) without retraining.
 
+- **Beamformer-free MIMO AEC** ([[concepts/icrn|ICRN]], Zhang et al. 2023): the multi-microphone task solved without any explicit spatial filter. One network takes all $Q$ microphone spectra plus all $P$ loudspeaker references and emits the echo-free spectra of every microphone, so the cost that in the classical ordering scales with $Q$ disappears; the SCMM case is presented as the first deep scheme that needs no beamformer at all. The paper quantifies what the missing stage costs by benchmarking a per-microphone Wiener suppressor **with an ideal MVDR beamformer** (built from the true target and echo covariance matrices) on its outputs: that combination gains 4–6 dB ERLE and 0.1–0.2 PESQ over the suppressor alone, yet still trails the single MIMO network by 40+ dB ERLE in the matched setting. See [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]].
+
 ## The Hybrid Taxonomy Perspective (Haeb-Umbach et al. 2024)
 
 [[sources/haeb-umbach-2024-microphone-array-deep-learning|Haeb-Umbach et al. 2024]] organize the entire MCSE method space by *where* model-based and data-driven components meet (see [[concepts/hybrid-speech-enhancement|Hybrid Speech Enhancement]]): Class 1 — DNNs estimate parameters of model-based enhancement (DNN masks → MVDR; attention-tracked SCMs for moving speakers); Class 2 — combined parameter estimation (DNN priors refined by EM; [[concepts/guided-source-separation|GSS]] diarization-guided EM, the CHiME-6/7 workhorse; neural PSD estimation inside [[concepts/weighted-prediction-error|WPE]]); Class 3 — joint enhancement ([[concepts/tf-gridnet|TF-GridNet]]'s DNN–beamformer–DNN structure for joint denoising, dereverberation, and separation). The article's verdict on the all-neural trend: purely data-driven systems are increasingly competitive, but the model-based component acts as a **regularizer** that anchors robustness under train-test mismatch — so hybrids dominate when diverse, mismatched conditions matter. Earlier wiki evidence is consistent: EaBNet and ADL-MVDR (all-neural) top single-corpus comparisons, while GSS and the neural-PSD WPE hybrids carry the hardest real-world campaigns (CHiME dinner parties).
@@ -87,6 +90,8 @@ tags:
 - [[concepts/virtual-microphone-estimation|Virtual Microphone Estimation]]
 - [[concepts/spatial-audio-representation-learning|Spatial Audio Representation Learning]]
 - [[concepts/acoustic-echo-cancellation|Acoustic Echo Cancellation]]
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] — the multi-loudspeaker / multi-microphone taxonomy and its non-uniqueness problem
+- [[concepts/icrn|ICRN]] — beamformer-free MIMO neural AEC
 - [[concepts/complex-convolving-mask|Complex Convolving Mask]]
 - [[concepts/quality-aware-speech-enhancement|Quality-Aware Speech Enhancement]]
 - [[concepts/ear-canal-deformation|Ear Canal Deformation]]
@@ -137,3 +142,4 @@ tags:
 - [[sources/pandey-2025-ultra-low-compute|Pandey & Azcarreta 2025: Ultra Low-Compute Complex Spectral Masking for Multichannel Speech Enhancement]] — TinyGRU + MCWF hybrid: complex spectral masking at ~50 MMACs/s, beating oracle MVDR
 - [[sources/wen-2025-neural-directed-speech-enhancement|Wen et al. 2025: Neural Directed Speech Enhancement with Dual Microphone Array in High Noise Scenario]] — CDUNet: 74.4K-param causal U-Net steered by triple steering vectors with runtime enhancement width; best front-end PESQ and downstream ASR WER on a dual-mic array
 - [[sources/haeb-umbach-2024-microphone-array-deep-learning|Haeb-Umbach et al. 2024: Microphone Array Signal Processing and Deep Learning for Speech Enhancement]] — the field-defining overview: two-operation framing (parameter estimation + enhancement operation) and the three-class model-based/data-driven hybrid taxonomy
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the beamformer-free MIMO alternative for multi-microphone AEC, benchmarked against a Wiener suppressor + ideal MVDR

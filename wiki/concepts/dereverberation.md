@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-27
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
@@ -10,6 +10,7 @@ sources:
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
   - raw/papers/ueda-2024-online-joint-optimization/full-text.md
   - raw/papers/abdulatif-2024-cmgan/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - signal-processing
   - speech-enhancement
@@ -79,6 +80,14 @@ Reverberation is a **frequency-wise independent convolution**: with frequency-do
 
 Two readings. Among downsampling models, lower compression wins on PESQ/STOI/MBSTOI (DPCRN's 1/4 over DCCRN/GCRN's 1/32), while the complex DCCRN wins SI-SDR through better phase estimation. And the narrowband inplace IGCRN is already competitive without any full-band module — because dereverberation *is* per-bin. But full-band modeling is still required at high $T_{60}$: IGCRN degrades fastest as reverberation time grows, while the cepstral models degrade slowest, and the ICCRN+ → ICCRN gap widens with $T_{60}$.
 
+## Dereverberation as a By-Product of the AEC Target (Zhang et al. 2023)
+
+Echo cancellation and dereverberation are usually separate systems, but they can be one mapping if the training target is chosen accordingly. [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023]] split the reverberant near-end signal into early and late parts,
+
+$$S_q(t,f) = S_q^{\text{early}}(t,f) + S_q^{\text{late}}(t,f), \qquad \tau = 50\ \text{ms}$$
+
+and regress $S_q^{\text{early}}$ — direct sound plus reflections within 50 ms — instead of the reverberant $S_q$. The network therefore removes echo and late reverberation in one pass, which matters in the multi-microphone setting where reverberation is otherwise what breaks the per-bin spatial cues the canceller relies on. The cost shows up as a $T_{60}$ sensitivity: on the MCMM setting at SER = −5 dB, [[concepts/icrn|ICRN]] drops from 78.28 dB ERLE / 3.47 PESQ at $T_{60} = 0.25$ s to 72.74 dB / 2.94 at $0.65$ s, and on the measured Aachen RIRs every method's PESQ falls as $T_{60}$ grows — the paper attributes this to echo paths becoming longer and sparser, which degrades the system's modelling accuracy.
+
 ## Related Concepts
 
 - [[concepts/coherent-to-diffuse-power-ratio|Coherent-to-Diffuse Power Ratio (CDR)]]
@@ -90,6 +99,8 @@ Two readings. Among downsampling models, lower compression wins on PESQ/STOI/MBS
 - [[concepts/beamforming|Beamforming]]
 - [[concepts/wiener-filter|Wiener Filter]]
 - [[concepts/acoustic-echo-cancellation|Acoustic Echo Cancellation]]
+- [[concepts/icrn|ICRN]] — joint AEC + dereverberation by regressing the early near-end signal
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]]
 - [[concepts/complex-convolving-mask|Complex Convolving Mask]]
 - [[concepts/trunet|Tiny Recurrent U-Net (TRU-Net)]]
 - [[concepts/phase-aware-beta-sigmoid-mask|Phase-aware β-sigmoid Mask (PHM)]]
@@ -110,3 +121,4 @@ Two readings. Among downsampling models, lower compression wins on PESQ/STOI/MBS
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — single-channel complex-TF dereverberation with [[concepts/cmgan|CMGAN]] on REVERB. PESQ-guided training gives near/far average CD 1.96/2.54 and FWSegSNR 13.18/10.30 dB. CMGAN-LLR changes the surrogate target to normalized LLR and the target score from 1 to 0; it trades some CD/FWSegSNR for higher SRMR, reaching real-recording SRMR 7.71 near and 7.62 far.
 - [[sources/dang-2022-dpt-fsnet|Dang, Chen & Zhang 2022: DPT-FSNet]] — full/sub-band dual-path transformer; reverberant-condition margin on DNS attributed to sub-band temporal modeling (same trend as FullSubNet)
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — per-bin (WPE-style) view of dereverberation; first binaural comparison of inplace vs downsampling CRNs, incl. a $T_{60}$ sweep
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the 50 ms early-signal target makes one network do AEC and dereverberation together; $T_{60}$ and real-RIR sensitivity reported

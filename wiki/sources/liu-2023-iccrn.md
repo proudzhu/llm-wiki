@@ -206,6 +206,7 @@ The authors contrast ICCRN with the contemporaneous FFC-SE (Shchekotov et al., I
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — GCRN baseline on WSJ0 SI-84; its TCS target is the origin of the complex-spectrum-mapping loss ICCRN weights with an amplitude term
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — the journal successor: reuses the CFB unchanged (16 channels) but replaces the U-Net topology, and evaluates the original U-Net ICCRN as a binaural baseline (0.55 M / 3.3 G; MBSTOI 82.59 % dereverberation, 74.18 % reverberant denoising)
 - [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — reuse outside speech enhancement: the same skeleton predicts a per-frame T-F echo path ($2K$-channel head, $n = 1$ CFB, 121.3 K params) for AEC, and the plain end-to-end ICCRN is its baseline (ERLE 33.4 dB / PESQ 3.46 / SDR 18.34 dB)
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the *similarly named* sibling from the same group: ICRN is a plain inplace-conv + frequency-wise-LSTM AEC model, not a cepstral one, so the two acronyms are easy to conflate
 
 ## Related Synthesis
 

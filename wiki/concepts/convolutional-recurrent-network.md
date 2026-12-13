@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-25
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/rao-2026-keep-speech-anc/full-text.txt
@@ -14,6 +14,7 @@ sources:
   - raw/papers/tan-2020-gcrn/full-text.md
   - raw/papers/braun-2021-cruse/full-text.md
   - raw/papers/li-2025-tf-skimnet/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - deep-learning
   - neural-network-architecture
@@ -73,6 +74,8 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 
 - **BC bandwidth extension for multi-modal TSE**: [[concepts/mbenet|MBENet]] (Zhang et al. 2025, ASRU) uses a causal CRN (3-layer conv encoder {16, 32, 64} channels, GRU-64 bottleneck with FC to 1984-dim, 3-layer transposed-conv decoder, BN+ELU, dense skip connections) as its bone-conduction enhancement module — extending the bandwidth of the band-limited BC spectrogram as an auxiliary task, with magnitude enhancement recombined with the original BC phase. Notably it swaps the CRN's typical LSTM bottleneck for a GRU.
 
+- **[[concepts/icrn|ICRN]]** (Zhang, Liu, Li & Zhang 2023, IEEE/ACM TASLP): the CRN template applied to [[concepts/multi-channel-aec|multi-channel and multi-microphone AEC]] with both of its frequency-axis operations changed. The encoder/decoder stride is $(1,1)$ (inplace, so 161 bins in and 161 out) and the bottleneck is a frequency-wise LSTM shared across bins rather than a full-band one. The result is ~1/10 the parameters of the CRN baselines it beats (0.76 M vs 8.80–12.99 M) at ~5× their MACs (8.92 G/s) — the sharpest illustration in the corpus that parameter count and MAC count can move in opposite directions under a frequency-resolution change.
+
 - **[[concepts/rnnformer|RNNFormer]] / FastEnhancer** (Ahn et al., ICASSP 2026): a deliberately *simple* CRN-style encoder-decoder whose bottleneck replaces both axes of the DPRNN with a time-GRU + frequency-MHSA hybrid. Its thesis inverts the lightweight-SE trend: instead of reducing params/MACs via sub-band tricks and grouped operations (which add memory operations and raise RTF), it optimizes real-world RTF — time-axis kernel size 1 everywhere, BN fused at inference, fixed filterbank bridges. FastEnhancer-B (92k params, 262M MACs, RTF 0.022) beats GTCRN, LiSenNet (streamable), FSPEN, and BSRNN on nearly every Voicebank-Demand metric at the lowest RTF.
 - **[[concepts/cruse|CRUSE]]** (Braun et al. 2021, ICASSP): the efficiency-optimized CRN U-Net — single GRU bottleneck replacing two LSTMs, $P$ disconnected parallel GRUs, add-skips with trainable 1×1 convolutions; ~4–5× fewer MACs at similar quality, 0.3 ms/frame on a laptop CPU. Its 2D-vs-1D ablation shows $(2,3)$ kernels beat $(1,3)$ on reverberant data — contradicting GCRN's non-reverberant no-degradation claim — and establishes the near-linear MACs–MOS relation across model classes
 
@@ -80,12 +83,16 @@ The CRN follows an **encoder-decoder** structure with a recurrent bottleneck:
 
 - [[concepts/deep-learning-for-signal-processing|Deep Learning for Signal Processing]]
 - [[concepts/complex-spectrum-mapping|Complex Spectrum Mapping]]
+- [[concepts/icrn|ICRN]] — the inplace/frequency-wise CRN for MIMO AEC
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]]
 - [[concepts/active-noise-control|Active Noise Control]]
 - [[concepts/speech-preserving-anc|Speech-Preserving ANC]]
 - [[concepts/selective-fixed-filter-anc|Selective Fixed-Filter ANC]]
 - [[concepts/direction-of-arrival-estimation|Direction-of-Arrival Estimation]]
 
 ## Related Sources
+
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — ICRN: the CRN template with stride-1 frequency convolutions and a frequency-wise LSTM, at 0.76 M params / 8.92 G MACs
 
 - [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet]] — the counter-example: CRN encoders downsample the frequency features and decoders reconstruct them, which TF-SkiMNet avoids by being inplace
 

@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-19
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -13,6 +13,7 @@ sources:
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - loss-function
   - speech-enhancement
@@ -53,6 +54,12 @@ Minimizing SI-SDR loss is therefore **equivalent to maximizing the correlation c
 - Standard evaluation metric and training loss for [[concepts/speech-enhancement|speech enhancement]] and [[concepts/blind-source-separation|source separation]] (e.g., ConvTasNet and successors train directly on SI-SDR).
 - Appears throughout the diffusion-for-SE literature as a reporting metric (see [[concepts/diffusion-models-for-speech|diffusion models for speech]] benchmark tables).
 - Scale invariance removes the degree of freedom that plain MSE wastes on amplitude matching, letting the network focus on waveform shape; the trade-off is insensitivity to overall level errors.
+
+**Plain SDR as a training term (Zhang et al. 2023).** [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023]] put the *scale-dependent* SDR into their [[concepts/cross-domain-loss|cross-domain loss]] for [[concepts/icrn|ICRN]] —
+
+$$\mathcal{L}_{SDR} = 10\log_{10}\frac{\|s(k)\|_2^2}{\|s(k) - \hat{s}(k)\|_2^2}, \qquad \mathcal{L}_{CD} = \mathcal{L}_{IMAE} - 0.1\,\mathcal{L}_{SDR}$$
+
+— chosen because it "implicitly includes the phase information in the time domain". Their inputs are RMS-normalized by the reference microphone, so the scale degree of freedom is removed upstream rather than inside the loss. The same paper also uses plain SDR as a *metric*, replacing [[concepts/pesq|PESQ]] whenever the near-end signal is music rather than speech.
 
 ## Scale-Variant SDR by Deliberate Choice (Braun & Tashev 2021)
 

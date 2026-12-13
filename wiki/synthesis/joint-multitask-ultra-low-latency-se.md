@@ -26,6 +26,7 @@ sources:
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - speech-enhancement
   - multi-task
@@ -75,6 +76,7 @@ Neither trend is independently novel. The **new insight** from the 2025–2026 c
 | [[sources/fu-2026-one-model-many-latencies\|Real-time RE-USE (Fu)]] | 2026 | Universal SE (7 degradations, 5 languages, 7 sample rates) | **40 / 60 / 80 ms** (look-ahead 0/1/2) | 2.0M–3.7M params, 19.15–31.67 G MAC/s; 10.09–25.05 ms/frame (A100) | Parallel look-ahead conv branches + early exit over a TF-Mamba stack; user selects both latencies |
 | [[sources/liu-2025-iccrn-plus-binaural|ICCRN+ (Liu et al.)]] | 2025 | NS + DR (joint, binaural) | **5 / 10 / 30 ms** (delay = frame shift) | 0.55M params, 3.2 G MACs | Inplace CRN (no frequency downsampling) with cepstral-space full-band modeling; learnable analysis/synthesis windows |
 | [[sources/liu-2023-inplace-cepstral-clarity-challenge|ICSE (Liu & Zhang)]] | 2023 | NS + DR (binaural hearing aids, 6 microphones) | **5 ms** (delay = frame shift; 23 ms window) | 4.15M params, 140 G MACs per ear | Origin of the delay-equals-frame-shift scheme: 512-sample FFT at 22050 Hz, 5 ms shift, 18 ms cold-start zero padding, trainable square-initialized windows; won the simulated-set ranking of the ICASSP 2023 Clarity Challenge |
+| [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|ICRN (Zhang et al.)]] | 2023 | AEC + DR (joint, multi-channel/multi-microphone) | 20 ms (causal, 10 ms hop) | 0.76M params / 8.92 G MACs/s; ICRN-S **0.29M / 1.32 G MACs/s, 2.96 ms/frame** on a 2.3 GHz laptop CPU | MIMO inplace CRN: one pass cancels echo from *all* microphones; the 50 ms early-signal target makes AEC and dereverberation one mapping; four-head multi-task output + cross-domain loss is the largest single ablation gain |
 
 ## Insight 1: Multi-Task Fusion Strategies Form a Spectrum
 
@@ -118,6 +120,8 @@ Instead of bolting tasks onto a shared backbone, **reframe** the task so a pretr
 | C. Distributed multi-stage | Constrained by inter-node comm | Pipeline of specialized stages | RT-Tango (8 ms) |
 
 **Key takeaway**: Strategy B is the most latency-friendly because it adds zero architectural overhead. Strategy A is most flexible for joint optimization but pays the backbone's latency cost. Strategy C is forced by physical deployment constraints (separated earpieces) and adds an inter-node bandwidth dimension.
+
+**A fourth sense of "multi-task": the output head, not the task set (Zhang et al. 2023).** [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|ICRN (Zhang et al. 2023)]] is a Strategy-A shared backbone in the trivial sense — one network does AEC *and* dereverberation because its target is the early near-end signal (direct sound plus reflections within 50 ms) rather than the reverberant one — but its multi-task learning module (MTLM) is a different construct from anything in the table above. Four decoder output channels feed four parallel linear layers that estimate the phase (as real/imaginary components), the mapped magnitude, and a ratio mask **simultaneously**, and the results are recombined as $\hat{S} = (|\hat{S}|_{map} + |Y|\otimes M)\times\hat{\Psi}$. The tasks are not AEC/NS/DR; they are alternative parameterizations of one output. Its ablation isolates the effect: on top of a cross-domain loss, adding MTLM lifts ERLE by 7–21 dB and PESQ by 0.04–0.14 depending on the setting, and it helps a *different* backbone (a classical CRN baseline) by a comparable amount — so the mechanism is a regularizer on the output target, not a property of the ICRN architecture. The lineage is the same group's [[concepts/mask-mapping-amplitude-prediction|mask + mapping + phase target]] (IGCRN, 2021), and it is the output-side counterpart of Insight 5's training-paradigm innovations: here the *target parameterization*, not the loss, carries the gain.
 
 **The blind model-based counterpart (Ueda et al. 2024)**: the corpus's task-dissolution and sub-10 ms stories are otherwise entirely neural, but [[sources/ueda-2024-online-joint-optimization|Ueda et al. 2024]] reach the same joint objective — separation + dereverberation + noise reduction in **one** optimization problem — with no trained network at all: a single forgetting-factor ML criterion whose per-frame updates (rank-1 iterative-projection/steering updates for IVE, Kalman-gain recursion for WPE) are orchestrated inside a [[concepts/convolutional-beamformer|convolutional beamformer]]. Its 8 ms algorithmic delay comes purely from the STFT frame size (frames can be far shorter than RT60 because the model is blind), landing it in Tier 2 of the latency hierarchy alongside RT-Tango — evidence that the joint-multitask + sub-10 ms co-design insight is a property of the *problem*, not of neural architectures. Its distinctive failure mode is also model-based: IVE's scale ambiguity breaks DOA-based spatial alignment unless a scale regularization penalizes filter power (RMSN 2773 → 0.93, permutation error to 0%).
 
@@ -350,6 +354,10 @@ For a practitioner choosing a multi-task SE architecture under a latency budget 
 - [[concepts/asymmetric-stft\|Asymmetric STFT]]
 - [[concepts/low-latency-stft-spectral-mapping|Low-Latency STFT Spectral Mapping]] — delay = frame shift via future-frame prediction with learnable windows
 - [[concepts/iccrn-plus|ICCRN+]] — the 5/10/30 ms comparison and its compute-matched 5 ms variant
+- [[concepts/icrn|ICRN]] — the multi-channel/multi-microphone AEC member of the inplace line; its four-head multi-task output module is a distinct sense of "multi-task" from this page's task-fusion strategies
+- [[concepts/mask-mapping-amplitude-prediction|Mask + Mapping + Phase Target]] — the output-target parameterization the MTLM instantiates
+- [[concepts/cross-domain-loss|Cross-Domain Loss]] — the magnitude + complex + time-domain objective it trains with
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]]
 - [[concepts/icse|ICSE]] · [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]] — the 5 ms configuration that introduced the delay-equals-frame-shift scheme, and the challenge whose 5 ms look-ahead rule motivated it
 - [[concepts/stft-consistency|STFT Consistency]] — the time-domain round trip that also trains the windows
 - [[concepts/erb-scale\|ERB Scale]]

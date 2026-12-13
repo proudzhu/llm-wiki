@@ -179,6 +179,11 @@ Compared with ICCRN on a -5 dB babble mixture, TF-SkiMNet separates target speec
 - [[concepts/stft-consistency|STFT Consistency]] — enforced in the loss
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]] — the downsampling counter-example
 - [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] — radius-conditioned derivative of the TF-SkiMNet backbone
+- [[concepts/icrn|ICRN]] — the same group's inplace + frequency-wise-LSTM AEC model; its 0.76 M params / 8.92 G MACs is the corpus's sharpest params-vs-MACs inversion under a frequency-resolution change
+
+## Related Sources
+
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — same group; the ICRN model applies the inplace idea to multi-channel/multi-microphone AEC, and its frequency-wise LSTM is the narrow-band temporal model TF-SkiMNet argues against
 
 ## Related Synthesis
 

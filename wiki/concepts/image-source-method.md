@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-04-25
-updated: 2026-09-11
+updated: 2026-12-13
 sources:
   - raw/papers/grumiaux-2022-ssl-deep-learning-survey/full-text.txt
   - raw/papers/zhang-2026-feedback-path-mitigation-mcanc/full-text.md
+  - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
 tags:
   - acoustics
   - room-simulation
@@ -65,12 +66,32 @@ From the multichannel feedback-mitigation simulation of [[sources/zhang-2026-fee
 
 All primary, secondary, and feedback paths are generated with ISM (Allen & Berkley 1979; Habets RIR generator); the primary source is a single point source at $[4.78,\ 3.6,\ 1.59]$ m.
 
+## AEC Simulation Parameters (Zhang et al. 2023)
+
+The RIR corpus behind the [[concepts/icrn|ICRN]] multi-channel / multi-microphone AEC work, which the same group's later papers inherit as "the AEC corpus generated in the ICRN work":
+
+| Parameter | Value |
+|-----------|-------|
+| Rooms | 20, with $l \in \{4, 6, 8, 10\}$ m, $w \in \{5, 7, 9, 11, 13\}$ m, $h = 3$ m |
+| Array | 2 microphones 10 cm apart, at $(l/2,\ w/2 \pm 0.05,\ h/2)$ |
+| Loudspeakers | 2, symmetric; 20 random positions per room together with the near-end speaker |
+| Distances | $D_{nm} \in \{0.5, 0.7, 0.9\}$ m (near-end → array), $D_{lm} \in \{1, 1.2, 1.4\}$ m (loudspeaker → array) |
+| $T_{60}$ | uniform over $\{0.2, 0.3, 0.4, 0.5, 0.6\}$ s |
+| Total RIRs | 6000 |
+| Test room | $5 \times 6 \times 3$ m, $T_{60} \in \{0.25, 0.45, 0.65\}$ s, $D_{nm} = 0.8$ m, $D_{lm} = 1.3$ m |
+| Real RIRs | Aachen Impulse Response Database — Meeting (0.21 s), Office (0.37 s), Lecture (0.7 s) |
+
+The far-end and near-end rooms are assumed identical, so the same RIR set serves both sides but is used independently. The measured Aachen RIRs are the mismatch test for a model trained entirely on image-method simulations.
+
 ## Related Concepts
 
 - [[active-noise-control|Active Noise Control]]
 - [[speech-preserving-anc|Speech-Preserving ANC]]
+- [[concepts/room-impulse-response|Room Impulse Response]]
+- [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]]
 
 ## Related Sources
 
 - [[sources/dai-2026-speech-preserving-deep-anc|Dai 2026: Speech-Preserving Deep ANC]]
+- [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — 6000 ISM RIRs across 20 rooms for multi-channel/multi-microphone AEC, plus measured Aachen RIRs as the mismatch test
 - [[sources/zhang-2026-feedback-path-mitigation-mcanc|Zhang, Abhayapala, Samarasinghe & Bastine 2026: Acoustic Feedback Path Mitigation for Multichannel ANC]] — ISM-generated primary/secondary/feedback paths for a multichannel ANC room simulation
