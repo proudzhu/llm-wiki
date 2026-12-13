@@ -719,4 +719,5 @@
 | [[concepts/icse\|ICSE]] | Inplace Cepstral Speech Enhancement — six-microphone hearing-aid system with cepstral-space + per-bin spatial filtering at a 5 ms system delay; won the simulated-set ranking of the ICASSP 2023 Clarity Challenge. | 2026-12-12 |
 | [[concepts/clarity-challenge\|ICASSP 2023 Clarity Challenge]] | ICASSP 2023 Signal Processing Grand Challenge on speech enhancement for BTE hearing aids: 10,000 simulated scenes plus real-recording evaluation, ranked by average HASPI and HASQI. | 2026-12-12 |
 | [[concepts/tf-skimnet\|TF-SkiMNet]] | Fully causal inplace network for single- and multi-channel speech enhancement: a frequency-axis BiLSTM's frame states are modeled over time by two small LSTMs (Skipping Memory). 0.49 M params / 2.70 G MACs, within 1.5 points STOI of TF-CrossNet at 13% of its MACs (Li et al. 2025). | 2026-12-12 |
+| [[concepts/two-stage-bc-quality-restoration\|Two-Stage BC Quality Restoration]] | BC-only speech restoration (Li, Yang & Yang 2024): adversarially trained U-Net maps the BC log Mel spectrogram to the AC one, then a DiffWave vocoder synthesizes the waveform; MOS 4.43 on ESMB | 2026-12-13 |
 

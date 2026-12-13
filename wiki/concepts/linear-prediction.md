@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-08-30
-updated: 2026-10-24
+updated: 2026-12-13
 sources:
   - raw/papers/valin-2018-lpcnet/full-text.md
   - raw/papers/mezza-2024-hybrid-plc/full-text.md
+  - raw/papers/li-2024-two-stage-bc-quality-restoration/full-text.md
 tags:
   - signal-processing
   - speech-coding
@@ -55,6 +56,12 @@ PLC is the setting where linear prediction stops being merely a vocoder componen
 
 What the linear model cannot supply is the **residual**, which is far from white for a finite-memory predictor. That is precisely the division of labor of [[concepts/parcnet|PARCnet]]: a feed-forward neural network predicts $\varepsilon[n]$ from the past $N$ samples and the result is added to the linear forecast. This is the same LPC-plus-learned-excitation philosophy as [[concepts/lpcnet|LPCNet]], but transposed from *synthesis* (where the network generates the excitation sample by sample) to *concealment* (where a frame-wise network estimates the excitation of an unknown packet). Linear prediction also earns its keep at the seams: the AR forecast continues the signal smoothly from the first predicted sample, which is why it can carry the first samples while the neural contribution is faded in.
 
+## Linear Prediction in Bone-Conducted Speech Restoration
+
+Bone-conducted and air-conducted speech are assumed to share one excitation source and to differ only in the transfer function of the speech path, which makes LP a natural restoration tool: the LP coefficients describe the filter, the residual the shared source, and an equalization filter can be derived from the LP coefficients of the two signals. Early BC restoration methods followed this route by predicting the AC line spectral frequencies from the BC ones with an RNN, a Gaussian mixture model, an LSTM or phone-dependent GMMs. The assumption fails in the presence of bone-conduction channel noise, and reconstruction is often distorted.
+
+[[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024]] test whether LP-derived features can still serve as the latent representation of a modern restoration system, by replacing the 128-band log Mel spectrogram with 20-dimensional LPC or LSP features (extracted with the `spafe` library, 64 ms window, 16 ms shift) in their [[concepts/two-stage-bc-quality-restoration|two-stage system]]. Both variants fail: PESQ 1.18 / STOI 0.60 for LPC and 1.14 / 0.42 for LSP, against 2.16 / 0.78 for the log Mel spectrogram. The cause is the vocoder, not the mapping network: when ground-truth AC features are fed directly to the DiffWave vocoder it scores PESQ 3.02 with log Mel features but only 1.30 with LPC and 1.16 with LSP. A neural vocoder can invert a log Mel spectrogram but not a 20-dimensional LP envelope, because the envelope alone does not determine the excitation.
+
 ## Related Concepts
 
 - [[concepts/parcnet|PARCnet]] — PLC system whose learned branch models the linear predictor's residual
@@ -65,8 +72,10 @@ What the linear model cannot supply is the **residual**, which is far from white
 - [[concepts/warped-linear-prediction|Warped Linear Prediction]] — frequency-warped LP variant approximating the Bark scale
 - [[concepts/burg-spectral-estimation|Burg Spectral Estimation]] — maximum-entropy (LP-based) spectral estimation, an alternative LPC analysis route
 - [[concepts/bark-scale-spectral-features|Bark-Scale Spectral Features]] — the cepstral representation LPCNet derives its predictor from
+- [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]] — LP-based BC restoration lineage, and the negative result for LPC/LSP as vocoder input features
 
 ## Related Sources
 
 - [[sources/mezza-2024-hybrid-plc|Mezza, Amerena, Bernardini & Sarti 2024: Hybrid Packet Loss Concealment for Real-Time Networked Music Applications]] — online AR(32/64/128) PLC on music; AR(128) alone beats deep baselines, and its residual is learned by PARCnet
 - [[sources/valin-2018-lpcnet|Valin & Skoglund 2018: LPCNet]] — the paper that recombined linear prediction with WaveRNN for sub-3-GFLOPS speech synthesis
+- [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — LP-based BC restoration lineage; LPC and LSP features fail as vocoder inputs

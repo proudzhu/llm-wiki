@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-09-03
-updated: 2026-12-06
+updated: 2026-12-13
 sources:
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
+  - raw/papers/li-2024-two-stage-bc-quality-restoration/full-text.md
   - raw/papers/pascual-2017-segan/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
   - raw/papers/fu-2021-metricgan-plus/full-text.md
@@ -54,11 +55,18 @@ Key insight: **the training objective, not the architecture, drives the gains** 
 
 **Counterpoint from multi-distortion USE (Zhang, Yan & Li 2025)**: [[sources/zhang-2025-composite-predictive-generative|PGUSE]] shows the paradigms are complementary rather than competing when distortions include irreversible information loss (clipping, band limitation, codec artifacts). On WSJ0-UNI, a *parallel* jointly trained predictive + diffusion hybrid with output fusion reaches PESQ 3.53 — above the best predictive model (CMGAN 3.43) and far above pure diffusion (SGMSE+ 3.19) — at 26.3 GMACs. The metric split Shetu 2026 observe recurs: generative outputs win non-intrusive WV-MOS, predictive outputs win intrusive fidelity, and the fusion weight $\alpha$ traverses the trade-off (PESQ peaks at $\alpha = 0.5$, WV-MOS at $\alpha = 0$). On plain matched-condition denoising (VBDMD), however, predictive CMGAN (3.38) still beats PGUSE (3.30) — consistent with Shetu's finding that strong conditioning $\mathbf{y}$ leaves little for generation to add. The parallel design also fixes the cascade's mismatch fragility: StoRM degrades below its SGMSE+ base under WSJ0-UNI→VBDMD shift while PGUSE leads all metrics.
 
+## Why a Regression Target May Not Exist (Bone-Conducted Speech Restoration)
+
+[[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024]] give the one-to-one assumption a direct test in [[concepts/two-stage-bc-quality-restoration|bone-conducted speech restoration]], where a network maps the log Mel spectrogram of bone-conducted speech onto that of air-conducted speech. Their argument is that the relation is many-to-many rather than one-to-one: microphones of different types at different positions record different AC versions of one utterance, and each of them is a valid target, so an $l_1$ regression pulls the estimate toward an average of recordings rather than toward any speech. A recording experiment supports this: a studio microphone and a mobile phone yield visibly different AC spectra, as do vibration sensors on the cranial vertex and the mastoid for the BC side. They therefore train the mapping adversarially against a patch-based discriminator with hinge loss, keeping the $l_1$ term as an anchor and adding a feature-matching term against mode collapse.
+
+The measured benefit is modest and splits along metric lines. Objectively, adversarial training gives PESQ 2.16 / STOI 0.78 against 2.10 / 0.75 for supervised training, and the extended spectrogram shows crisper high-frequency content. Subjectively the two are not significantly different once a vocoder follows the mapping, which the authors attribute to the vocoder shaping perceived quality and even removing spectral artifacts of the first stage. What adversarial training does change is optimization: supervised training of the same network diverges at learning rates at which adversarial training still converges. The paper concludes that BC speech enhancement should be treated as a generative task, which agrees with the expectation above that generative objectives matter most where conditioning carries the least information; the paired-comparison evidence here is that the two-stage *decomposition* (bandwidth extension plus vocoder) is worth far more than the adversarial objective, MOS 4.43 against 3.66 for magnitude restoration without a vocoder.
+
 ## Related Concepts
 
 - [[concepts/speech-enhancement|Speech Enhancement]]
 - [[concepts/diffusion-models-for-speech|Diffusion Models for Speech Enhancement]]
 - [[concepts/one-step-generative-models|One-Step Generative Models]]
+- [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]]
 - [[concepts/speech-enhancement-hallucination|Speech Enhancement Hallucination]]
 - [[concepts/pguse|PGUSE]]
 - [[concepts/truncated-diffusion|Truncated Diffusion]]
@@ -74,3 +82,4 @@ Key insight: **the training objective, not the architecture, drives the gains** 
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — robustness axis for the metric-surrogate branch: widening $D$'s score coverage improves unseen-environment performance (CHiME-3 real PESQ 1.54 → 1.76), though MG+ variants still drop CSIG/COVL below the noisy input on real data
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — parallel predictive–generative hybrid; fusion-weight trade-off between intrusive fidelity and non-intrusive naturalness on multi-distortion USE
 - [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — recasts this page's two paradigms as a *formulation-based* taxonomy rather than a loss-based one: it separates learning regime (supervised / weakly supervised / unsupervised) from modeling paradigm, adds hybrid as a third paradigm, and sharpens the terminology by excluding metric-surrogate GANs and deterministic-vocoder pipelines from "generative". Its 43-method benchmark corroborates the Shetu 2026 cost finding: iterative diffusion/score methods cost 2,400–8,300 GMACs/s versus ~3.5 for single-pass GANs and 0.03–0.06 for lightweight predictive models
+- [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — the many-to-many argument against one-to-one regression in bone-conducted speech restoration; adversarial against supervised training

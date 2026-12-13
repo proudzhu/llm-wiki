@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-22
-updated: 2026-12-02
+updated: 2026-12-13
 sources:
   - raw/papers/abdulatif-2024-cmgan/full-text.md
+  - raw/papers/li-2024-two-stage-bc-quality-restoration/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
 tags:
@@ -80,6 +81,12 @@ Removing the complex decoder and metric discriminator (**CMGAN-Mag.**) improves 
 
 MUSHRA (40 participants): 75.4 vs EBEN's 74.2 — comparable or slightly better. Note the table **reproduces the degraded-input PESQ paradox** documented for PGUSE above: the band-limited input scores the highest PESQ of all rows (2.42), above every enhancing system, while ranking worst on subjective quality (MUSHRA-Q 24 in EBEN's protocol). PESQ alone is not an SR metric here either.
 
+## Bandwidth Extension as a Mapping Between Log Mel Features (Li, Yang & Yang 2024)
+
+[[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024]] treat the extension of [[concepts/bone-conduction|bone-conducted]] speech as a [[concepts/two-stage-bc-quality-restoration|two-stage]] problem and split it along the feature boundary. Stage 1 does not predict a waveform or a mask but a *feature*: a U-Net maps the 128-band log Mel spectrogram of the BC speech onto that of the AC speech, extending the band above 2 kHz and remapping the distorted low band at once. Stage 2 is a DiffWave vocoder that turns the extended feature into a waveform, trained on AISHELL-3 with no BC data at all.
+
+The split isolates where the difficulty lies. Fed ground-truth AC log Mel spectrograms, the vocoder alone scores PESQ 3.02 / STOI 0.91, so the gap from 3.02 down to the full system's 2.16 is entirely the feature-mapping stage. Extending the magnitude spectrogram instead and reusing the BC phase (system S1) leaves artifacts: MOS 3.66 against 4.43 with the vocoder. Two results bound the design. The choice of latent feature matters only insofar as the vocoder can invert it: 20-dimensional LPC and LSP features give PESQ 1.18 and 1.14, because DiffWave cannot turn them into speech even from ground-truth AC features (PESQ 1.30 and 1.16). And the choice of generator matters less than the two-stage split itself: CRN, the original U-Net and the improved U-Net span PESQ 2.06 to 2.16, and self-attention in the middle blocks changes PESQ by 0.00.
+
 ## Related Concepts
 
 - [[concepts/cmgan|CMGAN]] — additive complex-TF residual implementation
@@ -88,9 +95,11 @@ MUSHRA (40 participants): 75.4 vs EBEN's 74.2 — comparable or slightly better.
 - [[concepts/mixed-magnitude-complex-loss|Mixed Magnitude-Complex Loss]] — the reconstruction objective retained for super-resolution
 - [[concepts/speech-enhancement|Speech Enhancement]]
 - [[concepts/pguse|PGUSE]] — diffusion-based SR within a universal SE model; LFR post-processing
+- [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]] — bandwidth extension as a log Mel feature mapping followed by a vocoder
 
 ## Related Sources
 
 - [[sources/abdulatif-2024-cmgan|Abdulatif, Cao & Yang 2024: CMGAN]] — complex-TF additive-residual formulation and VCTK evaluation
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — VBDMD-SR evaluation, LFR gains, and the degraded-input PESQ paradox
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — 600 Hz extreme BWE; inplace cepstral generator beats EBEN at ~1/4 the parameters; second independent instance of the degraded-input PESQ paradox
+- [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — bandwidth extension split into log Mel feature mapping and vocoder; the vocoder ceiling (PESQ 3.02) locates the difficulty in the mapping stage

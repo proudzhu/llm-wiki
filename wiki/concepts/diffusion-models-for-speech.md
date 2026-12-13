@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-05-03
-updated: 2026-12-06
+updated: 2026-12-13
 sources:
   - raw/papers/xu-2026-drifting-models-speech-enhancement/full-text.md
+  - raw/papers/li-2024-two-stage-bc-quality-restoration/full-text.md
   - raw/papers/lugo-2026-diffvqe/full-text.md
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
   - raw/papers/pan-2025-data-driven-acoustics/full-text.md
@@ -74,10 +75,15 @@ See [[concepts/generative-vs-discriminative-speech-enhancement|Generative vs. Di
 
 [[sources/pan-2025-data-driven-acoustics|Pan 2025]] gives a compact derivation of the variational diffusion model underlying speech applications: a forward Gaussian degradation $q(\bm{x}^{(t)}|\bm{x}^{(t-1)}) = \mathcal{N}[\bm{x}^{(t)}; \sqrt{\alpha_t}\bm{x}^{(t-1)}, (1-\alpha_t)\bm{I}]$ with closed-form marginals $q(\bm{x}^{(t)}|\bm{x}^{(0)}) = \mathcal{N}[\bm{x}^{(t)}; \sqrt{\breve{\alpha}_t}\bm{x}^{(0)}, (1-\breve{\alpha}_t)\bm{I}]$, $\breve{\alpha}_t = \prod_{i=1}^{t}\alpha_i$; the generative direction follows from Bayes' theorem, $q[\bm{x}^{(t-1)}|\bm{x}^{(t)},\bm{x}^{(0)}] = q[\bm{x}^{(t)}|\bm{x}^{(t-1)}]q[\bm{x}^{(t-1)}|\bm{x}^{(0)}]/q[\bm{x}^{(t)}|\bm{x}^{(0)}]$, which is again Gaussian — "from signal to noise, from noise to signal."
 
+## Diffusion as a Vocoder for Bone-Conducted Speech Restoration
+
+The diffusion models on this page generate speech from noisy observations. [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024]] use one as the second stage of [[concepts/two-stage-bc-quality-restoration|two-stage BC quality restoration]], in the role of a vocoder: a DiffWave model, whose WaveNet denoiser is conditioned on the log Mel spectrogram, synthesizes the waveform from a spectrogram that a separate U-Net has bandwidth-extended. The vocoder is trained on AISHELL-3 (about 85 h, 218 speakers) without any bone-conducted data and still generalizes to the extended spectrograms and to unseen speakers; an in-domain vocoder trained on ESMB adds 0.06 PESQ at three times the training time. Fed ground-truth AC spectrograms it scores PESQ 3.02 / STOI 0.91. The cost is the usual one for iterative sampling: the authors name the generation time as DiffWave's limitation and note that MelGAN, which scores 0.22 PESQ lower, has practical value for that reason.
+
 ## Related Concepts
 
 - [[concepts/drifting-models|Drifting Models]]
 - [[concepts/one-step-generative-models|One-Step Generative Models]]
+- [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]]
 - [[concepts/self-supervised-speech-representation|Self-Supervised Speech Representation]]
 - [[concepts/acoustic-echo-cancellation|Acoustic Echo Cancellation]]
 - [[concepts/urgent-challenge|URGENT Challenge]]
@@ -95,3 +101,4 @@ See [[concepts/generative-vs-discriminative-speech-enhancement|Generative vs. Di
 - [[sources/pan-2025-data-driven-acoustics|Pan 2025: Fundamentals of Data-Driven Approaches to Acoustic Signal Detection, Filtering, and Transformation]] — compact variational-diffusion derivation (Section 9.4)
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — parallel predictive–generative USE; predictive-initialized truncated BBED diffusion at 3 steps, magnitude-domain diffusion evidence
 - [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — tabulates 29 diffusion / score / flow-matching SE systems by paradigm, NFE and backbone (its Table VIII), including cold diffusion (SESE), Schrödinger-bridge variants (SB-SE, SB-VE, EDM2SE), latent diffusion (cLDM-DCL, DiTSE) and the one-step flow/mean-flow family; notes that NFEs are not directly comparable across paradigms because predictor–corrector sampling and classifier-free guidance each double the count
+- [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — DiffWave used as a vocoder for bandwidth-extended bone-conducted speech

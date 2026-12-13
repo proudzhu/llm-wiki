@@ -7004,3 +7004,28 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Summary**: TF-SkiMNet, a fully causal inplace network for single- and multi-channel speech enhancement, attributes the success of full-sub band architectures to their inplace modeling and replaces the global attention of TF-CrossNet with Skipping Memory: the frame-wise states of a frequency-axis BiLSTM are modeled over time by two small LSTMs. 0.49 M params / 2.70 G MACs, within 1.5 points STOI of TF-CrossNet at 13% of its MACs; best STOI, PESQ, SNR and WER at the lowest MACs on 5-channel moving-speaker enhancement.
 - **Pages created**: `wiki/sources/li-2025-tf-skimnet.md`, `wiki/concepts/tf-skimnet.md`, `wiki/entities/zixuan-li.md`, `wiki/entities/jinglin-bai.md`
 - **Pages updated**: `wiki/entities/shulin-he.md`, `wiki/entities/xueliang-zhang.md` (new contribution bullets); `wiki/concepts/complex-spectral-mapping.md`, `wiki/concepts/convolutional-recurrent-network.md`, `wiki/concepts/dpcrn.md`, `wiki/concepts/dprnn.md`, `wiki/concepts/iccrn.md`, `wiki/concepts/igcrn.md`, `wiki/concepts/inplace-convolution.md`, `wiki/concepts/rc-tf-skimnet.md`, `wiki/concepts/sicrn.md`, `wiki/concepts/stft-consistency.md`, `wiki/concepts/sub-band-full-band-architecture.md`, `wiki/concepts/tf-gridnet.md` (source added, Related Sources bullet); `wiki/synthesis/deep-speech-enhancement.md` (Sources Synthesized row and a Lineage B paragraph on the Skipping Memory member of the inplace line); `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md`
+
+---
+
+## [2026-12-13] ingest | A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech (Li, Yang & Yang 2024)
+
+- **Source**: `raw/papers/li-2024-two-stage-bc-quality-restoration/full-text.md` (Zotero: BENXC5BH)
+- **Authors**: Changtao Li, Feiran Yang, Jun Yang
+- **Published**: IEEE/ACM Transactions on Audio, Speech, and Language Processing, 2024
+- **DOI**: 10.1109/TASLP.2023.3337988
+- **Summary**: Restores bone-conducted speech from the BC signal alone in two decoupled stages: an adversarially trained U-Net maps the 128-band BC log Mel spectrogram onto the AC one (bandwidth extension), and a DiffWave vocoder trained on AISHELL-3 synthesizes the waveform. Adversarial training is motivated by a many-to-many BC-to-AC relation. MOS 4.43 on ESMB against 2.29 for DCCRN-BC and 1.87 for DPT-EGNet; PESQ 2.16 / STOI 0.78 against 1.32 / 0.60 for unprocessed BC speech.
+- **Pages created**:
+  - `wiki/sources/li-2024-two-stage-bc-quality-restoration.md`
+  - `wiki/concepts/two-stage-bc-quality-restoration.md`
+  - `wiki/entities/changtao-li.md`
+- **Pages updated**:
+  - `wiki/entities/feiran-yang.md`, `wiki/entities/jun-yang.md` — new contribution bullets
+  - `wiki/concepts/bone-conduction.md` — section 12 on restoration from BC alone
+  - `wiki/concepts/u-net.md` — descendants table row for the residual-block log Mel U-Net
+  - `wiki/concepts/speech-super-resolution.md` — bandwidth extension as log Mel feature mapping plus vocoder
+  - `wiki/concepts/blind-bandwidth-extension.md` — BC bandwidth extension as the end task
+  - `wiki/concepts/linear-prediction.md` — LP-based BC restoration lineage and the negative LPC/LSP vocoder result
+  - `wiki/concepts/generative-vs-discriminative-speech-enhancement.md` — the many-to-many argument against one-to-one regression
+  - `wiki/concepts/diffusion-models-for-speech.md` — DiffWave as a vocoder for bandwidth-extended BC speech
+  - `wiki/synthesis/multimodal-bc-speech-enhancement.md` — section 2.14 (restoration from BC alone), benchmark row, related source
+  - `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md` — new rows and statistics

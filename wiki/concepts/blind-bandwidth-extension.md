@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-08-14
-updated: 2026-10-24
+updated: 2026-12-13
 sources:
   - raw/papers/zhang-2025-mbenet/full-text.md
+  - raw/papers/li-2024-two-stage-bc-quality-restoration/full-text.md
 tags:
   - bandwidth-extension
   - speech-coding
@@ -54,17 +55,23 @@ Post-hoc linear decomposition of the output (Figure 3 of the paper) confirms the
 
 A related but distinct use of bandwidth extension arises in bone-conduction speech processing: the BC signal is band-limited (typically < 2 kHz), and extending it is a classic *blind enhancement* task (reconstructing wideband speech from BC-only input). [[concepts/mbenet|MBENet]] (Zhang et al. 2025) repurposes BC bandwidth extension as an **auxiliary training task** for BC-AC fusion target speaker extraction: a CRN-style module reconstructs the clean target-speech magnitude from the BC spectrogram (MSE loss, weight $\gamma = 15$), and its output feeds cross-modal fusion rather than being the final product. The bandwidth-extension target is thus the clean AC speech, not the BC signal itself — guided by the downstream task rather than blind with respect to it.
 
+## BC-Speech Bandwidth Extension as the End Task
+
+The same auxiliary module becomes the whole system when no AC signal is available. [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024]] restore BC speech from the BC signal alone ([[concepts/two-stage-bc-quality-restoration|two-stage BC quality restoration]]): an adversarially trained U-Net maps the 128-band BC log Mel spectrogram to the AC one, and a DiffWave vocoder trained on the unrelated AISHELL-3 corpus synthesizes the waveform. Compared with BBWENet above, the "blind" condition is the same in name only. BBWENet starts from a clean wideband signal that is merely missing its high band; BC speech is additionally distorted in the band it does have, and unvoiced sounds are barely recorded at all, which is why this mapping has to cover the full band rather than only the missing one. The adversarial training is motivated by a property that applies to BWE in general: microphones at different positions record different AC versions of one utterance, so a single regression target is an over-constraint. The result on ESMB is PESQ 2.16 / STOI 0.78 against 1.32 / 0.60 for the BC input.
+
 ## Related Concepts
 
-- [[concepts/adaconv|AdaConv]] — adaptive convolution used for the pre/post-filtering in the hybrid approach
+- [[concepts/adaconv|AdaConv]] — adaptive convolution used for the pre-/post-filtering in the hybrid approach
 - [[concepts/adashape|AdaShape]] — adaptive temporal shaping implementing spectral folding
 - [[concepts/erb-scale|ERB Scale]] — perceptual features used to drive the extension network
 - [[concepts/percepnet|PercepNet]] — another Valin-lab low-complexity DSP/DNN hybrid (fullband speech enhancement)
 - [[concepts/speech-enhancement|Speech Enhancement]] — adjacent task (noise suppression) vs. BWE (bandwidth regeneration)
 - [[concepts/mbenet|MBENet]] — BC-speech bandwidth extension as an auxiliary task
+- [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]] — BC-speech bandwidth extension as the end task, followed by a vocoder
 
 ## Related Sources
 
 - [[sources/buthe-2025-blind-wideband-to-fullband-extension|Büthe & Valin 2025: A Lightweight and Robust Method for Blind Wideband-to-Fullband Extension of Speech]] — the hybrid DSP/DNN BBWENet; the primary source for this page
 - [[sources/valin-2021-percepnet-joint-echo-control|Valin et al. 2021: PercepNet Joint Echo Control]] — hybrid DSP/DNN low-complexity design from the same lab lineage
 - [[sources/zhang-2025-mbenet|Zhang, Feng, Liu, Zhang & Li 2025: MBENet]] — BC-speech bandwidth extension as an auxiliary task for BC-AC fusion TSE
+- [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — BC-speech bandwidth extension as the end task, from the BC signal alone

@@ -1,8 +1,9 @@
 ---
 type: synthesis
 created: 2026-04-22
-updated: 2026-12-02
+updated: 2026-12-13
 sources:
+  - wiki/sources/li-2024-two-stage-bc-quality-restoration.md
   - wiki/sources/tagliasacchi-2020-seanet.md
   - wiki/sources/zhang-2022-bone-conducted-speech-dissertation.md
   - wiki/sources/wang-2022-fusing-bc-ac-complex-domain-se.md
@@ -182,6 +183,20 @@ Shifts from predicting clean speech to **generating** it using BC signals as gui
   - **BC-only is not a substitute for AC**: BC speech alone scores PESQ 2.37 (matching DCCRN) but 88.0% CER. Perceptual metrics tolerate the band-limited spectrum that recognition cannot — the sharpest quantitative statement in this synthesis of why the BC channel must be complementary.
   - **Limitations**: no parameter count, MACs, or RTF anywhere, despite the embedded-deployment framing; the band-split frequency, DF order, ERB band count, STFT parameters, and loss weights are all unstated, so the model is not re-implementable from the paper. Its ABCS numbers are also not directly comparable with the A4BS results of §2.11.
 
+### 2.14 No AC Signal at All: Restoration From BC Alone (2024)
+
+Every system in §2.1–2.13 assumes an AC observation to fuse with. [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang (IEEE/ACM TASLP 2024)]] drop that assumption and restore BC speech from the BC signal alone with [[concepts/two-stage-bc-quality-restoration|two decoupled stages]]:
+
+- **Bandwidth extension in a latent space** — an improved [[concepts/u-net|U-Net]] maps the 128-band log Mel spectrogram of the BC speech onto that of the AC speech. The mapping covers the attenuated band above 2 kHz **and** the distorted low band, because BC speech is not merely band-limited but also nonlinearly distorted where it has content.
+- **Vocoder** — a [[concepts/diffusion-models-for-speech|DiffWave]] vocoder turns the extended spectrogram into a waveform. It is trained on AISHELL-3 with no BC data and generalizes to unseen speakers; an in-domain vocoder trained on ESMB gains only 0.06 PESQ at three times the training time.
+- **Adversarial rather than supervised training** — the authors argue that BC-to-AC is a many-to-many relation (a studio microphone and a phone record different AC spectra of one utterance; cranial-vertex and mastoid sensors record different BC spectra), so a single regression target over-constrains the mapping. A patch-based discriminator with hinge loss and a feature-matching term turns the mapping into a conditional generative model.
+- **Key results on ESMB** (MOS from an ACR test with 20 listeners): two-stage system 4.43; U-Net magnitude restoration with BC phase and no vocoder 3.66; vocoder alone on un-extended BC features 2.29; DCCRN-BC 2.29; DPT-EGNet 1.87. Objective scores: PESQ 2.16 / STOI 0.78 against 1.32 / 0.60 for unprocessed BC speech.
+- **Where it stands against fusion**: at −10 dB SNR the BC-only system reaches MOS 4.43, against 2.32 for AC + BC fusion (DCCRN-AF) and 1.78 for AC-only denoising (WaveNet). In informal WV-MOS tests (not shown), both fusion and denoising overtake it above 0 dB, so BC restoration is the option for very low SNR, not a general replacement for fusion.
+- **What did not matter**: self-attention in the middle U-Net blocks (PESQ 2.16 with and without), and adversarial versus supervised training in listening tests, although adversarial training raised PESQ 2.10 → 2.16 and STOI 0.75 → 0.78 and stayed stable at learning rates where supervised training diverged. LPC and LSP features could not replace the log Mel spectrogram: the vocoder fails to invert them even from ground-truth AC features.
+- **Limitations**: no parameter count, MACs or latency for either stage; DiffWave inference is slow; the above-0 dB comparison is informal and unreported; single Mandarin corpus; and the authors note that DiffWave's own ceiling (PESQ 3.02 on ground-truth spectrograms) means all remaining gains must come from the feature mapping.
+
+This entry adds an axis to the lineage: *which signal is available at inference*. Fusion systems need BC + noisy AC; Heitkaemper et al. 2025 transmit a band-limited BC signal and enhance the AC on the phone; Li et al. 2024 need only BC, which suits telecommunication setups that already send a speech feature and vocode at the receiver.
+
 ---
 
 ## 3. Core Technical Challenges
@@ -227,6 +242,7 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 | **PAS-SE (Ohlenbusch)** | 2026 | 3.2M | 8.34 dB SI-SDR (V, cross-dataset) | Interferer suppression; cross-device generalization; enrollment as third clue |
 | **MDFNet (Wang)** | 2025 | — | 3.21 PESQ / 24.8% CER (ABCS, pooled over 5 SNRs) | Lowest ASR CER against the time-domain MTINet (27.3%); fusion inside the deep-filter coefficients; no params/MACs reported |
 | **DBMIF (Wu)** | 2026 | **10.41M** | 12.42 dB SI-SDR / 2.70 PESQ, CER 15.84% | Modality-dominance correction via iterative fusion (DIAF/CBGI/DBI); GAN-trained, non-causal; 2.60 GMACs/s, RTF 0.085 CPU |
+| **Two-stage BC restoration (Li)** | 2024 | — | MOS 4.43; 2.16 PESQ / 0.78 STOI (ESMB) | **BC only**, no AC signal needed: adversarial U-Net bandwidth extension + DiffWave vocoder; beats AC + BC fusion at −10 dB |
 
 ---
 
@@ -272,6 +288,7 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — iterative rebalancing against modality dominance (§2.12, §4)
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: MDFNet]] — fusion expressed as per-modality deep-filtering coefficients (§2.13); frequency-asymmetric AC-only high band; lowest CER (24.8%)
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — EBEN improved on its own protocol at ~1/4 generator cost; cheaper guided super-resolution (§3.1)
+- [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — restoration from BC alone: adversarial U-Net bandwidth extension + DiffWave vocoder (§2.14, §4)
 
 ## Related Synthesis
 

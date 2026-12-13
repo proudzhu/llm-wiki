@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-15
-updated: 2026-11-29
+updated: 2026-12-13
 sources:
   - raw/papers/ronneberger-2015-u-net/full-text.md
+  - raw/papers/li-2024-two-stage-bc-quality-restoration/full-text.md
   - raw/papers/pascual-2017-segan/full-text.md
   - raw/papers/li-2020-residual-noise-control/full-text.md
 tags:
@@ -130,6 +131,7 @@ Named variants in this wiki, all U-Net-shaped with domain-specific substitutions
 | [[concepts/tfc-tdf-unet|TFC-TDF U-Net]] | Music source separation | TFC and TDF blocks replace 2D convs; frequency-axis linear layers |
 | [[concepts/segan|SEGAN]] | Waveform-level speech enhancement (1-D) | Strided conv1d encoder (k=31, stride 2), transposed-conv decoder, PReLU, latent vector concatenated at the bottleneck, adversarially trained |
 | [[concepts/cdunet|CDUNet]] | Directional speech enhancement | Causal U-Net conditioned on three steered beams |
+| [[concepts/two-stage-bc-quality-restoration|Two-stage BC quality restoration]] (Li, Yang & Yang 2024) | Bone-conducted speech bandwidth extension | Operates on a 128-band log Mel spectrogram; residual blocks with GroupNorm + Swish replace plain conv blocks, 1×1 stride-2 convolution downsamples, linear interpolation upsamples, self-attention in the four middle blocks (no measurable gain), adversarially trained against a patch-based discriminator; channels 32 → 64 → 128 → 256 |
 
 ## Related Concepts
 
@@ -138,9 +140,11 @@ Named variants in this wiki, all U-Net-shaped with domain-specific substitutions
 - [[concepts/elastic-deformation-augmentation|Elastic Deformation Augmentation]]
 - [[concepts/sub-pixel-convolution|Sub-Pixel Convolution]] — the modern cheap replacement for up-convolution
 - [[concepts/depthwise-separable-convolution|Depthwise Separable Convolution]] — what makes U-Net variants cheap enough for embedded use
+- [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]] — residual-block U-Net over log Mel features for bone-conducted bandwidth extension
 
 ## Related Sources
 
 - [[sources/ronneberger-2015-u-net|Ronneberger, Fischer & Brox 2015: U-Net]]
 - [[sources/pascual-2017-segan|Pascual, Bonafonte & Serrà 2017: SEGAN]] — the 1-D waveform instantiation: skip-connected encoder–decoder over raw 16 kHz samples, where "resolution" is time rather than the frequency axis
 - [[sources/li-2020-residual-noise-control|Li, Peng, Zheng & Li 2020: Residual Noise Control]] — causal U-Net SE instance trained under the generalized loss
+- [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — U-Net as an adversarially trained log Mel feature mapper for bone-conducted speech

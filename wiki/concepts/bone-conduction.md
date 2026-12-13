@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-12
-updated: 2026-11-08
+updated: 2026-12-13
 sources:
+  - wiki/sources/li-2024-two-stage-bc-quality-restoration.md
   - wiki/sources/kuang-2024-lightweight-speech-enhancement-bone-air.md
   - wiki/sources/liu-2025-robust-fusion-bc-ac-attention.md
   - wiki/sources/wang-2022-fusing-bc-ac-complex-domain-se.md
@@ -72,6 +73,10 @@ Bone conduction filters out not only ambient noise but also other speakers' voic
 
 Two results from their ABCS experiments are worth recording here for the BC modality's role. First, adding BC to the identical filter is worth PESQ 2.37 → 3.21, STOI 0.69 → 0.79 and CER 57.0% → 24.8% (AC-DFNet vs. MDFNet). Second, **BC alone is not a substitute for AC**: BC-only speech scores a respectable PESQ 2.37 (matching DCCRN) but 88.0% CER — perceptual metrics tolerate the band-limited spectrum that recognition cannot. This is the sharpest quantitative statement in the wiki of why BC fusion is inherently complementary rather than competitive with the air-conducted channel.
 
+## 12. Restoration From BC Alone (Two-Stage Quality Restoration)
+
+Every entry above fuses BC with an AC observation. [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024]] address the case where the AC signal is unusable or absent and the BC signal alone must be turned back into intelligible speech, in [[concepts/two-stage-bc-quality-restoration|two stages]]: an adversarially trained [[concepts/u-net|U-Net]] maps the 128-band BC log Mel spectrogram onto the AC one (restoring the attenuated band above 2 kHz and the distorted low band), and a DiffWave vocoder synthesizes the waveform from the extended spectrogram. The many-to-many observation behind the adversarial training is that one BC recording has many legitimate AC targets: a Neumann U87 and a mobile phone record visibly different AC spectra of the same utterance, just as cranial-vertex and mastoid sensors record different BC spectra. On ESMB the system reaches MOS 4.43 (DCCRN-BC 2.29, DPT-EGNet 1.87) and PESQ 2.16 / STOI 0.78 (unprocessed BC speech 1.32 / 0.60). Two limits are stated: at −10 dB SNR it beats AC + BC fusion (DCCRN-AF, MOS 2.32), but in informal tests the fusion and denoising models overtake it above 0 dB; and restoring a magnitude spectrogram without the vocoder (MOS 3.66) leaves audible artifacts, so the vocoder stage is part of the result, not an afterthought.
+
 ## Related Concepts
 
 - [[concepts/ear-canal-occlusion-effect|Ear Canal Occlusion Effect]]
@@ -88,6 +93,7 @@ Two results from their ABCS experiments are worth recording here for the BC moda
 - [[concepts/target-speaker-extraction|Target Speaker Extraction]]
 - [[concepts/sub-band-full-band-architecture|Sub-Band and Full-Band Architecture]]
 - [[concepts/modality-dominance|Modality Dominance]] — BC as the "easier" modality whose gradients can dominate AC in joint training
+- [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]] — restoring speech from the BC signal alone (§12)
 
 ## Related Sources
 
@@ -103,3 +109,4 @@ Two results from their ABCS experiments are worth recording here for the BC moda
 - [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025: Low-Complexity BC-Aided Speech Enhancement]] — band-compression efficiency brought to bone-air fusion (§10)
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — modality dominance and three iterative-balancing countermeasures; GAN-trained on 4 PQMF subbands
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: MDFNet]] — BC fused as a coefficient set of the deep filter (§11); BC-only CER 88.0% quantifies the bandwidth limitation
+- [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — bandwidth extension plus vocoder from the BC signal alone (§12)
