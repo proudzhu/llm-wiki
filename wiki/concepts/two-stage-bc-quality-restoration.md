@@ -80,7 +80,7 @@ The paper states that the encoder and decoder consist of five residual connectio
 
 | Item | Specification |
 |------|---------------|
-| **Structure** | Six residual-connected convolutional blocks (Figure 7 shows six ResidualUnit boxes), resembling the STFT discriminator of SoundStream. Each unit = Conv2d(N, 3×3) followed by a strided Conv2d(mN, (s_t + 2) × (s_f + 2)) with stride s_t × s_f, plus a skip path; strided convolution downsamples in every block. Final Conv2d(1, 1 × F_bins/2^6) produces the logits |
+| **Structure** | Six residual-connected convolutional blocks (Figure 7 shows six ResidualUnit boxes), resembling the STFT discriminator of SoundStream. Each unit = Conv2d(N, 3×3) followed by a strided Conv2d(mN, (s_t + 2) × (s_f + 2)) with stride s_t × s_f, plus a skip path; the strided second convolution downsamples in every block. Final Conv2d(1, 1 × F_bins/2^6) produces the logits |
 | **Input** | A 128-band log Mel spectrogram, either the generated $\mathcal{U}(S_{bc})$ or the true $S_{ac}$ |
 | **Output** | A two-dimensional matrix of patch logits: each entry classifies the corresponding patch of the input as real or generated (window-based output, no global pooling) |
 | **Training data** | Same ESMB batches as the generator; parameters discarded after training |

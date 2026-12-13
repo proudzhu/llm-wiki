@@ -101,7 +101,7 @@ The DiffWave vocoder is trained on AISHELL-3 under the noise-prediction objectiv
 
 ### Discriminator
 
-$D$ resembles the STFT discriminator of SoundStream. It is a stack of residual-connected convolutional blocks, each with two convolution layers and a strided convolution for downsampling, which gives a large receptive field and stable training. There is no global pooling: the output is window-based (as in image-to-image translation), a two-dimensional matrix in which each logit states whether the corresponding patch of the input log Mel spectrogram is real or generated. This patch-wise setup is reported to perform better than a single global decision.
+$D$ resembles the STFT discriminator of SoundStream. It is a stack of six residual-connected convolutional blocks, each with two convolution layers, the second of them strided for downsampling, which gives a large receptive field and stable training. There is no global pooling: the output is window-based (as in image-to-image translation), a two-dimensional matrix in which each logit states whether the corresponding patch of the input log Mel spectrogram is real or generated. This patch-wise setup is reported to perform better than a single global decision.
 
 ### Speech Vocoder
 
@@ -124,7 +124,7 @@ The vocoder needs no BC data and can be trained on any multi-speaker dataset. Th
 | Subjective intelligibility | Absolute category rating (ACR) on 30 BC clips (five per speaker); listeners calibrated with AC speech as 5 and BC speech as 1 |
 | Listeners | 20 Chinese listeners without hearing impairment |
 
-**Baselines.** DPT-EGNet (dual-path transformer mapping the BC waveform directly to the AC waveform), retrained on ESMB from the original code; DCCRN-BC (the DC-CRN fusion model of Wang, Zhang & Wang 2022 fed with BC instead of noisy AC), retrained at 16 kHz; and the single-stage variants S1 and S2.
+**Baselines.** DPT-EGNet (dual-path transformer mapping the BC waveform directly to the AC waveform), retrained on ESMB from the original code; DCCRN-BC (the DC-CRN fusion model of Wang, Zhang & Wang 2022, retrained following that paper at 16 kHz instead of 8 kHz; its input is not stated, but it is grouped with the BC-only restoration systems); and the single-stage variants S1 and S2.
 
 **Denoising comparison.** AC speech is mixed with noise from the DNS challenge, Nonespeech115 and NOISEX92 at SNR levels uniform in [−5, 5] dB (39,258 training pairs). Evaluation uses CHIME-3 noises absent from training (street, café, pedestrian, bus) at −10 dB (961 pairs), against WaveNet denoising (AC only) and DCCRN-AF (AC + BC fusion).
 
