@@ -1915,6 +1915,16 @@
 
 ---
 
+## Decks
+
+> `ppt/` 下的 HTML 演示文稿，构建时发布到 `site/ppt/`。
+
+| Page | Summary | Created |
+|------|---------|---------|
+| [[decks/index\|Decks]] | 所有 HTML 演示文稿的入口页 | 2026-12-13 |
+
+---
+
 ## Statistics
 
 - **Total pages**: 1866

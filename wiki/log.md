@@ -7094,3 +7094,16 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - `wiki/synthesis/joint-multitask-ultra-low-latency-se.md` — Sources Synthesized row and the head-predates-MIMO paragraph with the head-vs-backbone separation table
   - `wiki/entities/chenggang-zhang.md` · `wiki/entities/jinjiang-liu.md` · `wiki/entities/xueliang-zhang.md` — contribution and Related Sources bullets
   - `wiki/index.md` · `wiki/sources/index.md` — new source row; statistics recounted (1866 pages)
+
+---
+
+## [2026-12-13] infra | Publish the HTML decks through MkDocs
+
+- **Change**: deck 接入 MkDocs 发布流程，最终落在 `wiki/decks/<deck>.html`（扁平、无 per-deck 文件夹、英文小写连字符文件名）；`hooks.py` 的 `on_files` 改写 `docs_dir` 内 deck 的 `raw/` 与 `wiki/<rel>.md` 属性引用（`../` 层数按站点实际深度重写，`wiki/<rel>.md` → `<rel>.html`，`File.content_bytes`，源文件不变）；`mkdocs.yml` nav 增加 `Decks`
+- **Deck contents**: 两个 deck 的参考文献与配图都直接引用 wiki —— `../../wiki/sources/<slug>.md`（ICCRN 7 条、骨传导 14 条，原为 `zotero://`）与 `../../raw/papers/<slug>/figures/<file>`（ICCRN 14 张、骨传导 13 张）；`wiki/decks/images/` 只保留重绘的 `bcs-asr-arch.svg`
+- **Layout history**: `ppt/<deck>/<deck>.html` → `wiki/ppt/<deck>.html` → `wiki/decks/<deck>.html`；入口页 `wiki/decks.md` → `wiki/decks/index.md`；`ICCRN算法架构演进.html` → `iccrn-architecture-evolution.html`，`骨传导语音增强.html` → `bone-conduction-speech-enhancement-evolution.html`
+- **Pages created**: `wiki/decks/index.md`
+- **Pages updated**: `wiki/index.md`（新增 `## Decks` 分类，统计数字不变）、`wiki/decks/index.md`、`wiki/log.md`
+- **Config updated**: `mkdocs.yml`、`.agents/skills/wiki-lint/scripts/check_broken_links.py`（`decks/` 分支同时接受 HTML 与 `.md` 目标）
+- **Docs updated**: `schema/BUILD.md`（`## Publishing the decks`）、`.agents/skills/wiki-deck-builder/`（SKILL.md、card-patterns.md、probe_deck.py 沙箱与注释）
+- **Removed**: 项目根下的 `ppt/` 目录、13 个配图副本

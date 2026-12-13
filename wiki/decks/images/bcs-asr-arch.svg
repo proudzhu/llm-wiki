@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560" role="img" aria-label="BCS 引导的语音增强系统框图">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#101319"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#002fa7"/>
+    </marker>
+    <style>
+      .bg-earbud { fill: #f6f6f4; stroke: #e0e0dc; stroke-width: 1.5; }
+      .bg-phone { fill: #f5f7fd; stroke: #dfe5f7; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #101319; stroke-width: 1.5; }
+      .box-green { fill: #e9f4ec; stroke: #2e7d4f; stroke-width: 1.5; }
+      .box-blue { fill: #e7edfb; stroke: #002fa7; stroke-width: 2; }
+      .box-red { fill: #fdecec; stroke: #c0392b; stroke-width: 1.5; }
+      .box-yellow { fill: #fdf7e2; stroke: #c9a227; stroke-width: 1.5; }
+      .box-orange { fill: #fdefe0; stroke: #d97706; stroke-width: 2; }
+      .zone { font-family: 'IBM Plex Sans','Segoe UI','Microsoft YaHei UI','Noto Sans SC',sans-serif; font-size: 15px; font-weight: 800; fill: #5f6673; letter-spacing: 0.04em; }
+      .t1 { font-family: 'IBM Plex Sans','Segoe UI','Microsoft YaHei UI','Noto Sans SC',sans-serif; font-size: 18px; font-weight: 700; fill: #101319; }
+      .t2 { font-family: 'IBM Plex Sans','Segoe UI','Microsoft YaHei UI','Noto Sans SC',sans-serif; font-size: 14.5px; fill: #5f6673; }
+      .lbl { font-family: 'IBM Plex Sans','Segoe UI','Microsoft YaHei UI','Noto Sans SC',sans-serif; font-size: 14px; fill: #5f6673; }
+      .math { font-family: 'Cambria Math','STIX Two Math',Cambria,Georgia,serif; font-style: italic; font-size: 18px; fill: #101319; }
+      .legend { font-family: 'IBM Plex Sans','Segoe UI','Microsoft YaHei UI','Noto Sans SC',sans-serif; font-size: 15px; fill: #101319; }
+      .line { stroke: #101319; stroke-width: 1.6; fill: none; }
+      .line-dash { stroke: #101319; stroke-width: 1.6; fill: none; stroke-dasharray: 6 5; }
+      .line-accent { stroke: #002fa7; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+
+  <!-- zones -->
+  <rect class="bg-earbud" x="20" y="45" width="500" height="360"/>
+  <rect class="bg-phone" x="560" y="45" width="1020" height="360"/>
+  <line x1="540" y1="45" x2="540" y2="405" stroke="#101319" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <text class="zone" x="34" y="72">耳机端 · EARBUD</text>
+  <text class="zone" x="574" y="72">手机端 · PHONE（增强与识别在此运行）</text>
+
+  <!-- BCS row -->
+  <rect class="box" x="30" y="95" width="220" height="70"/>
+  <text class="t1" x="140" y="125" text-anchor="middle"><tspan class="math">b</tspan><tspan class="math" baseline-shift="sub" font-size="12">t</tspan> · BCS 加速度计</text>
+  <text class="t2" x="140" y="149" text-anchor="middle">骨导振动，仅含本人语音</text>
+
+  <rect class="box-green" x="270" y="95" width="200" height="70"/>
+  <text class="t1" x="370" y="125" text-anchor="middle">下采样 + 抗混叠</text>
+  <text class="t2" x="370" y="149" text-anchor="middle">→ 2·<tspan class="math">f</tspan><tspan baseline-shift="sub" font-size="11">max</tspan> = 500 Hz</text>
+
+  <rect class="box-green" x="620" y="95" width="190" height="70"/>
+  <text class="t1" x="715" y="125" text-anchor="middle">STFT</text>
+  <text class="t2" x="715" y="149" text-anchor="middle">点数按比例缩小</text>
+
+  <rect class="box-red" x="840" y="95" width="190" height="70"/>
+  <text class="t1" x="935" y="125" text-anchor="middle">FF 上采样投影</text>
+  <text class="t2" x="935" y="149" text-anchor="middle">仅微调阶段训练</text>
+
+  <!-- concat: ACS + BCS 拼接后整体送入 Mask Estimator -->
+  <rect class="box" x="900" y="200" width="150" height="70"/>
+  <text class="t1" x="975" y="230" text-anchor="middle">⊕ 拼接</text>
+  <text class="t2" x="975" y="254" text-anchor="middle">ACS 谱 + 上采样 BCS</text>
+
+  <!-- ACS row -->
+  <rect class="box" x="30" y="300" width="220" height="70"/>
+  <text class="t1" x="140" y="330" text-anchor="middle"><tspan class="math">y</tspan><tspan class="math" baseline-shift="sub" font-size="12">t</tspan> · ACS 气导麦克风</text>
+  <text class="t2" x="140" y="354" text-anchor="middle">16 kHz 单通道</text>
+
+  <rect class="box-green" x="620" y="300" width="190" height="70"/>
+  <text class="t1" x="715" y="330" text-anchor="middle">STFT</text>
+  <text class="t2" x="715" y="354" text-anchor="middle">32 ms 窗 / 16 ms 移</text>
+
+  <!-- mask estimator -->
+  <rect class="box-blue" x="1100" y="190" width="240" height="90"/>
+  <text class="t1" x="1220" y="220" text-anchor="middle">Mask Estimator</text>
+  <text class="t2" x="1220" y="244" text-anchor="middle">Conformer 层 → FF → Sigmoid</text>
+  <text class="t2" x="1220" y="266" text-anchor="middle">仿真预训练 + 真机微调</text>
+
+  <!-- iSTFT -->
+  <rect class="box-green" x="1470" y="300" width="120" height="70"/>
+  <text class="t1" x="1530" y="330" text-anchor="middle">iSTFT</text>
+  <text class="t2" x="1530" y="354" text-anchor="middle"><tspan class="math">x̂</tspan><tspan class="math" baseline-shift="sub" font-size="12">t</tspan> · 16 kHz</text>
+
+  <!-- arrows: BCS chain -->
+  <line class="line" x1="250" y1="130" x2="268" y2="130" marker-end="url(#arrow)"/>
+  <line class="line-dash" x1="470" y1="130" x2="618" y2="130" marker-end="url(#arrow)"/>
+  <text class="lbl" x="544" y="118" text-anchor="middle">传输 · 带宽 6.25%</text>
+  <line class="line" x1="810" y1="130" x2="838" y2="130" marker-end="url(#arrow)"/>
+
+  <!-- upscaled BCS -> concat (from above) -->
+  <line class="line" x1="935" y1="165" x2="935" y2="198" marker-end="url(#arrow)"/>
+  <text class="math" x="950" y="187" text-anchor="start">B̂<tspan baseline-shift="sub" font-size="12">ℓ,f</tspan></text>
+
+  <!-- ACS chain -->
+  <line class="line" x1="250" y1="335" x2="618" y2="335" marker-end="url(#arrow)"/>
+  <line class="line-accent" x1="810" y1="335" x2="1394" y2="335" marker-end="url(#arrow-accent)"/>
+  <text class="math" x="985" y="324" text-anchor="middle">Y<tspan baseline-shift="sub" font-size="12">ℓ,f</tspan></text>
+
+  <!-- ACS spectrum branch -> concat (from below) -->
+  <path class="line-accent" d="M870,335 L870,235 L898,235" marker-end="url(#arrow-accent)"/>
+
+  <!-- concat -> mask estimator -->
+  <line class="line" x1="1050" y1="235" x2="1098" y2="235" marker-end="url(#arrow)"/>
+
+  <!-- mask -> product -->
+  <path class="line-accent" d="M1340,235 L1420,235 L1420,309" marker-end="url(#arrow-accent)"/>
+  <text class="math" x="1380" y="224" text-anchor="middle">M̂<tspan baseline-shift="sub" font-size="12">ℓ,f</tspan></text>
+
+  <!-- product node -->
+  <circle cx="1420" cy="335" r="24" fill="#ffffff" stroke="#002fa7" stroke-width="2"/>
+  <text class="t1" x="1420" y="342" text-anchor="middle">⊗</text>
+  <line class="line" x1="1444" y1="335" x2="1468" y2="335" marker-end="url(#arrow)"/>
+
+  <!-- system strip -->
+  <line x1="20" y1="425" x2="1580" y2="425" stroke="#e0e0dc" stroke-width="1.5"/>
+  <text class="zone" x="34" y="447">完整系统 · FIG. 2</text>
+
+  <rect class="box-yellow" x="30" y="462" width="300" height="70"/>
+  <text class="t1" x="180" y="492" text-anchor="middle">VAD（预训练 · 冻结）</text>
+  <text class="t2" x="180" y="516" text-anchor="middle">作用于关键词 BCS</text>
+
+  <rect class="box-orange" x="400" y="462" width="300" height="70"/>
+  <text class="t1" x="550" y="492" text-anchor="middle">BCS-guided enhancer</text>
+  <text class="t2" x="550" y="516" text-anchor="middle">唯一被训练的模块</text>
+
+  <rect class="box-yellow" x="770" y="462" width="300" height="70"/>
+  <text class="t1" x="920" y="492" text-anchor="middle">流式 ASR（预训练 · 冻结）</text>
+  <text class="t2" x="920" y="516" text-anchor="middle">消费增强后的语音</text>
+
+  <line class="line-dash" x1="330" y1="497" x2="398" y2="497" marker-end="url(#arrow)"/>
+  <text class="lbl" x="364" y="486" text-anchor="middle">门控</text>
+  <line class="line" x1="700" y1="497" x2="768" y2="497" marker-end="url(#arrow)"/>
+
+  <!-- legend -->
+  <rect class="box-green" x="1130" y="462" width="22" height="16"/>
+  <text class="legend" x="1162" y="475">无可训练参数</text>
+  <rect class="box-blue" x="1130" y="486" width="22" height="16"/>
+  <text class="legend" x="1162" y="499">仿真预训练 + 真机微调</text>
+  <rect class="box-red" x="1130" y="510" width="22" height="16"/>
+  <text class="legend" x="1162" y="523">仅微调阶段训练</text>
+  <rect class="box-yellow" x="1390" y="462" width="22" height="16"/>
+  <text class="legend" x="1422" y="475">预训练且冻结</text>
+  <rect class="box-orange" x="1390" y="486" width="22" height="16"/>
+  <text class="legend" x="1422" y="499">本文训练目标</text>
+</svg>

@@ -20,6 +20,16 @@ uv run mkdocs build --strict
 
 This double layer (virtual files + wikilink resolver) is what lets a single text form — `![[raw/.../x.jpg]]` or `[[concepts/foo]]` — render correctly in both Obsidian (which interprets it natively as vault-absolute) and the published MkDocs site.
 
+## Publishing the decks
+
+- **Decks live inside `docs_dir`**: `wiki/decks/<deck>.html`, plus `wiki/decks/images/` for decks that ship their own figures. They are not markdown, so MkDocs copies them verbatim to `site/decks/<deck>.html` in `copy_static_files()` — no symlink, junction, or hook registration needed.
+- **Why the depth works out**: a deck at `wiki/ppt/<deck>.html` sits two levels below the project root, exactly what its `../../raw/...` and `../../wiki/...` links assume when the file is opened locally. In the site the same file is `site/ppt/<deck>.html`, only one level below the site root, so `hooks.py`'s `on_files` rewrites those attribute values in memory: the `(../)*` prefix becomes the deck's real depth in the site, and `wiki/<rel>.md` becomes `<rel>.html` (`docs_dir` is `wiki/` and `use_directory_urls: false` publishes pages as `site/<rel>.html`). Only `href=` / `src=` values are touched — fragments are preserved and `zotero://` links are left alone.
+- **Source files are never modified**: the rewrite is injected with `File.content_bytes`, so local `file://` browsing keeps working. Content must be injected as bytes, not str — `copy_file()` writes str in text mode, which would turn `\n` into `\r\n` on Windows. Unresolved targets are logged at INFO, so a dead deck link cannot block a `--strict` publish.
+- **Chinese paths**: the generated `href` is percent-encoded, while the file on disk keeps its original UTF-8 name.
+- **Decks are not validated by MkDocs**: static files stay out of the nav, link validation, search index, and sitemap.
+- **`exclude_docs` now applies**: because the decks sit inside `docs_dir`, adding `exclude_docs: decks/**` to `mkdocs.yml` would stop publishing them.
+- **Discovery**: `wiki/decks/index.md` (the `Decks` nav entry) is the only in-site entry point.
+
 ## Why these conventions exist
 
 Three failure modes the conventions defend against:

@@ -65,6 +65,13 @@ for f in glob.glob('wiki/**/*.md', recursive=True):
                 truly_broken.setdefault(target, []).append(rel)
             continue
 
+        # decks/ files: html decks and the decks index page live under wiki/decks/
+        if target.startswith('decks/'):
+            candidate = os.path.join('wiki', target)
+            if not os.path.exists(candidate) and not os.path.exists(candidate + '.md'):
+                truly_broken.setdefault(target, []).append(rel)
+            continue
+
         target_path = os.path.normpath(f'wiki/{target}.md')
         if not os.path.exists(target_path):
             found_cat = None
