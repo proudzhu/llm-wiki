@@ -791,6 +791,8 @@
 | [[entities/yunfeng-dou\|Yunfeng Dou]] | Anhui Finance & Trade Vocational College — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
 | [[entities/huabin-wang\|Huabin Wang]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
 | [[entities/liang-tao\|Liang Tao]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
+| [[entities/fei-zhao\|Fei Zhao]] | Inner Mongolia University — first author of deep echo path modeling for AEC. | 2026-12-13 |
+| [[entities/chenggang-zhang\|Chenggang Zhang]] | Inner Mongolia Minzu University — co-author of deep echo path modeling for AEC. | 2026-12-13 |
 
 ---
 
@@ -1517,6 +1519,7 @@
 | [[concepts/tf-skimnet\|TF-SkiMNet]] | Fully causal inplace network for single- and multi-channel speech enhancement: a frequency-axis BiLSTM's frame states are modeled over time by two small LSTMs (Skipping Memory). 0.49 M params / 2.70 G MACs, within 1.5 points STOI of TF-CrossNet at 13% of its MACs (Li et al. 2025). | 2026-12-12 |
 | [[concepts/two-stage-bc-quality-restoration\|Two-Stage BC Quality Restoration]] | BC-only speech restoration (Li, Yang & Yang 2024): adversarially trained U-Net maps the BC log Mel spectrogram to the AC one, then a DiffWave vocoder synthesizes the waveform; MOS 4.43 on ESMB | 2026-12-13 |
 | [[concepts/bsegan-si\|BSEGAN-SI]] | Speaker-independent blind BC speech enhancement (Cheng et al. 2023): a fully convolutional LSGAN maps BC mel-cepstra onto AC mel-cepstra with an L1 spectral-distance constraint; WORLD resynthesizes; STOI 0.809–0.842 on three Mandarin corpora | 2026-12-13 |
+| [[concepts/deep-echo-path-modeling\|Deep Echo Path Modeling]] | Neural per-frame T-F echo path prediction (ICCRN backbone, single-talk then double-talk training) instead of adaptive filtering or direct near-end synthesis. | 2026-12-13 |
 
 ---
 
@@ -1850,6 +1853,7 @@
 | [[sources/li-2025-tf-skimnet\|Li, He, Bai & Zhang 2025]] | TF-SkiMNet is a fully causal inplace network for single- and multi-channel speech enhancement. | 2026-12-12 |
 | [[sources/li-2024-two-stage-bc-quality-restoration\|Li, Yang & Yang 2024]] | This paper restores the quality of bone-conducted (BC) speech from the BC signal alone with a two-stage system: an adversarially trained U-Net extends the bandwidth by mapping the BC log Mel-scale spectrogram onto the air-conducted (AC) one, and a DiffWave vocoder synthesizes the waveform from the extended spectrogram. | 2026-12-13 |
 | [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement\|Cheng, Dou, Zhou, Wang & Tao 2023]] | This paper proposes BSEGAN-SI, a generative adversarial blind-enhancement model that maps bone-conducted (BC) speech onto air-conducted (AC) speech in the WORLD mel-cepstral (MCEP) domain, so that a speaker-independent system can recover the high-frequency components that BC recording loses. | 2026-12-13 |
+| [[sources/zhao-2024-deep-echo-path-modeling\|Zhao, Zhang, He, Liu & Zhang 2024]] | Predicts a per-frame time-frequency echo path with an ICCRN, trained single-talk first and then regularized on double-talk; 121.3 K params, best SDR 19.85 dB matched and best PESQ/SDR on near-end music. | 2026-12-13 |
 
 ---
 
@@ -1908,10 +1912,10 @@
 
 ## Statistics
 
-- **Total pages**: 1857
-- **Entities**: 781
-- **Concepts**: 717
-- **Sources**: 324
+- **Total pages**: 1861
+- **Entities**: 783
+- **Concepts**: 718
+- **Sources**: 325
 - **Synthesis**: 25
 - **Queries**: 10
 - **Last updated**: 2026-12-13

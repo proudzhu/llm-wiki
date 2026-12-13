@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -23,6 +23,7 @@ sources:
   - raw/papers/le-2021-dpcrn/full-text.md
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
 tags:
   - evaluation-metric
   - speech-quality
@@ -91,6 +92,7 @@ The consequence is visible in their own table: the PESQ-optimal mixture weight g
 - [[sources/pascual-2017-segan|Pascual, Bonafonte & Serrà 2017: SEGAN]] — the benchmark's origin point and its illustrative case for PESQ's phase/magnitude bias: SEGAN scores **below** the Wiener baseline on PESQ (2.16 vs 2.22) yet above it on CSIG/CBAK/COVL/SSNR and on subjective MOS (3.18 vs 2.70), i.e. PESQ penalizes the adversarial objective's high-frequency artifacts more than listeners do
 - [[sources/zhu-2026-g-map-se-guided-speech-enhancement|G-MaP-SE: Guided Speech Enhancement via GMM-Based Prior Matching (Interspeech 2026)]]
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — PESQ 2.18 → 2.32 across data extension and perceptual loss, while SI-SDR falls; the challenge ranking itself uses HASPI/HASQI rather than PESQ
+- [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — PESQ as the near-end speech quality axis of AEC: 3.38 (matched) and 2.85 (unmatched near-end music) for the echo-path model, second to the end-to-end ICCRN on the matched set but best on the unmatched one
 - [[sources/chao-2024-mamba-speech-enhancement|Chao et al. 2024: An Investigation of Incorporating Mamba for Speech Enhancement]] — SOTA PESQ 3.69 with SEMamba + PCS
 - [[sources/wang-2021-magnitude-phase-compensation|Wang, Wichern & Le Roux 2021: On the Compensation Between Magnitude and Phase in Speech Separation]] — analyzes PESQ's magnitude-dominant behavior
 - [[sources/lee-2016-dnn-plc|Lee & Chang 2016: PLC Based on DNNs for Digital Speech Transmission]] — PESQ (with LSD and MOS) as the objective metric for DNN-regression PLC on AMR-WB at 5–30% packet loss

@@ -785,4 +785,6 @@
 | [[entities/yunfeng-dou\|Yunfeng Dou]] | Anhui Finance & Trade Vocational College — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
 | [[entities/huabin-wang\|Huabin Wang]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
 | [[entities/liang-tao\|Liang Tao]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
+| [[entities/fei-zhao\|Fei Zhao]] | Inner Mongolia University — first author of deep echo path modeling for AEC. | 2026-12-13 |
+| [[entities/chenggang-zhang\|Chenggang Zhang]] | Inner Mongolia Minzu University — co-author of deep echo path modeling for AEC. | 2026-12-13 |
 

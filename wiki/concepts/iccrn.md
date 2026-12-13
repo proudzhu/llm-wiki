@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2023-iccrn/full-text.md
@@ -10,6 +10,7 @@ sources:
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/li-2025-tf-skimnet/full-text.md
+  - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -110,6 +111,12 @@ flowchart TB
 
 Result: PESQ 2.34 / SI-SDR 11.8 dB / STOI 0.90 (v2) vs EBEN's 2.08 / 10.9 / 0.89, with MUSHRA 75.4 vs 74.2 — the inplace design's parameter economy transfers from enhancement to generation.
 
+## Echo Path Predictor Variant (Zhao et al. 2024)
+
+[[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang (Interspeech 2024)]] reuse ICCRN as the *echo-path predictor* of a hybrid AEC system — see [[concepts/deep-echo-path-modeling|Deep Echo Path Modeling]]. The skeleton is unchanged ($f = 160$, $c = 20$, no frequency downsampling) but the output head is re-purposed: instead of the 2-channel near-end spectrum, a $1 \times 1$ convolution emits $2K$ channels ($K = 10$ blocks) that are reshaped into a per-frame complex echo path `[b, 2, f, t, K]`, and the near-end signal is obtained by subtracting that path applied to the far-end reference. The deployed configuration keeps a single encoder and a single decoder CFB ($n = 1$) at 121.3 K parameters / 0.86 G MACs; the ablation shows deeper stacks hurt (ERLE 29.65 → 22.6 dB from $n = 1$ to $n = 5$).
+
+The paper's justification for the cepstral branch in this role: cepstral analysis exposes harmonic structure, which "significantly simplifies the process of echo path modeling" by relating the far-end reference to the echo it produces. Two predictors with identical architecture but separate weights are trained — one on single-talk data (echo-only microphone), one on double-talk data — and the single-talk echo path regularizes the double-talk one.
+
 ## Position in the Inplace-CRN Lineage
 
 - **[[concepts/igcrn|IGCRN]]** (Liu & Zhang 2021, Interspeech — [[sources/liu-2021-igcrn|source]]) — inplace gated CRN for dual-channel SE; uses [[concepts/inplace-convolution|inplace convolutions]] and a [[concepts/channel-wise-lstm|channel-wise LSTM reused across frequency bins]] to preserve per-bin spatial cues. Also applied to mono and stereo AEC.
@@ -135,6 +142,7 @@ The authors note that ICCRN's improved single-channel SE is expected to also lif
 - [[concepts/complex-spectrum-mapping|Complex Spectrum Mapping]] — training paradigm
 - [[concepts/stft-consistency|STFT Consistency]] — loss-construction technique used in training
 - [[concepts/speech-enhancement|Speech Enhancement]]
+- [[concepts/deep-echo-path-modeling|Deep Echo Path Modeling]] — ICCRN repurposed as a per-frame echo-path predictor for AEC
 
 ## Related Sources
 
@@ -147,3 +155,4 @@ The authors note that ICCRN's improved single-channel SE is expected to also lif
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN — State Space Model + Inplace Convolution for Speech Enhancement]] — successor in the inplace-CRN lineage; S4ND supplies the full-band modeling that pure inplace convolutions lack
 - [[sources/le-2021-dpcrn|Le, Chen, Chen & Lu 2021: DPCRN]] — DPCRN and DPCRN(CSM) are baselines; ICCRN beats both on STOI in every condition at ~half the parameters
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — first generative reuse of ICCRN: GAN generator for 600 Hz extreme BWE, beating EBEN at ~1/4 the generator parameters
+- [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — second non-speech-enhancement reuse: the same skeleton predicts a per-frame T-F echo path ($2K$-channel head, $n = 1$ CFB) instead of the near-end spectrum

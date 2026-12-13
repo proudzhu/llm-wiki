@@ -1,12 +1,13 @@
 ---
 type: concept
 created: 2026-05-02
-updated: 2026-09-13
+updated: 2026-12-13
 sources:
   - raw/papers/zhang-2024-neural-kalman-howling/full-text.txt
   - raw/papers/zhang-2024-enhanced-hybrid-ahs/full-text.md
   - raw/papers/zhang-2023-hybrid-ahs/full-text.txt
   - raw/papers/scarpiniti-2027-physics-informed-adaptive-filtering-aec/full-text.md
+  - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
 tags:
   - kalman-filter
   - frequency-domain
@@ -65,6 +66,10 @@ The TASLP journal version ([[sources/zhang-2024-enhanced-hybrid-ahs|Zhang et al.
 
 Physics-informed regularization is a complementary direction: [[sources/scarpiniti-2027-physics-informed-adaptive-filtering-aec|Scarpiniti et al. 2027]]'s PI-NLMS adds an FFT-based spectral-smoothness prior on the echo-path estimate (the costliest of its five physical priors, at $\mathcal{O}(L \log L)$), and the framework is designed to integrate into the partitioned-block frequency-domain adaptive filtering implementations used for long room impulse responses in practical AEC — the same long-RIR regime where FDKF operates.
 
+## As the Baseline for Learned Echo-Path Prediction
+
+The partitioned-block frequency-domain Kalman filter (PFDKF) is the classical echo-path estimator against which learned echo-path models are benchmarked. [[sources/zhao-2024-deep-echo-path-modeling|Zhao et al. 2024]] configure PFDKF with the same filter parameters as their network ($K = 10$ blocks) and report ERLE 14.6 dB / PESQ 3.02 / SDR 17.31 dB on their matched test set, against 29.65 / 3.38 / 19.85 for the network-predicted per-frame path. They also name PFDKF as the origin of the constraint their method removes: a block filter's echo path carries no time dimension, while the neural path has one per frame.
+
 ## Related Concepts
 
 - [[concepts/kalman-filter|Kalman Filter]] — time-domain general framework
@@ -79,3 +84,4 @@ Physics-informed regularization is a complementary direction: [[sources/scarpini
 - [[sources/zhang-2024-neural-kalman-howling|Zhang 2024: Neural Network Augmented Kalman Filter for AHS]]
 - [[sources/zhang-2024-enhanced-hybrid-ahs|Zhang, Zhang, Yu & Yu 2024: Enhanced Acoustic Howling Suppression]] — TASLP journal version; reference > covariance ablation, LSTM backbone, recursive training
 - [[sources/scarpiniti-2027-physics-informed-adaptive-filtering-aec|Scarpiniti et al. 2027: Physics-informed adaptive filtering for AEC]] — FFT-based spectral-smoothness prior; integrates into partitioned-block frequency-domain adaptive filtering for long RIRs
+- [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — PFDKF as the traditional baseline (14.6 dB ERLE / 17.31 dB SDR) for a network that predicts the echo path per frame

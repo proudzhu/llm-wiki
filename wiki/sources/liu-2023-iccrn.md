@@ -1,7 +1,7 @@
 ---
 type: source
 created: 2026-08-01
-updated: 2026-11-29
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2023-iccrn/full-text.md
   - https://doi.org/10.1109/ICASSP49357.2023.10096918
@@ -198,12 +198,14 @@ The authors contrast ICCRN with the contemporaneous FFC-SE (Shchekotov et al., I
 - [[concepts/stft-consistency|STFT Consistency]] — loss-construction technique used in training
 - [[concepts/speech-enhancement|Speech Enhancement]] — broader task
 - [[concepts/pesq|PESQ]] — quality metric
+- [[concepts/deep-echo-path-modeling|Deep Echo Path Modeling]] — ICCRN reused as an echo-path predictor
 
 ## Related Sources
 
 - [[sources/liu-2021-igcrn|Liu & Zhang 2021: IGCRN]] — predecessor; introduces the inplace CRN design (inplace convolutions + channel-wise LSTM with model reuse) for dual-channel SE. ICCRN inherits the inplace design and replaces the GLU blocks with the Cepstral Frequency Block to recover the full-band modeling capacity that IGCRN sacrificed by discarding frequency downsampling.
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: GCRN]] — GCRN baseline on WSJ0 SI-84; its TCS target is the origin of the complex-spectrum-mapping loss ICCRN weights with an amplitude term
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — the journal successor: reuses the CFB unchanged (16 channels) but replaces the U-Net topology, and evaluates the original U-Net ICCRN as a binaural baseline (0.55 M / 3.3 G; MBSTOI 82.59 % dereverberation, 74.18 % reverberant denoising)
+- [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — reuse outside speech enhancement: the same skeleton predicts a per-frame T-F echo path ($2K$-channel head, $n = 1$ CFB, 121.3 K params) for AEC, and the plain end-to-end ICCRN is its baseline (ERLE 33.4 dB / PESQ 3.46 / SDR 18.34 dB)
 
 ## Related Synthesis
 

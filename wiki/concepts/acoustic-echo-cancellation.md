@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-06-06
-updated: 2026-12-11
+updated: 2026-12-13
 sources:
   - raw/papers/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor/full-text.md
   - raw/papers/hoshuyama-2026-sound-object-echo-control/full-text.md
   - raw/papers/gustafsson-2002-psychoacoustic-aec-nr/full-text.md
+  - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
 tags:
   - speech-enhancement
   - echo-cancellation
@@ -44,8 +45,11 @@ The goal is to estimate and subtract the echo component, or equivalently learn a
 | **End-to-end DL** | Pure neural network AEC | No explicit echo path estimation |
 | **Cross-attention alignment** | Soft alignment in feature space | Replaces DSP delay compensator |
 | **Hybrid diffusion AEC** | Discriminative estimate + single-step score-based refinement | Generative modeling of near-end speech (DiffVQE) |
+| **Deep echo path modeling** | Network predicts a per-frame T-F echo path; echo is subtracted, near-end speech is never synthesized | 121.3 K params / 0.86 G MACs; best SDR 19.85 dB matched, best PESQ + SDR on near-end music |
 
 **Diffusion-based AEC**: [[sources/lugo-2026-diffvqe|DiffVQE (Lugo et al. 2026)]] is the first fully reproducible diffusion-based AEC model (non-causal). A discriminative Cond DNN estimates near-end speech from the concatenated mic + far-end signals, and a score-based Score DNN applies a single-step diffusion refinement (EffDiffSE-style hybrid, 1 NFE). It outperforms a retrained DeepVQE on most quality metrics (DT/ST Other, PESQ, ESTOI, LPS) at ~10–13% of DeepVQE's FLOPS and with fewer parameters; DeepVQE retains a small edge on DT/ST Echo.
+
+**Deep echo path modeling**: [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024]] predict the echo path itself — per frame, in the T-F domain — and cancel by subtracting it from the microphone signal, so the near-end speech is never synthesized by the network. A single-talk predictor ($F_1$, echo-only microphone) first learns a clean echo path; its output then regularizes a double-talk predictor ($F_2$) through an echo-path consistency loss, which keeps $F_2$ from cancelling near-end speech to fit its signal loss. At 121.3 K parameters / 0.86 G MACs — the footprint of the end-to-end ICCRN baseline — it leads on SDR in the matched test set (19.85 vs 18.34 dB) and on PESQ and SDR when the near-end signal changes from speech to music (15.96 vs 12.41 dB SDR). See [[concepts/deep-echo-path-modeling|Deep Echo Path Modeling]].
 
 ## Key Challenges
 
@@ -114,6 +118,7 @@ The canonical *combined* structure — a conventional NLMS echo canceler plus a 
 - [[concepts/voice-switched-half-duplex|Voice-Switched Half-Duplex]]
 - [[concepts/vff-rls-cd|VFF-RLS-CD]] — $\mathcal{O}(L)$ line-search RLS with a variable forgetting factor
 - [[concepts/variable-forgetting-factor|Variable Forgetting Factor]] — tuning-free accuracy/tracking control for RLS echo-path identification
+- [[concepts/deep-echo-path-modeling|Deep Echo Path Modeling]] — neural per-frame T-F echo path prediction, two-stage single-talk → double-talk training
 
 ## Related Sources
 
@@ -129,4 +134,5 @@ The canonical *combined* structure — a conventional NLMS echo canceler plus a 
 - [[sources/wung-2011-residual-echo-suppression-system|Wung et al. 2011: A System Approach to RES]] — robust AEC with ERN + batch adaptation (DTD-free) feeding a system-level residual echo estimate and psychoacoustic postfilter
 - [[sources/hoshuyama-2026-sound-object-echo-control|Hoshuyama 2026: Sound-Object-Based Echo Control]] — shifts echo control from path estimation to sound object identification for inter-terminal loops
 - [[sources/elisei-iliescu-2019-low-rank-rls|Elisei-Iliescu et al. 2019: Recursive Least-Squares Algorithms for the Identification of Low-Rank Systems]] — low-rank RLS (RLS-NKP) identification of long echo paths, with a double-talk-robust variable-regularized variant
+- [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — echo path predicted per frame by an ICCRN instead of adapted by a filter; best SDR on both test sets among traditional/hybrid baselines
 - [[sources/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor|Otopeleanu, Stanciu, Paleologu & Benesty 2026: Low-Complexity RLS with Variable Forgetting Factor]] — [[concepts/vff-rls-cd|VFF-RLS-CD]]: $\mathcal{O}(L)$ coordinate-descent RLS with a non-parametric variable forgetting factor, tested on a G168 path with an abrupt sign flip

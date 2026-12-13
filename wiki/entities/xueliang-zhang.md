@@ -26,6 +26,7 @@ tags:
 - Co-author of "ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement" (IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 33, pp. 2775–2787, 2025) — ICCRN+: non-U-Net inplace topology (9 CFBs + dense/inter-group/LSTM-split connectivity) for binaural speech enhancement; best on every metric in dereverberation, reverberant denoising and anechoic denoising at 0.55 M params / 3.2 G MACs; skip connections shown to drive binaural cue preservation — [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025]]
 - Co-author of "ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge" (ICASSP 2023) — ICSE won the simulated-set ranking of the ICASSP 2023 Clarity Challenge (Eval 1 HASPI/HASQI average 0.693); introduces the low-latency STFT scheme (5 ms system delay, trainable windows) and a 128-channel inplace cepstral binaural network (4.15 M params, 140 G MACs per ear) — [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023]]
 - Senior author of "TF-SkiMNet — Speech Enhancement Based on Inplace Modeling and Skipping Memory in Time-Frequency Domain" (2025) — proposes TF-SkiMNet, a causal inplace network that extends Skipping Memory to the time-frequency domain for resource-efficient global temporal modeling — [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025]]
+- Co-author of "Deep Echo Path Modeling for Acoustic Echo Cancellation" (Interspeech 2024) — per-frame time-frequency echo path prediction with an ICCRN predictor, trained single-talk first and then regularized on double-talk by the predicted echo path (121.3 K params, 0.86 G MACs; best SDR 19.85 dB on the matched test set, best PESQ/SDR on the unmatched near-end-music set) — [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024]]
 
 ## Related Sources
 
@@ -37,3 +38,4 @@ tags:
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]]
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]]
 - [[sources/li-2025-tf-skimnet|Li, He, Bai & Zhang 2025: TF-SkiMNet — Speech Enhancement Based on Inplace Modeling and Skipping Memory in Time-Frequency Domain]]
+- [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]]

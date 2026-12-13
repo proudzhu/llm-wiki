@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-05-13
-updated: 2026-09-09
+updated: 2026-12-13
 sources:
   - raw/papers/grumiaux-2022-ssl-deep-learning-survey/full-text.txt
+  - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
 tags:
   - room-acoustics
   - spatial-audio
@@ -33,6 +34,7 @@ A room impulse response (RIR) characterizes the acoustic response of an enclosed
 - **Image source method**: Geometric approach for early reflections
 - **Monte Carlo RIR**: Statistical simulation with random room configurations
 - **Wave-based methods**: Numerical solution of wave equation (accurate but computationally expensive)
+- **AEC test-set RIRs**: [[sources/zhao-2024-deep-echo-path-modeling|Zhao et al. 2024]] synthesize 100 RIRs with Habets' generator for rooms of 3–6 m × 4–7 m × 3–5 m, microphone–loudspeaker distance 0.3–1.2 m, $T_{60}$ 0.2–0.6 s — used only for evaluation, since the training corpus keeps the ICRN RIRs
 
 ## RIRs as Training Data for DL-based SSL (Grumiaux et al. 2022)
 
@@ -47,3 +49,4 @@ The relative source-to-array position is implicitly encoded in the multichannel 
 ## Related Sources
 
 - [[sources/huang-2026-ndf-joint-neural-directional-filtering|Huang et al. 2026: NDF+]]
+- [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — 100 synthesized RIRs define its matched AEC test set

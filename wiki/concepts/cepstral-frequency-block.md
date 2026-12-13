@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-08-01
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2023-iccrn/full-text.md
   - raw/papers/bao-2025-extreme-bandwidth-extension/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
+  - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
 tags:
   - neural-network
   - speech-enhancement
@@ -106,6 +107,10 @@ The CFB is therefore not a fixed module: what runs inside the cepstral space (a 
 
 [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang (Interspeech 2025)]] reuse the CFB inside [[concepts/iccrn|ICCRN]] as the GAN generator of an extreme bandwidth-extension system (600 Hz → full-band). The same cepstral sparsity that separates speech from noise at low SNR is repurposed for *synthesis*: because harmonics collapse to sparse periodic pitch peaks, the cepstral branch can predict and extend harmonic structure into frequency bands the degraded input does not contain, preserving timbral fidelity. The resulting spectrograms show clearer harmonic structure than EBEN's time-domain U-Net output. See [[concepts/iccrn#Extreme Bandwidth Extension Variant (Bao & Zhang 2025)|the ICCRN BWE variant]] for the architecture.
 
+## Echo-Path Modeling Reuse (Zhao et al. 2024)
+
+In [[sources/zhao-2024-deep-echo-path-modeling|Zhao et al. 2024]] the CFB-equipped [[concepts/iccrn|ICCRN]] predicts the acoustic echo path rather than the near-end spectrum. The block itself is unchanged; what changes is the output head ($2K$ channels reshaped to a per-frame complex echo path, $K = 10$) and the role of the cepstral view: the authors argue that examining the far-end reference and the echo "from a harmonic structure viewpoint" simplifies echo path modeling — the same sparsity argument that separates speech from noise in ICCRN's speech-enhancement use.
+
 ## Related Concepts
 
 - [[concepts/iccrn|ICCRN]] — the model that introduces the CFB
@@ -123,3 +128,4 @@ The CFB is therefore not a fixed module: what runs inside the cepstral space (a 
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — CFB reused generatively: cepstral pitch peaks drive high-frequency harmonic synthesis
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — same CFB at 16 channels in a non-U-Net binaural model; FFT transform costs 0.1 G of 3.38 G MACs
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN]] — the alternative answer to the same full-band gap: an S4ND state-space global branch instead of a cepstral transform; [[concepts/sic-block|SIC block]] vs CFB comparison in [[concepts/sic-block|SIC Block]]
+- [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — CFB inside an echo-path predictor; the harmonic-structure view is used to relate far-end reference and echo

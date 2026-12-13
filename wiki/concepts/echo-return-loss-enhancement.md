@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-08-11
-updated: 2026-10-19
+updated: 2026-12-13
 sources:
   - raw/papers/fang-2020-robust-residual-echo-suppression/full-text.md
   - raw/papers/gustafsson-2002-psychoacoustic-aec-nr/full-text.md
+  - raw/papers/zhao-2024-deep-echo-path-modeling/full-text.md
 tags:
   - evaluation-metric
   - acoustic-echo-cancellation
@@ -31,6 +32,8 @@ where $y[n]$ is the original microphone signal (containing echo) and $e[n]$ is t
 
 ERLE is only well-defined when the near-end signal is absent (single talk). During double talk, $e[n]$ contains near-end speech whose energy inflates the numerator, making ERLE a misleading indicator of echo suppression. For double-talk evaluation, [[concepts/speech-to-speech-distortion-ratio|SSDR]] is preferred.
 
+In practice ERLE is still reported on mixed test sets: [[sources/zhao-2024-deep-echo-path-modeling|Zhao et al. 2024]] list ERLE for a matched test set whose caption states it contains both far-end and near-end speech, so their ERLE column (29.65 dB for the proposed echo-path model, 33.4 dB for the end-to-end ICCRN baseline) is not a pure single-talk measurement and should not be compared against single-talk targets.
+
 ### Typical Targets
 
 - ITU-T G.167 recommends **>45 dB ERLE** during single talk and **~30 dB** during double talk for hands-free teleconferencing systems (cited in [[sources/wung-2011-residual-echo-suppression-system|Wung et al. 2011]]).
@@ -46,3 +49,4 @@ ERLE is only well-defined when the near-end signal is absent (single talk). Duri
 - [[sources/gustafsson-2002-psychoacoustic-aec-nr|Gustafsson et al. 2002]] — reports the two-stage $ERLE_C$ / $ERLE_{CH}$ decomposition isolating the postfilter's echo-attenuation contribution.
 - [[sources/fang-2020-robust-residual-echo-suppression|Fang 2020]] — uses segmental ERLE to compare AEC-only, baseline RES, and proposed RES.
 - [[sources/wung-2011-residual-echo-suppression-system|Wung et al. 2011]] — uses tERLE to evaluate a system-level RES approach.
+- [[sources/zhao-2024-deep-echo-path-modeling|Zhao, Zhang, He, Liu & Zhang 2024: Deep Echo Path Modeling for Acoustic Echo Cancellation]] — ERLE reported on a test set that includes near-end speech; echo-path model 29.65 dB vs end-to-end ICCRN 33.4 dB, while the ranking flips on SDR
