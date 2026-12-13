@@ -21,6 +21,7 @@ sources:
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - wiki/sources/wang-2025-multi-modal-deep-filtering-bc.md
   - wiki/sources/bao-2025-extreme-bandwidth-extension.md
+  - wiki/sources/cheng-2023-speaker-independent-bc-spectral-enhancement.md
   - zotero://select/items/0_B92ER5KS (Khanagha 2026: Conditional Diffusion)
   - zotero://select/items/0_NIIDMA7J (Contrastive Learning for BC)
 tags:
@@ -197,6 +198,17 @@ Every system in §2.1–2.13 assumes an AC observation to fuse with. [[sources/l
 
 This entry adds an axis to the lineage: *which signal is available at inference*. Fusion systems need BC + noisy AC; Heitkaemper et al. 2025 transmit a band-limited BC signal and enhance the AC on the phone; Li et al. 2024 need only BC, which suits telecommunication setups that already send a speech feature and vocode at the receiver.
 
+### 2.15 No AC Signal at All, in the Mel-Cepstral Domain: BSEGAN-SI (2023)
+
+The BC-only route of §2.14 has a predecessor that works in a different feature space. [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao (Algorithms 2023)]] train a GAN to map BC speech onto AC speech in the WORLD mel-cepstral domain ([[concepts/bsegan-si|BSEGAN-SI]]):
+
+- **Only the envelope is learned.** WORLD decomposes 16 kHz speech (25 ms frame, 5 ms shift) into $F_0$, $A_p$ and a spectral envelope that is converted to mel-cepstral coefficients; the generator maps the BC mel-cepstrum onto the AC one, BC $F_0$ is transformed by logarithmic Gaussian normalization, BC $A_p$ is copied unchanged, and WORLD resynthesizes the waveform. No DTW feature alignment is needed.
+- **Fully convolutional GAN.** The generator is an encoder–decoder with gated linear units, instance normalization and a pixel-2D-shuffler decoder, without pooling layers; the discriminator is nine 2D convolution layers. Training uses the [[concepts/least-squares-gan|least-squares]] adversarial loss plus an $L_1$ spectral-distance constraint ($\lambda_{sd} = 10$).
+- **Speaker-independent evaluation.** Three Mandarin corpora recorded with throat or skull microphones (AEUCHSAC&BC-2017, TMHINT, TMBCS), each split 4:1. BSEGAN-SI is the best of GMM, BLSTM, CycleGAN and StarGAN on every metric: STOI 0.809–0.842, LSD 0.986–1.119, P.563 4.207–4.515, MOS 3.92–4.18, against STOI 0.620–0.686 for unprocessed BC speech.
+- **Limits.** Its lead over CycleGAN is small (0.021–0.037 STOI); no parameter count, MACs or latency is reported; and no ablation separates the contributions of the adversarial term, $\lambda_{sd}$ or the architectural components, so the paper does not show that the GAN itself, rather than the convolutional mapping, produces the gain.
+
+Compared with §2.14, the two BC-only systems differ in latent space (vocoder cepstrum against log Mel spectrogram), in the vocoder (WORLD against DiffWave) and in motivation: Li et al. argue from a many-to-many mapping that a single regression target is an over-constraint, whereas Cheng et al. adopt the GAN for its generating ability and for robustness to limited training data. The two have not been compared on a common corpus.
+
 ---
 
 ## 3. Core Technical Challenges
@@ -243,6 +255,7 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 | **MDFNet (Wang)** | 2025 | — | 3.21 PESQ / 24.8% CER (ABCS, pooled over 5 SNRs) | Lowest ASR CER against the time-domain MTINet (27.3%); fusion inside the deep-filter coefficients; no params/MACs reported |
 | **DBMIF (Wu)** | 2026 | **10.41M** | 12.42 dB SI-SDR / 2.70 PESQ, CER 15.84% | Modality-dominance correction via iterative fusion (DIAF/CBGI/DBI); GAN-trained, non-causal; 2.60 GMACs/s, RTF 0.085 CPU |
 | **Two-stage BC restoration (Li)** | 2024 | — | MOS 4.43; 2.16 PESQ / 0.78 STOI (ESMB) | **BC only**, no AC signal needed: adversarial U-Net bandwidth extension + DiffWave vocoder; beats AC + BC fusion at −10 dB |
+| **BSEGAN-SI (Cheng)** | 2023 | — | STOI 0.809–0.842, LSD 0.986–1.119 (three Mandarin BC corpora) | **BC only**, no AC signal needed: GAN maps BC to AC mel-cepstra, WORLD resynthesizes; speaker-independent; small lead over CycleGAN |
 
 ---
 
@@ -289,6 +302,7 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: MDFNet]] — fusion expressed as per-modality deep-filtering coefficients (§2.13); frequency-asymmetric AC-only high band; lowest CER (24.8%)
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — EBEN improved on its own protocol at ~1/4 generator cost; cheaper guided super-resolution (§3.1)
 - [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — restoration from BC alone: adversarial U-Net bandwidth extension + DiffWave vocoder (§2.14, §4)
+- [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — restoration from BC alone in the WORLD mel-cepstral domain: LSGAN with a spectral-distance constraint (§2.15, §4)
 
 ## Related Synthesis
 

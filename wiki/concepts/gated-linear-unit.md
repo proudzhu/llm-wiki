@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-13
 sources:
   - raw/papers/tan-2020-gcrn/full-text.md
+  - raw/papers/cheng-2023-speaker-independent-bc-spectral-enhancement/full-text.md
 tags:
   - deep-learning
   - neural-network-architecture
@@ -44,6 +45,8 @@ In [[concepts/gcrn|GCRN]], every encoder convolution is a **ConvGLU** block and 
 
 Replacing the plain convolutions of the 2018 [[concepts/convolutional-recurrent-network|CRN]] with GLU blocks is one of the three changes that turn it into GCRN (with dual RI decoders and grouped LSTMs); the gated model improves both STOI and PESQ for complex spectral mapping. The [[concepts/igcrn|IGCRN]]/[[concepts/iccrn|ICCRN]] lineage inherits GLU gating (ICCRN later replaces the GLUs with cepstral-frequency blocks).
 
+**[[concepts/bsegan-si|BSEGAN-SI]] (Cheng, Dou, Zhou, Wang & Tao 2023)** carries gated convolutions into blind bone-conducted speech enhancement. Both the generator (a convolutional encoder–decoder) and the nine-layer discriminator are built from 2D convolution with GLU and instance normalization; in the discriminator the GLU follows the first convolution layer. The generator's gated layer is written as $O_{l+1} = (O_l \cdot W_l + c_l) \otimes \sigma(O_l \cdot V_l + d_l)$ — the same form as above, with $W$ and $V$ the two convolution kernels. The authors cite the reduced number of nonlinear operations and faster convergence as the reason for the choice; no ablation isolates the GLU's contribution.
+
 ## Related Concepts
 
 - [[concepts/gcrn|GCRN]] — ConvGLU/DeconvGLU encoder-decoder for complex spectral mapping
@@ -53,3 +56,4 @@ Replacing the plain convolutions of the 2018 [[concepts/convolutional-recurrent-
 ## Related Sources
 
 - [[sources/tan-2020-gcrn|Tan & Wang 2020: Learning Complex Spectral Mapping With Gated Convolutional Recurrent Networks]] — gradient-flow argument and ConvGLU/DeconvGLU blocks
+- [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — gated 2D convolutions in both networks of a BC-to-AC mapping GAN ([[concepts/bsegan-si|BSEGAN-SI]])

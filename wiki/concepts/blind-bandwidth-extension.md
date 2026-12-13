@@ -5,6 +5,7 @@ updated: 2026-12-13
 sources:
   - raw/papers/zhang-2025-mbenet/full-text.md
   - raw/papers/li-2024-two-stage-bc-quality-restoration/full-text.md
+  - raw/papers/cheng-2023-speaker-independent-bc-spectral-enhancement/full-text.md
 tags:
   - bandwidth-extension
   - speech-coding
@@ -59,6 +60,8 @@ A related but distinct use of bandwidth extension arises in bone-conduction spee
 
 The same auxiliary module becomes the whole system when no AC signal is available. [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024]] restore BC speech from the BC signal alone ([[concepts/two-stage-bc-quality-restoration|two-stage BC quality restoration]]): an adversarially trained U-Net maps the 128-band BC log Mel spectrogram to the AC one, and a DiffWave vocoder trained on the unrelated AISHELL-3 corpus synthesizes the waveform. Compared with BBWENet above, the "blind" condition is the same in name only. BBWENet starts from a clean wideband signal that is merely missing its high band; BC speech is additionally distorted in the band it does have, and unvoiced sounds are barely recorded at all, which is why this mapping has to cover the full band rather than only the missing one. The adversarial training is motivated by a property that applies to BWE in general: microphones at different positions record different AC versions of one utterance, so a single regression target is an over-constraint. The result on ESMB is PESQ 2.16 / STOI 0.78 against 1.32 / 0.60 for the BC input.
 
+An earlier BC-only system works in a different feature space. [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023]] ([[concepts/bsegan-si|BSEGAN-SI]]) train a GAN to map the WORLD mel-cepstral coefficients of BC speech onto those of AC speech, for speakers absent from the training set, and resynthesize with WORLD from the mapped envelope, a normalized BC $F_0$ and the unchanged BC $A_p$. Compared with the log Mel system above it changes two things: the latent space is the compact cepstral envelope of a vocoder rather than a spectrogram, and the training signal is a least-squares adversarial loss plus an $L_1$ spectral-distance constraint ($\lambda_{sd} = 10$). The gain is reported against GMM, BLSTM, CycleGAN and StarGAN on three Mandarin corpora (STOI 0.809–0.842 against 0.620–0.686 for the BC input), not against the log Mel system, so the two feature spaces have not been compared directly.
+
 ## Related Concepts
 
 - [[concepts/adaconv|AdaConv]] — adaptive convolution used for the pre-/post-filtering in the hybrid approach
@@ -75,3 +78,4 @@ The same auxiliary module becomes the whole system when no AC signal is availabl
 - [[sources/valin-2021-percepnet-joint-echo-control|Valin et al. 2021: PercepNet Joint Echo Control]] — hybrid DSP/DNN low-complexity design from the same lab lineage
 - [[sources/zhang-2025-mbenet|Zhang, Feng, Liu, Zhang & Li 2025: MBENet]] — BC-speech bandwidth extension as an auxiliary task for BC-AC fusion TSE
 - [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — BC-speech bandwidth extension as the end task, from the BC signal alone
+- [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — BC-speech bandwidth extension in the WORLD mel-cepstral domain with a GAN ([[concepts/bsegan-si|BSEGAN-SI]])

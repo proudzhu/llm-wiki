@@ -781,4 +781,8 @@
 | [[entities/zixuan-li\|Zixuan Li]] | Inner Mongolia University researcher; first author of TF-SkiMNet (Interspeech 2025). | 2026-12-12 |
 | [[entities/jinglin-bai\|Jinglin Bai]] | Inner Mongolia University researcher; co-author of TF-SkiMNet (Interspeech 2025) and first author of the Attention-based Beamformer for Multi-channel Speech Enhancement (arXiv 2024). | 2026-12-12 |
 | [[entities/changtao-li\|Changtao Li]] | Ph.D. student at the Institute of Acoustics, CAS; speech enhancement and deep learning; first author of the two-stage bone-conducted speech quality restoration paper (TASLP 2024) | 2026-12-13 |
+| [[entities/liangliang-cheng\|Liangliang Cheng]] | Anhui University — bone-conducted speech enhancement with GANs; first author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
+| [[entities/yunfeng-dou\|Yunfeng Dou]] | Anhui Finance & Trade Vocational College — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
+| [[entities/huabin-wang\|Huabin Wang]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
+| [[entities/liang-tao\|Liang Tao]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
 

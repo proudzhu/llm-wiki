@@ -13,6 +13,7 @@ sources:
   - raw/papers/ohlenbusch-2026-pas-se/full-text.md
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - wiki/sources/wang-2025-multi-modal-deep-filtering-bc.md
+  - wiki/sources/cheng-2023-speaker-independent-bc-spectral-enhancement.md
 tags:
 - acoustics
 - audio-processing
@@ -77,6 +78,12 @@ Two results from their ABCS experiments are worth recording here for the BC moda
 
 Every entry above fuses BC with an AC observation. [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024]] address the case where the AC signal is unusable or absent and the BC signal alone must be turned back into intelligible speech, in [[concepts/two-stage-bc-quality-restoration|two stages]]: an adversarially trained [[concepts/u-net|U-Net]] maps the 128-band BC log Mel spectrogram onto the AC one (restoring the attenuated band above 2 kHz and the distorted low band), and a DiffWave vocoder synthesizes the waveform from the extended spectrogram. The many-to-many observation behind the adversarial training is that one BC recording has many legitimate AC targets: a Neumann U87 and a mobile phone record visibly different AC spectra of the same utterance, just as cranial-vertex and mastoid sensors record different BC spectra. On ESMB the system reaches MOS 4.43 (DCCRN-BC 2.29, DPT-EGNet 1.87) and PESQ 2.16 / STOI 0.78 (unprocessed BC speech 1.32 / 0.60). Two limits are stated: at −10 dB SNR it beats AC + BC fusion (DCCRN-AF, MOS 2.32), but in informal tests the fusion and denoising models overtake it above 0 dB; and restoring a magnitude spectrogram without the vocoder (MOS 3.66) leaves audible artifacts, so the vocoder stage is part of the result, not an afterthought.
 
+## 13. Blind Restoration in the Mel-Cepstral Domain (BSEGAN-SI)
+
+The BC-only route predates the log-Mel system of §12. [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023]] map BC speech onto AC speech with a GAN in the WORLD mel-cepstral domain ([[concepts/bsegan-si|BSEGAN-SI]]): only the spectral envelope is learned, while BC $F_0$ is transformed by logarithmic Gaussian normalization and BC $A_p$ is copied unchanged, and WORLD resynthesizes the waveform. The generator is a fully convolutional encoder–decoder with gated linear units, instance normalization and a pixel-2D-shuffler decoder, trained with a least-squares adversarial loss plus an $L_1$ spectral-distance constraint ($\lambda_{sd} = 10$) and no DTW feature alignment. The paper also records why the earlier blind routes fail: a fixed equalization filter cannot rebuild a band where the BC spectrum has almost no energy to scale, and spectrum expansion does nothing for consonants without harmonic structure.
+
+The results mark the speaker-independent setting, where the model must generalize to unseen talkers. On three Mandarin corpora (AEUCHSAC&BC-2017, TMHINT, TMBCS) BSEGAN-SI is the best of GMM, BLSTM, CycleGAN and StarGAN on every metric — STOI 0.809–0.842, LSD 0.986–1.119, P.563 4.207–4.515, MOS 3.92–4.18 — but leads CycleGAN by only 0.02–0.04 STOI. Against the §12 system it is a smaller, vocoder-based design in a different feature space, with no parameter count reported and no ablation of its own components.
+
 ## Related Concepts
 
 - [[concepts/ear-canal-occlusion-effect|Ear Canal Occlusion Effect]]
@@ -94,6 +101,7 @@ Every entry above fuses BC with an AC observation. [[sources/li-2024-two-stage-b
 - [[concepts/sub-band-full-band-architecture|Sub-Band and Full-Band Architecture]]
 - [[concepts/modality-dominance|Modality Dominance]] — BC as the "easier" modality whose gradients can dominate AC in joint training
 - [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]] — restoring speech from the BC signal alone (§12)
+- [[concepts/bsegan-si|BSEGAN-SI]] — blind BC restoration with a GAN in the mel-cepstral domain (§13)
 
 ## Related Sources
 
@@ -110,3 +118,4 @@ Every entry above fuses BC with an AC observation. [[sources/li-2024-two-stage-b
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — modality dominance and three iterative-balancing countermeasures; GAN-trained on 4 PQMF subbands
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: MDFNet]] — BC fused as a coefficient set of the deep filter (§11); BC-only CER 88.0% quantifies the bandwidth limitation
 - [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — bandwidth extension plus vocoder from the BC signal alone (§12)
+- [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — speaker-independent blind restoration with a mel-cepstral GAN (§13)

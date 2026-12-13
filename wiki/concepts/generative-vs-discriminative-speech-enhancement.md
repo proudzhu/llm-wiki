@@ -11,6 +11,7 @@ sources:
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
+  - raw/papers/cheng-2023-speaker-independent-bc-spectral-enhancement/full-text.md
 tags:
   - speech-enhancement
   - generative-models
@@ -61,6 +62,8 @@ Key insight: **the training objective, not the architecture, drives the gains** 
 
 The measured benefit is modest and splits along metric lines. Objectively, adversarial training gives PESQ 2.16 / STOI 0.78 against 2.10 / 0.75 for supervised training, and the extended spectrogram shows crisper high-frequency content. Subjectively the two are not significantly different once a vocoder follows the mapping, which the authors attribute to the vocoder shaping perceived quality and even removing spectral artifacts of the first stage. What adversarial training does change is optimization: supervised training of the same network diverges at learning rates at which adversarial training still converges. The paper concludes that BC speech enhancement should be treated as a generative task, which agrees with the expectation above that generative objectives are most valuable for inherently generative tasks such as bandwidth extension; the paired-comparison evidence here is that the two-stage *decomposition* (bandwidth extension plus vocoder) is worth far more than the adversarial objective, MOS 4.43 against 3.66 for magnitude restoration without a vocoder.
 
+An earlier BC-only system reaches the adversarial choice by a simpler route. [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023]] ([[concepts/bsegan-si|BSEGAN-SI]]) do not argue from a missing regression target: they adopt a GAN because it "has a strong generating ability" and because deep networks struggle to learn the characteristics of BC speech from limited samples, and they keep an $L_1$ spectral-distance constraint ($\lambda_{sd} = 10$) next to the [[concepts/least-squares-gan|least-squares]] adversarial term after finding that a single generator loss could not establish a feature map close to the AC target. The paper reports no supervised-only baseline trained on the same generator, so it does not show whether the adversarial term itself helps.
+
 ## Related Concepts
 
 - [[concepts/speech-enhancement|Speech Enhancement]]
@@ -83,3 +86,4 @@ The measured benefit is modest and splits along metric lines. Objectively, adver
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — parallel predictive–generative hybrid; fusion-weight trade-off between intrusive fidelity and non-intrusive naturalness on multi-distortion USE
 - [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — recasts this page's two paradigms as a *formulation-based* taxonomy rather than a loss-based one: it separates learning regime (supervised / weakly supervised / unsupervised) from modeling paradigm, adds hybrid as a third paradigm, and sharpens the terminology by excluding metric-surrogate GANs and deterministic-vocoder pipelines from "generative". Its 43-method benchmark corroborates the Shetu 2026 cost finding: iterative diffusion/score methods cost 2,400–8,300 GMACs/s versus ~3.5 for single-pass GANs and 0.03–0.06 for lightweight predictive models
 - [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — the many-to-many argument against one-to-one regression in bone-conducted speech restoration; adversarial against supervised training
+- [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — LSGAN training with an $L_1$ spectral-distance constraint for blind BC-to-AC mapping in the mel-cepstral domain; no supervised-only control ([[concepts/bsegan-si|BSEGAN-SI]])

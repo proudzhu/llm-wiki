@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-11-20
-updated: 2026-11-22
+updated: 2026-12-13
 sources:
   - raw/papers/pascual-2017-segan/full-text.md
   - raw/papers/fu-2019-metricgan/full-text.md
   - raw/papers/fu-2020-metricgan-post-processing/full-text.md
   - raw/papers/fu-2021-metricgan-plus/full-text.md
   - raw/papers/close-2022-metricgan-plus-minus/full-text.md
+  - raw/papers/cheng-2023-speaker-independent-bc-spectral-enhancement/full-text.md
 tags:
   - gan
   - generative-models
@@ -43,6 +44,8 @@ This is where the least-squares loss form stops being a training-stability trick
 
 The continuous-target form also survives the move to **post-processing**: [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020]] keep both squared-error objectives verbatim while fine-tuning an already-converged $L_1$-pre-trained Transformer, showing the metric-valued regression target composes with conventional pre-training rather than requiring from-scratch adversarial training.
 
+**[[concepts/bsegan-si|BSEGAN-SI]] (Cheng, Dou, Zhou, Wang & Tao 2023)** applies the same LSGAN-plus-$L_1$ pattern to a different task, blind bone-conducted speech enhancement: a fully convolutional generator maps BC mel-cepstral features onto AC ones and is trained with the least-squares adversarial objective plus an $L_1$ **spectral-distance constraint** at $\lambda_{sd} = 10$. The authors report the original sigmoid cross-entropy objective as prone to instability and state that a single generator loss could not establish a feature map close to the AC target — the same division of labour as in SEGAN, with an anchor weight one order of magnitude smaller.
+
 ## Related Concepts
 
 - [[concepts/segan|SEGAN]] — the speech-enhancement architecture built on this objective
@@ -57,3 +60,4 @@ The continuous-target form also survives the move to **post-processing**: [[sour
 - [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020: MetricGAN Post-Processing]] — the continuous-target squared-error objectives reused unchanged as a post-hoc fine-tuning stage
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021: MetricGAN+]] — keeps both squared-error objectives verbatim; the +0.29 PESQ improvement comes entirely from *what data $D$ is fitted on* (noisy-speech targets, replayed history) and the mask parameterization, not the loss algebra
 - [[sources/close-2022-metricgan-plus-minus|Close, Hain & Goetze 2022: MetricGAN+/-]] — the continuous-target form drives a *third* network: the de-generator minimizes $(D(Y_f, S_f) - w)^2$ toward a sub-perfect assigned score, the same squared-error mechanism as the generator's $(D - 1)^2$
+- [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — LSGAN objectives with an $L_1$ spectral-distance constraint ($\lambda_{sd} = 10$) for blind BC-to-AC mapping in the mel-cepstral domain ([[concepts/bsegan-si|BSEGAN-SI]])

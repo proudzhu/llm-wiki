@@ -787,6 +787,10 @@
 | [[entities/zixuan-li\|Zixuan Li]] | Inner Mongolia University researcher; first author of TF-SkiMNet (Interspeech 2025). | 2026-12-12 |
 | [[entities/jinglin-bai\|Jinglin Bai]] | Inner Mongolia University researcher; co-author of TF-SkiMNet (Interspeech 2025) and first author of the Attention-based Beamformer for Multi-channel Speech Enhancement (arXiv 2024). | 2026-12-12 |
 | [[entities/changtao-li\|Changtao Li]] | Ph.D. student at the Institute of Acoustics, CAS; speech enhancement and deep learning; first author of the two-stage bone-conducted speech quality restoration paper (TASLP 2024) | 2026-12-13 |
+| [[entities/liangliang-cheng\|Liangliang Cheng]] | Anhui University — bone-conducted speech enhancement with GANs; first author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
+| [[entities/yunfeng-dou\|Yunfeng Dou]] | Anhui Finance & Trade Vocational College — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
+| [[entities/huabin-wang\|Huabin Wang]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
+| [[entities/liang-tao\|Liang Tao]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
 
 ---
 
@@ -1512,6 +1516,7 @@
 | [[concepts/clarity-challenge\|ICASSP 2023 Clarity Challenge]] | ICASSP 2023 Signal Processing Grand Challenge on speech enhancement for BTE hearing aids: 10,000 simulated scenes plus real-recording evaluation, ranked by average HASPI and HASQI. | 2026-12-12 |
 | [[concepts/tf-skimnet\|TF-SkiMNet]] | Fully causal inplace network for single- and multi-channel speech enhancement: a frequency-axis BiLSTM's frame states are modeled over time by two small LSTMs (Skipping Memory). 0.49 M params / 2.70 G MACs, within 1.5 points STOI of TF-CrossNet at 13% of its MACs (Li et al. 2025). | 2026-12-12 |
 | [[concepts/two-stage-bc-quality-restoration\|Two-Stage BC Quality Restoration]] | BC-only speech restoration (Li, Yang & Yang 2024): adversarially trained U-Net maps the BC log Mel spectrogram to the AC one, then a DiffWave vocoder synthesizes the waveform; MOS 4.43 on ESMB | 2026-12-13 |
+| [[concepts/bsegan-si\|BSEGAN-SI]] | Speaker-independent blind BC speech enhancement (Cheng et al. 2023): a fully convolutional LSGAN maps BC mel-cepstra onto AC mel-cepstra with an L1 spectral-distance constraint; WORLD resynthesizes; STOI 0.809–0.842 on three Mandarin corpora | 2026-12-13 |
 
 ---
 
@@ -1844,6 +1849,7 @@
 | [[sources/liu-2023-inplace-cepstral-clarity-challenge\|Liu & Zhang 2023]] | This two-page report describes ICSE (Inplace Cepstral Speech Enhancement), the authors' submission to the ICASSP 2023 Clarity Challenge on speech enhancement for hearing aids. | 2026-12-12 |
 | [[sources/li-2025-tf-skimnet\|Li, He, Bai & Zhang 2025]] | TF-SkiMNet is a fully causal inplace network for single- and multi-channel speech enhancement. | 2026-12-12 |
 | [[sources/li-2024-two-stage-bc-quality-restoration\|Li, Yang & Yang 2024]] | This paper restores the quality of bone-conducted (BC) speech from the BC signal alone with a two-stage system: an adversarially trained U-Net extends the bandwidth by mapping the BC log Mel-scale spectrogram onto the air-conducted (AC) one, and a DiffWave vocoder synthesizes the waveform from the extended spectrogram. | 2026-12-13 |
+| [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement\|Cheng, Dou, Zhou, Wang & Tao 2023]] | This paper proposes BSEGAN-SI, a generative adversarial blind-enhancement model that maps bone-conducted (BC) speech onto air-conducted (AC) speech in the WORLD mel-cepstral (MCEP) domain, so that a speaker-independent system can recover the high-frequency components that BC recording loses. | 2026-12-13 |
 
 ---
 
@@ -1902,10 +1908,10 @@
 
 ## Statistics
 
-- **Total pages**: 1851
-- **Entities**: 777
-- **Concepts**: 716
-- **Sources**: 323
+- **Total pages**: 1857
+- **Entities**: 781
+- **Concepts**: 717
+- **Sources**: 324
 - **Synthesis**: 25
 - **Queries**: 10
 - **Last updated**: 2026-12-13

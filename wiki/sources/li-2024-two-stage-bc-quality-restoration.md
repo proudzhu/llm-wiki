@@ -218,6 +218,11 @@ In-domain vocoder training on ESMB helps slightly, but that vocoder needed 15 da
 - [[concepts/diffusion-models-for-speech|Diffusion Models for Speech Enhancement]] — DiffWave used as a vocoder
 - [[concepts/linear-prediction|Linear Prediction]] — LPC and LSP as alternative latent features
 
+## Related Sources
+
+- [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — an earlier BC-only restoration system in the WORLD mel-cepstral domain, with a GAN trained by a least-squares adversarial loss plus an $L_1$ spectral-distance constraint; evaluated on different corpora, so the two systems have not been compared directly
+
 ## Related Synthesis
 
 - [[synthesis/multimodal-bc-speech-enhancement|Multimodal Smart Hearables: Bone-Conduction Aided Speech Enhancement]]
+- [[synthesis/multi-modal-speech-enhancement|Multi-Modal Speech Enhancement]]

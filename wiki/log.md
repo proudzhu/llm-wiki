@@ -7029,3 +7029,15 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - `wiki/concepts/diffusion-models-for-speech.md` — DiffWave as a vocoder for bandwidth-extended BC speech
   - `wiki/synthesis/multimodal-bc-speech-enhancement.md` — section 2.14 (restoration from BC alone), benchmark row, related source
   - `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md` — new rows and statistics
+
+---
+
+## [2026-12-13] ingest | Speaker-Independent Spectral Enhancement for Bone-Conducted Speech (Cheng et al. 2023)
+
+- **Source**: `raw/papers/cheng-2023-speaker-independent-bc-spectral-enhancement/full-text.md` (Zotero: IEJ2NJ69)
+- **Authors**: Liangliang Cheng, Yunfeng Dou, Jian Zhou, Huabin Wang, Liang Tao
+- **Published**: Algorithms 2023, 16(3), 153
+- **DOI**: 10.3390/a16030153
+- **Summary**: BSEGAN-SI, a speaker-independent blind BC speech enhancement GAN that maps BC mel-cepstra onto AC mel-cepstra (WORLD features) with a least-squares adversarial loss plus an L1 spectral-distance constraint; best STOI / LSD / P.563 among GMM, BLSTM, CycleGAN and StarGAN on three Mandarin BC corpora.
+- **Pages created**: `wiki/sources/cheng-2023-speaker-independent-bc-spectral-enhancement.md`, `wiki/concepts/bsegan-si.md`, `wiki/entities/liangliang-cheng.md`, `wiki/entities/yunfeng-dou.md`, `wiki/entities/huabin-wang.md`, `wiki/entities/liang-tao.md`
+- **Pages updated**: `wiki/entities/jian-zhou.md` (new contribution bullet); `wiki/concepts/least-squares-gan.md`, `wiki/concepts/gated-linear-unit.md`, `wiki/concepts/sub-pixel-convolution.md`, `wiki/concepts/log-spectral-distance.md`, `wiki/concepts/stoi.md`, `wiki/concepts/bone-conduction.md` (new §13), `wiki/concepts/blind-bandwidth-extension.md`, `wiki/concepts/generative-vs-discriminative-speech-enhancement.md` (source added, findings extended); `wiki/synthesis/multimodal-bc-speech-enhancement.md` (new §2.15, benchmark row, related source); `wiki/synthesis/multi-modal-speech-enhancement.md` (BC-only section); `wiki/sources/li-2024-two-stage-bc-quality-restoration.md` (reciprocal related source)

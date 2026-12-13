@@ -1,11 +1,12 @@
 ---
 type: concept
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-13
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/zhao-2026-spectrally-adaptive-loss/full-text.md
   - raw/papers/nguyen-2023-predictive-plc/full-text.md
+  - raw/papers/cheng-2023-speaker-independent-bc-spectral-enhancement/full-text.md
 tags:
   - loss-function
   - speech-enhancement
@@ -52,6 +53,7 @@ PLSD alone gave **no** advantage over LSD (3.03 vs. 3.04 PESQ, 8.31 vs. 8.59 dB 
 ## Why It Still Appears
 
 - **Evaluation**: LSD is unbounded and full-band, so it exposes errors above the 5 kHz horizon of [[concepts/stoi|STOI]] and the 8 kHz analysis limit of PESQ — used for 48 kHz evaluation ([[sources/kim-2026-faster-enhancer|Kim 2026]]) and for PLC ([[sources/nguyen-2023-predictive-plc|Nguyen et al. 2023]]).
+- **Evaluation**: LSD is the standard full-band fidelity measure for blind bone-conducted speech restoration, where the task *is* to rebuild the missing high band. [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023]] report it alongside STOI and the single-ended P.563 for exactly that reason: BC speech and clean AC speech differ so much that a reference-based quality score alone is hard to read. On their three corpora the best system ([[concepts/bsegan-si|BSEGAN-SI]]) reaches LSD 0.986–1.119 against 1.235–1.794 for unprocessed BC speech, while its STOI margin over the CycleGAN baseline is only 0.021–0.037 — LSD separates the top systems no more sharply than STOI there (0.009–0.014).
 - **Training**: multi-resolution spectral losses (auraloss-style) use a log-magnitude term alongside spectral convergence; the compression variant is preferred where perceptually weighted errors are wanted.
 
 ## Related Concepts
@@ -68,3 +70,4 @@ PLSD alone gave **no** advantage over LSD (3.03 vs. 3.04 PESQ, 8.31 vs. 8.59 dB 
 - [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021]] — LSD as a filter-prediction loss; introduces wLSD, PLSD, wPLSD; reports the LSD-below-MSE result
 - [[sources/nguyen-2023-predictive-plc|Nguyen, Nguyen & Khong 2023: Full-Band Blind PLC]] — LSD as a full-band evaluation metric for 48 kHz PLC
 - [[sources/kim-2026-faster-enhancer|Kim 2026: faster-enhancer.c]] — LSD among the fullband metrics used when PESQ/STOI's band limits bite
+- [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — LSD as a double-ended full-band measure for blind BC speech restoration
