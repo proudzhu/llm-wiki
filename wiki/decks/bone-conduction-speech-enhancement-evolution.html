@@ -1310,15 +1310,15 @@
     <div class="waterfall" aria-label="Slide gallery">
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="封面">
-          <div class="page-badge">1/44</div>
+          <div class="page-badge">1/46</div>
           <div class="slide-stage no-kicker">
             <div class="slide-content layout-centered-cover" data-density="airy">
-              <p class="content-meta">Speech Enhancement · Bone Conduction &amp; TWS Dual-Mic · 2020 — 2026</p>
+              <p class="content-meta">Speech Enhancement · Bone Conduction &amp; TWS Dual-Mic · 2020 — 2027</p>
               <h2 class="slide-title title-xl" style="--title-width: 18ch;">骨传导语音增强算法演进</h2>
-              <p class="slide-lead">14 个系统，三条路线：骨导 + 气导融合、仅骨导复原、TWS 耳内外双麦融合。每个模型按「架构 / 输入输出 / 损失 / 消融」四维展开，并附关键指标对比。</p>
+              <p class="slide-lead">15 个系统，三条路线：骨导 + 气导融合、仅骨导复原、TWS 耳内外双麦融合。每个模型按「架构 / 输入输出 / 损失 / 消融」四维展开，并附关键指标对比。</p>
               <div class="route-board">
                 <div class="route-col">
-                  <p class="route-label">① 骨导 + 气导融合 · 10 个系统</p>
+                  <p class="route-label">① 骨导 + 气导融合 · 11 个系统</p>
                   <div class="chip-row">
                     <span class="chip">SEANet</span>
                     <span class="chip">DC-CRN + AFF</span>
@@ -1326,6 +1326,7 @@
                     <span class="chip">DenGCAN</span>
                     <span class="chip">ATFA</span>
                     <span class="chip">Sub-band + DF</span>
+                    <span class="chip">Hetero-DE</span>
                     <span class="chip">MDFNet</span>
                     <span class="chip">MBENet</span>
                     <span class="chip">DBMIF</span>
@@ -1352,13 +1353,13 @@
         </section>
         <details class="caption" open>
           <summary>Slide notes</summary>
-          <p>所有数字来自本 wiki 的 sources 页面与 raw/papers 全文，未做跨论文的数值合并。14 个系统覆盖 2020（SEANet）到 2026（DBMIF / QuaSE / PAS-SE）。耳内麦克风（in-ear mic）在物理上也是身体传导拾音，因此与骨导传感器放在同一张地图里，但单列为第三章。</p>
+          <p>所有数字来自本 wiki 的 sources 页面与 raw/papers 全文，未做跨论文的数值合并。15 个系统覆盖 2020（SEANet）到 2027（Ding et al. / Hetero-DE）；2026 仍有 DBMIF / QuaSE / PAS-SE。耳内麦克风（in-ear mic）在物理上也是身体传导拾音，因此与骨导传感器放在同一张地图里，但单列为第三章。</p>
         </details>
       </article>
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="物理前提">
-          <div class="page-badge">2/44</div>
+          <div class="page-badge">2/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Premise</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -1403,7 +1404,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="三条技术路线">
-          <div class="page-badge">3/44</div>
+          <div class="page-badge">3/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Three Routes</div>
             <div class="slide-content layout-argument-grid" data-density="compact">
@@ -1411,7 +1412,7 @@
               <div class="flow-grid three">
                 <div class="flow-panel">
                   <h3>① BC + AC 融合增强</h3>
-                  <p>10 个系统，2020–2026。推理时两路信号都在，输出增强后的气导语音。核心问题从「怎么融合」逐步变成「怎么在低 SNR 下不被 BC 主导」。</p>
+                  <p>11 个系统，2020–2027。推理时两路信号都在，输出增强后的气导语音。核心问题从「怎么融合」逐步变成「怎么在低 SNR 下不被 BC 主导」。</p>
                 </div>
                 <div class="flow-panel">
                   <h3>② 仅 BC 复原</h3>
@@ -1426,7 +1427,7 @@
                 <table class="data-table tight txt">
                   <thead><tr><th>路线</th><th>推理时可用信号</th><th>输出</th><th>代表系统</th></tr></thead>
                   <tbody>
-                    <tr><td class="rowhead">融合增强</td><td>BC + 含噪 AC</td><td>增强的 AC 语音（或双通道掩码求和）</td><td>SEANet、DC-CRN + AFF、VibOmni、DenGCAN、ATFA、Sub-band + DF、MDFNet、MBENet、DBMIF、BCS-ASR</td></tr>
+                    <tr><td class="rowhead">融合增强</td><td>BC + 含噪 AC</td><td>增强的 AC 语音（或双通道掩码求和）</td><td>SEANet、DC-CRN + AFF、VibOmni、DenGCAN、ATFA、Sub-band + DF、Hetero-DE、MDFNet、MBENet、DBMIF、BCS-ASR</td></tr>
                     <tr><td class="rowhead">仅 BC 复原</td><td>只有 BC</td><td>复原后的宽带语音</td><td>BSEGAN-SI、Two-Stage</td></tr>
                     <tr><td class="rowhead">耳内外双麦</td><td>耳内麦 + 耳外麦</td><td>增强的耳外（airborne）语音</td><td>QuaSE、PAS-SE</td></tr>
                   </tbody>
@@ -1443,11 +1444,11 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="时间线">
-          <div class="page-badge">4/44</div>
+          <div class="page-badge">4/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Timeline</div>
             <div class="slide-content layout-timeline" data-density="dense">
-              <h2 class="slide-title title-sm">14 个节点，2020 → 2026</h2>
+              <h2 class="slide-title title-sm">15 个节点，2020 → 2027</h2>
               <div class="flow-grid" style="--flow-cols: 5; --flow-cell-min: 260px;">
                 <div class="export-shape-timeline-node flow-panel">
                   <h3>SEANet · 2020</h3>
@@ -1505,6 +1506,10 @@
                   <h3>PAS-SE · 2026</h3>
                   <p class="content-body">耳内麦作辅助传感器 + 注册语音作第三线索。</p>
                 </div>
+                <div class="export-shape-timeline-node flow-panel">
+                  <h3>Hetero-DE · 2027</h3>
+                  <p class="content-body">MDCT plog 谱 + 异构双编码器 + 逐层交叉注意力，238.1 K / 35.7 MMACs。</p>
+                </div>
               </div>
             </div>
           </div>
@@ -1517,7 +1522,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="融合算子谱系">
-          <div class="page-badge">5/44</div>
+          <div class="page-badge">5/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Fusion Spectrum</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -1531,6 +1536,7 @@
                   <tbody>
                     <tr><td class="rowhead">输入端拼接</td><td>SEANet 2020、BCS-ASR 2025</td><td>波形或 STFT 通道维</td><td>最朴素，BC 只当条件信号</td></tr>
                     <tr><td class="rowhead">注意力软选择</td><td>DC-CRN + AFF 2022</td><td>编码器输入，M·Y + (1−M)·Y_BC</td><td>局部 + 全局上下文生成模态选择掩码</td></tr>
+                    <tr><td class="rowhead">逐层交叉注意力</td><td>Hetero-DE（Ding）2027</td><td>每个编码层：BC 作 Q，AC 作 K/V</td><td>每个分辨率都对齐一次低频与全带信息</td></tr>
                     <tr><td class="rowhead">迭代精炼</td><td>DenGCAN 2024、Sub-band + DF 2025</td><td>编码器输入（两处粒度）</td><td>iAFF 粗融合 → 精融合两阶段</td></tr>
                     <tr><td class="rowhead">结构化预融合 + 双掩码</td><td>ATFA 2025</td><td>共享卷积预融合 + 四个并行解码器</td><td>波束形成式：逐通道滤波后求和</td></tr>
                     <tr><td class="rowhead">滤波器系数内融合</td><td>MDFNet 2025</td><td>深度滤波系数本身</td><td>每模态一套复系数，频率不对称</td></tr>
@@ -1540,32 +1546,32 @@
                   </tbody>
                 </table>
               </div>
-              <p class="flow-note">注意后两行与前六行不同：它们处理的不是「怎么融合」，而是「融合是否真的用上了两路信号」——DBMIF 解决优化期的模态主导，QuaSE 解决运行期的质量波动。</p>
+              <p class="flow-note">注意后两行与前七行不同：它们处理的不是「怎么融合」，而是「融合是否真的用上了两路信号」——DBMIF 解决优化期的模态主导，QuaSE 解决运行期的质量波动。</p>
             </div>
           </div>
         </section>
         <details class="caption" open>
           <summary>Slide notes</summary>
-          <p>Heitkaemper 2025 明确沿用 Wang 2022 的早期拼接融合（STFT 域拼接），只是把骨干换成单层 Conformer，因此归入第一行。QuaSE 属于第三章（耳内外双麦），但它的质量加权算子在谱系上与 DBMIF 的再平衡互补。</p>
+          <p>Heitkaemper 2025 明确沿用 Wang 2022 的早期拼接融合（STFT 域拼接），只是把骨干换成单层 Conformer，因此归入第一行。QuaSE 属于第三章（耳内外双麦），但它的质量加权算子在谱系上与 DBMIF 的再平衡互补。Hetero-DE 的交叉注意力发生在三个编码层（每层一次），而不是早期 / 中间融合只做一次。</p>
         </details>
       </article>
 
       <article class="deck-card">
         <section class="slide-frame theme-accent" aria-label="章节 01 融合主线">
-          <div class="page-badge">6/44</div>
+          <div class="page-badge">6/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">01 / 03 · BC + AC Fusion</div>
             <div class="slide-content layout-split" data-density="airy">
               <div class="flow-stack">
                 <h2 class="slide-title title-lg">骨导 + 气导融合</h2>
-                <p class="slide-lead">10 个系统。共同前提是推理时两路信号都在；分歧在于融合算子、输出形式，以及如何保证低 SNR 下两路信号都被真正用上。</p>
+                <p class="slide-lead">11 个系统。共同前提是推理时两路信号都在；分歧在于融合算子、输出形式，以及如何保证低 SNR 下两路信号都被真正用上。</p>
               </div>
               <div class="flow-stack">
-                <div class="stat">2020—2026</div>
+                <div class="stat">2020—2027</div>
                 <ul class="content-list tight">
-                  <li>输出形式：波形 / 复谱映射 / 复数比率掩码 / 双通道实掩码 / 深度滤波系数</li>
-                  <li>骨干：UNet、CRN、DPRNN、DenseNet、sConformer、Conformer、GAN</li>
-                  <li>算力跨度：40.3 MMACs/s 到 2.60 GMACs/s，相差约四个数量级</li>
+                  <li>输出形式：波形 / 复谱映射 / 复数比率掩码 / 双通道实掩码 / 深度滤波系数 / MDCT plog 谱</li>
+                  <li>骨干：UNet、CRN、DPRNN、DenseNet、sConformer、Conformer、GAN、双编码器 U-Net</li>
+                  <li>算力跨度：35.7 MMACs/s 到 2.60 GMACs/s，相差约 73 倍</li>
                 </ul>
               </div>
             </div>
@@ -1573,13 +1579,13 @@
         </section>
         <details class="caption" open>
           <summary>Slide notes</summary>
-          <p>本章按时间顺序展开 10 个系统：SEANet、DC-CRN + AFF、VibOmni、DenGCAN、ATFA、Sub-band + DF、MDFNet、MBENet、DBMIF、BCS-ASR。每个系统两页：第一页讲架构与输入输出，第二页讲损失、消融与关键指标。</p>
+          <p>本章展开 11 个系统：SEANet、DC-CRN + AFF、VibOmni、DenGCAN、ATFA、Sub-band + DF、Hetero-DE、MDFNet、MBENet、DBMIF、BCS-ASR。每个系统两页：第一页讲架构与输入输出，第二页讲损失、消融与关键指标。</p>
         </details>
       </article>
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="SEANet 模型架构与输入输出">
-          <div class="page-badge">7/44</div>
+          <div class="page-badge">7/46</div>
           <div class="slide-stage edge-media">
             <div class="slide-content layout-side-media" data-density="compact" style="--side-media: 0.86fr; --side-copy: 1fr;">
               <figure class="media-frame paper fit-contain tight">
@@ -1612,7 +1618,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="SEANet 损失与消融">
-          <div class="page-badge">8/44</div>
+          <div class="page-badge">8/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -1663,7 +1669,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="DC-CRN + AFF 模型架构与输入输出">
-          <div class="page-badge">9/44</div>
+          <div class="page-badge">9/46</div>
           <div class="slide-stage edge-media">
             <div class="slide-content layout-side-media" data-density="compact" style="--side-media: 1fr; --side-copy: 0.92fr;">
               <figure class="media-frame paper fit-contain tight">
@@ -1699,7 +1705,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="DC-CRN 损失与消融">
-          <div class="page-badge">10/44</div>
+          <div class="page-badge">10/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Semi-supervised · Ablation</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -1753,7 +1759,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="VibOmni 模型架构与输入输出">
-          <div class="page-badge">11/44</div>
+          <div class="page-badge">11/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Architecture · I/O</div>
             <div class="slide-content layout-argument-grid" data-density="dense">
@@ -1783,7 +1789,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="VibOmni 损失与消融">
-          <div class="page-badge">12/44</div>
+          <div class="page-badge">12/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -1838,7 +1844,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="DenGCAN 模型架构与输入输出">
-          <div class="page-badge">13/44</div>
+          <div class="page-badge">13/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Architecture · I/O</div>
             <div class="slide-content layout-argument-grid" data-density="dense">
@@ -1868,7 +1874,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="DenGCAN 损失与消融">
-          <div class="page-badge">14/44</div>
+          <div class="page-badge">14/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -1921,7 +1927,7 @@
       </article>
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="ATFA 模型架构与输入输出">
-          <div class="page-badge">15/44</div>
+          <div class="page-badge">15/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Architecture · I/O</div>
             <div class="slide-content layout-argument-grid" data-density="dense">
@@ -1951,7 +1957,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="ATFA 损失与消融">
-          <div class="page-badge">16/44</div>
+          <div class="page-badge">16/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Robustness</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2004,7 +2010,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="Sub-band + Full-band 模型架构与输入输出">
-          <div class="page-badge">17/44</div>
+          <div class="page-badge">17/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Architecture · I/O</div>
             <div class="slide-content layout-argument-grid" data-density="dense">
@@ -2034,7 +2040,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="Sub-band + Full-band 损失与消融">
-          <div class="page-badge">18/44</div>
+          <div class="page-badge">18/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2087,8 +2093,97 @@
       </article>
 
       <article class="deck-card">
+        <section class="slide-frame theme-paper" aria-label="Hetero-DE 模型架构与输入输出">
+          <div class="page-badge">19/46</div>
+          <div class="slide-stage edge-media">
+            <div class="slide-content layout-side-media" data-density="compact" style="--side-media: 1.02fr; --side-copy: 0.98fr;">
+              <figure class="media-frame paper fit-contain tight">
+                <img src="../../raw/papers/ding-2027-heterogeneous-dual-encoder/figures/36aeff6311e2fd05c163bc93c3b9e88cd31383fa1059c4b5b0e9112e5a4b08d3.jpg" alt="Hetero-DE 双编码器 U-Net 结构（Fig. 3）：上下 BC/AC 异构编码器、中间三层 feature fusion、瓶颈与解码器、Attention gate 跳连">
+                <figcaption class="source-line"><a class="ref-link" href="#ref-15"><span class="ref-num">[15]</span> Ding, Jia, Yang &amp; Yang, Computer Speech &amp; Language 2027 · Fig. 3</a></figcaption>
+              </figure>
+              <div class="flow-stack">
+                <p class="content-meta">模型架构 · 输入输出</p>
+                <h2 class="slide-title title-sm"><span class="model-tag">Hetero-DE</span>MDCT 域异构双编码器：每层交叉注意力融合 + AG 跳连</h2>
+                <ul class="content-list tight">
+                  <li>BC 编码器每层：3×3 conv → GroupNorm → Swish（轻量，抓抗噪低频结构）</li>
+                  <li>AC 编码器每层：3×3 与 1×1→3×3 两路并联相加 → GroupNorm → Swish（更重，抓全带含噪信息）</li>
+                  <li>3 层编码 + 2 conv 瓶颈 + 3 层解码；每层配一个 feature fusion：BC 作 Q，AC 作 K/V，softmax(QKᵀ/√C)V</li>
+                  <li>AG 跳连：AC − BC 取高频残差，与 BC concat → ReLU → 1×1 conv → Sigmoid</li>
+                  <li>MDCT：32 ms Hanning、50% 重叠；plog = arcsinh(x)/ln 10 保号压缩</li>
+                </ul>
+                <ul class="io-list">
+                  <li><span class="k">输入</span><span>16 kHz 喉部 BC + 含噪 AC 的 MDCT plog 谱（f, k），两路独立编码。</span></li>
+                  <li><span class="k">输出</span><span>干净 AC 的 plog 谱 → plog⁻¹（sinh(x·ln 10)）→ iMDCT 波形。</span></li>
+                  <li><span class="k">复杂度</span><span><b>238.1 K 参数 / 35.7 M MACs</b>；论文未报告 RTF / 延迟。</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+        <details class="caption" open>
+          <summary>Slide notes</summary>
+          <p>Ding, Jia, Yang &amp; Yang（中科院声学所），Computer Speech &amp; Language, Article 102080, 2027。论文未给模型起缩写，本 deck 暂记作 Hetero-DE。核心组合：MDCT 表示（比 STFT 实值、省算力、联合幅度相位）+ 异构双编码器（BC/AC 用不同卷积模块）+ 每编码层一次交叉注意力（multiple-stage fusion）+ AG 跳连。plog 不是装饰：作者报告没有 plog 模型无法正常训练。AG 先做 AC − BC 分离高频残差，再与 BC 拼接，避免两路同源特征直接 skip 引入冗余。配图为原文 Fig. 3。</p>
+        </details>
+      </article>
+
+      <article class="deck-card">
+        <section class="slide-frame theme-paper" aria-label="Hetero-DE 损失与消融">
+          <div class="page-badge">20/46</div>
+          <div class="slide-stage">
+            <div class="slide-kicker">Loss · Ablation · Metrics</div>
+            <div class="slide-content layout-table-first" data-density="dense">
+              <div class="flow-stack" style="--section-gap: 14px;">
+                <h2 class="slide-title title-sm"><span class="model-tag">Hetero-DE</span>MAE + 特征匹配 + 条件对抗；关键消融各贡献 0.2–0.4 wb-PESQ</h2>
+                <div class="formula">
+                  <p class="eq sm"><span class="math"><span class="rm">L</span><sub>U</sub> = <span class="rm">L</span><sub>MAE</sub> + <span class="rm">L</span><sub>Feat</sub> + <span class="rm">L</span><sub>GAN</sub></span></p>
+                  <p class="legend">L<sub>MAE</sub> = ‖X<sup>plog</sup> − X̂<sup>plog</sup>‖<sub>1</sub>；L<sub>Feat</sub> = Σ<sub>i</sub> (1/N<sub>i</sub>)‖D<sup>(i)</sup>(X) − D<sup>(i)</sup>(X̂)‖<sub>1</sub>；L<sub>GAN</sub> = log(1 − ‖D(X)‖<sub>1</sub>) + log(‖D(X̂)‖<sub>1</sub>)。判别器 = 4×(3×3 conv + LeakyReLU) + 1×1 conv。Adam，lr 1e-4，batch 16，G/D 交替各 1M 步。</p>
+                </div>
+              </div>
+              <div class="flow-grid two" style="--flow-cell-min: 560px;">
+                <div class="table-panel">
+                  <h3 class="chart-title">消融（wb-PESQ，三个 SNR 段）</h3>
+                  <table class="data-table tight num">
+                    <thead><tr><th>设置</th><th>[−15,−9]</th><th>[−9,−2]</th><th>[−2,5]</th></tr></thead>
+                    <tbody>
+                      <tr class="best"><td class="rowhead">完整模型</td><td>2.198</td><td>2.414</td><td>2.838</td></tr>
+                      <tr><td class="rowhead">BC 双编码器替换异构</td><td>1.964</td><td>2.205</td><td>2.511</td></tr>
+                      <tr><td class="rowhead">AC 双编码器替换异构</td><td>2.038</td><td>2.293</td><td>2.627</td></tr>
+                      <tr><td class="rowhead">拼接融合替换多层融合</td><td>1.826</td><td>2.109</td><td>2.431</td></tr>
+                      <tr><td class="rowhead">注意力融合替换多层融合</td><td>2.058</td><td>2.304</td><td>2.756</td></tr>
+                      <tr><td class="rowhead">STFT 替换 MDCT</td><td>2.109</td><td>2.398</td><td>2.761</td></tr>
+                      <tr><td class="rowhead">仅 MAE 监督训练</td><td>1.974</td><td>2.183</td><td>2.551</td></tr>
+                    </tbody>
+                  </table>
+                  <p class="flow-note">参数 238.1 K 与 twin baseline 239.5 / 240.6 K 对齐复杂度。完整模型 STOI 87.58 / 88.69 / 90.36%。</p>
+                </div>
+                <div class="table-panel">
+                  <h3 class="chart-title">对比（A4BS，论文表 5–6）</h3>
+                  <table class="data-table tight num">
+                    <thead><tr><th>模型</th><th>参数 K</th><th>MACs M</th><th>wb-PESQ 低 / 中 / 高</th></tr></thead>
+                    <tbody>
+                      <tr class="best"><td class="rowhead">Hetero-DE</td><td>238.1</td><td>35.7</td><td>2.198 / 2.414 / 2.838</td></tr>
+                      <tr><td class="rowhead">Sub-band + DF</td><td>256.4</td><td>40.3</td><td>2.102 / 2.396 / 2.747</td></tr>
+                      <tr><td class="rowhead">DCCRN</td><td>205.5</td><td>181.1</td><td>1.896 / 2.189 / 2.541</td></tr>
+                      <tr><td class="rowhead">GTCRN</td><td>24.9</td><td>42.8</td><td>2.002 / 2.300 / 2.652</td></tr>
+                      <tr><td class="rowhead">DMC-Net</td><td>84.2</td><td>60.4</td><td>2.039 / 2.312 / 2.716</td></tr>
+                      <tr><td class="rowhead">DeepFilterNet</td><td>755.6</td><td>88.7</td><td>1.820 / 2.102 / 2.433</td></tr>
+                    </tbody>
+                  </table>
+                  <p class="flow-note">MOS 4.384（20 人 ACR）；A4BS 318 人 ~340 h，训练 300 h / 评测 30 h，SNR [−15, 10] dB；论文未报 RTF。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <details class="caption" open>
+          <summary>Slide notes</summary>
+          <p>四项消融：异构编码器 vs 同复杂度 twin 编码器 +0.16~0.23 wb-PESQ；多层融合 vs concat +0.37 wb-PESQ / +15.5 STOI 点（低 SNR），vs 注意力融合 +0.14/+0.11/+0.08；MDCT vs STFT +0.08~0.09；对抗训练 vs 仅 MAE 监督 +0.22/+0.23/+0.29 wb-PESQ。局限：监督基线只用 MAE（作者承认其他监督损失可能缩小差距）；A4BS 是 318 人扩展切分（Kuang 2025 用 109 人），跨论文数字不严格同表；STOI 与 Sub-band + DF 的 eSTOI 口径不同；未报告 RTF / 硬件。</p>
+        </details>
+      </article>
+
+      <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="MDFNet 模型架构与输入输出">
-          <div class="page-badge">19/44</div>
+          <div class="page-badge">21/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Architecture · I/O</div>
             <div class="slide-content layout-argument-grid" data-density="dense">
@@ -2118,7 +2213,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="MDFNet 损失与消融">
-          <div class="page-badge">20/44</div>
+          <div class="page-badge">22/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2161,7 +2256,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="MBENet 模型架构与输入输出">
-          <div class="page-badge">21/44</div>
+          <div class="page-badge">23/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Architecture · I/O</div>
             <div class="slide-content layout-argument-grid" data-density="dense">
@@ -2191,7 +2286,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="MBENet 损失与消融">
-          <div class="page-badge">22/44</div>
+          <div class="page-badge">24/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2243,7 +2338,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="DBMIF 模型架构与输入输出">
-          <div class="page-badge">23/44</div>
+          <div class="page-badge">25/46</div>
           <div class="slide-stage edge-media">
             <div class="slide-content layout-side-media" data-density="compact" style="--side-media: 0.95fr; --side-copy: 1fr;">
               <figure class="media-frame paper fit-contain tight">
@@ -2277,7 +2372,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="DBMIF 损失与消融">
-          <div class="page-badge">24/44</div>
+          <div class="page-badge">26/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2330,7 +2425,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="BCS-ASR 模型架构与输入输出">
-          <div class="page-badge">25/44</div>
+          <div class="page-badge">27/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Architecture · I/O</div>
             <div class="slide-content layout-argument-grid" data-density="dense">
@@ -2364,7 +2459,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="BCS-ASR 损失与消融">
-          <div class="page-badge">26/44</div>
+          <div class="page-badge">28/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2408,7 +2503,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-accent" aria-label="章节 02 仅骨导复原">
-          <div class="page-badge">27/44</div>
+          <div class="page-badge">29/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">02 / 03 · BC-only Restoration</div>
             <div class="slide-content layout-split" data-density="airy">
@@ -2435,7 +2530,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="BSEGAN-SI 模型架构与输入输出">
-          <div class="page-badge">28/44</div>
+          <div class="page-badge">30/46</div>
           <div class="slide-stage edge-media">
             <div class="slide-content layout-side-media" data-density="compact" style="--side-media: 1fr; --side-copy: 0.95fr;">
               <figure class="media-frame paper fit-contain tight">
@@ -2466,7 +2561,7 @@
       </article>
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="BSEGAN-SI 损失与指标">
-          <div class="page-badge">29/44</div>
+          <div class="page-badge">31/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2504,7 +2599,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="Two-Stage 模型架构与输入输出">
-          <div class="page-badge">30/44</div>
+          <div class="page-badge">32/46</div>
           <div class="slide-stage edge-media">
             <div class="slide-content layout-side-media" data-density="compact" style="--side-media: 0.88fr; --side-copy: 1fr;">
               <figure class="media-frame paper fit-contain tight">
@@ -2536,7 +2631,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="Two-Stage 损失与消融">
-          <div class="page-badge">31/44</div>
+          <div class="page-badge">33/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2591,7 +2686,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-accent" aria-label="章节 03 耳内外双麦">
-          <div class="page-badge">32/44</div>
+          <div class="page-badge">34/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">03 / 03 · TWS In-ear / Outer Mic</div>
             <div class="slide-content layout-split" data-density="airy">
@@ -2618,7 +2713,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="QuaSE 模型架构与输入输出">
-          <div class="page-badge">33/44</div>
+          <div class="page-badge">35/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Architecture · I/O</div>
             <div class="slide-content layout-argument-grid" data-density="dense">
@@ -2648,7 +2743,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="QuaSE 损失与消融">
-          <div class="page-badge">34/44</div>
+          <div class="page-badge">36/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2701,7 +2796,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="PAS-SE 模型架构与输入输出">
-          <div class="page-badge">35/44</div>
+          <div class="page-badge">37/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Architecture · I/O</div>
             <div class="slide-content layout-argument-grid" data-density="dense">
@@ -2731,7 +2826,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="PAS-SE 损失与消融">
-          <div class="page-badge">36/44</div>
+          <div class="page-badge">38/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss · Ablation · Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2775,12 +2870,12 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="关键指标总表">
-          <div class="page-badge">37/44</div>
+          <div class="page-badge">39/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Metrics</div>
             <div class="slide-content layout-table-first" data-density="dense">
               <div class="flow-stack" style="--section-gap: 12px;">
-                <h2 class="slide-title title-sm">14 个系统的复杂度与主指标</h2>
+                <h2 class="slide-title title-sm">15 个系统的复杂度与主指标</h2>
                 <p class="slide-lead">六个互不相交的基准、六套指标口径——这张表只能看同一行内部的关系，不能跨行比大小。</p>
               </div>
               <div class="table-panel">
@@ -2796,6 +2891,7 @@
                     <tr><td class="rowhead">ATFA（2025）</td><td>1.6 M</td><td>7.3 GFLOPs/s</td><td>—</td><td>PESQ 3.70 / STOI 0.87</td><td>ESMB</td></tr>
                     <tr><td class="rowhead">BCS-ASR（2025）</td><td>—</td><td>—</td><td>0.01</td><td>WER 6.2 / 6.2 / 15.8 / 10.9</td><td>真机 &gt; 5 h</td></tr>
                     <tr class="best"><td class="rowhead">Sub-band + DF（2025）</td><td>256.4 K</td><td>40.3 MMACs/s</td><td>0.159 ARM</td><td>wb-PESQ 2.396</td><td>A4BS</td></tr>
+                    <tr><td class="rowhead">Hetero-DE（2027）</td><td>238.1 K</td><td>35.7 MMACs/s</td><td>—</td><td>wb-PESQ 2.414 / STOI 88.69% / MOS 4.384</td><td>A4BS（318 人）</td></tr>
                     <tr><td class="rowhead">MDFNet（2025）</td><td>—</td><td>—</td><td>—</td><td>PESQ 3.21 / CER 24.8%</td><td>ABCS 100 人</td></tr>
                     <tr><td class="rowhead">MBENet（2025）</td><td>3.8 M</td><td>—</td><td>—</td><td>SI-SDR 16.67 / PESQ 3.17</td><td>ABCS-2Mix</td></tr>
                     <tr><td class="rowhead">DBMIF（2026）</td><td>10.41 M</td><td>2.60 GMACs/s</td><td>0.085 CPU</td><td>SI-SDR 12.42 / CER 15.84%</td><td>ABCS</td></tr>
@@ -2804,24 +2900,23 @@
                   </tbody>
                 </table>
               </div>
-              <p class="flow-note">「—」表示论文未报告。14 篇里有 8 篇完全没有复杂度数字，这本身是本领域的一个问题：声称「轻量」「可部署」的模型无法互相比较。</p>
             </div>
           </div>
         </section>
         <details class="caption" open>
           <summary>Slide notes</summary>
-          <p>口径差异举例：DenGCAN 与 Sub-band + DF 用 wb-PESQ，ATFA / MDFNet / MBENet 用窄带 PESQ；SI-SDR、SI-SNR、SI-SDRi 混用；RTF 的硬件从 ARM Cortex-A53、x86 i5 到手机 SoC 各不相同。唯一可比的同表数字来自各论文内部复现的基线，例如 DBMIF 与 DenGCAN / DC-CRN 在同一 ABCS 上的对比。</p>
+          <p>「—」表示论文未报告。15 篇里有 8 篇完全没有复杂度数字，这本身是本领域的一个问题：声称「轻量」「可部署」的模型无法互相比较。口径差异举例：DenGCAN 与 Sub-band + DF 用 wb-PESQ，ATFA / MDFNet / MBENet 用窄带 PESQ；SI-SDR、SI-SNR、SI-SDRi 混用；RTF 的硬件从 ARM Cortex-A53、x86 i5 到手机 SoC 各不相同。唯一可比的同表数字来自各论文内部复现的基线，例如 DBMIF 与 DenGCAN / DC-CRN 在同一 ABCS 上的对比。Hetero-DE 自报的 318 人 A4BS 切分与 Sub-band + DF 的 109 人切分不同，wb-PESQ 不严格同表；其 STOI 与 Sub-band + DF 的 eSTOI 口径亦不同。</p>
         </details>
       </article>
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="模型总览：输入输出与损失">
-          <div class="page-badge">38/44</div>
+          <div class="page-badge">40/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Summary</div>
             <div class="slide-content layout-table-first" data-density="dense">
               <div class="flow-stack" style="--section-gap: 12px;">
-                <h2 class="slide-title title-sm">14 个系统的输入特征、输出、损失与融合策略</h2>
+                <h2 class="slide-title title-sm">15 个系统的输入特征、输出、损失与融合策略</h2>
               </div>
               <div class="table-panel">
                 <table class="data-table tight txt" style="font-size: 16px;">
@@ -2833,6 +2928,7 @@
                     <tr><td class="rowhead">DenGCAN</td><td>AC / BC 复谱（16 kHz，161 维）</td><td>复数比率掩码</td><td>0.5 RI + 0.5 幅度</td><td>iAFF 粗 → 精两阶段</td></tr>
                     <tr><td class="rowhead">ATFA</td><td>AC / BC 复谱（8 kHz，129 维）</td><td>4 个实掩码（双通道求和）</td><td>实虚部 L1 + 幅度 L1</td><td>共享卷积预融合 + 双掩码</td></tr>
                     <tr><td class="rowhead">Sub-band + DF</td><td>复谱 + 两模态各 32 个 ERB 能量</td><td>ERB 增益 + 深度滤波系数</td><td>0.5 RI + 0.5 幅度</td><td>iAFF（早期 + 中间两处）</td></tr>
+                    <tr><td class="rowhead">Hetero-DE</td><td>BC / 含噪 AC 的 MDCT plog 谱（32 ms / 50%）</td><td>干净 AC plog 谱 → iMDCT 波形</td><td>MAE + 特征匹配 + 条件 GAN（等权）</td><td>每编码层 cross-attention（BC-Q / AC-KV）</td></tr>
                     <tr><td class="rowhead">MDFNet</td><td>两模态复谱 + ERB 带特征</td><td>高频 ERB 增益 + 低频 DF 系数</td><td>谱损失 + 多分辨率（ε = 0.3）</td><td>滤波器系数内融合</td></tr>
                     <tr><td class="rowhead">MBENet</td><td>BC 波形 + 含噪 AC 混合</td><td>目标说话人波形 + 宽带 BC</td><td>SI-SDR + γ = 15 辅助 MSE</td><td>共享权重 band-split</td></tr>
                     <tr><td class="rowhead">DBMIF</td><td>AC / BC 波形（4 个 PQMF 子带）</td><td>全带增强波形</td><td>对抗 + 特征匹配（λ = 1000）</td><td>DIAF + CBGI + DBI 再平衡</td></tr>
@@ -2850,13 +2946,13 @@
         </section>
         <details class="caption" open>
           <summary>Slide notes</summary>
-          <p>读表约定：「复谱」指 STFT 复数谱按实虚部拆成两通道；「掩码」需区分复数比率掩码、实掩码与幅度掩码，它们的作用域不同（DenGCAN 作用于 AC 谱，ATFA 分别作用于 AC 与 BC 谱后求和，PAS-SE 只作用于外侧麦）。损失列中的 λ / γ 为各论文给出的权重，未标注即等权。MDFNet 与 Sub-band + DF 的融合在频率上不对称——高频段只有 AC 参与。逐模型的层数、通道数与超参见各自页面。</p>
+          <p>读表约定：「复谱」指 STFT 复数谱按实虚部拆成两通道；「掩码」需区分复数比率掩码、实掩码与幅度掩码，它们的作用域不同（DenGCAN 作用于 AC 谱，ATFA 分别作用于 AC 与 BC 谱后求和，PAS-SE 只作用于外侧麦）。损失列中的 λ / γ 为各论文给出的权重，未标注即等权。MDFNet 与 Sub-band + DF 的融合在频率上不对称——高频段只有 AC 参与。Hetero-DE 的输入输出都在 MDCT 域，plog 是逐元素保号压缩 arcsinh/ln 10。逐模型的层数、通道数与超参见各自页面。</p>
         </details>
       </article>
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="损失函数谱系">
-          <div class="page-badge">39/44</div>
+          <div class="page-badge">41/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Loss</div>
             <div class="slide-content layout-argument-grid" data-density="compact">
@@ -2872,7 +2968,7 @@
                 </div>
                 <div class="flow-panel">
                   <h3>对抗 + 特征匹配</h3>
-                  <p>SEANet λ = 100；BSEGAN-SI 用 LSGAN + λ<sub>sd</sub> = 10 的 L1 谱距离；Two-Stage 三项等权；DBMIF λ = 1000 且声称不用重建损失。</p>
+                  <p>SEANet λ = 100；BSEGAN-SI 用 LSGAN + λ<sub>sd</sub> = 10 的 L1 谱距离；Two-Stage 三项等权；DBMIF λ = 1000 且声称不用重建损失；Hetero-DE 在 MDCT 域用等权 MAE + 特征匹配 + 条件对抗。</p>
                 </div>
                 <div class="flow-panel">
                   <h3>扩散</h3>
@@ -2893,13 +2989,13 @@
         </section>
         <details class="caption" open>
           <summary>Slide notes</summary>
-          <p>辅助任务的共同动机是「让第二模态本身可解码」：如果只有融合损失，音频分支会主导训练，振动 / 耳内分支学不到有用表示。权重上，VibOmni 用 0.05 的轻量辅助，MBENet 用 γ = 15 的强辅助——后者之所以能取这么大，是因为辅助目标（干净 AC 幅度谱）与主任务目标高度一致。</p>
+          <p>辅助任务的共同动机是「让第二模态本身可解码」：如果只有融合损失，音频分支会主导训练，振动 / 耳内分支学不到有用表示。权重上，VibOmni 用 0.05 的轻量辅助，MBENet 用 γ = 15 的强辅助——后者之所以能取这么大，是因为辅助目标（干净 AC 幅度谱）与主任务目标高度一致。Hetero-DE 的对抗训练比仅 MAE 监督高 0.22–0.29 wb-PESQ（低 / 中 / 高 SNR 段）。</p>
         </details>
       </article>
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="消融结论汇总">
-          <div class="page-badge">40/44</div>
+          <div class="page-badge">42/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Ablation</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -2922,6 +3018,7 @@
                       <tr><td class="rowhead">ERB 增益（+2.5 MMACs）</td><td>Sub-band + DF</td><td>中段 wb-PESQ 2.061 → 2.396</td></tr>
                       <tr><td class="rowhead">iAFF vs 交叉注意力</td><td>Sub-band + DF</td><td>2.337 → 2.396 且更省算力</td></tr>
                       <tr><td class="rowhead">跨分支门控 CBGI</td><td>DBMIF</td><td>CER −7.1 / −6.75 点（最大贡献）</td></tr>
+                      <tr><td class="rowhead">异构双编码 + 多层融合</td><td>Hetero-DE</td><td>vs twin +0.23 PESQ；vs concat +15.5 STOI 点</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -2940,6 +3037,7 @@
                       <tr><td class="rowhead">质量感知模块 QA</td><td>QuaSE</td><td>+6.27% PESQ / +14.90% SI-SDR</td></tr>
                       <tr><td class="rowhead">耳内干扰建模（配置 D）</td><td>PAS-SE</td><td>跨库干扰 SI-SDR 2.62 → 7.20 dB</td></tr>
                       <tr><td class="rowhead">声码器</td><td>Two-Stage</td><td>无声码器 MOS 4.43 → 3.66</td></tr>
+                      <tr><td class="rowhead">对抗训练 vs 仅 MAE 监督</td><td>Hetero-DE</td><td>+0.22~0.29 wb-PESQ，STOI +5~8 点</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -2955,7 +3053,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="核心挑战">
-          <div class="page-badge">41/44</div>
+          <div class="page-badge">43/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Challenges</div>
             <div class="slide-content layout-argument-grid" data-density="compact">
@@ -2979,11 +3077,11 @@
                 </div>
                 <div class="flow-panel">
                   <h3>实时性与算力</h3>
-                  <p>最好质量（DBMIF 2.60 GMACs/s）与最省算力（Sub-band + DF 40.3 MMACs/s）相差约四个数量级；扩散声码器的多步推理仍是端侧瓶颈。</p>
+                  <p>最好质量（DBMIF 2.60 GMACs/s）与最省算力（Hetero-DE 35.7 MMACs/s）相差约 73 倍；Hetero-DE 未报 RTF，扩散声码器的多步推理仍是端侧瓶颈。</p>
                 </div>
                 <div class="flow-panel">
                   <h3>评测不可比</h3>
-                  <p>ESMB / A4BS / ABCS / ABCS-2Mix / Vibravox / Oldenburg 六个基准，指标口径各异。跨论文只能读趋势，不能比数值。</p>
+                  <p>ESMB / A4BS / ABCS / ABCS-2Mix / Vibravox / Oldenburg 六个基准，指标口径各异（A4BS 还分 109 / 318 人切分）。跨论文只能读趋势，不能比数值。</p>
                 </div>
               </div>
             </div>
@@ -2997,7 +3095,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="选型建议">
-          <div class="page-badge">42/44</div>
+          <div class="page-badge">44/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Selection</div>
             <div class="slide-content layout-table-first" data-density="dense">
@@ -3010,7 +3108,7 @@
                   <thead><tr><th>场景 / 约束</th><th>推荐起点</th><th>理由</th></tr></thead>
                   <tbody>
                     <tr><td class="rowhead">极低 SNR（≤ −10 dB）且 AC 不可用</td><td>Two-Stage（仅 BC 复原）</td><td>−10 dB 时 MOS 4.43，融合 2.32、纯去噪 1.78</td></tr>
-                    <tr><td class="rowhead">端侧 ARM 实时</td><td>Sub-band + DF，或 DenGCAN</td><td>256.4 K / 40.3 MMACs / RTF 0.159；或 1.03 M / 0.859 GMACs</td></tr>
+                    <tr><td class="rowhead">端侧 ARM 实时</td><td>Sub-band + DF / DenGCAN；追最低 MACs 看 Hetero-DE</td><td>40.3 MMACs / RTF 0.159；Hetero-DE 238.1 K / 35.7 MMACs 但未报 RTF</td></tr>
                     <tr><td class="rowhead">耳机 + 手机协同的语音助手</td><td>BCS-ASR</td><td>RTF 0.01，BCS 500 Hz 传输，VAD 硬旁路无信息样本</td></tr>
                     <tr><td class="rowhead">不能加硬件，只有 IMU</td><td>VibOmni</td><td>复用耳戴 IMU，BCF 增强把配对数据需求降 72 倍</td></tr>
                     <tr><td class="rowhead">传感器可能松动或失效</td><td>ATFA + Special Training</td><td>随机通道失活把失效时的退化变成提升</td></tr>
@@ -3018,6 +3116,7 @@
                     <tr><td class="rowhead">耳内麦质量随佩戴波动</td><td>QuaSE 质量感知加权</td><td>处理连续质量变化，QA 可作为插件复用</td></tr>
                     <tr><td class="rowhead">跨设备 / 跨耳塞泛化</td><td>PAS-SE 配置 D + 耳内注册</td><td>无耳内干扰录音也能跨库，跨库干扰 SI-SDR 8.34 dB</td></tr>
                     <tr><td class="rowhead">目标说话人提取</td><td>MBENet</td><td>BC 线索比注册嵌入高 5.48 dB SI-SDR，且 SNR 越低优势越大</td></tr>
+                    <tr><td class="rowhead">低算力 + 想补高频细节（MDCT 域）</td><td>Hetero-DE（Ding 2027）</td><td>35.7 MMACs，多层交叉注意力 + AG + 对抗训练；仅 A4BS 单基准，无 RTF</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -3032,7 +3131,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-ink" aria-label="结论">
-          <div class="page-badge">43/44</div>
+          <div class="page-badge">45/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">Takeaway</div>
             <div class="slide-content layout-argument-grid" data-density="compact">
@@ -3040,7 +3139,7 @@
               <div class="flow-grid three">
                 <div class="flow-panel">
                   <h3>融合的位置比权重更重要</h3>
-                  <p>从输入拼接、注意力软选择、滤波器系数到训练动力学，每一步都在换「在哪里融合」这个问题；权重只是每个位置上的实现细节。</p>
+                  <p>从输入拼接、注意力软选择、滤波器系数到训练动力学，每一步都在换「在哪里融合」这个问题；权重只是每个位置上的实现细节。Hetero-DE 进一步把融合拆到每个编码层的交叉注意力。</p>
                 </div>
                 <div class="flow-panel">
                   <h3>骨导是互补，不是替代</h3>
@@ -3048,10 +3147,10 @@
                 </div>
                 <div class="flow-panel">
                   <h3>算力与质量尚未收敛</h3>
-                  <p>40.3 MMACs/s 到 2.60 GMACs/s 跨四个数量级，而 14 篇里有 8 篇不报任何复杂度数字——「轻量」目前无法互相验证。</p>
+                  <p>35.7 MMACs/s 到 2.60 GMACs/s 跨约 73 倍，而 15 篇里有 8 篇不报任何复杂度数字——「轻量」目前无法互相验证。</p>
                 </div>
               </div>
-              <p class="content-meta">数据来源：本 wiki 的 14 个 sources 页面与 raw/papers 全文；跨论文数字不可直接比较，引用时请注明出处年份与测试条件。</p>
+              <p class="content-meta">数据来源：本 wiki 的 15 个 sources 页面与 raw/papers 全文；跨论文数字不可直接比较，引用时请注明出处年份与测试条件。</p>
             </div>
           </div>
         </section>
@@ -3063,7 +3162,7 @@
 
       <article class="deck-card">
         <section class="slide-frame theme-paper" aria-label="参考文献">
-          <div class="page-badge">44/44</div>
+          <div class="page-badge">46/46</div>
           <div class="slide-stage">
             <div class="slide-kicker">References</div>
             <div class="slide-content layout-argument-grid" data-density="dense" style="align-content: start;">
@@ -3083,6 +3182,7 @@
                 <p class="ref" id="ref-12"><a class="source-link" href="../../wiki/sources/li-2024-two-stage-bc-quality-restoration.md"><span class="ref-num">[12]</span> Li, Yang &amp; Yang. A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech. IEEE/ACM TASLP, 2024.</a></p>
                 <p class="ref" id="ref-13"><a class="source-link" href="../../wiki/sources/han-2026-quality-aware-earable-se.md"><span class="ref-num">[13]</span> Han, Yan, Wang, Huang, Feng &amp; Yang. QuaSE — Quality-Aware Earable Dual-Microphone Speech Enhancement. ACM IMWUT, 10(2), Article 40, 2026.</a></p>
                 <p class="ref" id="ref-14"><a class="source-link" href="../../wiki/sources/ohlenbusch-2026-pas-se.md"><span class="ref-num">[14]</span> Ohlenbusch, Kegler &amp; Stamenovic. PAS-SE — Personalized Auxiliary-Sensor Speech Enhancement for Voice Pickup in Hearables. ICASSP 2026.</a></p>
+                <p class="ref" id="ref-15"><a class="source-link" href="../../wiki/sources/ding-2027-heterogeneous-dual-encoder.md"><span class="ref-num">[15]</span> Ding, Jia, Yang &amp; Yang. Low-Complexity Heterogeneous Dual-Encoder Network with Multiple-Stage Fusion for Bone Conduction-Aided Speech Enhancement. Computer Speech &amp; Language, 2027.</a></p>
               </div>
             </div>
           </div>
