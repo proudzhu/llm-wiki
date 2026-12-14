@@ -203,3 +203,7 @@ Despite near-identical MACs, the proposed model's RTF is 2.8× lower than GTCRN'
 
 - [[synthesis/multimodal-bc-speech-enhancement|Multimodal Smart Hearables: Bone-Conduction Aided Speech Enhancement]]
 - [[synthesis/computational-efficiency-evolution|Computational Efficiency Evolution]]
+
+## Related Sources
+
+- [[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang 2027: Low-Complexity Heterogeneous Dual-Encoder Network]] — same-group successor in the MDCT domain; compares against the Sub-full-band model and reports WB-PESQ 2.198/2.414/2.838 at 238.1 K params / 35.7 M MACs on an expanded 318-speaker A4BS split

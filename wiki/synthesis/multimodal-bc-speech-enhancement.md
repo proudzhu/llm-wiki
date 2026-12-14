@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-04-22
-updated: 2026-12-13
+updated: 2026-12-14
 sources:
   - wiki/sources/li-2024-two-stage-bc-quality-restoration.md
   - wiki/sources/tagliasacchi-2020-seanet.md
@@ -24,6 +24,7 @@ sources:
   - wiki/sources/cheng-2023-speaker-independent-bc-spectral-enhancement.md
   - zotero://select/items/0_B92ER5KS (Khanagha 2026: Conditional Diffusion)
   - zotero://select/items/0_NIIDMA7J (Contrastive Learning for BC)
+  - wiki/sources/ding-2027-heterogeneous-dual-encoder.md
 tags:
   - bone-conduction
   - multimodal-fusion
@@ -209,6 +210,17 @@ The BC-only route of §2.14 has a predecessor that works in a different feature 
 
 Compared with §2.14, the two BC-only systems differ in latent space (vocoder cepstrum against log Mel spectrogram), in the vocoder (WORLD against DiffWave) and in motivation: Li et al. argue from a many-to-many mapping that a single regression target is an over-constraint, whereas Cheng et al. adopt the GAN for its generating ability and for robustness to limited training data. The two have not been compared on a common corpus.
 
+### 2.16 MDCT-Domain Heterogeneous Dual-Encoder with Adversarial Training (2027)
+
+[[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang (Computer Speech & Language 2027)]] return to the same group's [[sources/kuang-2025-low-complexity-bc-speech-enhancement|sub-band + full-band]] efficiency line from a different angle: instead of STFT masks or deep-filtering gains, they map **plog MDCT spectrograms** (MDCT with sign-preserving $\operatorname{arcsinh}(\cdot)/\ln 10$ compression, 32 ms Hanning, 50% overlap) of throat BC and noisy AC speech directly to the clean AC plog spectrogram.
+
+- **Heterogeneous dual-encoder U-Net**: BC encoder uses a simple $3\times3$ conv + GroupNorm + Swish module, while the AC encoder uses two $3\times3$ convs plus a $1\times1$ conv residual; both run three encoder stages feeding a 2-conv bottleneck and 3-stage decoder. At matched complexity the heterogeneous pair beats twin BC/AC encoders by +0.16 to +0.23 WB-PESQ and +3.2 to +10.9 STOI points at the lowest SNR.
+- **Multiple-stage fusion**: a cross-attention feature-fusion module at *every* encoder layer (BC query, AC key/value, scaled dot-product) replaces early/intermediate fusion; beats concatenate fusion by up to +0.37 WB-PESQ and +15.5 STOI points and attention-based early-intermediate fusion by +0.14/+0.11/+0.08 WB-PESQ.
+- **Attention-gated skips**: AGs subtract the two encoder features to isolate AC high-frequency detail, concatenate it with the BC feature, then apply ReLU + $1\times1$ conv + Sigmoid before the decoder — filtering cross-modality redundancy rather than copying encoder features.
+- **Adversarial training**: an MDCT discriminator (4 × [$3\times3$ conv + LeakyReLU] + $1\times1$ conv) supplies conditional adversarial and feature-matching losses alongside MAE ($l_U = l_{\mathrm{MAE}} + l_{\mathrm{Feat}} + l_{\mathrm{GAN}}$); beats MAE-only supervised training by +0.22/+0.23/+0.29 WB-PESQ and +8.2/+6.3/+5.1 STOI points across $[-15,-9]$ / $[-9,-2]$ / $[-2,5]$ dB.
+- **Result**: **238.1 K params / 35.7 M MACs**, WB-PESQ 2.198 / 2.414 / 2.838, STOI 87.58 / 88.69 / 90.36%, MOS 4.384 on a 318-speaker A4BS split (~340 h, throat BC, ~300 h train / ~30 h eval, uniform SNR $[-15,10]$ dB). It leads all compared BC-aided and low-complexity AC methods (DCCRN, Sub-full-band, GTCRN, DeepFilterNet, DMC-Net, etc.) on every metric at the lowest MACs, though the A4BS speaker split differs from the 109-speaker version used in §2.11, so cross-paper numbers are not strictly same-split.
+- **Limitations**: no latency/RTF or hardware report (only params/MACs), single dataset, and the supervised ablation uses MAE only (authors note other supervised losses could narrow the gap); also the training optimizer is described as Adam while citing AdamW.
+
 ---
 
 ## 3. Core Technical Challenges
@@ -248,6 +260,7 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 | **ATFA (Liu)** | 2025 | 1.6M | +0.2 PESQ | Robust to sensor failure |
 | **MBENet (Zhang)** | 2025 | 3.8M | 16.67 dB SI-SDR / 3.17 PESQ (ABCS-2Mix avg) | First BC-AC fusion **TSE**; causal; margin over pBSRNN grows as SNR drops |
 | **Sub-band + full-band (Kuang)** | 2025 | 256.4K | 2.396 wb-PESQ (A4BS mid-SNR avg) | 40.3 MMACs; RTF 0.159 ARM — band-compression efficiency in BC-aided SE |
+| **Heterogeneous dual-encoder (Ding)** | 2027 | 238.1K | 2.198 / 2.414 / 2.838 WB-PESQ (A4BS, 3 SNR ranges); 87.58 / 88.69 / 90.36% STOI; MOS 4.384 | 35.7 MMACs; MDCT-domain layer-wise cross-attention fusion + MDCT adversarial discriminator; lowest MACs in its comparison |
 | **BCS-guided SE (Heitkaemper)** | 2025 | — | >15% rel. WER | Voice-assistant ASR on earbuds; RTF 0.01, off-device |
 | **BCDM (Khanagha)** | 2026 | — | **High** | Extreme noise (-10 dB SNR) |
 | **QuaSE (Han)** | 2026 | — | +9.35% PESQ | Quality-varying in-ear modality |
@@ -281,6 +294,9 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 - [[concepts/pseudo-qmf-bank|Pseudo-QMF Bank]]
 - [[concepts/multi-scale-discriminator|Multi-Scale Discriminator]]
 - [[concepts/multi-modal-deep-filtering|Multi-Modal Deep Filtering]]
+- [[concepts/heterogeneous-dual-encoder|Heterogeneous Dual-Encoder U-Net]]
+- [[concepts/multiple-stage-fusion|Multiple-Stage Fusion]]
+- [[concepts/mdct-domain-speech-enhancement|MDCT-Domain Speech Enhancement]]
 
 ## Related Sources
 
@@ -298,6 +314,7 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 - [[sources/ohlenbusch-2026-pas-se|Ohlenbusch, Kegler & Stamenovic 2026: PAS-SE]] — enrollment as third clue; in-ear enrollment robustness (§2.9)
 - [[sources/zhang-2025-mbenet|Zhang, Feng, Liu, Zhang & Li 2025: MBENet]] — first BC-AC fusion TSE; BC bandwidth extension as auxiliary task (§2.10, §3.1, §4)
 - [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang, Yang, Wang & Yang 2025: Low-Complexity BC-Aided Speech Enhancement Leveraging Sub-Band and Full-Band Architecture]] — band-compression efficiency meets BC fusion (§2.11, §4)
+- [[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang 2027: Low-Complexity Heterogeneous Dual-Encoder Network with Multiple-Stage Fusion for Bone Conduction-Aided Speech Enhancement]] — MDCT-domain plog spectrogram mapping, heterogeneous dual encoders, layer-wise fusion, attention-gated skips, adversarial MDCT discriminator (§2.16, §4)
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — iterative rebalancing against modality dominance (§2.12, §4)
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: MDFNet]] — fusion expressed as per-modality deep-filtering coefficients (§2.13); frequency-asymmetric AC-only high band; lowest CER (24.8%)
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — EBEN improved on its own protocol at ~1/4 generator cost; cheaper guided super-resolution (§3.1)

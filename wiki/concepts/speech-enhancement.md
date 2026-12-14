@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-19
-updated: 2026-12-12
+updated: 2026-12-14
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -26,6 +26,7 @@ sources:
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
+  - raw/papers/ding-2027-heterogeneous-dual-encoder/full-text.md
 tags:
   - speech-processing
   - audio-enhancement
@@ -56,7 +57,7 @@ Worked example: concatenating $2Q{+}1$ log-magnitude spectra (161 frequency poin
 - Personalized speech enhancement (conditioning on speaker embeddings)
 - Multi-channel speech enhancement (beamforming, spatial filtering)
 - Hybrid BSS+ANC spatio-temporal enhancement — blind spatial separation cascaded with an adaptive noise canceller that reuses the BSS interference outputs as references (e.g., [[concepts/hybrid-bss-anc-speech-enhancement|Hybrid BSS-ANC Speech Enhancement]])
-- Bone-conduction speech enhancement
+- Bone-conduction speech enhancement — including MDCT-domain heterogeneous dual-encoder BC-aided enhancement ([[sources/ding-2027-heterogeneous-dual-encoder|Ding et al. 2027]])
 - Real-time low-latency enhancement
 - Low-complexity enhancement for embedded devices (e.g., [[concepts/ulcnet|ULCNet]], [[concepts/cruse|CRUSE]])
 - Low-power spiking enhancement — SNN-based SE for neuromorphic/edge deployment (e.g., [[concepts/sse-net|SSE-Net]])
@@ -118,3 +119,4 @@ Worked example: concatenating $2Q{+}1$ log-magnitude spectra (161 frequency poin
 - [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — quality-under-budget framing: NSnet2 vs CRUSE efficiency ablations on ~1000 h reverberation-aware data; near-linear MACs–MOS law on real recordings, broken only by architectural modifications
 - [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — the unified monaural-SE survey: two orthogonal axes (learning regime × modeling paradigm), a four-category speech-representation taxonomy, the predictive/generative/hybrid method taxonomy, and a 43-method VoiceBank + DEMAND comparison across signal fidelity, perceptual quality, downstream information preservation and compute
 - [[sources/zhao-2024-sicrn|Zhao, He & Zhang 2024: SICRN]] — S4ND + inplace-convolution CRN: near-FullSubNet quality on the DNS Challenge at 0.38× parameters, 0.14× MACs, 0 ms look-ahead
+- [[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang 2027: Low-Complexity Heterogeneous Dual-Encoder Network]] — MDCT-domain dual-encoder U-Net for BC-aided SE with multiple-stage fusion and adversarial training (238.1 K params, 35.7 M MACs)

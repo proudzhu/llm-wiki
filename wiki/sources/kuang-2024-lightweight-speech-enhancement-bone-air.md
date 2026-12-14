@@ -172,3 +172,7 @@ Absolute Category Rating with 30 listeners: the proposed model achieves the high
 ## Related Synthesis
 
 - [[synthesis/multimodal-bc-speech-enhancement|Multimodal Smart Hearables: Bone-Conduction Aided Speech Enhancement]]
+
+## Related Sources
+
+- [[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang 2027: Low-Complexity Heterogeneous Dual-Encoder Network]] — same-group successor using A4BS (318-speaker, ~340 h version) with heterogeneous dual encoders and layer-wise attention-gate skips

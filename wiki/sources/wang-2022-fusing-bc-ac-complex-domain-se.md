@@ -176,3 +176,7 @@ With 50% paired data + unpaired AISHELL-1, the CycleGAN framework **matches full
 
 - [[synthesis/multimodal-bc-speech-enhancement|Multimodal BC Speech Enhancement]]
 - [[synthesis/multi-modal-speech-enhancement|Multi-Modal Speech Enhancement]]
+
+## Related Sources
+
+- [[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang 2027: Low-Complexity Heterogeneous Dual-Encoder Network]] — compares against DCCRN as a BC-aided baseline; reports WB-PESQ 2.198/2.414/2.838 and STOI 87.58/88.69/90.36% on A4BS at 238.1 K params / 35.7 M MACs

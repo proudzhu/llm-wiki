@@ -7107,3 +7107,11 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Config updated**: `mkdocs.yml`、`.agents/skills/wiki-lint/scripts/check_broken_links.py`（`decks/` 分支同时接受 HTML 与 `.md` 目标）
 - **Docs updated**: `schema/BUILD.md`（`## Publishing the decks`）、`.agents/skills/wiki-deck-builder/`（SKILL.md、card-patterns.md、probe_deck.py 沙箱与注释）
 - **Removed**: 项目根下的 `ppt/` 目录、13 个配图副本
+
+---
+
+## [2026-12-14] ingest | Low-complexity heterogeneous dual-encoder network with multiple-stage fusion for bone conduction-aided speech enhancement
+
+- **Source**: `raw/papers/ding-2027-heterogeneous-dual-encoder/full-text.md` · Zotero `EKB4PYT3` · Dianzhe Ding, Haobo Jia, Feiran Yang, Jun Yang · Computer Speech & Language, Article 102080, 2027 · DOI [10.1016/j.csl.2026.102080](https://doi.org/10.1016/j.csl.2026.102080)
+- **Summary**: MDCT-domain low-complexity heterogeneous dual-encoder U-Net for bone conduction-aided speech enhancement, with layer-wise cross-attention multiple-stage fusion, attention-gated skips, and adversarial training against an MDCT discriminator; 238.1 K parameters and 35.7 M MACs, WB-PESQ 2.198/2.414/2.838, STOI 87.58/88.69/90.36%, MOS 4.384 on A4BS.
+- **Created/updated pages**: [[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang 2027]], [[concepts/heterogeneous-dual-encoder|Heterogeneous Dual-Encoder U-Net]], [[concepts/multiple-stage-fusion|Multiple-Stage Fusion]], [[concepts/mdct-domain-speech-enhancement|MDCT-Domain Speech Enhancement]], [[entities/dianzhe-ding|Dianzhe Ding]], [[entities/haobo-jia|Haobo Jia]], updated [[entities/feiran-yang|Feiran Yang]], [[entities/jun-yang|Jun Yang]], [[concepts/attention-gate|Attention Gate]], [[concepts/bone-conduction|Bone Conduction]], [[concepts/generative-vs-discriminative-speech-enhancement|Generative vs. Discriminative Speech Enhancement]], [[concepts/speech-enhancement|Speech Enhancement]], [[synthesis/multimodal-bc-speech-enhancement|Multimodal Smart Hearables: Bone-Conduction Aided Speech Enhancement]], and cross-referenced [[sources/kuang-2025-low-complexity-bc-speech-enhancement|Kuang et al. 2025]], [[sources/kuang-2024-lightweight-speech-enhancement-bone-air|Kuang et al. 2024]], and [[sources/wang-2022-fusing-bc-ac-complex-domain-se|Wang et al. 2022]].

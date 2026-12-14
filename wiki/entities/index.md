@@ -787,4 +787,6 @@
 | [[entities/liang-tao\|Liang Tao]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
 | [[entities/fei-zhao\|Fei Zhao]] | Inner Mongolia University — first author of deep echo path modeling for AEC. | 2026-12-13 |
 | [[entities/chenggang-zhang\|Chenggang Zhang]] | Inner Mongolia Minzu University — co-author of deep echo path modeling for AEC. | 2026-12-13 |
+| [[entities/dianzhe-ding\|Dianzhe Ding]] | Researcher at Institute of Acoustics, CAS — first author of the MDCT-domain heterogeneous dual-encoder U-Net for BC-aided speech enhancement (Computer Speech & Language 2027) | 2026-12-14 |
+| [[entities/haobo-jia\|Haobo Jia]] | Researcher at Institute of Acoustics, CAS — co-author of the heterogeneous dual-encoder BC-aided speech enhancement network (Computer Speech & Language 2027) | 2026-12-14 |
 

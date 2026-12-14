@@ -725,4 +725,7 @@
 | [[concepts/icrn\|ICRN]] | Inplace convolutional recurrent network for multi-channel/multi-microphone AEC — MIMO complex spectral mapping, 0.76 M params | 2026-12-13 |
 | [[concepts/multi-channel-aec\|Multi-Channel and Multi-Microphone AEC]] | AEC with several loudspeakers and/or microphones: four-scenario taxonomy, the non-uniqueness problem, and beamformer-free neural schemes | 2026-12-13 |
 | [[concepts/cross-domain-loss\|Cross-Domain Loss]] | Training objective mixing magnitude, complex-spectrum and time-domain (SDR) terms — L_IMAE − 0.1·L_SDR for ICRN | 2026-12-13 |
+| [[concepts/heterogeneous-dual-encoder\|Heterogeneous Dual-Encoder U-Net]] | Dual-encoder U-Net pairing a simple BC convolutional encoder with a richer AC residual encoder, multiple-stage cross-attention fusion, and attention-gated skips for BC-aided speech enhancement | 2026-12-14 |
+| [[concepts/multiple-stage-fusion\|Multiple-Stage Fusion]] | Layer-wise cross-attention fusion of BC (query) and AC (key/value) features at every encoder layer of a dual-encoder speech enhancement network | 2026-12-14 |
+| [[concepts/mdct-domain-speech-enhancement\|MDCT-Domain Speech Enhancement]] | Speech enhancement on modified discrete cosine transform spectrograms with sign-preserving plog compression as a low-complexity alternative to STFT | 2026-12-14 |
 

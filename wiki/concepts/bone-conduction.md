@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-12
-updated: 2026-12-13
+updated: 2026-12-14
 sources:
   - wiki/sources/li-2024-two-stage-bc-quality-restoration.md
   - wiki/sources/kuang-2024-lightweight-speech-enhancement-bone-air.md
@@ -14,6 +14,7 @@ sources:
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - wiki/sources/wang-2025-multi-modal-deep-filtering-bc.md
   - wiki/sources/cheng-2023-speaker-independent-bc-spectral-enhancement.md
+  - wiki/sources/ding-2027-heterogeneous-dual-encoder.md
 tags:
 - acoustics
 - audio-processing
@@ -84,6 +85,17 @@ The BC-only route predates the log-Mel system of §12. [[sources/cheng-2023-spea
 
 The results mark the speaker-independent setting, where the model must generalize to unseen talkers. On three Mandarin corpora (AEUCHSAC&BC-2017, TMHINT, TMBCS) BSEGAN-SI is the best of GMM, BLSTM, CycleGAN and StarGAN on every metric — STOI 0.809–0.842, LSD 0.986–1.119, P.563 4.207–4.515, MOS 3.92–4.18 — but leads CycleGAN by only 0.02–0.04 STOI. Against the §12 system it is a smaller, vocoder-based design in a different feature space, with no parameter count reported and no ablation of its own components.
 
+## 14. MDCT-Domain Heterogeneous Dual-Encoder with Adversarial Training (Ding et al. 2027)
+
+[[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang (2027)]] propose a low-complexity BC-aided speech enhancement model in the MDCT domain that combines the modalities in two ways:
+
+- **Heterogeneous dual encoders**: a simple $3 \times 3$ conv + GroupNorm + Swish encoder for BC speech and a richer two-$3 \times 3$ + one-$1 \times 1$ residual conv + GroupNorm + Swish encoder for noisy AC speech, reflecting the structured, noise-insensitive BC low band vs. the full-band noisy AC content.
+- **Multiple-stage fusion**: layer-wise cross-attention fuses BC (query) and AC (key/value) features at every one of the three encoder stages instead of once at early or intermediate layers; attention-gated skips filter redundant BC/AC features to the decoder.
+- **MDCT representation with `plog`**: a sign-preserving $\operatorname{arcsinh}(\cdot)/\ln 10$ compression on 32 ms Hanning-windowed MDCT spectrograms (50% overlap), chosen as a lower-complexity real-valued alternative to STFT.
+- **Adversarial training**: an MDCT discriminator (four $3\times3$ conv + LeakyReLU, one $1\times1$ conv) supplies conditional adversarial and feature-matching losses alongside MAE to generate spectral detail missing from both modalities.
+
+On the A4BS dataset (318 speakers, ~340 h, throat BC and AC resampled to 16 kHz, ~300 h train / ~30 h eval, SNR $[-15,10]$ dB), the model uses **238.1 K parameters and 35.7 M MACs** and reaches WB-PESQ 2.198 / 2.414 / 2.838 and STOI 87.58 / 88.69 / 90.36% across $[-15,-9]$ / $[-9,-2]$ / $[-2,5]$ dB, with MOS 4.384. Ablations show the heterogeneous encoders beat matched-complexity twin encoders by up to +0.23 WB-PESQ and +10.9 STOI points at lowest SNR, multiple-stage fusion beats concatenate fusion by up to +0.37 WB-PESQ and +15.5 STOI points, and adversarial training beats MAE-only supervised training by +0.22/+0.23/+0.29 WB-PESQ and +8.2/+6.3/+5.1 STOI points across the three SNR ranges. See [[concepts/heterogeneous-dual-encoder|heterogeneous dual-encoder U-Net]] and [[concepts/multiple-stage-fusion|multiple-stage fusion]].
+
 ## Related Concepts
 
 - [[concepts/ear-canal-occlusion-effect|Ear Canal Occlusion Effect]]
@@ -102,6 +114,9 @@ The results mark the speaker-independent setting, where the model must generaliz
 - [[concepts/modality-dominance|Modality Dominance]] — BC as the "easier" modality whose gradients can dominate AC in joint training
 - [[concepts/two-stage-bc-quality-restoration|Two-Stage BC Quality Restoration]] — restoring speech from the BC signal alone (§12)
 - [[concepts/bsegan-si|BSEGAN-SI]] — blind BC restoration with a GAN in the mel-cepstral domain (§13)
+- [[concepts/heterogeneous-dual-encoder|Heterogeneous Dual-Encoder U-Net]]
+- [[concepts/multiple-stage-fusion|Multiple-Stage Fusion]]
+- [[concepts/mdct-domain-speech-enhancement|MDCT-Domain Speech Enhancement]]
 
 ## Related Sources
 
@@ -119,3 +134,4 @@ The results mark the speaker-independent setting, where the model must generaliz
 - [[sources/wang-2025-multi-modal-deep-filtering-bc|Wang, Kuang, Li, Yang, Bai & Liu 2025: MDFNet]] — BC fused as a coefficient set of the deep filter (§11); BC-only CER 88.0% quantifies the bandwidth limitation
 - [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — bandwidth extension plus vocoder from the BC signal alone (§12)
 - [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — speaker-independent blind restoration with a mel-cepstral GAN (§13)
+- [[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang 2027: Low-Complexity Heterogeneous Dual-Encoder Network]] — MDCT-domain heterogeneous dual-encoder U-Net with multiple-stage fusion and adversarial training (§14)

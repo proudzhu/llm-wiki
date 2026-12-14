@@ -793,6 +793,8 @@
 | [[entities/liang-tao\|Liang Tao]] | Anhui University — bone-conducted speech enhancement; co-author of BSEGAN-SI (Algorithms 2023) | 2026-12-13 |
 | [[entities/fei-zhao\|Fei Zhao]] | Inner Mongolia University — first author of deep echo path modeling for AEC. | 2026-12-13 |
 | [[entities/chenggang-zhang\|Chenggang Zhang]] | Inner Mongolia Minzu University — co-author of deep echo path modeling for AEC. | 2026-12-13 |
+| [[entities/dianzhe-ding\|Dianzhe Ding]] | Researcher at Institute of Acoustics, CAS — first author of the MDCT-domain heterogeneous dual-encoder U-Net for BC-aided speech enhancement (Computer Speech & Language 2027) | 2026-12-14 |
+| [[entities/haobo-jia\|Haobo Jia]] | Researcher at Institute of Acoustics, CAS — co-author of the heterogeneous dual-encoder BC-aided speech enhancement network (Computer Speech & Language 2027) | 2026-12-14 |
 
 ---
 
@@ -1523,6 +1525,9 @@
 | [[concepts/icrn\|ICRN]] | Inplace convolutional recurrent network for multi-channel/multi-microphone AEC — MIMO complex spectral mapping, 0.76 M params | 2026-12-13 |
 | [[concepts/multi-channel-aec\|Multi-Channel and Multi-Microphone AEC]] | AEC with several loudspeakers and/or microphones: four-scenario taxonomy, the non-uniqueness problem, and beamformer-free neural schemes | 2026-12-13 |
 | [[concepts/cross-domain-loss\|Cross-Domain Loss]] | Training objective mixing magnitude, complex-spectrum and time-domain (SDR) terms — L_IMAE − 0.1·L_SDR for ICRN | 2026-12-13 |
+| [[concepts/heterogeneous-dual-encoder\|Heterogeneous Dual-Encoder U-Net]] | Dual-encoder U-Net pairing a simple BC convolutional encoder with a richer AC residual encoder, multiple-stage cross-attention fusion, and attention-gated skips for BC-aided speech enhancement | 2026-12-14 |
+| [[concepts/multiple-stage-fusion\|Multiple-Stage Fusion]] | Layer-wise cross-attention fusion of BC (query) and AC (key/value) features at every encoder layer of a dual-encoder speech enhancement network | 2026-12-14 |
+| [[concepts/mdct-domain-speech-enhancement\|MDCT-Domain Speech Enhancement]] | Speech enhancement on modified discrete cosine transform spectrograms with sign-preserving plog compression as a low-complexity alternative to STFT | 2026-12-14 |
 
 ---
 
@@ -1859,6 +1864,7 @@
 | [[sources/zhao-2024-deep-echo-path-modeling\|Zhao, Zhang, He, Liu & Zhang 2024]] | Predicts a per-frame time-frequency echo path with an ICCRN, trained single-talk first and then regularized on double-talk; 121.3 K params, best SDR 19.85 dB matched and best PESQ/SDR on near-end music. | 2026-12-13 |
 | [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec\|Zhang, Liu, Li & Zhang 2023]] | Decorrelation-free neural MCAEC: MIMO ICRN cancels echo from all microphones in one pass; 0.76 M params, ICRN-S 0.29 M at 2.96 ms/frame | 2026-12-13 |
 | [[sources/zhang-2022-inplace-crn-aec\|Zhang, Liu & Zhang 2022]] | This is the paper that introduces ICRN (inplace convolution recurrent network) for end-to-end single-channel acoustic echo cancellation — the model later extended to the multi-channel/multi-microphone MIMO system of Zhang, Liu, Li & Zhang 2023. | 2026-12-13 |
+| [[sources/ding-2027-heterogeneous-dual-encoder\|Ding, Jia, Yang & Yang 2027]] | This paper proposes a low-complexity dual-encoder U-Net in the modified discrete cosine transform (MDCT) domain that jointly maps bone-conducted (BC) and noisy air-conducted (AC) speech to clean AC speech. | 2026-12-14 |
 
 ---
 
@@ -1927,10 +1933,10 @@
 
 ## Statistics
 
-- **Total pages**: 1866
-- **Entities**: 783
-- **Concepts**: 721
-- **Sources**: 327
+- **Total pages**: 1872
+- **Entities**: 785
+- **Concepts**: 724
+- **Sources**: 328
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-13
+- **Last updated**: 2026-12-14

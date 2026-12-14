@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-03
-updated: 2026-12-13
+updated: 2026-12-14
 sources:
   - raw/papers/shetu-2026-generative-discriminative-comparison/full-text.md
   - raw/papers/li-2024-two-stage-bc-quality-restoration/full-text.md
@@ -12,6 +12,7 @@ sources:
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
   - raw/papers/cheng-2023-speaker-independent-bc-spectral-enhancement/full-text.md
+  - wiki/sources/ding-2027-heterogeneous-dual-encoder.md
 tags:
   - speech-enhancement
   - generative-models
@@ -64,6 +65,17 @@ The measured benefit is modest and splits along metric lines. Objectively, adver
 
 An earlier BC-only system reaches the adversarial choice by a simpler route. [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023]] ([[concepts/bsegan-si|BSEGAN-SI]]) do not argue from a missing regression target: they adopt a GAN because it "has a strong generating ability" and because deep networks struggle to learn the characteristics of BC speech from limited samples, and they keep an $L_1$ spectral-distance constraint ($\lambda_{sd} = 10$) next to the [[concepts/least-squares-gan|least-squares]] adversarial term after finding that a single generator loss could not establish a feature map close to the AC target. The paper reports no supervised-only baseline trained on the same generator, so it does not show whether the adversarial term itself helps.
 
+## Supervised vs. Adversarial Training in BC-Aided MDCT Enhancement (Ding et al. 2027)
+
+[[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang (2027)]] give another controlled adversarial-vs-supervised comparison, this time for *fusion* of noisy air-conducted (AC) and band-limited bone-conducted (BC) speech in the MDCT domain. Their argument is that at low SNR both modalities lack information (AC is noise-dominated, BC is bandwidth-limited), so supervised regression may fail to generate missing spectral detail. Their generator is trained with MAE plus feature-matching and conditional adversarial losses against an MDCT discriminator; the supervised baseline uses MAE only.
+
+| Training framework | WB-PESQ $[-15,-9]$ / $[-9,-2]$ / $[-2,5]$ | STOI (%) $[-15,-9]$ / $[-9,-2]$ / $[-2,5]$ |
+|---|---|---|
+| Supervised (MAE only) | 1.974 / 2.183 / 2.551 | 79.42 / 82.37 / 85.26 |
+| Adversarial (MAE + feature matching + GAN) | 2.198 / 2.414 / 2.838 | 87.58 / 88.69 / 90.36 |
+
+Adversarial training improves WB-PESQ by +0.224 / +0.231 / +0.287 and STOI by +8.16 / +6.32 / +5.10 points across the three SNR ranges, and spectrograms show sharper high-frequency content. The authors caveat that the supervised baseline uses only MAE (other supervised losses could be stronger) and that the architecture and adversarial framework may interact, so this comparison does not isolate the generative objective from the rest of the system.
+
 ## Related Concepts
 
 - [[concepts/speech-enhancement|Speech Enhancement]]
@@ -87,3 +99,4 @@ An earlier BC-only system reaches the adversarial choice by a simpler route. [[s
 - [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — recasts this page's two paradigms as a *formulation-based* taxonomy rather than a loss-based one: it separates learning regime (supervised / weakly supervised / unsupervised) from modeling paradigm, adds hybrid as a third paradigm, and sharpens the terminology by excluding metric-surrogate GANs and deterministic-vocoder pipelines from "generative". Its 43-method benchmark corroborates the Shetu 2026 cost finding: iterative diffusion/score methods cost 2,400–8,300 GMACs/s versus ~3.5 for single-pass GANs and 0.03–0.06 for lightweight predictive models
 - [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — the many-to-many argument against one-to-one regression in bone-conducted speech restoration; adversarial against supervised training
 - [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — LSGAN training with an $L_1$ spectral-distance constraint for blind BC-to-AC mapping in the mel-cepstral domain; no supervised-only control ([[concepts/bsegan-si|BSEGAN-SI]])
+- [[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang 2027: Low-Complexity Heterogeneous Dual-Encoder Network]] — adversarial (MAE + feature matching + conditional GAN) vs. MAE-only supervised training for BC/AC fusion in the MDCT domain
