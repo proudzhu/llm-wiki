@@ -1,6 +1,6 @@
 ---
 name: "paper-reader"
-description: "Ingest an academic paper into the wiki end to end from Zotero, an arXiv ID/URL, or a local PDF: extract text and figures, create or update source, author, concept, and synthesis pages, update indexes and log, verify, and commit. Use for requests to add, process, ingest, or re-ingest a paper. Not for one-off summaries, wiki questions, Zotero search/listing, or web articles."
+description: "Ingest an academic paper into the wiki end to end from Zotero, an arXiv ID/URL, or a local PDF: extract text and figures, create or update source, author, concept, and synthesis pages, update indexes and log, verify, commit, and sync existing wiki decks when the paper extends a covered lineage. Use for requests to add, process, ingest, or re-ingest a paper. Not for one-off summaries, wiki questions, Zotero search/listing, or web articles."
 ---
 
 # Paper Reader
@@ -33,6 +33,7 @@ Detect reviews, surveys, and tutorials from their title, abstract, venue, taxono
 - Verify filesystem results rather than relying on reported success. In a resumed session, re-check claimed edits before verification.
 - Keep Zotero API calls serial; concurrent local-API calls can time out.
 - Do not raw `git add` or `git commit` an ingestion; use `commit_ingest.py`.
+- After an ingest, check `wiki/decks/index.md` and `wiki/decks/` for an existing deck covering the paper's model lineage; sync it when the paper extends that lineage (do not create a new deck unless asked).
 
 ## Prerequisites
 
@@ -163,6 +164,16 @@ Use the individual scripts for targeted re-checks. Do not substitute vault-wide 
 Run `commit_ingest.py` with all changed entity, concept, and synthesis slugs. It stages the paper assets, source, indexes, log, and listed pages; auto-stages other modified wiki files; and rejects `paper.pdf`. Investigate any remaining `wiki/` or `raw/` changes after commit; `.obsidian/*` alone is expected.
 
 A fresh successful build lets the script skip the strict-build pre-commit hook when appropriate. Use `--no-verify` only for unrelated hook-environment failures.
+
+### After Step 13: Sync existing decks (when applicable)
+
+If the new paper extends a model lineage already covered by a deck under `wiki/decks/` (for example bone-conduction, ICCRN, state-space SE), update that deck too. Load `wiki-deck-builder` and the managed skill `sync-wiki-deck-after-paper-ingest` for the detailed procedure.
+
+- Update only decks whose lineage the paper extends; check `wiki/decks/index.md` and the deck's model list. If no deck matches, skip unless the user asked for a new deck.
+- Add the model's architecture card and loss/ablation card using the deck's existing card patterns, citing the next stable reference number and linking the wiki source page.
+- Sync every total, timeline/fusion row, summary table, ablation/challenge/selection/takeaway number, references entry, and slide note that names the old model count or paper count.
+- Renumber page badges with `.agents/skills/wiki-deck-builder/scripts/assemble_deck.py --renumber`, validate with `validate-waterfall-deck.mjs`, run all `probe_deck.py` modes (overflow, images, refs, anchor), and screenshot changed slides — overflow probes can miss a table row overlapped by a `flow-note`.
+- Update the deck's row in `wiki/decks/index.md` (model count, page count, reference count), run `uv run mkdocs build --strict`, commit the deck changes separately (not via `commit_ingest.py`), and report the deck path, page count, checks, and caveats.
 
 ## Formatting Notes
 
