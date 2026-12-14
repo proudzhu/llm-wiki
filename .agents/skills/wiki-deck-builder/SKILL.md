@@ -73,9 +73,17 @@ uv run python .agents/skills/wiki-deck-builder/scripts/screenshot_cards.py "wiki
 
 Every probe exits non-zero when it finds a problem. Fix and re-run until clean. Do **not** pass `--require-local-images` to the validator: it demands `images/` paths, while decks reference `raw/` directly.
 
+## 6b. PDF export (on request)
+
+```powershell
+uv run python .agents/skills/wiki-deck-builder/scripts/export_pdf.py "wiki/decks/<deck>.html"
+```
+
+Injects print CSS into a sandbox copy (one 1600x900 card per page, badges/captions/toolbar hidden, `--slide-scale` forced to 1), prints with headless Edge/Chrome `--print-to-pdf`, then verifies with pypdf that page count equals card count and pages are 1200x675 pt. Output defaults to `wiki/decks/<deck>.pdf`. PDFs are not published by `hooks.py` (HTML only) — they are local handoff artifacts.
+
 ## 7. Deliver
 
-Report the deck path with a `computer://` prefix, the card count, what was verified, and the caveats (unreported complexity, non-comparable benchmarks). Mention that `F` enters presentation, `Space`/`→` advances, `←` goes back, `Esc` exits, and that PPTX/PDF export is available on request.
+Report the deck path with a `computer://` prefix, the card count, what was verified, and the caveats (unreported complexity, non-comparable benchmarks). Mention that `F` enters presentation, `Space`/`→` advances, `←` goes back, `Esc` exits; PDF export is `export_pdf.py` (section 6b), PPTX on request.
 
 Then make the deck discoverable and publishable:
 
