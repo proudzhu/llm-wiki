@@ -1,40 +1,40 @@
-# Review Papers (Special Variant)
+# Review, Survey, and Tutorial Papers
 
-Review/survey papers (e.g., "a comprehensive review of X") follow a different structure than novel-research papers. Adapt Step 4 (analysis) and Step 5 (source page) accordingly.
+Use this variant when the paper's main contribution is surveying, comparing, or teaching existing methods. It replaces the research-paper targets in Steps 4–5 and tightens Step 7's concept threshold.
 
-**Tutorial papers** (e.g., Härmä 2000 "Frequency-Warped Signal Processing for Audio Applications") are a special case: they survey methods AND teach them. Treat tutorials as reviews for structure (Taxonomy / Applications Survey / Limitations), but treat them as research papers for figure inclusion — include every figure that aids comprehension of a surveyed method or concept.
+Tutorials use the review structure but the research-paper figure policy: include every figure that helps explain a surveyed method or concept.
 
-## Analysis Targets
+## Step 4: Analysis Targets
 
-Instead of methodology/results, extract:
+Extract:
+- Proposed taxonomy of methods/variants
+- Cross-method comparison tables and evaluation criteria
+- Application domains and per-domain recommendations
+- Explicit open challenges and future directions
+- Coverage gaps, including literature-cutoff and non-quantitative recommendations
 
-- **Taxonomy** of methods/variants the review proposes
-- **Comparison tables** across methods (with the review's own criteria)
-- **Application domains** surveyed and per-domain "best variant" recommendations
-- **Open challenges and future directions** explicitly identified by the review
-- **Coverage gaps** — what the review does *not* cover (e.g., recent efficient variants published after the review's literature cutoff)
+## Step 5: Source Structure
 
-## Source-Page Required Sections
+Replace the usual Problem Formulation / Experimental Setup / Results sections with:
 
-Replace the standard Problem Formulation / Experimental Setup / Results with:
+- `## Summary`: 2–3 sentences on scope and contribution
+- `## Taxonomy`: categorization of methods
+- `## Methodology`: surveyed methods, not a new method by the review
+- `## Applications Survey`: domain findings and recommendations, preferably tabulated
+- `## Key Contributions`: taxonomy, comparison, catalog, or open challenges contributed by the review
+- `## Limitations and Caveats`: coverage gaps and limitations of recommendations
+- `## Related Concepts` and `## Related Sources`: bidirectional wikilinks
 
-- `## Summary` — 2-3 sentence overview of scope
-- `## Taxonomy` — the review's categorization of methods
-- `## Methodology` — for a review, this is the *surveyed* methods (not the review's own method)
-- `## Applications Survey` — per-domain findings and "best variant" recommendations, ideally as a table. For tutorials covering many application areas (e.g., 7 applications in Härmä 2000), structure as: a summary table first, then a dedicated `###` subsection per application with quantitative results and figure(s).
-- `## Key Contributions` — the review's own synthesis contributions (taxonomy, dataset catalog, open challenges)
-- `## Limitations and Caveats` — what the review does *not* cover (recent variants, non-quantitative "best" claims, etc.)
-- `## Related Concepts` / `## Related Sources` — bidirectional wikilinks
+For tutorials spanning several applications, begin `## Applications Survey` with a summary table, then give each application a `###` subsection with relevant quantitative results and figures.
 
 ## Figure Selection
 
-- **Pure reviews/surveys**: Prefer **taxonomy/comparison diagrams** over per-method architecture diagrams — the review's added value is the comparison, not re-illustrating individual methods.
-- **Tutorial papers**: Include every figure that aids comprehension of a surveyed method or concept (filter structures, phase responses, listening-test curves, equalization curves, etc.). A tutorial with 7 application areas may legitimately warrant 15–25 figures. See `page-templates.md` "Figure Usage" for the general criteria.
+- **Reviews/surveys**: prefer taxonomy and comparison diagrams over repeatedly illustrating individual architectures.
+- **Tutorials**: include method structures, responses, experimental curves, and other comprehension-aiding figures; 15–25 can be appropriate for a broad tutorial.
+- Apply the filename, embed, and caption rules in `page-templates.md`.
 
-## Stricter Concept-Page Threshold
+## Step 7: Stricter Concept Threshold
 
-A review paper surveys many concepts by name; resist the urge to create a page for each. Only create pages for concepts the review itself contributes a distinctive taxonomy or synthesis of — not for every term it mentions. For terms the review only *defines* (textbook-style) without adding a new perspective, link to existing pages or leave as plain text.
+Do not create a page for every surveyed term. Create only concepts for which the review contributes a distinctive taxonomy, formulation, or synthesis; textbook-style definitions alone remain plain text or link to existing pages.
 
-**Tutorials are an exception**: a tutorial that introduces and formulates a concept distinctly (e.g., Härmä 2000's presentation of WIIR delay-free loop elimination, or WLP's automatic noise masking) warrants a concept page, even if the concept was originally proposed elsewhere — the tutorial's distinctive formulation is the contribution.
-
-See `pitfalls.md` entry on "Concept-page threshold prevents index bloat" for concrete examples of borderline concepts that should *not* get pages.
+A tutorial can qualify when its presentation of a concept is itself distinctive, even if the concept originated elsewhere. Use `page-templates.md` for the general threshold and `pitfalls.md` #11 for the anti-stub rule.
