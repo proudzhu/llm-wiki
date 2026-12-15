@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-29
-updated: 2026-12-13
+updated: 2026-12-15
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/hu-2023-gc-auxiva-iss-realistic/full-text.md
@@ -21,6 +21,7 @@ sources:
   - raw/papers/haeb-umbach-2024-microphone-array-deep-learning/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/bar-ilan-2026-neural-mic-beamforming-fusion/full-text.md
 tags:
   - speech-enhancement
   - multi-channel
@@ -43,6 +44,7 @@ tags:
 ## Key Techniques
 
 - **Beamforming**: Spatial filtering to enhance signals from target direction
+- **[[concepts/microphone-beamformer-fusion|Microphone–beamformer fusion]] (Bar Ilan et al. 2026)**: hybrid array-agnostic input for smart-glasses arrays combining raw microphones with a max-WNG beamformer bank; fixed-band ($1500$ Hz), band-independent learned ($+210$ params), and band-dependent octave-band ($+1{,}050$ params) fusion improve FT-JNF over both baselines under random-array training ($\Delta$SI-SDR 12.4 → 13.7–13.8 dB; WER 15.7 → 9.4%), while SpatialNet remains microphone-dominated (21.9 dB Mic BL vs. 21.8 dB B-Ind Fus, which gives the lowest WER 4.6%). Introduces [[concepts/acoustically-balanced-si-sdr|acoustically balanced SI-SDR]] for conditions with shifted input-SI-SDR distributions.
 - **Fixed neural beamformer for hearing aids** ([[concepts/icse|ICSE]], Liu & Zhang 2023): a MISO network that takes all six BTE microphone spectra (12 real/imaginary channels, 256 bins) and estimates one ear, with weights shared between ears by head symmetry. Per-bin spatial filtering comes from channel-wise LSTMs in an inplace (no-downsampling) stack; full-band modeling comes from [[concepts/cepstral-space-speech-enhancement|cepstral-space processing]]. First place on the simulated evaluation set of the [[concepts/clarity-challenge|ICASSP 2023 Clarity Challenge]] at 4.15 M params / 140 G MACs per ear — and a documented failure mode: a cepstral model overfits the official set's 24 speakers (SI-SDR 4.51 dB, below the same authors' non-cepstral CEC2 system's 5.26 dB) until the training set is extended.
 - **Inplace binaural filtering** ([[concepts/iccrn-plus|ICCRN+]], Liu et al. 2025): end-to-end dual-channel network with **no frequency downsampling**, so it acts as a per-bin spatial filter like wideband beamforming and keeps the per-bin ILD/ITD the beamformer would otherwise alias. Full-band modeling comes from [[concepts/cepstral-space-speech-enhancement|cepstral-space processing]] rather than from compression. 0.55 M params / 3.2 G MACs, best on every metric in dereverberation, reverberant denoising, and anechoic denoising against GCRN/DCCRN/DPCRN/IGCRN/ICCRN — but its ILD error is worse than the narrowband [[concepts/igcrn|IGCRN]]'s, so the noise-reduction/cue-preservation trade-off survives into end-to-end models.
 - **Multi-Channel Wiener Filter (MWF)**: Optimal linear filter minimizing MSE
@@ -83,6 +85,8 @@ tags:
 ## Related Concepts
 
 - [[concepts/beamforming|Beamforming]]
+- [[concepts/microphone-beamformer-fusion|Microphone–Beamformer Fusion]]
+- [[concepts/acoustically-balanced-si-sdr|Acoustically Balanced SI-SDR]]
 - [[concepts/spatial-covariance-matrix|Spatial Covariance Matrix]]
 - [[concepts/multi-channel-wiener-filter|Multi-Channel Wiener Filter]]
 - [[concepts/mvdr-beamformer|MVDR Beamformer]]
@@ -117,6 +121,7 @@ tags:
 
 ## Related Sources
 
+- [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan, Tourbabin & Rafaely 2026: Neural Microphone-Beamforming Fusion for Array-Agnostic Speech Enhancement with Smart Glasses]] — microphone–beamformer fusion for smart-glasses arrays, backbone-dependent gains, and AB SI-SDR
 - [[sources/li-2020-geometrically-constrained-iva|Li & Koishida 2020: Geometrically Constrained IVA for Directional Speech Enhancement]] — dual-mic directional SE combining BSS adaptation with null constraints
 - [[sources/li-2020-online-gciva|Li, Koishida & Makino 2020: Online Directional Speech Enhancement Using Geometrically Constrained IVA]] — real-time (< 16 ms/frame) dual-mic directional SE via online GCAV-IVA
 - [[sources/hu-2023-gc-auxiva-iss-realistic|Hu & Chen 2023: The Performance of GC-AuxIVA-ISS Method in a Realistic Environment]] — real-recording validation of GC-AuxIVA-ISS with hearing-aid-relevant arrays; boundary at RT60 ≈ 600 ms + 70 dBA diffuse noise

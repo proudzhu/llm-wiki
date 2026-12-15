@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-12-15
 sources:
   - raw/papers/hoshuyama-1999-robust-adaptive-beamformer-ccaf/full-text.md
+  - raw/papers/bar-ilan-2026-neural-mic-beamforming-fusion/full-text.md
 tags:
   - beamforming
   - microphone-arrays
@@ -47,10 +48,22 @@ Beamformers that treat the steering vector as exact — MPDR/[[concepts/mvdr-bea
 - **Target tracking / calibration**: adapt the look direction online — effective for large errors but mistracks burst signals and needs matrix products.
 - **Output-based selection**: search a dictionary of candidate steering directions rather than committing to one ([[concepts/output-based-speech-enhancement|output-based speech enhancement]]).
 
+## Sensitivity of Neural Microphone–Beamformer Fusion (Bar Ilan 2026)
+
+Bar Ilan, Tourbabin & Rafaely 2026 ([[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan 2026]]) test yaw errors ($0^\circ$ to $18^\circ$ in $3^\circ$ steps, random sign per scene) in the steering vectors used by a max-WNG beamformer front end (chosen for its robustness to sensor noise and model errors). With random-array training:
+
+- FT-JNF learned [[concepts/microphone-beamformer-fusion|microphone–beamformer fusion]] stays above the raw-microphone baseline up to $6^\circ$ but falls below it at $9^\circ$ and larger errors.
+- SpatialNet fusion models are below the microphone baseline even at $0^\circ$ and degrade further with error.
+- The microphone baseline is unaffected by steering error and serves as the fixed reference.
+
+Sensitivity is attributed to the beamformers' frequency-dependent main-lobe widths, where steering mismatch reduces target response. Separately, replacing the steering-function model (free-field, rigid sphere, measured ATFs) shifts the noisy-input SI-SDR distribution, motivating [[concepts/acoustically-balanced-si-sdr|acoustically balanced SI-SDR]].
+
 ## Related Concepts
 
 - [[concepts/beamforming|Beamforming]]
 - [[concepts/target-signal-cancellation|Target-Signal Cancellation]]
+- [[concepts/microphone-beamformer-fusion|Microphone–Beamformer Fusion]] — learned fusion of raw microphones and max-WNG beamformer outputs, with yaw-error sensitivity characterized
+- [[concepts/acoustically-balanced-si-sdr|Acoustically Balanced SI-SDR]] — evaluation metric for cross-steering-model comparisons
 - [[concepts/gsc-beamformer|Generalized Sidelobe Canceller (GSC)]]
 - [[concepts/mvdr-beamformer|MVDR Beamformer]]
 - [[concepts/mpdr-beamformer|MPDR Beamformer]]
@@ -64,6 +77,7 @@ Beamformers that treat the steering vector as exact — MPDR/[[concepts/mvdr-bea
 
 ## Related Sources
 
+- [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan, Tourbabin & Rafaely 2026: Neural Microphone-Beamforming Fusion for Array-Agnostic Speech Enhancement with Smart Glasses]] — yaw-error sensitivity of neural mic–beamformer fusion ($6^\circ$ tolerance for FT-JNF; SpatialNet fusion below Mic BL throughout)
 - [[sources/hoshuyama-1999-robust-adaptive-beamformer-ccaf|Hoshuyama, Sugiyama & Hirano 1999: A Robust Adaptive Beamformer with a Blocking Matrix Using Constrained Adaptive Filters]] — enumerates the causes, argues target-direction error dominates, and converts the permissible error into an explicit design parameter
 - [[sources/lorenz-2005-robust-minimum-variance-beamforming|Lorenz & Boyd 2005: Robust Minimum Variance Beamforming]] — uncertainty-set treatment of steering-vector and covariance error
 - [[sources/pan-2020-microphone-array-beamforming|Pan, Huang & Chen 2020: Microphone Array Beamforming Methods for Speech Communication and Interaction]] — steering-vector/RTF estimation as the practical bottleneck of adaptive beamforming

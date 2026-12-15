@@ -795,6 +795,8 @@
 | [[entities/chenggang-zhang\|Chenggang Zhang]] | Inner Mongolia Minzu University — co-author of deep echo path modeling for AEC. | 2026-12-13 |
 | [[entities/dianzhe-ding\|Dianzhe Ding]] | Researcher at Institute of Acoustics, CAS — first author of the MDCT-domain heterogeneous dual-encoder U-Net for BC-aided speech enhancement (Computer Speech & Language 2027) | 2026-12-14 |
 | [[entities/haobo-jia\|Haobo Jia]] | Researcher at Institute of Acoustics, CAS — co-author of the heterogeneous dual-encoder BC-aided speech enhancement network (Computer Speech & Language 2027) | 2026-12-14 |
+| [[entities/yuval-bar-ilan\|Yuval Bar Ilan]] | Ben-Gurion University of the Negev — array-agnostic speech enhancement and microphone–beamformer fusion for smart glasses | 2026-12-15 |
+| [[entities/vladimir-tourbabin\|Vladimir Tourbabin]] | Reality Labs Research, Meta — spatial audio and microphone-array processing for wearable devices | 2026-12-15 |
 
 ---
 
@@ -1528,6 +1530,8 @@
 | [[concepts/heterogeneous-dual-encoder\|Heterogeneous Dual-Encoder U-Net]] | Dual-encoder U-Net pairing a simple BC convolutional encoder with a richer AC residual encoder, multiple-stage cross-attention fusion, and attention-gated skips for BC-aided speech enhancement | 2026-12-14 |
 | [[concepts/multiple-stage-fusion\|Multiple-Stage Fusion]] | Layer-wise cross-attention fusion of BC (query) and AC (key/value) features at every encoder layer of a dual-encoder speech enhancement network | 2026-12-14 |
 | [[concepts/mdct-domain-speech-enhancement\|MDCT-Domain Speech Enhancement]] | Speech enhancement on modified discrete cosine transform spectrograms with sign-preserving plog compression as a low-complexity alternative to STFT | 2026-12-14 |
+| [[concepts/microphone-beamformer-fusion\|Microphone–Beamformer Fusion]] | Hybrid array-agnostic SE input combining raw microphones with max-WNG beamformer outputs via fixed-band or learned fusion | 2026-12-15 |
+| [[concepts/acoustically-balanced-si-sdr\|Acoustically Balanced SI-SDR (AB SI-SDR)]] | Noisy-SI-SDR-bin-balanced evaluation metric for comparing enhancement across conditions with shifted input-SI-SDR distributions | 2026-12-15 |
 
 ---
 
@@ -1865,6 +1869,7 @@
 | [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec\|Zhang, Liu, Li & Zhang 2023]] | Decorrelation-free neural MCAEC: MIMO ICRN cancels echo from all microphones in one pass; 0.76 M params, ICRN-S 0.29 M at 2.96 ms/frame | 2026-12-13 |
 | [[sources/zhang-2022-inplace-crn-aec\|Zhang, Liu & Zhang 2022]] | This is the paper that introduces ICRN (inplace convolution recurrent network) for end-to-end single-channel acoustic echo cancellation — the model later extended to the multi-channel/multi-microphone MIMO system of Zhang, Liu, Li & Zhang 2023. | 2026-12-13 |
 | [[sources/ding-2027-heterogeneous-dual-encoder\|Ding, Jia, Yang & Yang 2027]] | This paper proposes a low-complexity dual-encoder U-Net in the modified discrete cosine transform (MDCT) domain that jointly maps bone-conducted (BC) and noisy air-conducted (AC) speech to clean AC speech. | 2026-12-14 |
+| [[sources/bar-ilan-2026-neural-mic-beamforming-fusion\|Bar Ilan, Tourbabin & Rafaely 2026]] | This paper studies array-geometry-agnostic multichannel speech enhancement for smart-glasses microphone arrays, comparing raw microphone signals and beamformer outputs (from a fixed max-WNG beamformer bank) as inputs to a neural enhancement backbone. | 2026-12-15 |
 
 ---
 
@@ -1933,10 +1938,10 @@
 
 ## Statistics
 
-- **Total pages**: 1872
-- **Entities**: 785
-- **Concepts**: 724
-- **Sources**: 328
+- **Total pages**: 1877
+- **Entities**: 787
+- **Concepts**: 726
+- **Sources**: 329
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-14
+- **Last updated**: 2026-12-15

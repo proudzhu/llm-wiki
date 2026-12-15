@@ -728,4 +728,6 @@
 | [[concepts/heterogeneous-dual-encoder\|Heterogeneous Dual-Encoder U-Net]] | Dual-encoder U-Net pairing a simple BC convolutional encoder with a richer AC residual encoder, multiple-stage cross-attention fusion, and attention-gated skips for BC-aided speech enhancement | 2026-12-14 |
 | [[concepts/multiple-stage-fusion\|Multiple-Stage Fusion]] | Layer-wise cross-attention fusion of BC (query) and AC (key/value) features at every encoder layer of a dual-encoder speech enhancement network | 2026-12-14 |
 | [[concepts/mdct-domain-speech-enhancement\|MDCT-Domain Speech Enhancement]] | Speech enhancement on modified discrete cosine transform spectrograms with sign-preserving plog compression as a low-complexity alternative to STFT | 2026-12-14 |
+| [[concepts/microphone-beamformer-fusion\|Microphone–Beamformer Fusion]] | Hybrid array-agnostic SE input combining raw microphones with max-WNG beamformer outputs via fixed-band or learned fusion | 2026-12-15 |
+| [[concepts/acoustically-balanced-si-sdr\|Acoustically Balanced SI-SDR (AB SI-SDR)]] | Noisy-SI-SDR-bin-balanced evaluation metric for comparing enhancement across conditions with shifted input-SI-SDR distributions | 2026-12-15 |
 

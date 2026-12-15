@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-12
-updated: 2026-12-13
+updated: 2026-12-15
 sources:
   - raw/papers/boeddeker-2018-neural-mask-beamforming/full-text.md
   - raw/papers/hoshuyama-1999-robust-adaptive-beamformer-ccaf/full-text.md
@@ -18,6 +18,7 @@ sources:
   - raw/papers/yamaoka-2021-bin-wise-beamformer-combination/full-text.md
   - raw/papers/warsitz-2007-blind-gev-beamforming/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/bar-ilan-2026-neural-mic-beamforming-fusion/full-text.md
 tags:
 - acoustics
 - antenna-theory
@@ -42,6 +43,7 @@ Modern ANC headphones use beamforming for several critical tasks:
 ## Common Beamforming Techniques
 
 - **Delay-and-Sum**: The simplest form, where signals are shifted in time and added.
+- **Maximum White-Noise-Gain (max-WNG)**: fixed weights $\mathbf{w}_d(k)=\mathbf{a}(k,\Omega_d)/\|\mathbf{a}(k,\Omega_d)\|_2^2$ computed from steering vectors; equivalent to delay-and-sum in the free field, selected for robustness to sensor noise and steering-model errors, and used as the fixed beamformer bank in [[concepts/microphone-beamformer-fusion|microphone–beamformer fusion]] for array-agnostic smart-glasses enhancement (Bar Ilan et al. 2026).
 - **[[mpdr-beamformer|MPDR (Minimum Power Distortionless Response)]]**: Minimizes total output power while maintaining a constant gain in the target direction.
 - **[[mvdr-beamformer|MVDR (Minimum Variance Distortionless Response)]]**: Minimizes interference-plus-noise power while maintaining a constant gain in the target direction.
 - **[[gsc-beamformer|GSC (Generalized Sidelobe Canceller)]]**: A structure that splits the beamformer into a fixed path and an adaptive interference-cancellation path.
@@ -167,9 +169,11 @@ Their benchmark makes the stage's value concrete. Running a Wiener spectral echo
 - [[concepts/orthogonal-series-expansion-beamforming|Orthogonal Series Expansion Beamforming]]
 - [[concepts/tflc-beamformer|TFLC Beamforming]] — per-TF-bin switching/combination of multiple distortionless beamformers for underdetermined scenes
 - [[concepts/target-steering-vector|Target Steering Vector (TSV) Feature]] — conjugate steering vectors handed to a neural network as a geometry-conditioning feature (Li & Doclo 2026)
+- [[concepts/microphone-beamformer-fusion|Microphone–Beamformer Fusion]] — fixed max-WNG beamformer outputs fused with raw microphone signals for array-agnostic SE
 
 ## Related Sources
 
+- [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan, Tourbabin & Rafaely 2026: Neural Microphone-Beamforming Fusion for Array-Agnostic Speech Enhancement with Smart Glasses]] — max-WNG beamformer bank ($\mathbf{w}_d=\mathbf{a}/\|\mathbf{a}\|^2$) as fixed front end for microphone–beamformer fusion on smart-glasses arrays
 - [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|Zhang, Liu, Li & Zhang 2023: Neural Multi-Channel and Multi-Microphone Acoustic Echo Cancellation]] — the two AEC/beamforming orderings and their complexity/convergence trade-off, plus an ideal-MVDR-assisted AEC baseline
 
 - [[sources/hoshuyama-1999-robust-adaptive-beamformer-ccaf|Hoshuyama, Sugiyama & Hirano 1999: A Robust Adaptive Beamformer with a Blocking Matrix Using Constrained Adaptive Filters]] — robustness by constraining the GSC's adaptive stages rather than the covariance

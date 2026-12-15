@@ -1,13 +1,14 @@
 ---
 type: entity
 created: 2026-04-12
-updated: 2026-10-21
+updated: 2026-12-15
 tags:
 - acoustics
 - researcher
 sources:
   - raw/papers/rafaely-2000-constrained-fdlms/full-text.md
   - raw/papers/peled-2026-anc-ar-glasses-directional-robustness/full-text.md
+  - raw/papers/bar-ilan-2026-neural-mic-beamforming-fusion/full-text.md
 ---
 # Boaz Rafaely
 
@@ -33,6 +34,10 @@ Recent work with Nitay Peled applies virtual sensing ANC to augmented reality gl
 
 - Co-authored "Active Noise Control for Augmented Reality Glasses using Virtual Sensing with Directional Robustness" (EUSIPCO 2026) — [[sources/peled-2026-anc-ar-glasses-directional-robustness|Peled & Rafaely 2026]]
 
+### 5. Array-Agnostic Smart-Glasses Speech Enhancement
+
+- Co-author of "Neural Microphone-Beamforming Fusion for Array-Agnostic Speech Enhancement with Smart Glasses" (2026) — Applies spherical-array and beamforming background to array-agnostic smart-glasses speech enhancement with microphone–beamformer fusion — [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan, Tourbabin & Rafaely 2026]]
+
 ## Related Concepts
 
 - [[concepts/feedback-anc|Feedback ANC]]
@@ -41,6 +46,8 @@ Recent work with Nitay Peled applies virtual sensing ANC to augmented reality gl
 - [[concepts/active-noise-control|Active Noise Control]]
 - [[concepts/anc-for-ar-glasses|ANC for AR Glasses]]
 - [[concepts/auxiliary-filter-virtual-sensing|Auxiliary Filter Virtual Sensing (AF-VS)]]
+- [[concepts/microphone-beamformer-fusion|Microphone–Beamformer Fusion]]
+- [[concepts/array-invariant-speech-enhancement|Array-Invariant Speech Enhancement]]
 
 ## Related Sources
 
@@ -48,6 +55,7 @@ Recent work with Nitay Peled applies virtual sensing ANC to augmented reality gl
 - [[sources/pawelczyk-1997-anc-feedback-fixed-adaptive|Pawelczyk 1997: ANC Feedback Fixed/Adaptive]]
 - [[sources/kuo-1999-active-noise-control-tutorial-review|Kuo 1999: Active Noise Control Tutorial Review]] (References his work on feedback systems)
 - [[sources/peled-2026-anc-ar-glasses-directional-robustness|Peled & Rafaely 2026: ANC for AR Glasses with Directional Robustness]]
+- [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan, Tourbabin & Rafaely 2026: Neural Microphone-Beamforming Fusion for Array-Agnostic Speech Enhancement with Smart Glasses]]
 
 ## Related Entities
 

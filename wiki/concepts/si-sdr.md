@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-09-19
-updated: 2026-12-13
+updated: 2026-12-15
 sources:
   - raw/papers/dang-2022-dpt-fsnet/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -14,6 +14,7 @@ sources:
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/bar-ilan-2026-neural-mic-beamforming-fusion/full-text.md
 tags:
   - loss-function
   - speech-enhancement
@@ -83,6 +84,10 @@ A further degenerate case beyond scale: when the target is **silence**, SNR/SI-S
 
 Beyond the silent-target case, [[sources/he-2026-sound-bubble-extraction|He et al. 2026]] attack a second weakness of SI-SDR as an *objective*: the **mean hides the tail**. For conversational hearables, occasional low-scoring mixtures (a suppressed in-radius speaker, a retained out-of-radius one) disrupt the experience even when average SI-SDRi is high. They (1) report failure rates $F_{\mathrm{SI}}$ = % of target-present mixtures with SI-SDRi < 6 dB and $F_{\mathrm{ESR}}$ = % of target-absent mixtures with energy suppression ratio < 15 dB, and (2) train with **CVaR-style tail losses** — average the softplus penalty $\ln(1+\exp(\kappa - q_d))$ over the worst fraction $\rho = 0.25$ of scores $q_d$ (SI-SDRi for target-present, ESR for target-absent; $\kappa$ = 6 / 15 dB). Combined with [[concepts/radius-paired-contrastive-training|RPCT]] this cuts real-recording $F_{\mathrm{SI}}$ from 7.5% to 0.5% at unchanged mean cost — a template for optimizing distributional robustness of any SI-SDR-trained extractor.
 
+## Input-SI-SDR Dependence and Acoustically Balanced SI-SDR
+
+SI-SDR improvement depends on the noisy input SI-SDR: interference-dominated low-SI-SDR scenes can be improved substantially, while high-SI-SDR scenes are limited by target distortion (Bar Ilan, Tourbabin & Rafaely 2026, [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan 2026]]). When a comparison condition shifts the input-SI-SDR distribution — e.g., head/rigid-sphere scattering raising noisy reference-microphone SI-SDR from $-6.1$ to $-3.3$ dB on identical scenes — ordinary mean $\Delta$SI-SDR is biased. [[concepts/acoustically-balanced-si-sdr|Acoustically balanced SI-SDR (AB SI-SDR)]] groups scenes into noisy-SI-SDR bins and averages bins with equal weight before taking the improvement.
+
 ## Related Concepts
 
 - [[concepts/speech-enhancement|Speech Enhancement]]
@@ -91,9 +96,11 @@ Beyond the silent-target case, [[sources/he-2026-sound-bubble-extraction|He et a
 - [[concepts/wiener-filter|Wiener Filter]]
 - [[concepts/scale-aware-snr|Scale-Aware SNR (SA-SNR)]] — OSI-SNR ratio × log-domain norm-matching factor; restores scale awareness
 - [[concepts/scale-error|ScaleError]] — peak-amplitude metric exposing scale drift invisible to PESQ
+- [[concepts/acoustically-balanced-si-sdr|Acoustically Balanced SI-SDR]] — input-SI-SDR-binned evaluation for comparing conditions
 
 ## Related Sources
 
+- [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan, Tourbabin & Rafaely 2026: Neural Microphone-Beamforming Fusion for Array-Agnostic Speech Enhancement with Smart Glasses]] — introduces acoustically balanced SI-SDR and characterizes input-SI-SDR dependence
 - [[sources/braun-2021-loss-functions-speech-enhancement|Braun & Tashev 2021: A Consolidated View of Loss Functions]] — trains on scale-*variant* SDR by explicit choice ("a scaled output signal ... is undesired"), uses SI-SDR only for evaluation, and shows SI-SDR ranks losses differently from PESQ (best: cMAE mixture 9.75 dB, vs. 9.42 dB for the PESQ-best compressed mixture)
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — SI-SDR as the headline quality metric (12.42 dB for AC/BC fusion at −15…5 dB)
 - [[sources/liu-2023-inplace-cepstral-clarity-challenge|Liu & Zhang 2023: ICSE — Inplace Cepstral Speech Enhancement for the ICASSP 2023 Clarity Challenge]] — SI-SDR moves opposite to intelligibility and quality here: adding the wav2vec perceptual loss raises STOI 0.897 → 0.914 and PESQ 2.25 → 2.32 while SI-SDR falls 7.02 → 6.57 dB

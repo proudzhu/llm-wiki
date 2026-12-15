@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-13
-updated: 2026-10-26
+updated: 2026-12-15
 sources:
   - raw/papers/tesch-2023-insights-deep-nonlinear-filters/full-text.md
   - raw/papers/tesch-2024-spatially-selective-nonlinear-filters/full-text.md
@@ -13,6 +13,7 @@ sources:
   - raw/papers/sun-2024-lightweight-hybrid-speech-extraction/full-text.txt
   - raw/papers/wen-2025-neural-directed-speech-enhancement/full-text.md
   - raw/papers/ohlenbusch-2026-pas-se/full-text.md
+  - raw/papers/bar-ilan-2026-neural-mic-beamforming-fusion/full-text.md
 tags:
   - neural-network
   - spatial-audio
@@ -75,6 +76,10 @@ Shortening the STFT window to meet hearing-aid latency (≤ 10 ms total) breaks 
 
 [[sources/ohlenbusch-2026-pas-se|Ohlenbusch et al. 2026]] adapt FT-JNF to hearable own-voice pickup as a magnitude variant: input is the magnitude STFT of the outer microphone (concatenated with the in-ear microphone for [[concepts/as-se|AS-SE]]), the F-LSTM (512 units) output is multiplicatively conditioned on a 128-dim SpeakerBeam-style speaker embedding, and the causal T-LSTM (128 units) → linear → tanh stack estimates a magnitude mask applied to the outer-microphone signal (SE: 1.384M params, AS-SE: 1.386M, vs. 4.985M for the time-domain SpeakerBeam baseline). The magnitude-STFT variant outperforms SpeakerBeam in-domain and — unlike the time-domain baseline — generalizes across datasets, attributed to learnable filterbanks' dataset-specific biases.
 
+## FT-JNF for Array-Agnostic Microphone–Beamformer Fusion (Bar Ilan 2026)
+
+Bar Ilan, Tourbabin & Rafaely 2026 ([[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan 2026]]) use FT-JNF (BLSTM hidden size 64; 138,498 base parameters) as a compact backbone for array-agnostic smart-glasses enhancement, feeding it 5 microphone channels or 5 max-WNG beamformer channels (concatenated real/imaginary parts). For fusion models the complex mask is applied to the forward-looking beamformer STFT. Learned fusion adds only 210 (band-independent) or 1,050 (band-dependent) parameters and consistently improves FT-JNF: under random-array training $\Delta$SI-SDR rises from 12.4 dB (Mic BL) / 10.5 dB (BF BL) to 13.7–13.8 dB, WER drops 15.7% → 9.4%, and $\Delta$AB SI-SDR under unseen acoustic conditions rises 12.4 → 13.3–13.4 dB. FT-JNF transfers with smaller degradation than SpatialNet to unseen acoustic conditions and retains its fusion advantage across free-field, rigid-sphere, and measured-ATF steering models down to about $6^\circ$ steering error. See [[concepts/microphone-beamformer-fusion|Microphone–Beamformer Fusion]].
+
 ## Related Concepts
 
 - [[concepts/spatially-selective-nonlinear-filter|Spatially Selective Non-Linear Filter (SSF)]]
@@ -86,9 +91,12 @@ Shortening the STFT window to meet hearing-aid latency (≤ 10 ms total) breaks 
 - [[concepts/film-osn|FiLM-OSN]]
 - [[concepts/virtual-directional-microphone|Virtual Directional Microphone]]
 - [[concepts/diffuse-sound-extraction|Diffuse Sound Extraction]]
+- [[concepts/microphone-beamformer-fusion|Microphone–Beamformer Fusion]]
+- [[concepts/acoustically-balanced-si-sdr|Acoustically Balanced SI-SDR]]
 
 ## Related Sources
 
+- [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan, Tourbabin & Rafaely 2026: Neural Microphone-Beamforming Fusion for Array-Agnostic Speech Enhancement with Smart Glasses]] — FT-JNF as array-agnostic backbone with microphone–beamformer fusion (138,498–139,548 params; learned fusion improves FT-JNF under random-array training)
 - [[sources/tesch-2023-insights-deep-nonlinear-filters|Tesch & Gerkmann 2023: Insights Into Deep Non-linear Filters for Improved Multi-channel Speech Enhancement]] — introduces the FT-JNF architecture and the T-JNF/F-JNF/FT-JNF/NSF/PF variant family; the foundational analysis of spatial-spectral-temporal interplay
 - [[sources/tesch-2024-spatially-selective-nonlinear-filters|Tesch & Gerkmann 2024: Multi-channel Speech Separation Using Spatially Selective Deep Non-linear Filters]]
 - [[sources/wechsler-2024-neural-directional-filtering|Wechsler et al. 2024: Neural Directional Filtering]] — first application of the single-mask FT-JNF to directivity-pattern learning
