@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-label="μNet two-stage architecture redrawn from the paper">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#5f6673"/>
+    </marker>
+    <marker id="arrd" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#002fa7"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="500" fill="#ffffff"/>
+  <style>
+    .b { fill: #f4f7fc; stroke: #c3cfe4; stroke-width: 1.5; }
+    .ba { fill: #eef3ff; stroke: #002fa7; stroke-width: 2; }
+    .t { font-family: "IBM Plex Sans", "Segoe UI", Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #101319; }
+    .s { font-family: "IBM Plex Sans", "Segoe UI", Arial, sans-serif; font-size: 13.5px; fill: #5f6673; }
+    .l { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 13px; font-weight: 700; fill: #002fa7; }
+    .a { stroke: #5f6673; stroke-width: 1.8; fill: none; marker-end: url(#arr); }
+    .ad { stroke: #002fa7; stroke-width: 1.8; fill: none; marker-end: url(#arrd); stroke-dasharray: 6 4; }
+  </style>
+
+  <text x="20" y="26" class="l">STAGE 1 · 幅度掩码（46 K 参数）</text>
+
+  <rect x="20" y="50" width="195" height="86" rx="8" class="b"/>
+  <text x="117" y="82" text-anchor="middle" class="t">含噪 STFT X</text>
+  <text x="117" y="106" text-anchor="middle" class="s">257 bins · 16 kHz · 32 ms</text>
+
+  <rect x="235" y="50" width="195" height="86" rx="8" class="b"/>
+  <text x="332" y="82" text-anchor="middle" class="t">幂压缩 α = 0.3</text>
+  <text x="332" y="106" text-anchor="middle" class="s">幅度 X_m + 相位 X_p</text>
+
+  <rect x="450" y="50" width="195" height="86" rx="8" class="b"/>
+  <text x="547" y="82" text-anchor="middle" class="t">混合特征重排</text>
+  <text x="547" y="106" text-anchor="middle" class="s">C-SubFR + C-SamFR (×6)</text>
+
+  <rect x="665" y="50" width="195" height="86" rx="8" class="b"/>
+  <text x="762" y="82" text-anchor="middle" class="t">4× Conv 32·(1×3)</text>
+  <text x="762" y="106" text-anchor="middle" class="s">后 3 层频率 stride 2</text>
+
+  <path d="M215,93 H232" class="a"/>
+  <path d="M430,93 H447" class="a"/>
+  <path d="M645,93 H662" class="a"/>
+
+  <rect x="665" y="230" width="195" height="86" rx="8" class="b"/>
+  <text x="762" y="262" text-anchor="middle" class="t">共享子带 GRU</text>
+  <text x="762" y="286" text-anchor="middle" class="s">2 子带 × 64 隐单元 → 128</text>
+  <path d="M762,136 V227" class="a"/>
+
+  <rect x="360" y="230" width="280" height="86" rx="8" class="ba"/>
+  <text x="500" y="262" text-anchor="middle" class="t">共享线性投影 + σ</text>
+  <text x="500" y="286" text-anchor="middle" class="s">4 段重叠 ×40 → 256 维 M_m</text>
+  <path d="M665,273 H643" class="a"/>
+
+  <text x="20" y="366" class="l">STAGE 2 · 复数比率掩码精化</text>
+
+  <rect x="450" y="392" width="285" height="86" rx="8" class="ba"/>
+  <text x="592" y="424" text-anchor="middle" class="t">阶段二 CNN → 8 通道 CRM</text>
+  <text x="592" y="448" text-anchor="middle" class="s">2× Conv32 + PW8，作用于 M_m·X_p</text>
+  <path d="M500,316 V389" class="a"/>
+
+  <rect x="45" y="392" width="350" height="86" rx="8" class="b"/>
+  <text x="220" y="424" text-anchor="middle" class="t">CRM × X → 幂律解压</text>
+  <text x="220" y="448" text-anchor="middle" class="s">短 Hann 合成窗 + overlap-add → 增强语音 ŝ</text>
+  <path d="M450,435 H398" class="a"/>
+
+  <text x="20" y="495" class="s">注：阶段二 CRM 作用于原含噪复谱 X；纯逐帧处理，延迟 4–16 ms</text>
+</svg>
