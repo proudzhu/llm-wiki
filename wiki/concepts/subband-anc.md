@@ -1,8 +1,9 @@
 ---
 type: concept
 created: 2026-04-11
-updated: 2026-04-11
+updated: 2026-12-17
 sources:
+  - raw/papers/zhuang-2025-low-delay-polyphase/full-text.md
 tags:
 - active-noise-control
 - adaptive-filtering
@@ -69,12 +70,17 @@ where $P_k$ is the power in subband $k$, $\alpha$ is a global scaling factor, an
 - **Complexity overhead**: Filter bank implementation adds computation
 - **Tuning**: More parameters to optimize (number of subbands, decimation factor, per-band step sizes)
 
+## Fixed-Filter Polyphase Alternative (Zhuang & Liu 2025)
+
+[[sources/zhuang-2025-low-delay-polyphase|Zhuang and Liu (2025)]] identify conventional subband/polyphase ANC as primarily an *adaptation-time* efficiency method: its digital anti-aliasing and reconstruction filters still add delay to the real-time signal path. Their [[concepts/low-delay-polyphase-anc|low-delay polyphase implementation]] instead targets the fixed-filter output convolution itself. A high-rate controller is factored into two causal low-pass subfilters whose attenuation lets them serve as decimation and reconstruction filters. All polyphase components then run at $f_H/M$ without an additional filter-bank stage; at $M=5$, this uses 68 rather than 300 multiplications per output interval while retaining essentially the same measured noise reduction. It is therefore complementary to adaptive subband processing: a different optimization target and no requirement to partition adaptation into independent bands.
+
 ## Related
 
 - [[filtered-x-lms-algorithm|Filtered-x LMS Algorithm]] — The time-domain baseline
 - [[frequency-domain-anc|Frequency-Domain ANC]] — Alternative efficiency approach: FFT-based block processing
 - [[multi-channel-anc|Multi-Channel ANC]] — Subband processing is even more valuable in multi-channel (complexity reduction compounds)
 - [[sources/kuo-1999-active-noise-control-tutorial-review|Kuo 1999: Active Noise Control Tutorial Review]] — Section VII-D: Subband ANC
+- [[sources/zhuang-2025-low-delay-polyphase|Zhuang & Liu 2025: Low-Delay Polyphase ANC]] — fixed-filter polyphase processing without an additional decimation/reconstruction stage
 
 ## Sources
 

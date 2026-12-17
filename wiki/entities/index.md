@@ -792,4 +792,6 @@
 | [[entities/yuval-bar-ilan\|Yuval Bar Ilan]] | Ben-Gurion University of the Negev — array-agnostic speech enhancement and microphone–beamformer fusion for smart glasses | 2026-12-15 |
 | [[entities/vladimir-tourbabin\|Vladimir Tourbabin]] | Reality Labs Research, Meta — spatial audio and microphone-array processing for wearable devices | 2026-12-15 |
 | [[entities/fei-wen\|Fei Wen]] | Shanghai Jiao Tong University — statistical signal processing, inverse problems, score-based/diffusion generative modeling | 2026-11-21 |
+| [[entities/yongjie-zhuang\|Yongjie Zhuang]] | Researcher in ANC, constrained filter design, and low-delay multirate filter implementation | 2026-12-17 |
+| [[entities/yangfan-liu\|Yangfan Liu]] | Purdue University researcher in ANC, constrained optimal filter design, and efficient real-time implementation | 2026-12-17 |
 

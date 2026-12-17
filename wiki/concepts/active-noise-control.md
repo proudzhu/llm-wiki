@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-10
-updated: 2026-12-06
+updated: 2026-12-17
 sources:
   - raw/papers/li-2023-spsa-broadband-noise-control/full-text.md
   - raw/papers/serizel-2010-integrated-anc-nr-hearing-aids/full-text.md
@@ -17,6 +17,7 @@ sources:
   - raw/papers/kajikawa-2003-fdsp-variable-perturbation/full-text.md
   - raw/papers/kuo-2006-anc-headphones/full-text.txt
   - raw/papers/wang-2026-perturbation-informed-anc/full-text.md
+  - raw/papers/zhuang-2025-low-delay-polyphase/full-text.md
 aliases:
 - Active Noise Control
 tags:
@@ -64,6 +65,7 @@ Traditional ANC algorithms are limited by linear assumptions and cannot handle n
 - **[[speech-preserving-anc|Speech-Preserving ANC]]**: Uses a modified loss function that algebraically cancels speech components, training the network to cancel only noise while leaving speech transparent
 - **[[concepts/reference-signal-enhancement|Reference Signal Enhancement]] (Rao et al. 2026)**: keep-speech ANC without touching the controller — a causal time-domain WaveNet (zero algorithmic delay) suppresses the speech contaminating the reference microphone signal, and a conventional RLS-adapted FIR control filter cancels only the noise; improves STOI/DNSMOS over Unprocessed, Conventional ANC, and DeepANC on measured headphone IRs, where DeepANC's frame-level CRN latency violates causality
 - SFANC/GFANC: Selective/Generative Fixed-Filter ANC uses CNNs for filter selection or generation, enabling instant response to changing noise types
+- **[[concepts/low-delay-polyphase-anc|Low-delay polyphase implementation]]** (Zhuang & Liu 2025): factors a fixed high-rate controller into two causal low-pass filters that also perform decimation/reconstruction, reducing multiplications by 77% at $M=5$ without observable noise-reduction loss or an added digital filter-bank delay
 - **[[feedback-guided-controller-fusion|Feedback-guided Controller Fusion]]** (Bai 2026): Hybrid WaveNet + mixture-of-experts of FIR experts, where the MoE gating network consumes reference + control + **delayed residual-error** signals — closing the loop on the actual acoustic condition (unlike SFANC/GFANC, which use reference-side features only). 19.00 dB avg NR (50 Hz–5 kHz) on CCF-AATC headphone ANC with negligible 1–8 kHz amplification; 32.69k params / 672.93 MMac/s for the 10-expert streaming model.
 - **[[concepts/physics-informed-neural-network|PINN]]-assisted ANC** (Zhang 2024): A PINN interpolates the soundfield at virtual microphone positions from monitoring microphones placed outside the ROI, using the acoustic wave equation as a PDE residual loss. The interpolated signals drive a multi-channel FxLMS controller, achieving better noise reduction at the ear than a conventional multiple-point ANC system.
 - **E2E-CFG**: End-to-End Control-Filter Generation directly generates control filters via Transformer co-processor in a differentiable ANC system, trained unsupervised on residual error
@@ -132,6 +134,7 @@ Traditional ANC algorithms are limited by linear assumptions and cannot handle n
 - [[concepts/bn-spsa|BN-SPSA]] — broadband secondary-path-free control via a cross-correlation cost function
 - [[concepts/pi-cfg|PI-CFG]] — learned control-filter generation from perturbed observations
 - [[concepts/event-triggered-filter-regeneration|Event-Triggered Filter Regeneration]] — regenerate only when the acoustic condition changes
+- [[concepts/low-delay-polyphase-anc|Low-Delay Polyphase ANC]] — efficient fixed-filter realization with high-rate I/O and reduced-rate filtering
 
 ## Related Sources
 
@@ -157,6 +160,7 @@ Traditional ANC algorithms are limited by linear assumptions and cannot handle n
 - [[sources/yuan-2026-open-ear-anc-smart-glasses|Yuan, Liu & Xiao 2026: Active Noise Cancellation on Open-Ear Smart Glasses]] — first working ANC on open-ear smart glasses without an in-ear error microphone; virtual in-ear sensing replaces the error sensor, 11.2 dB mean reduction (100–1000 Hz) with per-user secondary-path calibration
 - [[sources/kuo-2006-anc-headphones|Kuo, Mitra & Gan 2006: Active Noise Control System for Headphone Applications]] — classic real-time AFANC headphone (TMS320C32, FxLMS): error-mic placement to flatten $|S(z)|$ + music-based secondary-path identification; 50+ dB sinusoidal cancellation up to 2 kHz and 16–27 dB on engine harmonics, beating a Bose QC2
 - [[sources/wang-2026-perturbation-informed-anc|Wang, Luo, Shi, Ji & Gan 2026: Perturbation-Informed Control Filter Generation]] — makes $P$ and $S$ identifiable from reference–error signals via a two-setting control-filter perturbation, then generates a 512-tap FIR; 25.97 dB / 23.73 dB average NR on unseen human / KEMAR hearable paths
+- [[sources/zhuang-2025-low-delay-polyphase|Zhuang & Liu 2025: Low-Delay Polyphase ANC]] — minimum-phase factorization reuses control filters for decimation and reconstruction; 77% fewer multiplications at $M=5$
 
 ## Related Entities
 
@@ -165,4 +169,6 @@ Traditional ANC algorithms are limited by linear assumptions and cannot handle n
 - [[entities/lifu-wu|Lifu Wu]] — Proposed the simplified adaptive feedback architecture
 - [[entities/xiaojun-qiu|Xiaojun Qiu]] — Corresponding author on the SimpAFB paper
 - [[entities/shuning-dai|Shuning Dai]] — Speech-preserving Deep ANC in reverberant environments
+- [[entities/yongjie-zhuang|Yongjie Zhuang]] — low-delay polyphase ANC implementation
+- [[entities/yangfan-liu|Yangfan Liu]] — constrained ANC filter design and efficient real-time implementation
 - [[entities/stefan-liebich|Stefan Liebich]] — DOA dependency of ANC headphones

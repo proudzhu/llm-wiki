@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-04-11
-updated: 2026-10-17
+updated: 2026-12-17
 sources:
   - raw/papers/kajikawa-2003-fdsp-variable-perturbation/full-text.md
+  - raw/papers/zhuang-2025-low-delay-polyphase/full-text.md
 tags:
 - active-noise-control
 - adaptive-filtering
@@ -64,6 +65,10 @@ A distinct use of the frequency domain: [[sources/kajikawa-2003-fdsp-variable-pe
 - **Gradient constraint**: Frequency-domain weight updates require a gradient constraint (time-domain windowing) to ensure correct convergence
 - **Implementation complexity**: More complex than time-domain FxLMS
 
+## Polyphase Alternative Without FFT Buffering
+
+[[sources/zhuang-2025-low-delay-polyphase|Zhuang and Liu (2025)]] target fixed-filter output convolution rather than adaptive weight updates. Their [[concepts/low-delay-polyphase-anc|low-delay polyphase implementation]] factors a high-rate controller into two causal low-pass subfilters that also perform decimation and reconstruction, allowing all polyphase filtering at $f_H/M$ without FFT frame buffering or an additional digital filter pair. The demonstrated $M=5$ case reduces multiplications by 77% while retaining essentially the same measured noise reduction as full-duration direct filtering. It is therefore an alternative latency mechanism to partitioned block convolution, not another frequency-domain update algorithm.
+
 ## Related
 
 - [[filtered-x-lms-algorithm|Filtered-x LMS Algorithm]] — The time-domain baseline
@@ -81,8 +86,10 @@ A distinct use of the frequency domain: [[sources/kajikawa-2003-fdsp-variable-pe
 - [[multi-channel-anc|Multi-Channel ANC]]
 - [[subband-anc|Subband ANC]]
 - [[simultaneous-perturbation|Simultaneous Perturbation]] — frequency-domain *updating* without a secondary-path model
+- [[concepts/low-delay-polyphase-anc|Low-Delay Polyphase ANC]] — alternative low-latency efficiency mechanism for fixed controllers
 
 ## Related Sources
 
 - [[sources/kuo-1999-active-noise-control-tutorial-review|Kuo 1999: Active Noise Control Tutorial Review]]
 - [[sources/kajikawa-2003-fdsp-variable-perturbation|Kajikawa & Nomura 2003: FDSP with Variable Perturbation]] — time-domain filtering + frequency-domain perturbation-based updating, no secondary-path model
+- [[sources/zhuang-2025-low-delay-polyphase|Zhuang & Liu 2025: Low-Delay Polyphase ANC]] — reduced-rate fixed-filter realization without FFT buffering or extra multirate-filter delay

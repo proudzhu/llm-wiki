@@ -1,8 +1,9 @@
 ---
 type: synthesis
 created: 2026-04-12
-updated: 2026-12-11
+updated: 2026-12-17
 sources:
+  - raw/papers/zhuang-2025-low-delay-polyphase/full-text.md
   - raw/papers/otopeleanu-2026-low-complexity-rls-variable-forgetting-factor/full-text.md
   - raw/papers/benslimane-2026-rt-tango-binaural-speech-enhancement/full-text.md
   - raw/papers/liu-2024-lightweight-dl-survey/full-text.md
@@ -43,7 +44,7 @@ aliases:
 
 # Computational Efficiency in ANC: From O(N²) to GPU-Accelerated DSP
 
-> Cross-source synthesis connecting: Cioffi & Kailath (1984) fast RLS, Li & Chen (2023) FxLMS complexity survey, Spanio & Rodà (2025) TorchFX GPU DSP, Zhao & Chen (2023) nonlinear adaptive filters, and Rong et al. (2024) GTCRN ultralightweight speech enhancement.
+> Cross-source synthesis connecting: Cioffi & Kailath (1984) fast RLS, Li & Chen (2023) FxLMS complexity survey, [[sources/zhuang-2025-low-delay-polyphase|Zhuang & Liu (2025) low-delay polyphase ANC]], Spanio & Rodà (2025) TorchFX GPU DSP, Zhao & Chen (2023) nonlinear adaptive filters, and Rong et al. (2024) GTCRN ultralightweight speech enhancement.
 
 ---
 
@@ -245,6 +246,12 @@ Three approaches currently define the Pareto frontier:
 
 Read against §5.3, the contrast is the useful datum: DBMIF costs **~64× Kuang 2025's MACs** (2.60 G vs. 40.3 M) and **~3000× DenGCAN's** (0.859 G) for +1.67 dB SI-SDR / +0.72 PESQ over DenGCAN, and it is not causal. This is a clean statement of the *shape* of the multi-modal Pareto frontier: the quality frontier of BC-fusion sits at multi-GMAC/s cost, while the efficiency frontier sits at tens of MMACs/s with a quality ceiling near wb-PESQ 2.4 — a **~65× compute gap** with no entry in between. It also illustrates why "the model uses a cheap subband front-end" does not imply a cheap model: DBMIF's PQMF bank is 256 frozen parameters and ~0 MACs, yet the CNN that consumes its 4 bands dominates. Two further cost lessons transfer to the audit of any published complexity claim: (i) a weight-tied DEQ bottleneck can hit its **full 50-iteration budget on every frame** when its internal convergence epsilon is unreachable — the released config does exactly this, so solver iterations, not convolutions, set latency; (ii) 6,342 instantiated parameters (`bridge_fusions[3]`) are **never called** in the forward pass — dead weight invisible to `sum(p.numel())`, relevant when re-deriving a parameter count from source.
 
+### 5.3b The Classical-DSP Delay–Compute Axis (Zhuang & Liu 2025)
+
+[[sources/zhuang-2025-low-delay-polyphase|Zhuang and Liu (2025)]] add a non-neural efficiency axis that optimizes the *sampling-rate delay trade-off itself*. Preserving FIR duration while increasing the I/O rate by $M$ makes direct filtering cost scale as $\mathcal{O}(M^2)$. Their [[concepts/low-delay-polyphase-anc|low-delay polyphase implementation]] factors the controller into two causal low-pass subfilters that double as decimation and reconstruction filters, reducing that growth to $\alpha\mathcal{O}(M)$ without adding a separate digital multirate-filter delay. At $M=5$, it replaces 300 multiplications per 50 µs output interval with 68—a 77.3% saving—with no observable change in the measured error PSD. Unlike the [[concepts/subband-anc|subband]] and [[concepts/frequency-domain-anc|frequency-domain]] rows above, this concerns fixed-filter output convolution and requires no FFT block buffering.
+
+The measured points also clarify the limits of the claim. The proposed 16.95 ms pair costs **1.36 M multiplications/s**, versus **6.00 M** for the full-duration high-rate controller and **1.20 M** for the 3 ms high-rate controller. It therefore buys better graphical noise-reduction performance than the shortened filter at similar, but 13.3% higher, multiplication cost; it is not a uniform improvement in both dimensions. All high-rate cases report <0.06 ms electronic delay versus >2 ms at the low rate, but this includes digitally emulated converter filters rather than a production-hardware benchmark. Multiplication counts, like MAC counts in axes 7–10, are not a substitute for runtime, memory, or power measurements. This evidence sharpens §5.4: classical controller design still has structural efficiency gains independent of neural acceleration, including for [[concepts/selective-fixed-filter-anc|selective fixed-filter]] deployments.
+
 ### 5.4 The Open Question
 
 **Can neural/learned ANC controllers match traditional algorithms at lower computational cost?**
@@ -287,6 +294,7 @@ As we move toward multi-modal platforms (e.g., ANC + awareness + gaze-guided inp
 
 - [[concepts/filtered-x-lms-algorithm|Filtered-x LMS Algorithm]]
 - [[concepts/frequency-domain-anc|Frequency-Domain ANC]]
+- [[concepts/low-delay-polyphase-anc|Low-Delay Polyphase ANC]] — high-rate I/O with reduced-rate filtering and no additional digital decimation/reconstruction stage
 - [[concepts/early-exit-speech-enhancement|Early-Exit Speech Enhancement]] — depth-selectable compute as a latency-target axis
 - [[concepts/subband-anc|Subband ANC]]
 - [[concepts/multi-channel-anc|Multi-Channel ANC]]
@@ -327,6 +335,7 @@ As we move toward multi-modal platforms (e.g., ANC + awareness + gaze-guided inp
 
 ## Related Sources
 
+- [[sources/zhuang-2025-low-delay-polyphase|Zhuang & Liu 2025: Low-Delay Polyphase ANC]] — minimum-phase causal factorization makes the controller itself perform decimation/reconstruction; $\mathcal{O}(M)$ rather than $\mathcal{O}(M^2)$ high-rate filtering and 77.3% fewer multiplications at $M=5$
 - [[sources/fujii-2006-simultaneous-equations-anc|Fujii et al. 2006: Verification of Simultaneous Equations Method]] — Frequency-domain processing for the simultaneous equations method, reducing computational cost vs. time-domain NLMS-based transformation
 - [[sources/rong-2024-gtcrn-speech-enhancement-ultralow|Rong et al. 2024: GTCRN — A Speech Enhancement Model Requiring Ultralow Computational Resources]]
 - [[sources/yang-2026-cofi-lite-ultra-lightweight-speech-enhancement|Yang et al. 2026: CoFi-Lite — Pushing the Limits of Ultra-Lightweight Speech Enhancement]] — asymmetric coarse/fine-path decoupling beats GTCRN at 40% of its compute (12.87M MACs/s)

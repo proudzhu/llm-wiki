@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-30
-updated: 2026-12-05
+updated: 2026-12-17
 sources:
   - raw/papers/wang-2026-predictive-dsfanc-crnn/full-text.md
   - raw/papers/yin-2023-selective-fixed-filter-anc-headphones/full-text.md
@@ -12,6 +12,7 @@ sources:
   - raw/papers/yang-2026-direction-preserving-anc/full-text.txt
   - raw/papers/cheng-2026-anc-gain-constraint/full-text.txt
   - raw/papers/wang-2026-perturbation-informed-anc/full-text.md
+  - raw/papers/zhuang-2025-low-delay-polyphase/full-text.md
 tags:
   - active-noise-control
   - fixed-filter-anc
@@ -83,6 +84,10 @@ Selection and generation both assume the acoustic paths are roughly fixed; what 
 
 Fixed-filter libraries are typically pre-trained with unconstrained Wiener/FxLMS solutions. For micro-loudspeakers, such filters carry low-frequency gain that exceeds the transducer's mechanical limits ([[concepts/mechanical-over-excursion|mechanical over-excursion]]). [[sources/cheng-2026-anc-gain-constraint|Cheng et al. 2026]] show the pre-training stage itself can enforce an ∞-norm frequency-response gain constraint — with an ℓ2 anchor to the Wiener solution preserving the free band (see [[concepts/frequency-response-constrained-anc|ANC-FRC]]) — guaranteeing every pre-trained filter is load-safe without adding runtime group delay. This is complementary to the selection/generation mechanisms above: it changes how each library filter is *designed*, not how it is *chosen*.
 
+## Realization of Precomputed Filters
+
+The selection mechanism is independent of the filter's runtime realization. [[sources/zhuang-2025-low-delay-polyphase|Zhuang and Liu (2025)]] propose [[concepts/low-delay-polyphase-anc|low-delay polyphase ANC]] for exactly this fixed-filter setting: decompose each high-rate precomputed controller into two causal low-pass factors, then run their polyphase components at $1/M$ of the I/O rate. At $M=5$, this preserves the full-duration controller's measured noise reduction with 77% fewer multiplications and no additional digital decimation/reconstruction stage. The method is orthogonal to filter selection or generation but requires each controller to be redesigned with the appropriate out-of-band attenuation and then factored offline.
+
 ## Related Concepts
 
 - [[concepts/active-noise-control|Active Noise Control]] — parent domain
@@ -94,6 +99,7 @@ Fixed-filter libraries are typically pre-trained with unconstrained Wiener/FxLMS
 - [[concepts/end-to-end-differentiable-anc|End-to-End Differentiable ANC]] — differentiable training paradigm for unsupervised GFANC and E2E-CFG
 - [[concepts/frequency-response-matching|Frequency Response Matching]] — non-neural selection mechanism used in FRM-SFANC
 - [[concepts/feedback-guided-controller-fusion|Feedback-guided Controller Fusion]] — contrasting framework that uses residual-error feedback (rather than reference-only selection)
+- [[concepts/low-delay-polyphase-anc|Low-Delay Polyphase ANC]] — reduced-rate realization of each precomputed high-rate controller
 
 ## Related Sources
 
@@ -106,4 +112,5 @@ Fixed-filter libraries are typically pre-trained with unconstrained Wiener/FxLMS
 - [[sources/yang-2026-direction-preserving-anc|Yang et al. 2026: Direction-Preserving ANC]] — beyond filter selection/generation for attenuation: conditions the whole filter bank on the desired direction with an explicit preservation objective
 - [[sources/cheng-2026-anc-gain-constraint|Cheng et al. 2026: Active Noise Control With a Gain Constraint for Micro-Loudspeakers]] — constraint-aware pre-training: gain-limited fixed filters that are load-safe for micro-loudspeakers
 - [[sources/wang-2026-perturbation-informed-anc|Wang et al. 2026: Perturbation-Informed Deep Control Filter Generation for ANC in Hearables]] — path-conditioned generation beats the SFANC/GFANC span on unseen acoustic paths: ≈27 dB within 1 s of a path change vs. low NR for library/basis methods
+- [[sources/zhuang-2025-low-delay-polyphase|Zhuang & Liu 2025: Low-Delay Polyphase ANC]] — runtime realization compatible with selective fixed-filter deployment; 77% multiplication savings at $M=5$
 

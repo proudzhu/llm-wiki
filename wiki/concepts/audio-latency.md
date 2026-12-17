@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-07-07
-updated: 2026-12-12
+updated: 2026-12-17
 tags:
   - audio-signal-processing
   - realtime-processing
@@ -15,6 +15,7 @@ sources:
   - raw/papers/chen-2024-sound-bubbles/full-text.md
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
+  - raw/papers/zhuang-2025-low-delay-polyphase/full-text.md
 ---
 
 # Audio Latency
@@ -78,6 +79,10 @@ The scheme originates in [[sources/liu-2023-inplace-cepstral-clarity-challenge|L
 
 In feedforward ANC the latency budget is far tighter than the perceptual budgets above — it is set by the [[concepts/causality|causality constraint]]: the total secondary-path delay must stay below the primary-minus-reference acoustic delay difference, typically tens to hundreds of µs in headphones. Within that budget, [[sources/chiba-2027-wideband-anc-coaxial-loudspeaker|Chiba et al. 2027]] decompose the delay as electronic + acoustic + mechanical and note that the **loudspeaker mechanical term** (group delay near the compact driver's fundamental resonance, hundreds of Hz) and the **acoustic propagation term** (diaphragm-to-ear distance) are delay sources specific to wearable ANC hardware — reducible by loudspeaker design ([[concepts/delay-oriented-driver-allocation|delay-oriented driver allocation]]) rather than by faster codecs or smaller blocks. Their ADSP-21569 platform evidence: 192 kHz / 8-sample frames with 24 kHz internal processing sustain an 83.3 µs pass-through peak, with foreground (27.7 µs of a 41.7 µs frame deadline) and background (≤ 79.7% of block deadline) processes both meeting deadlines under adaptive load.
 
+### High-Rate I/O Without Extra Multirate-Filter Delay
+
+[[sources/zhuang-2025-low-delay-polyphase|Zhuang and Liu (2025)]] address a different trade-off: raising the sampling rate reduces converter and analog anti-aliasing/reconstruction delay, but preserving FIR duration makes direct filtering cost grow as $\mathcal{O}(M^2)$. Their [[concepts/low-delay-polyphase-anc|low-delay polyphase realization]] factors the controller into two causal low-pass filters that also perform decimation and reconstruction, so reduced-rate filtering does not require an additional digital filter pair. In their single-channel rig, 4 kHz control has above 2 ms electronic delay, whereas 20 kHz implementations have below 0.06 ms; the proposed 20 kHz realization cuts multiplications by 77% relative to full-duration direct filtering. This is not zero algorithmic delay—the causal control factors retain their group delay—but it avoids adding another delay source to the causality budget.
+
 ## Related Sources
 
 - [[sources/uphaus-2026-directivity-low-latency|Uphaus et al. 2026: Directivity-Conditioned Low-Latency Neural Filtering]] — 10 ms-latency NDF for hearing aids
@@ -87,3 +92,4 @@ In feedforward ANC the latency budget is far tighter than the perceptual budgets
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — explicit algorithmic/computational latency decomposition; 30 selectable latency configurations in one model; 12-block config violates RTF < 1 at 20 ms hop
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — 12 ms algorithmic latency on embedded CPUs (6.36 ms per 8 ms chunk); STFT chunk/lookahead ablation
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — delay = frame shift with learnable windows; 5/10/30 ms comparison incl. a compute-matched 5 ms variant
+- [[sources/zhuang-2025-low-delay-polyphase|Zhuang & Liu 2025: Low-Delay Polyphase ANC]] — avoids additional digital decimation/reconstruction delay; 77% multiplication savings at $M=5$ and <0.06 ms high-rate electronic delay

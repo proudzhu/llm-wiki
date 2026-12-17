@@ -7156,3 +7156,27 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Indexes**: updated `wiki/index.md`, `wiki/sources/index.md`, `wiki/entities/index.md`, `wiki/concepts/index.md`; statistics recounted (1877 pages: 787 entities, 726 concepts, 329 sources, 25 synthesis, 10 queries)
 
 ---
+---
+
+## [2026-12-17] ingest | An efficient low-delay polyphase implementation method for active noise control systems
+
+- **Source**: `raw/papers/zhuang-2025-low-delay-polyphase/full-text.md`
+- **Zotero**: VEVZIF52
+- **Authors**: Yongjie Zhuang, Yangfan Liu
+- **Publication**: *Applied Acoustics*, vol. 227, article 110232, January 2025 (25-page manuscript)
+- **DOI**: [10.1016/j.apacoust.2024.110232](https://doi.org/10.1016/j.apacoust.2024.110232)
+- **Summary**: Introduces a low-delay fixed-filter polyphase ANC realization using minimum-phase causal decomposition; at M=5, reduces real-time multiplications by 77.3% relative to full-duration direct high-rate filtering without observable noise-reduction loss.
+- **Created**:
+  - `wiki/sources/zhuang-2025-low-delay-polyphase.md`
+  - `wiki/concepts/low-delay-polyphase-anc.md`
+  - `wiki/entities/yongjie-zhuang.md`
+  - `wiki/entities/yangfan-liu.md`
+- **Updated**:
+  - `wiki/concepts/active-noise-control.md`
+  - `wiki/concepts/subband-anc.md`
+  - `wiki/concepts/causality.md`
+  - `wiki/concepts/audio-latency.md`
+  - `wiki/concepts/frequency-domain-anc.md`
+  - `wiki/concepts/selective-fixed-filter-anc.md`
+  - `wiki/synthesis/computational-efficiency-evolution.md`
+  - `wiki/index.md` and corresponding subdirectory indexes
