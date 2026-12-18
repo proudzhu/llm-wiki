@@ -1,0 +1,85 @@
+import { existsSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { launchBrowser } from './browser.mjs';
+
+const decks = process.argv.slice(2);
+if (!decks.length) throw new Error('Usage: node scripts/probe-slidev.mjs wiki/decks/<deck>.html [...]');
+let failed = false;
+const browser = await launchBrowser();
+
+try {
+  for (const deck of decks) {
+    const slug = deck.replace(/\\/g, '/').split('/').pop().replace(/\.html$/, '');
+    const deckUrl = pathToFileURL(resolve(deck)).href;
+    const tab = await browser.newPage({ viewport: { width: 1400, height: 820 } });
+    const errors = [];
+    const failedRequests = [];
+    const linkProblems = [];
+    tab.on('pageerror', error => errors.push(error.message));
+    tab.on('requestfailed', request => failedRequests.push(request.url()));
+    await tab.goto(`${deckUrl}#/1`);
+    try {
+      await tab.waitForSelector('.slidev-page-1 .wiki-slide', { timeout: 15000, state: 'attached' });
+      const count = await tab.locator('.wiki-page-number').last().textContent();
+      const max = Number(count?.split('/').pop()?.trim());
+      if (!max) throw new Error(`${slug}: cannot determine slide count`);
+      const problems = [];
+      const broken = [];
+      const wraps = [];
+      for (let n = 1; n <= max; n++) {
+        await tab.goto(`${deckUrl}#/${n}`);
+        await tab.waitForSelector(`.slidev-page-${n} .wiki-slide`, { timeout: 15000, state: 'attached' });
+        const result = await tab.evaluate(n => {
+          const slide = document.querySelector(`.slidev-page-${n} .wiki-slide`);
+          if (!slide) return { missing: true };
+          const bounds = slide.getBoundingClientRect();
+          const elements = [...slide.querySelectorAll('*')].filter(el => !el.closest('.slidev-nav-controls, .wiki-page-number'));
+          const overflow = elements.filter(el => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && (r.bottom > bounds.bottom + 2 || r.right > bounds.right + 2 || r.left < bounds.left - 2);
+          }).map(el => ({ tag: el.tagName, class: String(el.className).slice(0, 80) }));
+          return {
+            overflow,
+            broken: [...slide.querySelectorAll('img')].filter(img => !img.src.startsWith('data:') || !img.complete || !img.naturalWidth).map(img => img.src.slice(0, 160)),
+            wraps: [...slide.querySelectorAll('.wiki-ref')].filter(el => el.getClientRects().length > 1 || el.scrollWidth > el.clientWidth + 2).map(el => el.id),
+            unrenderedMath: slide.textContent.includes('$'),
+            heading: slide.querySelector('h1,h2')?.textContent || '',
+          };
+        }, n);
+        if (result.missing || result.overflow?.length || result.unrenderedMath) problems.push({ n, heading: result.heading, overflow: result.overflow, unrenderedMath: result.unrenderedMath });
+        if (result.broken?.length) broken.push({ n, images: result.broken });
+        if (result.wraps?.length) wraps.push({ n, refs: result.wraps });
+        if ([1, 9, 18, 22, 25].includes(n)) await tab.screenshot({ path: `${process.env.TEMP || '/tmp'}/slidev-${slug}-${n}.png` });
+      }
+
+      const citations = await tab.locator('.wiki-panel-ref, .wiki-figure-ref').evaluateAll(links => links.map(link => link.getAttribute('href')));
+      if (!citations.length) linkProblems.push('No panel or figure citation links');
+      for (const href of new Set(citations)) {
+        const match = href?.match(/^#\/(\d+)\?ref=(\d+)$/);
+        if (!match) {
+          linkProblems.push(`Invalid citation href: ${href}`);
+          continue;
+        }
+        const [, page, reference] = match;
+        await tab.goto(`${deckUrl}${href}`);
+        await tab.waitForSelector(`.slidev-page-${page} #ref-${reference}.wiki-ref-active`, { timeout: 5000, state: 'attached' }).catch(() => linkProblems.push(`No highlighted reference: ${href}`));
+      }
+      const sourceLinks = await tab.locator('.wiki-ref a').evaluateAll(links => links.map(link => link.href));
+      for (const href of new Set(sourceLinks)) {
+        if (!href.startsWith('file:')) {
+          linkProblems.push(`Expected local source URL: ${href}`);
+          continue;
+        }
+        const target = fileURLToPath(href);
+        if (!existsSync(target)) linkProblems.push(`Missing source target: ${target}`);
+        const siteRelative = relative(resolve('site'), resolve(deck));
+        if (!siteRelative.startsWith('..') && target.endsWith('.md')) linkProblems.push(`Published source was not rewritten: ${target}`);
+      }
+      console.log(`${slug}: file://, ${max} slides, overflow: ${problems.length}, broken images: ${broken.length}, wrapped refs: ${wraps.length}, citation/source errors: ${linkProblems.length}, JS errors: ${errors.length}, failed requests: ${failedRequests.length}`);
+      for (const issue of [problems, broken, wraps, linkProblems, errors, failedRequests]) if (issue.length) console.log(JSON.stringify(issue, null, 2));
+      if ([problems, broken, wraps, linkProblems, errors, failedRequests].some(issue => issue.length)) failed = true;
+    } finally { await tab.close(); }
+  }
+} finally { await browser.close(); }
+if (failed) process.exit(1);

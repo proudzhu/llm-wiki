@@ -234,7 +234,12 @@ install.ps1
 .tmp_*
 *.tmp
 
+# Slidev authoring workspaces (Markdown is generated from wiki/decks/)
+.slidev/
+
 # Node.js (project is Python/MkDocs-driven; no Node toolchain needed)
 package.json
 package-lock.json
 node_modules/
+!package.json
+!package-lock.json

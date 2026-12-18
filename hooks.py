@@ -21,15 +21,39 @@ repository in a dirty state.
 """
 
 import logging
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path, PurePosixPath
 
-from mkdocs.structure.files import File
+from mkdocs.structure.files import File, InclusionLevel
 
 
-# Lives under the `mkdocs` logger tree, but only INFO is emitted: a stale deck
-# reference must never block a `--strict` publish of the whole site.
+# Lives under the `mkdocs` logger tree. Missing source targets fail a
+# `--strict` production build.
 log = logging.getLogger("mkdocs.hooks")
+
+
+def on_startup(*, command, dirty, **kwargs):
+    """Export standalone Slidev HTML for production builds."""
+    if command != "build":
+        return
+    project_root = Path(__file__).resolve().parent
+    if not list((project_root / "wiki" / "decks").glob("*.md")):
+        return
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("Slidev decks require Node.js >= 22.22.")
+    if not any(shutil.which(command) for command in ("bun", "pnpm", "npm")):
+        raise RuntimeError("Slidev decks require Bun, pnpm or npm to install workspace dependencies.")
+    result = subprocess.run(
+        [node, str(project_root / "scripts" / "build-slidev.mjs")],
+        cwd=project_root,
+        env=os.environ.copy(),
+    )
+    if result.returncode:
+        raise RuntimeError("Slidev deck compilation failed; see the build output above.")
 
 SKIP_SUFFIXES = {".md", ".markdown", ".txt"}
 DECK_SUFFIXES = (".html", ".htm")
@@ -40,6 +64,10 @@ _DECK_LINK_RE = re.compile(
     r'(?:raw/(?P<raw>[^"\'#?]+)|wiki/(?P<rel>[^"\'#?]+)\.md)'
     r'(?P<frag>#[^"\']*)?'
     r'(?P=q)'
+)
+# Standalone Slidev exports compile component props into JavaScript strings.
+_DECK_SCRIPT_LINK_RE = re.compile(
+    r'(?P<q>["\'`])(?:\.\./)*wiki/(?P<rel>[^"\'`#?]+)\.md(?P<frag>#[^"\'`]*)?(?P=q)'
 )
 
 
@@ -67,7 +95,15 @@ def _rewrite_deck_links(html, prefix, docs_dir, project_root):
             missing.append(f"wiki/{rel}.md")
         return f"{head}{prefix}{rel}.html{frag}{quote}"
 
-    return _DECK_LINK_RE.sub(_sub, html), missing
+    rewritten = _DECK_LINK_RE.sub(_sub, html)
+
+    def _sub_script(match):
+        rel = match.group("rel")
+        if not (docs_dir / f"{rel}.md").is_file():
+            missing.append(f"wiki/{rel}.md")
+        return f'{match.group("q")}{prefix}{rel}.html{match.group("frag") or ""}{match.group("q")}'
+
+    return _DECK_SCRIPT_LINK_RE.sub(_sub_script, rewritten), missing
 
 
 def on_files(files, config, **kwargs):
@@ -105,7 +141,7 @@ def on_files(files, config, **kwargs):
 
         rewritten, missing = _rewrite_deck_links(html, prefix, docs_dir, project_root)
         if missing:
-            log.info(
+            log.warning(
                 "ppt: %s references missing targets: %s",
                 src_uri,
                 ", ".join(sorted(set(missing))),

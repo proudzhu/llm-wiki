@@ -1,0 +1,23 @@
+{
+  "name": "llm-wiki",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "decks:build": "node scripts/build-slidev.mjs",
+    "decks:dev": "node scripts/dev-slidev.mjs",
+    "decks:check": "node scripts/probe-slidev.mjs wiki/decks/non-directional-multichannel-speech-enhancement.html site/decks/non-directional-multichannel-speech-enhancement.html"
+  },
+  "dependencies": {
+    "jsdom": "^29.1.1",
+    "katex": "^0.16.28",
+    "mermaid": "^11.17.2"
+  },
+  "devDependencies": {
+    "@slidev/cli": "53.5.1",
+    "@slidev/parser": "53.5.1",
+    "mdast-util-from-markdown": "^2.0.2",
+    "mdast-util-math": "^3.0.0",
+    "micromark-extension-math": "^3.1.0",
+    "playwright-core": "^1.58.2"
+  }
+}
