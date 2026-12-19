@@ -23,11 +23,10 @@ repository in a dirty state.
 """
 
 import logging
-import os
 import re
 import shutil
 import subprocess
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from mkdocs.structure.files import File
 
@@ -42,17 +41,14 @@ def on_startup(*, command, dirty, **kwargs):
     if command not in {"build", "serve", "gh-deploy"}:
         return
     project_root = Path(__file__).resolve().parent
-    if not list((project_root / "wiki" / "decks").glob("*.md")):
+    if not any(path.name != "index.md" for path in (project_root / "wiki" / "decks").glob("*.md")):
         return
     node = shutil.which("node")
     if not node:
         raise RuntimeError("Slidev decks require Node.js >= 22.22.")
-    if not any(shutil.which(command) for command in ("bun", "pnpm", "npm")):
-        raise RuntimeError("Slidev decks require Bun, pnpm or npm to install workspace dependencies.")
     result = subprocess.run(
         [node, str(project_root / "scripts" / "build-slidev.mjs")],
         cwd=project_root,
-        env=os.environ.copy(),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -142,10 +138,8 @@ def on_files(files, config, **kwargs):
                 continue
 
             src_uri = f"decks/{path.name}"
-            depth = len(PurePosixPath(src_uri).parent.parts)
-            prefix = "../" * depth
             html = path.read_text(encoding="utf-8")
-            rewritten, missing = _rewrite_deck_links(html, prefix, docs_dir, project_root)
+            rewritten, missing = _rewrite_deck_links(html, "../", docs_dir, project_root)
             if missing:
                 log.warning(
                     "deck: %s references missing targets: %s",

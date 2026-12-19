@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
-export function browserCandidates() {
+function browserCandidates() {
   if (process.env.DECK_BROWSER) return [process.env.DECK_BROWSER];
   if (process.platform === 'win32') {
     const programFiles = [process.env['PROGRAMFILES(X86)'], process.env.PROGRAMFILES, process.env.LOCALAPPDATA].filter(Boolean);

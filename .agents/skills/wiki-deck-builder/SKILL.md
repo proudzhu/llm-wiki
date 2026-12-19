@@ -87,9 +87,9 @@ Commands (run from the project root):
 
 ```bash
 bun install --frozen-lockfile                 # once in a fresh checkout
-npm run decks:dev -- wiki/decks/<deck>.md --port 3030
-npm run decks:build -- wiki/decks/<deck>.md   # compile one deck to build/decks/<deck>.html
-npm run decks:build                           # compile all wiki/decks/*.md
+bun run decks:dev -- wiki/decks/<deck>.md --port 3030
+bun run decks:build -- wiki/decks/<deck>.md   # compile one deck to build/decks/<deck>.html
+bun run decks:build                           # compile all wiki/decks/*.md
 ```
 
 `decks:dev` writes the isolated workspace to `.slidev/<deck>/` and watches the source and `deck-theme/`; restart it after changing `scripts/slidev-workspace.mjs` or `scripts/slidev-preparser.mjs`. `build/` and `.slidev/` are gitignored; `wiki/decks/` keeps only Markdown sources and `images/`.
@@ -99,16 +99,16 @@ npm run decks:build                           # compile all wiki/decks/*.md
 ```bash
 node scripts/probe-slidev.mjs build/decks/<deck>.html
 # or check every local and published deck together:
-npm run decks:check
+bun run decks:check
 ```
 
 The probe opens the exported HTML over `file://`, walks every slide, and checks: per-slide overflow, broken images, wrapped references, unrendered `$` math, citation links landing on the highlighted reference, source Markdown links existing (and being rewritten in `site/`), JS errors, and failed requests. It exits non-zero on any problem and saves sample screenshots to `%TEMP%/slidev-<slug>-<slide>.png`. It ignores descendants clipped by KaTeX MathML or SVG clip paths, so visually inspect formula-heavy or dense slides with a headless browser or Playwright; the probe cannot judge legibility or text overlap. Confirm formula slides contain no `.katex-error` or `ParseError` text.
 
-After editing shared theme or math preprocessing, rebuild all decks and run `npm run decks:check`.
+After editing shared theme or math preprocessing, rebuild all decks and run `bun run decks:check`.
 
 ## 6b. PDF / PPTX export (on request)
 
-Use Slidev's own export from a prepared workspace after `npm run decks:build -- wiki/decks/<deck>.md` (or `decks:dev`):
+Use Slidev's own export from a prepared workspace after `bun run decks:build -- wiki/decks/<deck>.md` (or `decks:dev`):
 
 ```bash
 cd .slidev/<deck>
@@ -127,7 +127,7 @@ Then make the deck discoverable and publishable:
 
 - Update the row in `wiki/decks/index.md` (`[[decks/<deck>.html|<title>]]`) with content summary, slide count/coverage, and reference count.
 - Run `uv run mkdocs build --strict`. `hooks.py` compiles all `wiki/decks/*.md` sources quietly into `build/decks/` (capturing Slidev output on success, logging it on failure), registers each HTML as a virtual `decks/<deck>.html` file so it publishes to `site/decks/<deck>.html`, and rewrites `../../wiki/<rel>.md` links for the site layout. The deck source is never modified and no HTML is written under `wiki/decks/`.
-- Run `npm run decks:check` again so the published copies in `site/decks/` are verified too.
+- Run `bun run decks:check` again so the published copies in `site/decks/` are verified too.
 
 ## Rules learned the hard way
 
@@ -139,6 +139,6 @@ Then make the deck discoverable and publishable:
 - **Validate citation numbers.** Every `ref="N"` and every `title="... [N]"` needs a matching `<WikiRef n="N">`; `prepareDeck` throws before export otherwise.
 - **Math escaping.** Write LaTeX only inside `$...$` / `$$...$$`; use `\hat{S}`, `\text{...}` etc. directly. Verify KaTeX output when adding hats, norms, or text subscripts.
 - **Deck file names are English slugs.** Keep the Chinese title in frontmatter `title` and on the cover.
-- **Tooling requirements.** Node.js >= 22.22 plus bun, pnpm, or npm; browsers are found via Chrome/Edge or `DECK_BROWSER`. Python runs through `uv`.
+- **Tooling requirements.** Node.js >= 22.22 plus Bun (the only lockfile is `bun.lock`); browsers are found via Chrome/Edge or `DECK_BROWSER`. Python runs through `uv`.
 - **Quiet MkDocs builds.** `hooks.py` captures `build-slidev.mjs` output on success; failures still log the full compile output before raising.
 - **Published link rewriting lives in `hooks.py`.** Local `../../raw/...` and `../../wiki/...` paths stay intact in the source and in `build/decks/<deck>.html`.

@@ -7,7 +7,7 @@ const parse = content => fromMarkdown(content, { extensions: [math()], mdastExte
 
 function visit(node, content, offset, replacements) {
   if (node.type === 'inlineMath' || node.type === 'math') {
-    const display = node.type === 'math' || content.slice(node.position.start.offset, node.position.end.offset).startsWith('$$') ? ' display' : '';
+    const display = node.type === 'math' ? ' display' : '';
     replacements.push([offset + node.position.start.offset, offset + node.position.end.offset, `<WikiMath${display} tex="${escapeAttribute(node.value)}" />`]);
     return;
   }
@@ -31,6 +31,5 @@ function visit(node, content, offset, replacements) {
 export function transformMath(content) {
   const replacements = [];
   visit(parse(content), content, 0, replacements);
-  const transformed = replacements.sort((a, b) => b[0] - a[0]).reduce((text, [start, end, replacement]) => text.slice(0, start) + replacement + text.slice(end), content);
-  return transformed.replace(/<wiki-meta>/g, '<div class="wiki-meta">').replace(/<\/wiki-meta>/g, '</div>');
+  return replacements.sort((a, b) => b[0] - a[0]).reduce((text, [start, end, replacement]) => text.slice(0, start) + replacement + text.slice(end), content);
 }

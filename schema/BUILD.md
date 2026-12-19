@@ -23,14 +23,14 @@ This double layer (virtual files + wikilink resolver) is what lets a single text
 ## Publishing the decks
 
 - **`wiki/decks/` holds sources, not build output**: Slidev Markdown files (`wiki/decks/<deck>.md`) and local source images (`wiki/decks/images/`). Deck Markdown files are excluded from MkDocs (`exclude_docs: decks/*.md`, except `decks/index.md`).
-- **Compilation output lives in `build/decks/`**: `scripts/build-slidev.mjs` (run by `npm run decks:build` or by `hooks.py`'s `on_startup` for `mkdocs build`, `serve`, and `gh-deploy`) prepares an isolated Slidev workspace under `.slidev/<deck>/` and exports a standalone HTML file to `build/decks/<deck>.html`. Both `.slidev/` and `build/` are gitignored; no HTML is stored under `wiki/decks/`. Local `build/decks/<deck>.html` keeps the two-level depth its `../../raw/...` and `../../wiki/...` links expect.
+- **Compilation output lives in `build/decks/`**: `scripts/build-slidev.mjs` (run by `bun run decks:build` or by `hooks.py`'s `on_startup` for `mkdocs build`, `serve`, and `gh-deploy`) prepares an isolated Slidev workspace under `.slidev/<deck>/` and exports a standalone HTML file to `build/decks/<deck>.html`. Both `.slidev/` and `build/` are gitignored; no HTML is stored under `wiki/decks/`. Local `build/decks/<deck>.html` keeps the two-level depth its `../../raw/...` and `../../wiki/...` links expect.
 - **Virtual site files**: `hooks.py`'s `on_files` registers every compiled `build/decks/<deck>.html` (whose source `.md` still exists) as a generated `File` at `decks/<deck>.html`, so MkDocs publishes it to `site/decks/<deck>.html`. The site file sits only one level below the site root, so the hook rewrites link attributes and compiled component prop strings in memory: the `(../)*` prefix becomes the site depth, and `wiki/<rel>.md` becomes `<rel>.html` (`docs_dir` is `wiki/` and `use_directory_urls: false` publishes pages as `site/<rel>.html`). Only `href=` / `src=` values and string-encoded wiki Markdown links are touched — fragments are preserved and `zotero://` links are left alone. Exported images are already data URIs.
 - **Source files are never modified**: the rewrite is injected into the generated `File` content as bytes, not str — `copy_file()` writes str in text mode, which would turn `\n` into `\r\n` on Windows. Unresolved targets are logged at WARNING, so a dead deck link fails a `--strict` publish.
 - **Chinese paths**: the generated `href` is percent-encoded, while the target file on disk keeps its original UTF-8 name.
 - **Decks are not validated by MkDocs**: generated HTML files stay out of the nav, search index, and sitemap, though links from `wiki/decks/index.md` resolve against the virtual files.
 - **`exclude_docs` does not hide generated decks**: exclude rules apply to `docs_dir`; the deck HTML comes from `build/decks/` through `on_files`.
 - **Discovery**: `wiki/decks/index.md` (the `Decks` nav entry) is the only in-site entry point.
-- **Previews**: `npm run decks:dev -- wiki/decks/<deck>.md` serves the deck through Slidev; after `npm run decks:build`, open `build/decks/<deck>.html` directly via `file://`.
+- **Previews**: `bun run decks:dev -- wiki/decks/<deck>.md` serves the deck through Slidev; after `bun run decks:build`, open `build/decks/<deck>.html` directly via `file://`.
 
 ## Why these conventions exist
 

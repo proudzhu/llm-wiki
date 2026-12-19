@@ -1,13 +1,15 @@
 import { spawn } from 'node:child_process';
 import { watch } from 'node:fs';
 import { join } from 'node:path';
-import { prepareDeck, root, selectSources } from './slidev-workspace.mjs';
+import { prepareDeck, root, selectSources, slidevCli, themeName } from './slidev-workspace.mjs';
 
 const args = process.argv.slice(2);
-const [source] = selectSources(args.filter(arg => !arg.startsWith('-') && arg.endsWith('.md')));
+const explicit = args.filter(arg => !arg.startsWith('-') && arg.endsWith('.md'));
+if (explicit.length !== 1) throw new Error('Usage: bun run decks:dev -- wiki/decks/<deck>.md [slidev options]');
+const [source] = selectSources(explicit);
 const deck = prepareDeck(source);
-const passthrough = args.filter(arg => !arg.endsWith('.md'));
-const child = spawn(process.execPath, [join(deck.work, 'node_modules', '@slidev', 'cli', 'bin', 'slidev.mjs'), join(deck.work, 'slides.md'), '--theme', process.env.SLIDEV_THEME || '@llm-wiki/slidev-theme', ...passthrough], { cwd: deck.work, stdio: 'inherit' });
+const passthrough = args.filter(arg => arg !== explicit[0]);
+const child = spawn(process.execPath, [slidevCli(deck.work), join(deck.work, 'slides.md'), '--theme', themeName, ...passthrough], { cwd: deck.work, stdio: 'inherit' });
 
 let timer;
 const refresh = () => {

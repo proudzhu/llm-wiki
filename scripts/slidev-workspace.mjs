@@ -6,11 +6,17 @@ import { parseSync } from '@slidev/parser';
 import { transformMath } from './slidev-preparser.mjs';
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const sourceDir = join(root, 'wiki', 'decks');
-export const workspaceRoot = join(root, '.slidev');
+export const themeName = process.env.SLIDEV_THEME || '@llm-wiki/slidev-theme';
+const sourceDir = join(root, 'wiki', 'decks');
+const workspaceRoot = join(root, '.slidev');
 const themeDir = process.env.SLIDEV_THEME_DIR || join(root, 'deck-theme');
+
+export function slidevCli(work) {
+  return join(work, 'node_modules', '@slidev', 'cli', 'bin', 'slidev.mjs');
+}
+
 export function selectSources(explicit = []) {
-  const sources = (explicit.length ? explicit : readdirSync(sourceDir).filter(name => name.endsWith('.md') && name !== 'index.md' && name !== '_template.md' && !name.startsWith('probe')))
+  const sources = (explicit.length ? explicit : readdirSync(sourceDir).filter(name => name.endsWith('.md') && name !== 'index.md'))
     .map(name => name.includes('/') || name.includes('\\') ? resolve(root, name) : join(sourceDir, name));
   if (!sources.length) throw new Error('No Slidev sources found in wiki/decks/*.md');
   for (const source of sources) {
@@ -29,30 +35,26 @@ export function prepareDeck(source) {
   const parsed = parseSync(markdown, source);
   const referencePage = parsed.slides.findIndex(slide => slide.frontmatter.kicker?.startsWith('References')) + 1;
   if (!referencePage) throw new Error(`${source}: missing References slide`);
-  const references = new Map([...markdown.matchAll(/<WikiRef\s+n="(\d+)"\s+href="([^"]+)"/g)].map(match => [match[1], match[2]]));
+  const references = new Set([...markdown.matchAll(/<WikiRef\s+n="(\d+)"/g)].map(match => match[1]));
   let content = parsed.slides.map((slide, index) => {
     const frontmatter = slide.frontmatterRaw ? `---\n${slide.frontmatterRaw}\n---\n` : '';
     const body = slide.content ? `\n${transformMath(slide.content.trim())}\n` : '\n';
     const text = `${frontmatter}${body}${slide.note ? `\n<!--\n${slide.note}\n-->\n` : ''}`;
     return index === 0 || frontmatter ? text : `---\n${text}`;
   }).join('\n');
-  content = content.replace(/<WikiFigure\b[^>]*\ssrc="(\.\.\/\.\.\/raw\/[^"]+)"/g, (tag, url) => {
-    const relativePath = url.slice('../../raw/'.length);
-    const input = join(root, url.slice(6));
+  const assetRoots = {
+    '../../raw/': { inputDir: join(root, 'raw'), publicDir: 'raw' },
+    'images/': { inputDir: join(sourceDir, 'images'), publicDir: 'images' },
+  };
+  content = content.replace(/<WikiFigure\b[^>]*\ssrc="((?:\.\.\/\.\.\/raw\/|images\/)[^"]+)"/g, (tag, url) => {
+    const [prefix, asset] = Object.entries(assetRoots).find(([candidate]) => url.startsWith(candidate));
+    const relativePath = url.slice(prefix.length);
+    const input = join(asset.inputDir, relativePath);
     if (!existsSync(input)) throw new Error(`${source}: missing asset: ${url}`);
-    const assetPath = join(work, 'public', 'raw', relativePath);
+    const assetPath = join(work, 'public', asset.publicDir, relativePath);
     mkdirSync(dirname(assetPath), { recursive: true });
     cpSync(input, assetPath);
-    return tag.replace(`src="${url}"`, `src="/raw/${relativePath}"`);
-  });
-  content = content.replace(/<WikiFigure\b[^>]*\ssrc="(images\/[^"]+)"/g, (tag, url) => {
-    const relativePath = url.slice('images/'.length);
-    const input = join(sourceDir, 'images', relativePath);
-    if (!existsSync(input)) throw new Error(`${source}: missing asset: ${url}`);
-    const assetPath = join(work, 'public', 'images', relativePath);
-    mkdirSync(dirname(assetPath), { recursive: true });
-    cpSync(input, assetPath);
-    return tag.replace(`src="${url}"`, `src="/images/${relativePath}"`);
+    return tag.replace(`src="${url}"`, `src="/${asset.publicDir}/${relativePath}"`);
   });
   content = content
     .replace(/(<WikiFigure\b[^>]*?)\sref="(\d+)"/g, (_, tag, n) => {
@@ -68,22 +70,14 @@ export function prepareDeck(source) {
   cpSync(join(root, 'bun.lock'), join(work, 'bun.lock'));
   writeFileSync(join(work, 'slides.md'), content);
   if (!existsSync(join(work, 'node_modules', '@slidev', 'cli'))) {
-    // On Windows, package managers ship as .cmd shims (sometimes uppercase);
-    // spawnSync without shell won't resolve them reliably. Use a shell there.
-    const shellOpts = process.platform === 'win32' ? { shell: true } : {};
-    const managers = [
-      ['bun', ['install', '--frozen-lockfile']],
-      ['pnpm', ['install', '--frozen-lockfile']],
-      ['npm', ['install']],
-    ];
-    const manager = managers.find(([command]) => spawnSync(command, ['--version'], { stdio: 'ignore', ...shellOpts }).status === 0);
-    if (!manager) throw new Error('Slidev requires Bun, pnpm or npm to install the isolated workspace dependencies.');
-    const install = spawnSync(manager[0], manager[1], { cwd: work, stdio: 'inherit', ...shellOpts });
-    if (install.status !== 0) throw new Error(`Cannot install Slidev workspace dependencies: ${work}`);
+    // On Windows, Bun may be exposed as a .cmd shim; run it through the shell.
+    const install = process.platform === 'win32'
+      ? spawnSync('bun install --frozen-lockfile', { cwd: work, stdio: 'inherit', shell: true })
+      : spawnSync('bun', ['install', '--frozen-lockfile'], { cwd: work, stdio: 'inherit' });
+    if (install.status !== 0) throw new Error(`Cannot install Slidev workspace dependencies with Bun: ${work}`);
   }
   // Copy the theme AFTER install: package managers wipe node_modules.
   mkdirSync(join(work, 'node_modules', '@llm-wiki'), { recursive: true });
   cpSync(themeDir, join(work, 'node_modules', '@llm-wiki', 'slidev-theme'), { recursive: true });
   return { work, slug };
 }
-

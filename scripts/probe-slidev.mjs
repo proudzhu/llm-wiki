@@ -5,20 +5,15 @@ import { launchBrowser } from './browser.mjs';
 
 const inputs = process.argv.slice(2);
 if (!inputs.length) throw new Error('Usage: node scripts/probe-slidev.mjs build/decks/<deck>.html [...]');
-const decks = inputs.flatMap(input => {
-  try {
-    return statSync(input).isDirectory()
-      ? readdirSync(input, { withFileTypes: true })
-        .filter(entry => entry.isFile() && entry.name.endsWith('.html') && entry.name !== 'index.html')
-        .map(entry => join(input, entry.name))
-        .sort()
-      : [input];
-  } catch {
-    return [input];
-  }
-});
+const decks = inputs.flatMap(input => statSync(input, { throwIfNoEntry: false })?.isDirectory()
+  ? readdirSync(input, { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.html') && entry.name !== 'index.html')
+    .map(entry => join(input, entry.name))
+    .sort()
+  : [input]);
 let failed = false;
 const browser = await launchBrowser();
+const siteRoot = resolve('site');
 
 try {
   for (const deck of decks) {
@@ -86,6 +81,7 @@ try {
         await tab.waitForSelector(`.slidev-page-${page} #ref-${reference}.wiki-ref-active`, { timeout: 5000, state: 'attached' }).catch(() => linkProblems.push(`No highlighted reference: ${href}`));
       }
       const sourceLinks = await tab.locator('.wiki-ref a').evaluateAll(links => links.map(link => link.href));
+      const published = !relative(siteRoot, resolve(deck)).startsWith('..');
       for (const href of new Set(sourceLinks)) {
         if (!href.startsWith('file:')) {
           linkProblems.push(`Expected local source URL: ${href}`);
@@ -93,12 +89,12 @@ try {
         }
         const target = fileURLToPath(href);
         if (!existsSync(target)) linkProblems.push(`Missing source target: ${target}`);
-        const siteRelative = relative(resolve('site'), resolve(deck));
-        if (!siteRelative.startsWith('..') && target.endsWith('.md')) linkProblems.push(`Published source was not rewritten: ${target}`);
+        if (published && target.endsWith('.md')) linkProblems.push(`Published source was not rewritten: ${target}`);
       }
+      const issues = [problems, broken, wraps, linkProblems, errors, failedRequests];
       console.log(`${slug}: file://, ${max} slides, overflow: ${problems.length}, broken images: ${broken.length}, wrapped refs: ${wraps.length}, citation/source errors: ${linkProblems.length}, JS errors: ${errors.length}, failed requests: ${failedRequests.length}`);
-      for (const issue of [problems, broken, wraps, linkProblems, errors, failedRequests]) if (issue.length) console.log(JSON.stringify(issue, null, 2));
-      if ([problems, broken, wraps, linkProblems, errors, failedRequests].some(issue => issue.length)) failed = true;
+      for (const issue of issues) if (issue.length) console.log(JSON.stringify(issue, null, 2));
+      if (issues.some(issue => issue.length)) failed = true;
     } finally { await tab.close(); }
   }
 } finally { await browser.close(); }
