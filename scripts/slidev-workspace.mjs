@@ -1,6 +1,7 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { dirname, join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { basename, dirname, extname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSync } from '@slidev/parser';
 import { transformMath } from './slidev-preparser.mjs';
@@ -10,6 +11,62 @@ export const themeName = process.env.SLIDEV_THEME || '@llm-wiki/slidev-theme';
 const sourceDir = join(root, 'wiki', 'decks');
 const workspaceRoot = join(root, '.slidev');
 const themeDir = process.env.SLIDEV_THEME_DIR || join(root, 'deck-theme');
+
+// Build-time figure compression: raw/ stays untouched; copied workspace assets
+// are capped at IMAGE_MAX_EDGE and re-encoded as WebP to keep standalone HTML small.
+const OPTIMIZE_IMAGES = process.env.DECK_IMAGE_OPTIMIZE !== '0';
+const IMAGE_MAX_EDGE = Math.max(320, Number(process.env.DECK_IMAGE_MAX_EDGE) || 1600);
+const WEBP_QUALITY = Math.min(100, Math.max(1, Number(process.env.DECK_IMAGE_WEBP_QUALITY) || 85));
+const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
+const IMAGE_CACHE_DIR = join(workspaceRoot, '.cache', 'images');
+const FFMPEG = process.env.FFMPEG_BIN || 'ffmpeg';
+let ffmpegStatus;
+
+function ffmpegAvailable() {
+  if (ffmpegStatus !== undefined) return ffmpegStatus;
+  const probe = spawnSync(FFMPEG, ['-version'], { stdio: 'ignore' });
+  ffmpegStatus = !probe.error && probe.status === 0;
+  if (!ffmpegStatus) console.warn(`[deck] ${FFMPEG} not found; figures are copied at original resolution.`);
+  return ffmpegStatus;
+}
+
+function optimizeFigure(input, relativePath) {
+  if (!OPTIMIZE_IMAGES) return null;
+  const ext = extname(relativePath).toLowerCase();
+  if (!IMAGE_EXTENSIONS.has(ext) || !ffmpegAvailable()) return null;
+  const stat = statSync(input);
+  const key = createHash('sha256')
+    .update([input, stat.size, stat.mtimeMs, IMAGE_MAX_EDGE, WEBP_QUALITY, 'webp-v1'].join('|'))
+    .digest('hex')
+    .slice(0, 24);
+  const cached = join(IMAGE_CACHE_DIR, `${key}.webp`);
+  if (!existsSync(cached)) {
+    mkdirSync(IMAGE_CACHE_DIR, { recursive: true });
+    const temp = `${cached}.${process.pid}.tmp`;
+    const scale = `scale='min(${IMAGE_MAX_EDGE},iw)':'min(${IMAGE_MAX_EDGE},ih)':force_original_aspect_ratio=decrease`;
+    const result = spawnSync(FFMPEG, [
+      '-hide_banner', '-loglevel', 'error', '-y',
+      '-i', input,
+      '-vf', scale,
+      '-frames:v', '1',
+      '-c:v', 'libwebp',
+      '-quality', String(WEBP_QUALITY),
+      '-compression_level', '6',
+      '-f', 'webp', temp,
+    ], { encoding: 'utf8', stdio: ['ignore', 'ignore', 'pipe'] });
+    if (result.error || result.status !== 0 || !existsSync(temp)) {
+      rmSync(temp, { force: true });
+      const detail = (result.error?.message || result.stderr || '').trim().split('\n')[0];
+      console.warn(`[deck] cannot optimize ${input}; using original (${detail})`);
+      return null;
+    }
+    renameSync(temp, cached);
+  }
+  const dir = posix.dirname(relativePath);
+  const stem = basename(relativePath, extname(relativePath));
+  const outputRelative = dir === '.' ? `${stem}.webp` : `${dir}/${stem}.webp`;
+  return { cached, relativePath: outputRelative };
+}
 
 export function slidevCli(work) {
   return join(work, 'node_modules', '@slidev', 'cli', 'bin', 'slidev.mjs');
@@ -51,10 +108,13 @@ export function prepareDeck(source) {
     const relativePath = url.slice(prefix.length);
     const input = join(asset.inputDir, relativePath);
     if (!existsSync(input)) throw new Error(`${source}: missing asset: ${url}`);
-    const assetPath = join(work, 'public', asset.publicDir, relativePath);
+    const optimized = optimizeFigure(input, relativePath);
+    const publicRelative = optimized ? optimized.relativePath : relativePath;
+    const assetPath = join(work, 'public', asset.publicDir, publicRelative);
     mkdirSync(dirname(assetPath), { recursive: true });
-    cpSync(input, assetPath);
-    return tag.replace(`src="${url}"`, `src="/${asset.publicDir}/${relativePath}"`);
+    if (optimized) copyFileSync(optimized.cached, assetPath);
+    else cpSync(input, assetPath);
+    return tag.replace(`src="${url}"`, `src="/${asset.publicDir}/${publicRelative}"`);
   });
   content = content
     .replace(/(<WikiFigure\b[^>]*?)\sref="(\d+)"/g, (_, tag, n) => {
