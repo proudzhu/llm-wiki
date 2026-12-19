@@ -1,10 +1,22 @@
-import { existsSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchBrowser } from './browser.mjs';
 
-const decks = process.argv.slice(2);
-if (!decks.length) throw new Error('Usage: node scripts/probe-slidev.mjs wiki/decks/<deck>.html [...]');
+const inputs = process.argv.slice(2);
+if (!inputs.length) throw new Error('Usage: node scripts/probe-slidev.mjs wiki/decks/<deck>.html [...]');
+const decks = inputs.flatMap(input => {
+  try {
+    return statSync(input).isDirectory()
+      ? readdirSync(input, { withFileTypes: true })
+        .filter(entry => entry.isFile() && entry.name.endsWith('.html') && entry.name !== 'index.html')
+        .map(entry => join(input, entry.name))
+        .sort()
+      : [input];
+  } catch {
+    return [input];
+  }
+});
 let failed = false;
 const browser = await launchBrowser();
 
@@ -37,7 +49,15 @@ try {
           const elements = [...slide.querySelectorAll('*')].filter(el => !el.closest('.slidev-nav-controls, .wiki-page-number'));
           const overflow = elements.filter(el => {
             const r = el.getBoundingClientRect();
-            return r.width > 0 && r.height > 0 && (r.bottom > bounds.bottom + 2 || r.right > bounds.right + 2 || r.left < bounds.left - 2);
+            if (!(r.width > 0 && r.height > 0)) return false;
+            if (!(r.bottom > bounds.bottom + 2 || r.right > bounds.right + 2 || r.left < bounds.left - 2)) return false;
+            for (let parent = el.parentElement; parent && parent !== slide; parent = parent.parentElement) {
+              const style = getComputedStyle(parent);
+              if (!/(hidden|clip)/.test(`${style.overflow}${style.overflowX}${style.overflowY}`)) continue;
+              const pr = parent.getBoundingClientRect();
+              if (pr.left >= bounds.left - 2 && pr.right <= bounds.right + 2 && pr.top >= bounds.top - 2 && pr.bottom <= bounds.bottom + 2) return false;
+            }
+            return true;
           }).map(el => ({ tag: el.tagName, class: String(el.className).slice(0, 80) }));
           return {
             overflow,

@@ -51,8 +51,16 @@ def on_startup(*, command, dirty, **kwargs):
         [node, str(project_root / "scripts" / "build-slidev.mjs")],
         cwd=project_root,
         env=os.environ.copy(),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     if result.returncode:
+        output = (result.stdout or "").strip()
+        if output:
+            log.error("Slidev deck compilation output:\n%s", output)
         raise RuntimeError("Slidev deck compilation failed; see the build output above.")
 
 SKIP_SUFFIXES = {".md", ".markdown", ".txt"}

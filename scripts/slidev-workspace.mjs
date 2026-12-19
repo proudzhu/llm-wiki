@@ -45,6 +45,15 @@ export function prepareDeck(source) {
     cpSync(input, assetPath);
     return tag.replace(`src="${url}"`, `src="/raw/${relativePath}"`);
   });
+  content = content.replace(/<WikiFigure\b[^>]*\ssrc="(images\/[^"]+)"/g, (tag, url) => {
+    const relativePath = url.slice('images/'.length);
+    const input = join(sourceDir, 'images', relativePath);
+    if (!existsSync(input)) throw new Error(`${source}: missing asset: ${url}`);
+    const assetPath = join(work, 'public', 'images', relativePath);
+    mkdirSync(dirname(assetPath), { recursive: true });
+    cpSync(input, assetPath);
+    return tag.replace(`src="${url}"`, `src="/images/${relativePath}"`);
+  });
   content = content
     .replace(/(<WikiFigure\b[^>]*?)\sref="(\d+)"/g, (_, tag, n) => {
       if (!references.has(n)) throw new Error(`${source}: figure citation ${n} has no WikiRef entry`);
