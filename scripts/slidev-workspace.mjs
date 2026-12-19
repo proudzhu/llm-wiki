@@ -57,20 +57,24 @@ export function prepareDeck(source) {
   const dependencies = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   writeFileSync(join(work, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: dependencies.dependencies, devDependencies: dependencies.devDependencies }, null, 2));
   cpSync(join(root, 'bun.lock'), join(work, 'bun.lock'));
-  mkdirSync(join(work, 'node_modules', '@llm-wiki'), { recursive: true });
-  cpSync(themeDir, join(work, 'node_modules', '@llm-wiki', 'slidev-theme'), { recursive: true });
   writeFileSync(join(work, 'slides.md'), content);
   if (!existsSync(join(work, 'node_modules', '@slidev', 'cli'))) {
+    // On Windows, package managers ship as .cmd shims (sometimes uppercase);
+    // spawnSync without shell won't resolve them reliably. Use a shell there.
+    const shellOpts = process.platform === 'win32' ? { shell: true } : {};
     const managers = [
       ['bun', ['install', '--frozen-lockfile']],
       ['pnpm', ['install', '--frozen-lockfile']],
       ['npm', ['install']],
     ];
-    const manager = managers.find(([command]) => spawnSync(command, ['--version'], { stdio: 'ignore' }).status === 0);
+    const manager = managers.find(([command]) => spawnSync(command, ['--version'], { stdio: 'ignore', ...shellOpts }).status === 0);
     if (!manager) throw new Error('Slidev requires Bun, pnpm or npm to install the isolated workspace dependencies.');
-    const install = spawnSync(manager[0], manager[1], { cwd: work, stdio: 'inherit' });
+    const install = spawnSync(manager[0], manager[1], { cwd: work, stdio: 'inherit', ...shellOpts });
     if (install.status !== 0) throw new Error(`Cannot install Slidev workspace dependencies: ${work}`);
   }
+  // Copy the theme AFTER install: package managers wipe node_modules.
+  mkdirSync(join(work, 'node_modules', '@llm-wiki'), { recursive: true });
+  cpSync(themeDir, join(work, 'node_modules', '@llm-wiki', 'slidev-theme'), { recursive: true });
   return { work, slug };
 }
 
