@@ -1,13 +1,16 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { prepareDeck, root, selectSources, sourceDir } from './slidev-workspace.mjs';
+import { prepareDeck, root, selectSources } from './slidev-workspace.mjs';
+
+const outputDir = join(root, 'build', 'decks');
+mkdirSync(outputDir, { recursive: true });
 
 const args = process.argv.slice(2);
 const explicit = args.filter(arg => !arg.startsWith('-'));
 for (const source of selectSources(explicit)) {
   const deck = prepareDeck(source);
-  const output = join(sourceDir, `${deck.slug}.html`);
+  const output = join(outputDir, `${deck.slug}.html`);
   const buildArgs = ['export', join(deck.work, 'slides.md'), '--format', 'html', '--output', output,
     '--theme', process.env.SLIDEV_THEME || '@llm-wiki/slidev-theme'];
   const workspaceCli = join(deck.work, 'node_modules', '@slidev', 'cli', 'bin', 'slidev.mjs');

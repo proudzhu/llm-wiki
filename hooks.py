@@ -1,19 +1,21 @@
 """MkDocs build hooks.
 
 Exposes the sibling `raw/` tree (figures, images, data files) inside the MkDocs
-virtual file system, and rewrites the links of the HTML decks under
-`wiki/decks/` so that they resolve in the published site.
+virtual file system, and publishes the compiled Slidev decks from
+`build/decks/` under `site/decks/`.
 
 `raw/` files are registered as-is, so wiki pages can reference them with a
 single `../raw/...` relative path under `--strict`.
 
-Decks live at `wiki/decks/<deck>.html`, two levels below the project root — the
-depth their `../../raw/...` and `../../wiki/...` links assume when the file is
-opened locally. The same file is published at `site/decks/<deck>.html`, only one
-level below the site root, so the hook rewrites those attribute values in
-memory (never on disk): the `(../)*` prefix is replaced by the depth the deck
-actually has in the site, and `wiki/<rel>.md` becomes `<rel>.html` because
-`docs_dir` is `wiki/`.
+`wiki/decks/` holds only Slidev Markdown sources and local source images.
+`scripts/build-slidev.mjs` exports standalone HTML into `build/decks/` (a
+gitignored build directory), two levels below the project root — the depth
+their `../../raw/...` and `../../wiki/...` links assume when opened locally.
+The hook registers each compiled deck as a virtual file at `decks/<deck>.html`
+and rewrites link attributes in memory (never on disk) for the published site
+layout, where the same file is only one level below the site root: the
+`(../)*` prefix is replaced by the site depth, and `wiki/<rel>.md` becomes
+`<rel>.html` because `docs_dir` is `wiki/`.
 
 Implementation: no filesystem mutation occurs — there is no symlink or
 junction, and no cleanup is required, so interrupted builds never leave the
@@ -27,7 +29,7 @@ import shutil
 import subprocess
 from pathlib import Path, PurePosixPath
 
-from mkdocs.structure.files import File, InclusionLevel
+from mkdocs.structure.files import File
 
 
 # Lives under the `mkdocs` logger tree. Missing source targets fail a
@@ -36,8 +38,8 @@ log = logging.getLogger("mkdocs.hooks")
 
 
 def on_startup(*, command, dirty, **kwargs):
-    """Export standalone Slidev HTML for production builds."""
-    if command != "build":
+    """Export standalone Slidev HTML into build/decks/ for builds and previews."""
+    if command not in {"build", "serve", "gh-deploy"}:
         return
     project_root = Path(__file__).resolve().parent
     if not list((project_root / "wiki" / "decks").glob("*.md")):
@@ -64,7 +66,6 @@ def on_startup(*, command, dirty, **kwargs):
         raise RuntimeError("Slidev deck compilation failed; see the build output above.")
 
 SKIP_SUFFIXES = {".md", ".markdown", ".txt"}
-DECK_SUFFIXES = (".html", ".htm")
 
 _DECK_LINK_RE = re.compile(
     r'(?P<head>\b(?:href|src)\s*=\s*(?P<q>["\']))'
@@ -133,30 +134,26 @@ def on_files(files, config, **kwargs):
                 )
             )
 
-    for file in files:
-        src_uri = file.src_uri
-        if not src_uri.startswith("decks/") or not src_uri.lower().endswith(DECK_SUFFIXES):
-            continue
+    decks_root = (project_root / "build" / "decks").resolve()
+    if decks_root.is_dir():
+        for path in sorted(decks_root.glob("*.html")):
+            source = docs_dir / "decks" / f"{path.stem}.md"
+            if not source.is_file():
+                continue
 
-        depth = len(PurePosixPath(src_uri).parent.parts)
-        prefix = "../" * depth
-
-        try:
-            html = file.content_bytes.decode("utf-8")
-        except UnicodeDecodeError:
-            log.info("ppt: %s is not UTF-8, copied verbatim", src_uri)
-            continue
-
-        rewritten, missing = _rewrite_deck_links(html, prefix, docs_dir, project_root)
-        if missing:
-            log.warning(
-                "ppt: %s references missing targets: %s",
-                src_uri,
-                ", ".join(sorted(set(missing))),
-            )
-        if rewritten != html:
+            src_uri = f"decks/{path.name}"
+            depth = len(PurePosixPath(src_uri).parent.parts)
+            prefix = "../" * depth
+            html = path.read_text(encoding="utf-8")
+            rewritten, missing = _rewrite_deck_links(html, prefix, docs_dir, project_root)
+            if missing:
+                log.warning(
+                    "deck: %s references missing targets: %s",
+                    src_uri,
+                    ", ".join(sorted(set(missing))),
+                )
             # bytes, not str: File.copy_file() writes str in text mode, which
             # would turn \n into \r\n on Windows.
-            file.content_bytes = rewritten.encode("utf-8")
+            files.append(File.generated(config, src_uri, content=rewritten.encode("utf-8")))
 
     return files

@@ -1,186 +1,204 @@
-# Card patterns and deck-local CSS
+# Slidev deck patterns
 
-Patterns that survived a full 44-card build. Card markup uses the PPT Page template primitives (`article.deck-card` → `section.slide-frame` → `div.slide-stage` → `div.slide-content`).
+Markup patterns used by the decks under `wiki/decks/`. Sources are Slidev Markdown files; `scripts/build-slidev.mjs` exports them to standalone HTML using `@llm-wiki/slidev-theme` (`deck-theme/`).
 
-## Deck-local CSS
+## Headmatter and slide frontmatter
 
-Inject before `</style>`. Density blocks keep dense cards inside the canvas.
-
-```css
-.slide-content[data-density="dense"] .flow-panel h3 { font-size: 24px; margin-bottom: 8px; }
-.slide-content[data-density="dense"] .flow-panel p { font-size: 20px; line-height: 1.26; }
-.slide-content[data-density="dense"] .content-list.tight { font-size: 20px; gap: 9px; }
-.slide-content[data-density="dense"] .io-list { font-size: 21px; gap: 12px; }
-.slide-content[data-density="dense"] .slide-title.title-sm { --title-size: 42px; }
-.slide-content[data-density="dense"] .formula .eq.sm { font-size: 22px; line-height: 1.5; }
-.slide-content[data-density="dense"] .data-table.tight { font-size: 18px; }
-.slide-content[data-density="dense"] .data-table.tight th,
-.slide-content[data-density="dense"] .data-table.tight td { padding: 7px 9px; }
-
-.slide-content[data-density="compact"] .flow-panel p { font-size: 21px; line-height: 1.26; }
-.slide-content[data-density="compact"] .content-list.tight { font-size: 21px; gap: 10px; }
-.slide-content[data-density="compact"] .io-list { font-size: 22px; gap: 13px; }
+```md
+---
+theme: '@llm-wiki/slidev-theme'
+title: 单通道语音增强模型演进
+lang: zh-CN
+colorSchema: light
+routerMode: hash
+aspectRatio: 16/9
+canvasWidth: 1400
+transition: none
+drawings:
+  enabled: false
+layout: cover
+---
 ```
 
-Model tag in the title, so every page says which model it covers:
+Subsequent slides start after `---` with optional frontmatter:
 
-```css
-.slide-title .model-tag {
-  display: inline-block;
-  margin-right: 0.42em;
-  padding: 0.1em 0.44em 0.16em;
-  font-family: var(--font-mono);
-  font-size: 0.44em;
-  font-weight: 700;
-  line-height: 1.1;
-  vertical-align: 0.34em;
-  white-space: nowrap;
-  background: var(--accent);
-  color: #fff;
-}
+```md
+---
+kicker: Architecture · Input / Output
+class: dense
+---
+
+## Slide title
 ```
 
-Figure caption that carries the citation without costing page height:
+- `kicker` is the small uppercase monospace label above the title.
+- `class: dense` reduces gaps, type sizes, and table padding; `class: compact` gives tighter spacing with body text at 18px; `class: chapter` centers a huge title; `class: theme-dark` switches to a dark background (the theme styles dark panels and text; prefer the default light canvas unless explicitly requested).
+- The first slide uses `layout: cover`; content slides use the default layout.
 
-```css
-.media-frame figcaption {
-  margin: 0;
-  padding: 0 16px 12px;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 1.3;
-  color: var(--muted);
-  text-align: center;
-}
-```
+## Cover with route board
 
-Reference list — one line per entry, clickable to Zotero, highlighted when jumped to:
+```md
+<div class="wiki-meta">SPEECH ENHANCEMENT · DIRECTION-FREE MULTICHANNEL · 2002—2025</div>
 
-```css
-.flow-panel .ref {
-  margin: 0 0 12px;
-  font-size: 16px !important;      /* !important: beats the dense .flow-panel p rule */
-  line-height: 1.34 !important;
-  color: var(--ink);
-}
-.flow-panel .ref a.source-link { color: inherit; text-decoration: none; border-bottom: 1px dotted rgba(16, 19, 25, 0.32); }
-.flow-panel .ref a.source-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
-.flow-panel .ref .ref-num { color: var(--accent); font-weight: 700; }
-.flow-panel .ref:target { background: rgba(0, 47, 167, 0.10); outline: 1px solid rgba(0, 47, 167, 0.28); }
-```
+# 无方向性多麦克风语音增强
 
-## Cover with routes
+<div class="wiki-lead">8 条方法线，一条主线：不显式估计声源方向，而是从通道相关性与协方差中恢复空间信息。</div>
 
-```html
-<div class="slide-content layout-centered-cover" data-density="airy">
-  <p class="content-meta">Domain · Topic · 2020 — 2026</p>
-  <h2 class="slide-title title-xl" style="--title-width: 18ch;">Deck title</h2>
-  <p class="slide-lead">One sentence on scope and the per-model dimensions.</p>
-  <div class="route-board">
-    <div class="route-col">
-      <p class="route-label">① Route name · 10 个系统</p>
-      <div class="chip-row"><span class="chip">Model A</span><span class="chip">Model B</span></div>
-    </div>
-  </div>
+<div class="wiki-route-board">
+<WikiPanel title="① 统计滤波 · 2">GSVD · PMWF</WikiPanel>
+<WikiPanel title="② 在线噪声估计 · 3">MC-SPP · Coherence-NR · SPP-PMWF</WikiPanel>
+<WikiPanel title="③ 神经混合 · 3">Mask + BF · LogMel Mask-BF · TinyGRU + MCWF</WikiPanel>
 </div>
 ```
 
-```css
-.route-board { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.7fr) minmax(0, 0.7fr); gap: 30px; width: 100%; max-width: 1340px; margin-inline: auto; padding-top: 26px; border-top: 1px solid rgba(16, 19, 25, 0.16); text-align: left; }
-.route-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
-.route-label { margin: 0; font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--accent); }
-.route-col .chip-row { justify-content: flex-start; gap: 10px; }
-```
+## Chapter divider
 
-## Model architecture card (side media, portrait or square figure)
+```md
+---
+kicker: 02 / 06 · ICASSP 2023
+class: chapter
+---
 
-```html
-<div class="slide-stage edge-media">
-  <div class="slide-content layout-side-media" data-density="compact" style="--side-media: 0.86fr; --side-copy: 1fr;">
-    <figure class="media-frame paper fit-contain tight">
-      <img src="../../raw/papers/<slug>/figures/<file>.jpg" alt="Model architecture (Fig. 2)">
-      <figcaption class="source-line"><a class="ref-link" href="#ref-1"><span class="ref-num">[1]</span> Authors, Venue Year · Fig. 2</a></figcaption>
-    </figure>
-    <div class="flow-stack">
-      <p class="content-meta">模型架构 · 输入输出</p>
-      <h2 class="slide-title title-sm"><span class="model-tag">Model</span>What the architecture does</h2>
-      <ul class="content-list tight"><li>Backbone and key modules with real numbers</li></ul>
-      <ul class="io-list">
-        <li><span class="k">输入</span><span>Modalities, feature domain, dimensions.</span></li>
-        <li><span class="k">输出</span><span>Mask / complex spectrum / waveform.</span></li>
-      </ul>
-    </div>
-  </div>
+# 第二章标题
+
+<div class="wiki-lead">本章范围与共同前提。</div>
+
+<div class="wiki-grid">
+<WikiPanel title="2020—2023">
+- 输出形式：波形 / 复谱映射 / 掩码
+- 骨干：UNet / CRN / DPRNN
+</WikiPanel>
 </div>
 ```
 
-## Model architecture card (wide figure)
+## Panel grids
 
-Keep the figure at a width whose aspect-ratio height stays under ~330px, and put the detail in two panels below:
-
-```html
-<div class="slide-content layout-argument-grid" data-density="dense">
-  <h2 class="slide-title title-sm"><span class="model-tag">Model</span>Title</h2>
-  <figure class="media-frame paper fit-contain tight" style="aspect-ratio: 1257 / 521; width: min(100%, 780px); justify-self: center;">
-    <img src="../../raw/papers/<slug>/figures/<file>.jpg" alt="...">
-    <figcaption class="source-line"><a class="ref-link" href="#ref-6"><span class="ref-num">[6]</span> Authors, Venue 2025 · Fig. 4</a></figcaption>
-  </figure>
-  <div class="flow-grid two" style="--flow-cell-min: 620px;">
-    <div class="flow-panel"><h3>模型架构</h3><p>…</p></div>
-    <div class="flow-panel"><h3>输入输出与复杂度</h3><p>…</p></div>
-  </div>
+```md
+<div class="wiki-grid three">
+<WikiPanel title="输入">
+多个全向麦克风的波形或 STFT 复谱；通道间相位差、相干性与二阶统计。
+</WikiPanel>
+<WikiPanel title="估计与增强">
+估计语音/噪声掩码、VAD/SPP、噪声功率或空间协方差。
+</WikiPanel>
+<WikiPanel title="硬约束">
+噪声是否跨通道相关；在线跟踪速度、矩阵求逆稳定性与 RTF。
+</WikiPanel>
 </div>
 ```
 
-## Loss / ablation card
+- `wiki-grid` variants: `two`, `three`, `four`, `split` (`1fr 1.1fr`).
+- Panel bodies accept Markdown paragraphs, lists, inline math, and bold/italic.
+- A panel title ending in ` [N]` is auto-wired to the reference list: `title="主要权衡 [3]"` becomes a clickable citation link.
 
-Formula block, then two tables side by side. Long takeaways go to the caption, not to a third panel.
+## Figures
 
-```html
-<div class="slide-content layout-table-first" data-density="dense">
-  <div class="flow-stack" style="--section-gap: 14px;">
-    <h2 class="slide-title title-sm"><span class="model-tag">Model</span>Loss headline</h2>
-    <div class="formula">
-      <p class="eq sm"><span class="math">…</span></p>
-      <p class="legend">Weights and training setup.</p>
-    </div>
-  </div>
-  <div class="flow-grid two" style="--flow-cell-min: 560px;">
-    <div class="table-panel"><h3 class="chart-title">消融</h3><table class="data-table tight num">…</table></div>
-    <div class="table-panel"><h3 class="chart-title">关键指标</h3><table class="data-table tight num">…</table></div>
-  </div>
-  <p class="flow-note">Dataset, SNR range, and the one number that matters.</p>
+Side media layout (tall or square figure):
+
+```md
+<div class="wiki-grid split">
+<WikiFigure class="wiki-split-figure" src="../../raw/papers/<slug>/figures/<file>.jpg" alt="SEANet 生成器架构" ref="1" caption="Tagliasacchi et al., INTERSPEECH 2020 · Fig. 2" />
+<div>
+<div class="wiki-meta">模型架构 · 输入输出</div>
+
+## <span class="wiki-model">SEANet</span>Title …
+
+<div class="wiki-lead">Lead sentence.</div>
+<WikiPanel title="输入输出">…</WikiPanel>
+</div>
 </div>
 ```
 
-## Summary table card
+Wide figure above panels:
 
-Fourteen rows only fit with a 16px inline font and one-line cells. Give the table `class="data-table tight txt"` and `style="font-size: 16px;"`, drop the lead paragraph, and move the caveats to the caption.
+```md
+## <span class="wiki-model">BCS-ASR</span>增强跑在手机上：BCS 压到 500 Hz 传输
 
-## References card
+<WikiFigure src="images/bcs-asr-arch.svg" alt="BCS 引导的语音增强系统框图" ref="10" caption="按论文 Fig. 1 / Fig. 2 重绘" wide />
 
-One entry per line, no category headers, each entry a Zotero link with an anchor id:
-
-```html
-<p class="ref" id="ref-1"><a class="source-link" href="../../wiki/sources/<slug>.md"><span class="ref-num">[1]</span> Authors. Title. Venue, year.</a></p>
+<div class="wiki-grid three">
+<WikiPanel title="骨干">…</WikiPanel>
+<WikiPanel title="输入输出">…</WikiPanel>
+<WikiPanel title="训练与推理">…</WikiPanel>
+</div>
 ```
 
-Fullscreen-safe jump for the in-page citation links:
+- Default `WikiFigure` height is 360px; `wide` reduces it to 300px for wide horizontal diagrams; `class="wiki-split-figure"` makes it 500px for tall side-by-side figures.
+- `ref="N"` on `WikiFigure` adds `[N]` to the caption and links to the reference entry on the References slide.
+- `src` is either `../../raw/papers/<slug>/figures/<file>` or `images/<file>` for redrawn local assets.
 
-```html
-<script>
-  document.addEventListener('click', (event) => {
-    const link = event.target.closest?.('a.ref-link');
-    if (!link) return;
-    const deck = document.querySelector('#deck');
-    if (document.fullscreenElement !== deck) return;
-    event.preventDefault();
-    const href = link.getAttribute('href');
-    document.exitFullscreen?.().then(() => { setTimeout(() => { window.location.hash = href; }, 80); });
-  });
-</script>
+## Formula, table, and note slides
+
+```md
+## <span class="wiki-model">uNet</span>Loss headline
+
+$$\mathrm{L}_{\mathrm{MT}} = \mathrm{L}_{\mathrm{spec}} + \sum_i \| |S_i|^{\alpha} e^{j\varphi_S} - |\hat{S}_i|^{\alpha} e^{j\varphi_{\hat{S}}} \|_F^2$$
+
+<div class="wiki-note">Weights, training setup, and the one caveat that matters.</div>
+
+<div class="wiki-grid two">
+<WikiPanel title="消融（DNS 非混响测试集）">
+
+| 配置 | PESQ | SI-SDR |
+|---|---|---|
+| Shared sub-band | 1.90 | 13.24 |
+| + NAL −30 dB | 2.27 | 13.53 |
+
+</WikiPanel>
+<WikiPanel title="关键指标">
+
+| 指标 | 数值 |
+|---|---|
+| 参数 / 算力 / 内存 | 46 K · 28 MMACs · 90 KB |
+
+</WikiPanel>
+</div>
 ```
 
-## Vector figure when the paper has no image
+- `$...$` and `$$...$$` are converted to `<WikiMath>` automatically (including inside `WikiPanel` bodies). Don't hand-write `<WikiMath>` unless you need custom props.
+- A standalone `$$...$$` block gets the theme's formula card styling automatically.
+- Markdown tables render with the theme's compact table style. Inline HTML works inside cells (`<b>`, `<sub>`, `<br>`).
 
-Draw an SVG into `wiki/decks/images/` — the only case that justifies a local asset — keep the paper's own block-type colors, and label it as redrawn from the paper's figures. Check text width against every box at the final display size.
+## References slide
+
+The last slide must have a `kicker` starting with `References`. Wrap entries in `wiki-refs` and use `WikiRef` components so `prepareDeck` can validate citations and highlight them on jump:
+
+```md
+---
+kicker: References
+class: dense
+---
+
+## 参考文献 · 17 篇
+
+<div class="wiki-refs">
+<WikiRef n="1" href="../../wiki/sources/tan-2018-convolutional-recurrent-network-speech-enhancement.md" text="Tan &amp; Wang. A Convolutional Recurrent Neural Network for Real-Time Speech Enhancement. INTERSPEECH 2018." />
+<WikiRef n="2" href="../../wiki/sources/choi-2021-trunet-real-time-speech-enhancement.md" text="Choi, Park, Lee, Heo, Jeon &amp; Lee. Real-Time Denoising and Dereverberation with Tiny Recurrent U-Net. ICASSP 2021." />
+</div>
+```
+
+- Escape `&` as `&amp;` inside `text="..."` and other attributes.
+- Link to `../../wiki/sources/<slug>.md`; the source page carries the Zotero link.
+- The theme keeps each reference on one line (`white-space: nowrap`) and the overflow probe reports any wrapped entry.
+- `n="0"` is valid for survey or framework citations.
+
+## Presenter notes
+
+```md
+<!--
+范围说明、跨论文比较注意事项、以及不适合放在卡片上的口径差异。
+-->
+```
+
+HTML comments after slide content become Slidev presenter notes.
+
+## Component quick reference
+
+| Component | Props | Notes |
+|---|---|---|
+| `WikiPanel` | `title`, optional `[N]` suffix | `ref`/`href` are injected by `prepareDeck` when the title ends with ` [N]` |
+| `WikiFigure` | `src`, `alt`, `caption`, optional `ref`, optional `wide`, `class` | `src` is automatically copied into the workspace and inlined on export |
+| `WikiRef` | `n`, `href`, `text` | Renders `id="ref-N"` and a source link |
+| `WikiMath` | `tex`, `display` | Generated from Markdown math; can be used directly if needed |
+
+Theme classes: `wiki-lead`, `wiki-meta`, `wiki-note`, `wiki-model`, `wiki-grid` (`two`, `three`, `four`, `split`), `wiki-refs`, `wiki-route-board`, `wiki-split-figure`, `wiki-figure-wide`, `theme-dark`. Deck-local CSS, if truly necessary, belongs in a `<style>` block in the Markdown (scoped/global per Slidev) or, if shared, in `deck-theme/styles/index.css`.

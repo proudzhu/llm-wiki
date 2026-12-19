@@ -65,10 +65,17 @@ for f in glob.glob('wiki/**/*.md', recursive=True):
                 truly_broken.setdefault(target, []).append(rel)
             continue
 
-        # decks/ files: html decks and the decks index page live under wiki/decks/
+        # decks/: index page and source Markdown live under wiki/decks/;
+        # compiled deck HTML is generated into build/decks/ at build time.
         if target.startswith('decks/'):
             candidate = os.path.join('wiki', target)
-            if not os.path.exists(candidate) and not os.path.exists(candidate + '.md'):
+            stem, ext = os.path.splitext(candidate)
+            exists = (
+                os.path.exists(candidate)
+                or os.path.exists(candidate + '.md')
+                or (ext == '.html' and os.path.exists(stem + '.md'))
+            )
+            if not exists:
                 truly_broken.setdefault(target, []).append(rel)
             continue
 

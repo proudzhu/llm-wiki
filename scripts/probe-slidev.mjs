@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchBrowser } from './browser.mjs';
 
 const inputs = process.argv.slice(2);
-if (!inputs.length) throw new Error('Usage: node scripts/probe-slidev.mjs wiki/decks/<deck>.html [...]');
+if (!inputs.length) throw new Error('Usage: node scripts/probe-slidev.mjs build/decks/<deck>.html [...]');
 const decks = inputs.flatMap(input => {
   try {
     return statSync(input).isDirectory()

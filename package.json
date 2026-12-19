@@ -5,7 +5,7 @@
   "scripts": {
     "decks:build": "node scripts/build-slidev.mjs",
     "decks:dev": "node scripts/dev-slidev.mjs",
-    "decks:check": "node scripts/probe-slidev.mjs wiki/decks site/decks"
+    "decks:check": "node scripts/probe-slidev.mjs build/decks site/decks"
   },
   "dependencies": {
     "jsdom": "^29.1.1",
