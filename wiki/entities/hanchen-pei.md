@@ -1,7 +1,7 @@
 ---
 type: entity
 created: 2026-07-09
-updated: 2026-07-09
+updated: 2026-12-21
 tags:
   - researcher
   - microphone-arrays
@@ -22,6 +22,7 @@ tags:
 ## Notable Contributions
 
 - Joint learning of covariance estimation and white noise gain for robust MVDR beamforming (INTERSPEECH 2026)
+- Co-author of "Active Listening" (arXiv preprint, arXiv:2612.18140v2, 2026) — co-introduced active listening and AL-PPO for audio-only microphone-array pose control — [[sources/qian-2026-active-listening|Qian, Pei, Zhang & Huang 2026]]
 
 ## Affiliations
 
@@ -36,3 +37,4 @@ tags:
 ## Related Sources
 
 - [[sources/deng-2026-joint-covariance-wng-mvdr|Deng et al. 2026: Joint Covariance and WNG Learning for Robust MVDR]]
+- [[sources/qian-2026-active-listening|Qian, Pei, Zhang & Huang 2026: Active Listening]]

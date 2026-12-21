@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-12
-updated: 2026-12-15
+updated: 2026-12-21
 sources:
   - raw/papers/boeddeker-2018-neural-mask-beamforming/full-text.md
   - raw/papers/hoshuyama-1999-robust-adaptive-beamformer-ccaf/full-text.md
@@ -19,6 +19,7 @@ sources:
   - raw/papers/warsitz-2007-blind-gev-beamforming/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
   - raw/papers/bar-ilan-2026-neural-mic-beamforming-fusion/full-text.md
+  - raw/papers/qian-2026-active-listening/full-text.md
 tags:
 - acoustics
 - antenna-theory
@@ -134,6 +135,12 @@ In a multi-microphone device, a beamformer and an echo canceller can be cascaded
 
 Their benchmark makes the stage's value concrete. Running a Wiener spectral echo suppressor per microphone and combining its outputs with an **ideal** MVDR beamformer (true target/echo covariance matrices, steering vector from the principal eigenvector of the target covariance) adds 4–6 dB ERLE and 0.1–0.2 PESQ over the suppressor alone — yet the paper's single beamformer-free MIMO network still beats that oracle-assisted cascade by 40+ dB ERLE in the matched setting. See [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]].
 
+## Pose Control as a Complement to Filter Optimization (Qian et al. 2026)
+
+[[sources/qian-2026-active-listening|Qian et al. 2026]] hold the beamformer weights fixed and instead optimize the physical pose that generates its multichannel input. Their [[concepts/active-listening|active-listening]] formulation applies a robust superdirective WNG-constrained (RSD-WNG) filter at each robot pose; translation and rotation alter the source-to-microphone RIRs and therefore the fixed filter's output. The learned [[concepts/al-ppo|AL-PPO]] policy uses the microphone and beamformer spectra, SRP-PHAT responses, speaker embeddings, and robot state to choose the next pose.
+
+On the paper's simulated benchmark, this observation-acquisition control achieves 12.754/14.345/16.381 dB $\Delta$SI-SDR at nominal 200/500/800 ms reverberation, compared with 2.723/1.908/1.625 dB for adaptive MVDR and 2.905/2.723/2.478 dB for DOA-only rotation. The comparison isolates a complementary control axis: adapting coefficients at a fixed pose, rotating a fixed beam, and moving the array are not interchangeable. The result remains specific to the fixed six-element ULA, discrete room grid, and 256 ms-truncated simulated RIRs.
+
 ## Related Concepts
 
 - [[concepts/multi-channel-aec|Multi-Channel and Multi-Microphone AEC]] — the AEC/beamformer orderings and their trade-offs
@@ -171,6 +178,9 @@ Their benchmark makes the stage's value concrete. Running a Wiener spectral echo
 - [[concepts/target-steering-vector|Target Steering Vector (TSV) Feature]] — conjugate steering vectors handed to a neural network as a geometry-conditioning feature (Li & Doclo 2026)
 - [[concepts/microphone-beamformer-fusion|Microphone–Beamformer Fusion]] — fixed max-WNG beamformer outputs fused with raw microphone signals for array-agnostic SE
 
+- [[concepts/active-listening|Active Listening]] — array-pose control as a complement to filter optimization
+- [[concepts/al-ppo|AL-PPO]] — recurrent policy that moves a fixed RSD-WNG array
+
 ## Related Sources
 
 - [[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan, Tourbabin & Rafaely 2026: Neural Microphone-Beamforming Fusion for Array-Agnostic Speech Enhancement with Smart Glasses]] — max-WNG beamformer bank ($\mathbf{w}_d=\mathbf{a}/\|\mathbf{a}\|^2$) as fixed front end for microphone–beamformer fusion on smart-glasses arrays
@@ -196,3 +206,4 @@ Their benchmark makes the stage's value concrete. Running a Wiener spectral echo
 - [[sources/li-2026-geometry-conditioned-tse|Li & Doclo 2026: Geometry-Conditioned Target Speaker Extraction with Spatial Features]] — the delay-and-sum phase-compensation view of the steering vector as a neural conditioning feature
 - [[sources/boeddeker-2018-neural-mask-beamforming|Boeddeker, Erdogan, Yoshioka & Haeb-Umbach 2018: Exploring Practical Aspects of Neural Mask-Based Beamforming for Far-Field Speech Recognition]] — mask-based MVDR/GEV beamforming validated at commercial scale across two arrays and two acoustic models, with online variants
 - [[sources/warsitz-2007-blind-gev-beamforming|Warsitz & Haeb-Umbach 2007: Blind Acoustic Beamforming Based on Generalized Eigenvalue Decomposition]] — origin of the GEV (max-SNR) beamformer with BAN/BSN normalization; the classical kernel later adopted unchanged by neural mask-based beamforming
+- [[sources/qian-2026-active-listening|Qian, Pei, Zhang & Huang 2026: Active Listening]] — fixed RSD-WNG beamforming with learned array-pose control for observation acquisition

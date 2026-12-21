@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-23
-updated: 2026-12-03
+updated: 2026-12-21
 sources:
   - raw/papers/zmolikova-2023-neural-target-speech-extraction-overview/full-text.md
   - raw/papers/tesch-2024-spatially-selective-nonlinear-filters/full-text.md
@@ -13,6 +13,7 @@ sources:
   - raw/papers/zhang-2025-mbenet/full-text.md
   - raw/papers/li-2026-geometry-conditioned-tse/full-text.md
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
+  - raw/papers/qian-2026-active-listening/full-text.md
 tags:
   - speech-processing
   - source-separation
@@ -103,6 +104,12 @@ The TSE framework naturally extends to:
 - **[[concepts/target-speaker-vad|Target-Speaker VAD (TS-VAD)]]** — replaces the mask estimator with a binary activity classifier; the multi-target extension achieves state-of-the-art diarization (top of CHiME-6).
 - **Other modalities** — semantic, EEG, language, or concept clues [59]–[61] for emerging applications.
 
+## Active Observation Acquisition
+
+Conventional TSE improves an extractor for a prescribed sensor observation. [[sources/qian-2026-active-listening|Qian et al. 2026]] extend the problem to **observation acquisition**: [[concepts/active-listening|active listening]] treats microphone-array position and heading as sequential control variables, while a fixed RSD-WNG beamformer remains the extractor. [[concepts/al-ppo|AL-PPO]] combines acoustic/spatial features, enrollment and current-output speaker embeddings, robot state, and recurrent memory to choose motion actions without target coordinates or visual input at inference.
+
+This adds a new axis to the unified clue-encoder/extractor decomposition: the clue and mixture encoders condition a policy that changes future mixture observations rather than directly estimating a target mask. Under the same simulated recording budget, AL-PPO reports 12.754–16.381 dB $\Delta$SI-SDR and 89.4–93.9% acoustic success across three reverberation conditions, outperforming static MVDR, DOA rotation, audio-visual navigation, and behavior-cloning baselines. The result is simulation-only; its multi-window reward and Oracle use clean references and other privileged simulator information, and RIRs are truncated to 256 ms.
+
 ## Challenges
 
 - **Permutation problem**: In blind separation, assigning outputs to sources is ambiguous
@@ -138,6 +145,9 @@ The TSE framework naturally extends to:
 - [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] — lightweight reliable radius-conditioned TSE
 - [[concepts/radius-paired-contrastive-training|Radius-Paired Contrastive Training (RPCT)]] — query-boundary contrastive supervision
 
+- [[concepts/active-listening|Active Listening]] — sequential sensor-pose control for TSE observation acquisition
+- [[concepts/al-ppo|AL-PPO]] — recurrent audio-only active-listening policy
+
 ## Related Sources
 
 - [[sources/zmolikova-2023-neural-target-speech-extraction-overview|Zmolikova et al. 2023: Neural Target Speech Extraction: An Overview]]
@@ -153,4 +163,5 @@ The TSE framework naturally extends to:
 - [[sources/ohlenbusch-2026-pas-se|Ohlenbusch, Kegler & Stamenovic 2026: PAS-SE]] — enrollment clues and auxiliary in-ear sensors as complementary TSE clues for own-voice pickup
 - [[sources/zhang-2025-mbenet|Zhang, Feng, Liu, Zhang & Li 2025: MBENet]] — bone-conduction cue replaces enrollment embedding; first BC-AC fusion TSE
 - [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — radius cue at 0.13 M params; failure-rate metrics and tail-oriented training
+- [[sources/qian-2026-active-listening|Qian, Pei, Zhang & Huang 2026: Active Listening]] — active observation acquisition through learned microphone-array motion
 

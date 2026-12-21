@@ -735,4 +735,6 @@
 | [[concepts/llm-inspired-speech-enhancement\|LLM-Inspired Speech Enhancement]] | Enhancement as token-sequence generation under an LM prior; the foundation-model vs LLM-sequence split, three named obstacles (tokenization loss, inference cost, hallucination) and measured behaviour | 2026-11-21 |
 | [[concepts/vae-based-speech-enhancement\|VAE-Based Speech Enhancement]] | VAE clean-speech prior + NMF noise model giving a probabilistic Wiener filter; the canonical unsupervised generative branch and its MCMC/MCEM→VEM inference trajectory | 2026-11-21 |
 | [[concepts/low-delay-polyphase-anc\|Low-Delay Polyphase ANC]] | Fixed-filter polyphase implementation using causal low-pass factors for control and decimation/reconstruction; 77% fewer multiplications at M=5 | 2026-12-17 |
+| [[concepts/active-listening\|Active Listening]] | Microphone-array pose control for acquiring better target-speech observations | 2026-12-21 |
+| [[concepts/al-ppo\|AL-PPO]] | Recurrent audio-only active-listening policy trained with behavior cloning and PPO | 2026-12-21 |
 

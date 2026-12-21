@@ -794,4 +794,6 @@
 | [[entities/fei-wen\|Fei Wen]] | Shanghai Jiao Tong University — statistical signal processing, inverse problems, score-based/diffusion generative modeling | 2026-11-21 |
 | [[entities/yongjie-zhuang\|Yongjie Zhuang]] | Researcher in ANC, constrained filter design, and low-delay multirate filter implementation | 2026-12-17 |
 | [[entities/yangfan-liu\|Yangfan Liu]] | Purdue University researcher in ANC, constrained optimal filter design, and efficient real-time implementation | 2026-12-17 |
+| [[entities/yuanhang-qian\|Yuanhang Qian]] | Wuhan University — active listening, target speech extraction, reinforcement learning | 2026-12-21 |
+| [[entities/hao-zhang-wuhan\|Hao Zhang (Wuhan University)]] | Wuhan University — active listening, target speech extraction, microphone arrays | 2026-12-21 |
 

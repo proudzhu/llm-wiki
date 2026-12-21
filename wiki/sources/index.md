@@ -334,4 +334,5 @@
 | [[sources/ding-2027-heterogeneous-dual-encoder\|Ding, Jia, Yang & Yang 2027]] | This paper proposes a low-complexity dual-encoder U-Net in the modified discrete cosine transform (MDCT) domain that jointly maps bone-conducted (BC) and noisy air-conducted (AC) speech to clean AC speech. | 2026-12-14 |
 | [[sources/bar-ilan-2026-neural-mic-beamforming-fusion\|Bar Ilan, Tourbabin & Rafaely 2026]] | This paper studies array-geometry-agnostic multichannel speech enhancement for smart-glasses microphone arrays, comparing raw microphone signals and beamformer outputs (from a fixed max-WNG beamformer bank) as inputs to a neural enhancement backbone. | 2026-12-15 |
 | [[sources/zhuang-2025-low-delay-polyphase\|Zhuang & Liu 2025]] | Low-delay fixed-filter polyphase ANC using minimum-phase causal factorization; 77% fewer multiplications at M=5 without observable noise-reduction loss | 2026-12-17 |
+| [[sources/qian-2026-active-listening\|Qian, Pei, Zhang & Huang 2026]] | Active-listening task and AL-PPO recurrent policy for microphone-array pose control in target speech extraction | 2026-12-21 |
 

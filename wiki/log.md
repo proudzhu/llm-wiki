@@ -7180,3 +7180,17 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
   - `wiki/concepts/selective-fixed-filter-anc.md`
   - `wiki/synthesis/computational-efficiency-evolution.md`
   - `wiki/index.md` and corresponding subdirectory indexes
+
+---
+
+## [2026-12-21] ingest | Active Listening: Learning to Move for Embodied Target Speech Extraction
+
+- **Source text**: `raw/papers/qian-2026-active-listening/full-text.md` (arXiv HTML; five caption-matched figures recovered)
+- **Zotero**: item `A7KJDGJ8`; PDF attachment `YU4FLVR5`
+- **Authors**: Yuanhang Qian, Hanchen Pei, Hao Zhang, Gongping Huang (Wuhan University)
+- **Venue/year/pages**: arXiv preprint 2612.18140v2, 2026; no page range assigned
+- **DOI**: [10.48550/arXiv.2612.18140](https://doi.org/10.48550/arXiv.2612.18140)
+- **Summary**: Defines active listening as microphone-array pose control for target speech extraction and introduces AL-PPO, a recurrent audio-only actor–critic trained with Reward-Oracle behavior cloning, data aggregation, and PPO; reports 12.754–16.381 dB simulated SI-SDR gains across three reverberation conditions.
+- **Created**: [[sources/qian-2026-active-listening|Qian et al. 2026]], [[entities/yuanhang-qian|Yuanhang Qian]], [[entities/hao-zhang-wuhan|Hao Zhang (Wuhan University)]], [[concepts/active-listening|Active Listening]], [[concepts/al-ppo|AL-PPO]]
+- **Updated**: [[entities/hanchen-pei|Hanchen Pei]], [[entities/gongping-huang|Gongping Huang]], [[concepts/beamforming|Beamforming]], [[concepts/target-speaker-extraction|Target Speaker Extraction]], [[concepts/ecapa-tdnn|ECAPA-TDNN]], [[synthesis/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]]
+- **Indexes/statistics**: Updated main and subdirectory indexes; 1,891 total pages (792 entities, 733 concepts, 331 sources, 25 synthesis, 10 queries).

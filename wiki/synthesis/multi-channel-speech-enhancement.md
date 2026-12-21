@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-08-16
-updated: 2026-12-15
+updated: 2026-12-21
 sources:
   - raw/papers/baek-2025-geometry-invariant-doa-estimation/full-text.md
   - raw/papers/bar-ilan-2026-neural-mic-beamforming-fusion/full-text.md
@@ -67,6 +67,7 @@ sources:
   - raw/papers/yamaoka-2021-bin-wise-beamformer-combination/full-text.md
   - raw/papers/zhao-2025-robust-fusion-differential-beamformers/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
+  - raw/papers/qian-2026-active-listening/full-text.md
 tags:
   - multi-channel-speech-enhancement
   - array-self-awareness
@@ -87,11 +88,13 @@ tags:
   - differential-asr
   - directional-vad
   - target-speaker-extraction
+  - active-listening
+  - robot-audition
 ---
 
 # Multi-Channel Speech Enhancement: From Coherence Models to Geometry-Conditioned Neural Filters
 
-> Cross-source synthesis tracing how multi-channel speech enhancement (MCSE) evolved along five largely independent axes — **what to estimate** (DOA → coherence → CDR → SCM → filter weights), **how to guarantee robustness** (ellipsoidal → Kantorovich → data-driven WNG), **where the decision lives** (input-based → output-based → multi-frontend fusion), **how to handle array geometry** (fixed → agnostic → conditioned), and **how to fuse data-driven estimation with classical structure** (purely classical → hybrid DNN-guided → end-to-end neural). The thesis: classical statistical-model MCSE is not obsolete in 2026 — it survives as the interpretability backbone of hybrid systems and the deployment-ready choice for resource-constrained hearables.
+> Cross-source synthesis tracing how multi-channel speech enhancement (MCSE) evolved along five largely independent axes — **what to estimate** (DOA → coherence → CDR → SCM → filter weights), **how to guarantee robustness** (ellipsoidal → Kantorovich → data-driven WNG), **where the decision lives** (input-based → output-based → multi-frontend fusion → physical observation acquisition), **how to handle array geometry** (fixed → agnostic → conditioned), and **how to fuse data-driven estimation with classical structure** (purely classical → hybrid DNN-guided → end-to-end neural). The thesis: classical statistical-model MCSE is not obsolete in 2026 — it survives as the interpretability backbone of hybrid systems and the deployment-ready choice for resource-constrained hearables.
 
 ## Scope and Relationship to Other Syntheses
 
@@ -170,6 +173,8 @@ The distinction: this synthesis is about **spatial filtering** (beamforming, coh
 | [[sources/haeb-umbach-2024-microphone-array-deep-learning\|Haeb-Umbach et al. 2024]] | 2024 | Taxonomy | Field-defining IEEE SPM overview: every enhancement system = parameter estimation + enhancement operation; codifies the three hybrid classes structuring Insight 4 (data-driven parameter estimation for model-based enhancement; combined estimation; joint DNN–BF–DNN enhancement as in [[concepts/tf-gridnet\|TF-GridNet]]); [[concepts/mvdr-beamformer\|MVDR]] as sufficient statistic under Gaussian noise; [[concepts/guided-source-separation\|GSS]] and [[concepts/weighted-prediction-error\|WPE]] as canonical Class-1/2 hybrids; the model-as-regularizer argument for retaining classical structure |
 | [[sources/baek-2025-geometry-invariant-doa-estimation\|Baek, Chang & Cohen 2025]] | 2025 | Geometry | Origin of [[concepts/doa-microphone-positional-encoding\|MPE]] (3-D spherical sinusoidal encoding, PM/FM variants) for a geometry-invariant DOA network: channel-independent latent extraction + permutation-invariant CW-MHSA/[[concepts/channel-wise-softmax-aggregation\|CWSA]] + deep-supervised spatial-spectrum heads, with no pair-wise features at all; FLOPS and latency grow linearly in channel count (0.46 → 1.25 GFLOPS, 2.60 → 2.69 ms GPU for 4 → 12 ch) vs quadratic for SRP-PHAT/Neural-SRP, and accuracy beats MUSIC/SRP-PHAT and both geometry-invariant DNN baselines on six datasets |
 | [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec\|Zhang, Liu, Li & Zhang 2023 (ICRN)]] | 2023 | Estimate what / Where | The multi-microphone task solved **without any spatial filter**: one MIMO network takes all $P$ loudspeaker references and all $Q$ microphone spectra and emits all $Q$ echo-free spectra in a single pass, so the cost that scales with microphone count in the classical AEC-then-beamform cascade disappears — claimed as the first deep SCMM scheme needing no beamformer. Also the corpus's cleanest quantification of what the missing stage is worth: a per-microphone Wiener suppressor **plus an ideal MVDR** (true target/echo covariances) gains 4–6 dB ERLE and 0.1–0.2 PESQ over the suppressor alone, yet still trails the single network by 40+ dB ERLE in the matched setting |
+
+| [[sources/qian-2026-active-listening\|Qian et al. 2026 (AL-PPO)]] | 2026 | Where / Observation acquisition | Moves a fixed six-microphone RSD-WNG array through seven discrete actions to acquire better TSE observations rather than adapting filter weights; Reward-Oracle BC0 → policy-state aggregation/BC1 → recurrent PPO reaches 12.754/14.345/16.381 dB $\Delta$SI-SDR at nominal 200/500/800 ms, versus 2.723/1.908/1.625 dB for stationary adaptive MVDR; simulation-only, with privileged offline quality rewards and 256 ms-truncated RIRs |
 
 ## Insight 1: The Classical Coherence/CDR Lineage — DOA-Independence as the Key Relaxation
 
@@ -310,6 +315,8 @@ Results at $\text{SNR}_i = -5$ dB: ΔSNR of 10.64 dB (MPDR$_F$) vs 6.69 dB (inpu
 
 **A third "where" axis — multi-frontend fusion (Yang 2025)**: [[sources/yang-2025-mc-differential-asr-smart-glasses|Yang et al. 2025]] introduce a third option orthogonal to input-based vs. output-based: rather than parameterize one filter (input-based) or select one output (output-based), **feed the downstream model multiple complementary frontend outputs in parallel**. Their differential ASR system concatenates a beamformer output (ch-x), a fixed microphone-selection output (ch-0), and a 5-dim side-talk-detection embedding as parallel input channels to a streaming RNN-T, with all frontends frozen (<1M additional trainable parameters). The 18.0% relative WER reduction over the single-MVDR-frontend baseline shows that breaking the "single frontend" assumption is a substantive structural axis — and while framed for ASR, the pattern is directly portable to MCSE pipelines that currently feed only one beamformer output to downstream consumers (ASR, codecs, assistants). The "where the decision lives" axis therefore expands from {input, output} to {input, output, multi-frontend-fusion}.
 
+**A fourth "where" axis — physical observation acquisition (Qian 2026)**: [[sources/qian-2026-active-listening|Qian et al. 2026]] move the decision outside the signal-processing graph entirely. Apostolidis et al. select among candidate filter *outputs* at a fixed array pose, and Yang et al. fuse multiple fixed front ends; [[concepts/al-ppo|AL-PPO]] instead selects the next physical pose of one fixed RSD-WNG beamformer, changing the future multichannel *input* through pose-dependent RIRs. This closes a control loop around the acoustic environment rather than around filter coefficients. The distinction is also task-level: the policy's goal is multi-window extraction quality, not geometric proximity, and removing target/interferer distance shaping leaves 12.327 dB $\Delta$SI-SDR and 90.3% SR at 200 ms — comparable to the full reward — indicating that spatial acoustic cues can guide pose selection without distance supervision. The "where" axis therefore becomes {input, output, multi-frontend fusion, physical observation acquisition}, with the caveat that AL-PPO's quality reward and Oracle are privileged offline simulator computations and its gains have not yet been demonstrated with full-length measured RIRs or real robots.
+
 ## Insight 6: Array Geometry — From Fixed to Agnostic to Conditioned
 
 Array-geometry handling has three phases, each relaxing an assumption of the previous:
@@ -383,7 +390,7 @@ Three things make this more than an architectural curiosity for the MCSE taxonom
 
 3. **The "estimate what" spectrum is a relaxation chain, not a replacement story.** DOA → coherence → CDR → SCM → RTF → direct weights. Each step relaxes an assumption but sacrifices interpretability. The 2026 hybrid methods deliberately stop at Steps 4–5 (SCM/RTF) to preserve controllability.
 
-4. **The input→output inversion (Apostolidis 2026) is structural, not parametric.** It generalizes beyond beamforming to any SE system with a discrete configuration space, and rehabilitates MPDR — a filter classical robustness analysis had sidelined.
+4. **The input→output inversion (Apostolidis 2026) is structural, not parametric.** It generalizes beyond beamforming to any SE system with a discrete configuration space, and rehabilitates MPDR — a filter classical robustness analysis had sidelined. AL-PPO supplies the next structural move: when the discrete configuration is the array's physical pose, control can optimize the future observation itself rather than a filter or candidate output; its simulated 12.754–16.381 dB $\Delta$SI-SDR makes observation acquisition a new MCSE design axis, pending real-world validation.
 
 5. **Array geometry went fixed → agnostic → conditioned.** Phase 3 (geometry-conditioned) recovers the geometry cue that Phase 2 (array-agnostic) threw away, via Fourier PE + Transformer conditioning. The payoff is both quality (closes gap to fixed-array) and efficiency (~10× fewer MACs than USES2-comp). And within Phase 3, the *conditioning representation* matters: Li & Doclo 2026 show propagation-derived steering vectors beat abstract positional encodings by +1.66 dB SI-SDR in the same GC-SSF skeleton — the physics of the conditioning quantity should be handed to the network, not re-learned from coordinates. Alongside conditioning, the corpus now includes a Phase-2 *front-end* route — fixed classical beamformers supplied as network inputs — which pushes geometry into a steering-vector-based front end; its gains are backbone-dependent and bounded by steering-vector error ([[sources/bar-ilan-2026-neural-mic-beamforming-fusion|Bar Ilan 2026]]).
 

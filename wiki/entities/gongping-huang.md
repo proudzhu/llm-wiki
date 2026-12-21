@@ -1,7 +1,7 @@
 ---
 type: entity
 created: 2026-04-30
-updated: 2026-10-04
+updated: 2026-12-21
 tags:
   - researcher
   - microphone-arrays
@@ -32,6 +32,7 @@ tags:
 - Co-author of "Microphone Array Beamforming Methods for Speech Communication and Interaction" (信号处理 (Journal of Signal Processing), Vol. 36, No. 6, pp. 804–815, 2020) — Chinese-language overview of microphone array beamforming (six method families unified by the DF-WNG-frequency-invariance framework) — [[sources/pan-2020-microphone-array-beamforming|Pan, Huang & Chen 2020]]
 - Co-author of "Steering Study of Linear Differential Microphone Arrays" (IEEE/ACM Transactions on Audio, Speech, and Language Processing, vol. 29, pp. 158–170, 2021) — proved first-order LDMAs non-steerable, derived Nth-order steering conditions, and proposed null-constrained steerable LDMA design — [[sources/jin-2021-steering-study-ldma|Jin, Huang, Wang, Chen, Benesty & Cohen 2021]]
 - Co-author of "Robust Fusion of Differential Beamformers" (IEEE Signal Processing Letters (2025)) — statistics-free online fusion of a null-constrained DMA bank via instantaneous minimum-variance selection — [[sources/zhao-2025-robust-fusion-differential-beamformers|Zhao, Luo, Jin, Jin & Huang 2025]]
+- Co-author of "Active Listening" (arXiv preprint, arXiv:2612.18140v2, 2026) — co-introduced active listening and AL-PPO for audio-only microphone-array pose control — [[sources/qian-2026-active-listening|Qian, Pei, Zhang & Huang 2026]]
 
 
 ## Affiliations
@@ -53,3 +54,4 @@ tags:
 - [[sources/pan-2020-microphone-array-beamforming|Pan, Huang & Chen 2020: Microphone Array Beamforming Methods for Speech Communication and Interaction]]
 - [[sources/jin-2021-steering-study-ldma|Jin, Huang, Wang, Chen, Benesty & Cohen 2021: Steering Study of Linear Differential Microphone Arrays]]
 - [[sources/zhao-2025-robust-fusion-differential-beamformers|Zhao, Luo, Jin, Jin & Huang 2025: Robust Fusion of Differential Beamformers]]
+- [[sources/qian-2026-active-listening|Qian, Pei, Zhang & Huang 2026: Active Listening]]

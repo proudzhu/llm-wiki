@@ -800,6 +800,8 @@
 | [[entities/fei-wen\|Fei Wen]] | Shanghai Jiao Tong University — statistical signal processing, inverse problems, score-based/diffusion generative modeling | 2026-11-21 |
 | [[entities/yongjie-zhuang\|Yongjie Zhuang]] | Researcher in ANC, constrained filter design, and low-delay multirate filter implementation | 2026-12-17 |
 | [[entities/yangfan-liu\|Yangfan Liu]] | Purdue University researcher in ANC, constrained optimal filter design, and efficient real-time implementation | 2026-12-17 |
+| [[entities/yuanhang-qian\|Yuanhang Qian]] | Wuhan University — active listening, target speech extraction, reinforcement learning | 2026-12-21 |
+| [[entities/hao-zhang-wuhan\|Hao Zhang (Wuhan University)]] | Wuhan University — active listening, target speech extraction, microphone arrays | 2026-12-21 |
 
 ---
 
@@ -1540,6 +1542,8 @@
 | [[concepts/llm-inspired-speech-enhancement\|LLM-Inspired Speech Enhancement]] | Enhancement as token-sequence generation under an LM prior; the foundation-model vs LLM-sequence split, three named obstacles (tokenization loss, inference cost, hallucination) and measured behaviour | 2026-11-21 |
 | [[concepts/vae-based-speech-enhancement\|VAE-Based Speech Enhancement]] | VAE clean-speech prior + NMF noise model giving a probabilistic Wiener filter; the canonical unsupervised generative branch and its MCMC/MCEM→VEM inference trajectory | 2026-11-21 |
 | [[concepts/low-delay-polyphase-anc\|Low-Delay Polyphase ANC]] | Fixed-filter polyphase implementation using causal low-pass factors for control and decimation/reconstruction; 77% fewer multiplications at M=5 | 2026-12-17 |
+| [[concepts/active-listening\|Active Listening]] | Microphone-array pose control for acquiring better target-speech observations | 2026-12-21 |
+| [[concepts/al-ppo\|AL-PPO]] | Recurrent audio-only active-listening policy trained with behavior cloning and PPO | 2026-12-21 |
 
 ---
 
@@ -1879,6 +1883,7 @@
 | [[sources/ding-2027-heterogeneous-dual-encoder\|Ding, Jia, Yang & Yang 2027]] | This paper proposes a low-complexity dual-encoder U-Net in the modified discrete cosine transform (MDCT) domain that jointly maps bone-conducted (BC) and noisy air-conducted (AC) speech to clean AC speech. | 2026-12-14 |
 | [[sources/bar-ilan-2026-neural-mic-beamforming-fusion\|Bar Ilan, Tourbabin & Rafaely 2026]] | This paper studies array-geometry-agnostic multichannel speech enhancement for smart-glasses microphone arrays, comparing raw microphone signals and beamformer outputs (from a fixed max-WNG beamformer bank) as inputs to a neural enhancement backbone. | 2026-12-15 |
 | [[sources/zhuang-2025-low-delay-polyphase\|Zhuang & Liu 2025]] | Low-delay fixed-filter polyphase ANC using minimum-phase causal factorization; 77% fewer multiplications at M=5 without observable noise-reduction loss | 2026-12-17 |
+| [[sources/qian-2026-active-listening\|Qian, Pei, Zhang & Huang 2026]] | Active-listening task and AL-PPO recurrent policy for microphone-array pose control in target speech extraction | 2026-12-21 |
 
 ---
 
@@ -1947,10 +1952,10 @@
 
 ## Statistics
 
-- **Total pages**: 1886
-- **Entities**: 790
-- **Concepts**: 731
-- **Sources**: 330
+- **Total pages**: 1891
+- **Entities**: 792
+- **Concepts**: 733
+- **Sources**: 331
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-17
+- **Last updated**: 2026-12-21
