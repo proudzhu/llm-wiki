@@ -1,12 +1,13 @@
 ---
 type: concept
 created: 2026-07-17
-updated: 2026-11-29
+updated: 2026-12-23
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/seidel-2024-bark-scale-nn-residual-suppression/full-text.md
   - raw/papers/lugo-2026-diffvqe/full-text.md
   - raw/papers/braun-2021-cruse/full-text.md
+  - raw/papers/chi-2026-late-steering-fusion/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -67,6 +68,10 @@ The compression exponent $c$ applies a power-law nonlinearity $|S|^c$ to spectra
 
 The complex term $(\alpha)$ penalizes phase errors in addition to magnitude errors. This is especially important in hybrid AEC, where the residual echo $\Delta D$ has its own phase structure that the neural mask must suppress without distorting nearend speech phase.
 
+## Equal-Weight Multi-Target Beamforming Loss
+
+Chi et al. (2026) use CCMSE with compression $c=0.5$ and equal unit weights on the compressed-complex and compressed-magnitude terms, equivalent to $\alpha=0.5$ in the definition above. For $N$ requested early-reflected targets, they average the per-target losses as $(1/N)\sum_j\mathcal{L}_j$ and train the shared front end and steering-conditioned beam head jointly end-to-end. The objective supervises complex beamforming weights only indirectly through the filtered output spectra; spatial filtering itself uses uncompressed STFT coefficients. This is a different operating point from the $c=0.3$, $\alpha=0.3$ recipe common in the AEC examples above.
+
 ## Related Concepts
 
 - [[concepts/bark-scale-spectral-features\|Bark-Scale Spectral Features]]
@@ -74,6 +79,7 @@ The complex term $(\alpha)$ penalizes phase errors in addition to magnitude erro
 - [[concepts/nsnet2\|NSNet2]]
 - [[concepts/mixed-magnitude-complex-loss|Mixed Magnitude-Complex Loss]] — the general $(1-\beta)$/$\,\beta$ rule of which CCMSE ($\alpha$) is the compressed instance
 - [[concepts/speech-enhancement\|Speech Enhancement]]
+- [[concepts/late-steering-vector-fusion|Late Steering-Vector Fusion]]
 
 ## Related Sources
 
@@ -81,3 +87,4 @@ The complex term $(\alpha)$ penalizes phase errors in addition to magnitude erro
 - [[sources/seidel-2024-bark-scale-nn-residual-suppression|Seidel, Mowlaee & Fingscheidt 2024]] — uses CCMSE with $c = 0.3$ for training the Bark-scale postfilter
 - [[sources/lugo-2026-diffvqe\|Lugo et al. 2026: DiffVQE]] — double CCMSE term in a single-step hybrid diffusion AEC objective
 - [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — CCMSE ($c=0.3$, $\lambda=0.3$) + STFT consistency as the fixed recipe of the CRUSE efficiency study
+- [[sources/chi-2026-late-steering-fusion|Chi et al. 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]] — equal-weight compressed complex and magnitude terms averaged over requested targets

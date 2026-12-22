@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-23
-updated: 2026-12-21
+updated: 2026-12-23
 sources:
   - raw/papers/zmolikova-2023-neural-target-speech-extraction-overview/full-text.md
   - raw/papers/tesch-2024-spatially-selective-nonlinear-filters/full-text.md
@@ -14,6 +14,7 @@ sources:
   - raw/papers/li-2026-geometry-conditioned-tse/full-text.md
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
   - raw/papers/qian-2026-active-listening/full-text.md
+  - raw/papers/chi-2026-late-steering-fusion/full-text.md
 tags:
   - speech-processing
   - source-separation
@@ -120,6 +121,10 @@ This adds a new axis to the unified clue-encoder/extractor decomposition: the cl
 - **Inactive target speaker**: TSE systems are typically trained assuming the target is speaking; abstaining when the target is silent requires dedicated training [57].
 - **Identification vs. extraction failure modes**: signal-level metrics (SI-SNR, SDR) do not separate identification failures from extraction failures; dedicated metrics are an open problem.
 
+## Multi-Target Feature Sharing
+
+Spatial-clue TSE often repeats the extractor for every requested DOA. [[concepts/late-steering-vector-fusion|Late steering-vector fusion]] (Chi et al. 2026) instead separates mixture encoding from target selection: one target-direction-agnostic front end computes $\mathbf{E}$, and a shared head combines $\mathbf{E}$ with each target steering vector to regress that target's complex beamforming weights. The number of outputs is controlled by successive steering inputs rather than a fixed MIMO output layer. In matched two-speaker experiments late fusion improves SI-SDR over early fusion (4.20 versus 3.82 dB), and three-target causal Lightweight inference runs at 4.90 GMAC/s and offline RTF 0.198. The approach therefore changes the scaling bottleneck of multi-target TSE without removing the need for accurate directional clues; closely spaced speakers and DOA mismatch remain failure modes.
+
 ## Related Concepts
 
 - [[concepts/spatially-selective-nonlinear-filter|Spatially Selective Non-Linear Filter (SSF)]]
@@ -144,6 +149,7 @@ This adds a new axis to the unified clue-encoder/extractor decomposition: the cl
 - [[concepts/sound-bubbles|Sound Bubbles]] — radius-conditioned extraction
 - [[concepts/rc-tf-skimnet|RC-TF-SkiMNet]] — lightweight reliable radius-conditioned TSE
 - [[concepts/radius-paired-contrastive-training|Radius-Paired Contrastive Training (RPCT)]] — query-boundary contrastive supervision
+- [[concepts/late-steering-vector-fusion|Late Steering-Vector Fusion]]
 
 - [[concepts/active-listening|Active Listening]] — sequential sensor-pose control for TSE observation acquisition
 - [[concepts/al-ppo|AL-PPO]] — recurrent audio-only active-listening policy
@@ -164,4 +170,5 @@ This adds a new axis to the unified clue-encoder/extractor decomposition: the cl
 - [[sources/zhang-2025-mbenet|Zhang, Feng, Liu, Zhang & Li 2025: MBENet]] — bone-conduction cue replaces enrollment embedding; first BC-AC fusion TSE
 - [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — radius cue at 0.13 M params; failure-rate metrics and tail-oriented training
 - [[sources/qian-2026-active-listening|Qian, Pei, Zhang & Huang 2026: Active Listening]] — active observation acquisition through learned microphone-array motion
+- [[sources/chi-2026-late-steering-fusion|Chi et al. 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]] — target-direction-agnostic feature sharing with per-target steering-conditioned beam heads
 

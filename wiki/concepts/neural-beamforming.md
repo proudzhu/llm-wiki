@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-20
-updated: 2026-11-29
+updated: 2026-12-23
 sources:
   - raw/papers/heymann-2016-neural-spectral-mask-beamforming/full-text.md
   - raw/papers/erdogan-2016-improved-mvdr-mask-prediction/full-text.md
@@ -11,6 +11,7 @@ sources:
   - raw/papers/zhang-2021-adl-mvdr/full-text.md
   - raw/papers/tesch-2023-insights-deep-nonlinear-filters/full-text.md
   - raw/papers/wen-2025-neural-directed-speech-enhancement/full-text.md
+  - raw/papers/chi-2026-late-steering-fusion/full-text.md
 tags:
   - beamforming
   - deep-learning
@@ -113,6 +114,10 @@ Neural beamformers are often trained jointly with downstream models:
 - Can combine spatial and spectral processing in one network
 - Joint training with downstream tasks optimizes for the final metric
 
+## Shared Front Ends for Multi-Target Extraction
+
+[[concepts/late-steering-vector-fusion|Late steering-vector fusion]] (Chi et al. 2026) factorizes a neural beamformer into a mixture-only encoder $B_\psi(\mathbf{Y})$ and a target-conditioned head $f_\phi(\mathbf{E},\hat{\mathbf{V}}_j)$. The decomposition is inspired by MPDR's target-independent inverse noisy PSD matrix but avoids explicit covariance estimation and inversion. Across four backbones, each additional target requires only a head evaluation: three-target shared JNF-SSF saves 49.9% GMAC/s over repeated JNF-SSF, while the causal Lightweight model extracts three targets at 4.90 GMAC/s and offline RTF 0.198. Quality is preserved or improved, showing that target conditioning need not be repeated throughout the entire network.
+
 ## Related Concepts
 
 - [[concepts/neuralpmwf|NeuralPMWF]]
@@ -121,6 +126,7 @@ Neural beamformers are often trained jointly with downstream models:
 - [[concepts/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]]
 - [[concepts/eabnet|EaBNet]]
 - [[concepts/adl-mvdr|ADL-MVDR]]
+- [[concepts/late-steering-vector-fusion|Late Steering-Vector Fusion]]
 
 ## Related Sources
 
@@ -134,4 +140,5 @@ Neural beamformers are often trained jointly with downstream models:
 - [[sources/heymann-2016-neural-spectral-mask-beamforming|Heymann, Drude & Haeb-Umbach 2016: Neural Network Based Spectral Mask Estimation for Acoustic Beamforming]] — origin of mask-based beamforming with learned statistics: per-channel NN masks (median-consolidated) → PSD matrices → GEV/MVDR, array-configuration-independent training, clean-speech-only regime
 - [[sources/erdogan-2016-improved-mvdr-mask-prediction|Erdogan, Hershey, Watanabe, Mandel & Le Roux 2016: Improved MVDR Beamforming Using Single-Channel Mask Prediction Networks]] — concurrent founding paper: single-channel LSTM masks (MSA loss) drive the noise SCM of the statistics-only MVDR; single-mask vs. multi-mask vs. post-mask design space
 - [[sources/boeddeker-2018-neural-mask-beamforming|Boeddeker, Erdogan, Yoshioka & Haeb-Umbach 2018: Exploring Practical Aspects of Neural Mask-Based Beamforming for Far-Field Speech Recognition]] — mask-based differentiable MVDR trained with a feature-level loss via complex-valued algorithmic differentiation
+- [[sources/chi-2026-late-steering-fusion|Chi et al. 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]] — shared target-direction-agnostic front ends with lightweight per-target steering-conditioned beam heads
 

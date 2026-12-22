@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-23
-updated: 2026-10-26
+updated: 2026-12-23
 sources:
   - raw/papers/tesch-2023-insights-deep-nonlinear-filters/full-text.md
   - raw/papers/tesch-2024-spatially-selective-nonlinear-filters/full-text.md
@@ -9,6 +9,7 @@ sources:
   - raw/papers/huang-2026-dual-mic-steerable-neural-beamformer/full-text.md
   - raw/papers/li-2026-geometry-conditioned-tse/full-text.md
   - raw/papers/huang-2026-undf-configurable-directivity/full-text.md
+  - raw/papers/chi-2026-late-steering-fusion/full-text.md
 tags:
   - deep-learning
   - spatial-filtering
@@ -103,6 +104,12 @@ A [[concepts/doa-informed-direct-separation|DoA-informed DS variant (iDS)]] that
 
 [[sources/huang-2026-undf-configurable-directivity|Huang, Chetupalli & Habets 2026]] replace the SSF's one-hot **steering-angle** conditioning with a **pattern vector** — testing whether the initial-state injection mechanism generalizes from a direction cue to a full spatial-response cue. Their PV-JNF variant keeps the SSF recipe exactly (pattern vector → linear layer → F-BiLSTM initial states) and works for patterns seen in training, but degrades sharply on unseen ones (3rd-order: 10.40 dB SDR; −5 dB-scaled pattern: 8.11 dB). A [[concepts/film-layer|FiLM]] layer inserted between the F-BiLSTM and T-UniLSTM instead reaches 17.34 / 19.54 dB on the same patterns — evidence that for conditioning signals carrying **shape** information (not just an angle), additive modulation of intermediate features generalizes better than biasing the recurrent state. See [[concepts/undf|UNDF]] and [[concepts/film-jnf|FiLM-JNF]].
 
+## Shared-Front-End JNF-SSF with Late Steering Fusion
+
+Chi et al. (2026) replace repeated JNF-SSF conditioning and mask estimation with [[concepts/late-steering-vector-fusion|late steering-vector fusion]]. The frequency- and time-axis LSTMs, 128-dimensional projection, and normalization run once as a direction-agnostic front end; a 128-dimensional head combines each steering vector with the shared features and uses a bidirectional beam LSTM to regress multichannel complex weights. This variant remains noncausal and retains the original JNF-SSF signal representation and optimization.
+
+Shared JNF-SSF improves two-/three-speaker SI-SDR from 5.08/3.26 dB to 6.34/4.19 dB relative to repeated JNF-SSF. At three targets it reduces compute from 58.52 to 29.34 GMAC/s (49.9%) and offline RTF from 1.370 to 0.725 (47.1%). Unlike the original per-direction SSF, the expensive spatial-temporal representation is shared while target selection is deferred to the weight-estimation head.
+
 ## Related Concepts
 
 - [[concepts/joint-nonlinear-filtering|Joint Nonlinear Filtering (JNF / FT-JNF)]]
@@ -119,6 +126,7 @@ A [[concepts/doa-informed-direct-separation|DoA-informed DS variant (iDS)]] that
 - [[concepts/direction-of-arrival-estimation|Direction-of-Arrival Estimation]]
 - [[concepts/beamforming|Beamforming]]
 - [[concepts/spatially-selective-anc|Spatially Selective ANC]]
+- [[concepts/late-steering-vector-fusion|Late Steering-Vector Fusion]]
 
 ## Related Sources
 
@@ -129,3 +137,4 @@ A [[concepts/doa-informed-direct-separation|DoA-informed DS variant (iDS)]] that
 - [[sources/wen-2025-neural-directed-speech-enhancement|Wen et al. 2025: Neural Directed Speech Enhancement with Dual Microphone Array in High Noise Scenario]] — dual-microphone directed variant (CDUNet) with a runtime enhancement-width input
 - [[sources/huang-2026-dual-mic-steerable-neural-beamformer|Huang & Habets 2026: Dual-Microphone Steerable High-Order Neural Differential Beamformer]] — SSF backbone with the mask output replaced by complex beamforming weights
 - [[sources/huang-2026-undf-configurable-directivity|Huang, Chetupalli & Habets 2026: UNDF]] — SSF initial-state conditioning (PV-JNF) generalized from a DOA cue to a full directivity-pattern vector, and outperformed by FiLM conditioning
+- [[sources/chi-2026-late-steering-fusion|Chi et al. 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]] — shared JNF front end with late steering-conditioned complex-weight regression

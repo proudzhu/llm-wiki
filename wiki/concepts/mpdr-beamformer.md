@@ -1,10 +1,11 @@
 ---
 type: concept
 created: 2026-05-07
-updated: 2026-10-04
+updated: 2026-12-23
 sources:
   - raw/papers/li-2020-geometrically-constrained-iva/full-text.md
   - raw/papers/lorenz-2005-robust-minimum-variance-beamforming/full-text.md
+  - raw/papers/chi-2026-late-steering-fusion/full-text.md
 tags:
   - beamforming
   - adaptive-filtering
@@ -59,18 +60,23 @@ Apostolidis et al. (2026) show that MPDR's notorious sensitivity to steering-vec
 
 When prior directional information is available, an alternative to fixing the MPDR weights is to let a BSS system adapt under directional constraints. [[sources/li-2020-geometrically-constrained-iva|Li & Koishida 2020]] compare a far-field-steering-vector MPDR against [[concepts/geometrically-constrained-iva|geometrically constrained IVA]] (GCAV-IVA) on a 5 cm dual-microphone array with reverberant speech plus DEMAND diffuse noise: the MPDR baseline manages only 3.82 dB SDR (RT60 200 ms, 2-speaker), barely above the 1.46 dB unprocessed level and *below* unprocessed in the 1-speaker case, whereas GCAV-IVA reaches 8.80 dB — the adaptive statistical model of BSS, merely anchored by null constraints, is far more robust than the fixed-steering MPDR in this small-array regime.
 
+## MPDR-Inspired Late Steering-Vector Fusion
+
+Chi et al. (2026) use MPDR's computational structure rather than its closed-form weights. Because $\mathbf{R}_{yy}^{-1}$ is shared across targets while steering-vector terms are target-specific, their [[concepts/late-steering-vector-fusion|late steering-vector fusion]] network learns a shared mixture representation $B_\psi(\mathbf{Y})$ and a per-target head $f_\phi(\mathbf{E},\hat{\mathbf{V}}_j)$ without explicitly estimating or inverting the noisy PSD matrix. This preserves the classical distinction between the reverberant acoustic transfer vector and the far-field steering estimate. Three-target late fusion reduces compute by 36% relative to matched early fusion, and its two-speaker maximum SI-SDR loss at $\pm10^\circ$ DOA error is 0.81 dB versus 1.36 dB for early fusion.
+
 ## Related Concepts
 
-- [[mvdr-beamformer|MVDR Beamformer]]
-- [[gsc-beamformer|Generalized Sidelobe Canceller]]
-- [[diagonal-loading|Diagonal Loading]]
-- [[white-noise-gain|White Noise Gain]]
-- [[beamforming|Beamforming]]
+- [[concepts/mvdr-beamformer|MVDR Beamformer]]
+- [[concepts/gsc-beamformer|Generalized Sidelobe Canceller]]
+- [[concepts/diagonal-loading|Diagonal Loading]]
+- [[concepts/white-noise-gain|White Noise Gain]]
+- [[concepts/beamforming|Beamforming]]
 - [[concepts/geometrically-constrained-iva|Geometrically Constrained IVA]]
-- [[spatial-covariance-matrix|Spatial Covariance Matrix]]
-- [[output-based-speech-enhancement|Output-based Speech Enhancement]]
-- [[glimpse-proportion|Glimpse Proportion]]
-- [[relative-transfer-function|Relative Transfer Function]]
+- [[concepts/spatial-covariance-matrix|Spatial Covariance Matrix]]
+- [[concepts/output-based-speech-enhancement|Output-based Speech Enhancement]]
+- [[concepts/glimpse-proportion|Glimpse Proportion]]
+- [[concepts/relative-transfer-function|Relative Transfer Function]]
+- [[concepts/late-steering-vector-fusion|Late Steering-Vector Fusion]]
 
 ## Related Sources
 
@@ -78,4 +84,5 @@ When prior directional information is available, an alternative to fixing the MP
 - [[sources/mittal-2026-adaptive-diagonal-loading-beamforming|Mittal et al. 2026: Adaptive Diagonal Loading for Norm Constrained Beamforming]]
 - [[sources/apostolidis-2026-listen-first-output-based-multi-microphone|Apostolidis et al. 2026: Listen first — output-based multi-microphone speech enhancement]]
 - [[sources/lorenz-2005-robust-minimum-variance-beamforming|Lorenz & Boyd 2005: Robust Minimum Variance Beamforming]]
+- [[sources/chi-2026-late-steering-fusion|Chi et al. 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]] — neural decomposition inspired by MPDR's shared inverse noisy PSD and target-specific steering terms
 

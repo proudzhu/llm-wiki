@@ -737,4 +737,5 @@
 | [[concepts/low-delay-polyphase-anc\|Low-Delay Polyphase ANC]] | Fixed-filter polyphase implementation using causal low-pass factors for control and decimation/reconstruction; 77% fewer multiplications at M=5 | 2026-12-17 |
 | [[concepts/active-listening\|Active Listening]] | Microphone-array pose control for acquiring better target-speech observations | 2026-12-21 |
 | [[concepts/al-ppo\|AL-PPO]] | Recurrent audio-only active-listening policy trained with behavior cloning and PPO | 2026-12-21 |
+| [[concepts/late-steering-vector-fusion\|Late Steering-Vector Fusion]] | MPDR-inspired shared direction-agnostic front end with a lightweight steering-conditioned head per target. | 2026-12-22 |
 

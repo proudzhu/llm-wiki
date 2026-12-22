@@ -1,7 +1,7 @@
 ---
 type: entity
 created: 2026-05-15
-updated: 2026-11-08
+updated: 2026-12-23
 tags:
   - researcher
   - hearing-aids
@@ -28,6 +28,7 @@ tags:
 - Co-authored "Embedding and Beamforming: All-Neural Causal Beamformer for Multichannel Speech Enhancement" (ICASSP 2022) — [[sources/li-2022-embedding-beamforming|Li et al. 2022]]: [[concepts/eabnet|EaBNet]] all-neural causal framewise beamformer; implicit embedding beats explicit SCM and surpasses oracle-mask MVDR
 - Co-authored "JointDFC — Joint Deep Feedback Control for Hearing Aids" (ICASSP 2026, corresponding author) — first deep learning joint optimization of adaptive feedback cancellation and residual feedback suppression for hearing aids — [[sources/zhan-2026-joint-afc-rfs|Zhan, Moore, Li & Zheng 2026]]
 - Co-author (corresponding) of "DBMIF — A Deep Balanced Multimodal Iterative Fusion Framework for AC/BC Speech Enhancement" (Applied Intelligence 2026) — [[sources/wu-2026-dbmif-multimodal-fusion|Wu, Zheng, Zhang, Zhang, Zheng, Yang, Yan & Yin 2026]]
+- Co-authored "Late Steering-Vector Fusion for Multi-Target Speech Extraction" (JASA Express Letters 2026) — [[sources/chi-2026-late-steering-fusion|Chi et al. 2026]]: shared target-direction-agnostic feature extraction with per-target late steering-vector fusion for efficient multi-target speech extraction
 
 
 ## Related Sources
@@ -41,6 +42,7 @@ tags:
 - [[sources/li-2022-embedding-beamforming|Li et al. 2022: Embedding and Beamforming]]
 - [[sources/zhan-2026-joint-afc-rfs|Zhan, Moore, Li & Zheng 2026: JointDFC — Joint Deep Feedback Control for Hearing Aids]]
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu, Zheng, Zhang, Zhang, Zheng, Yang, Yan & Yin 2026: DBMIF — A Deep Balanced Multimodal Iterative Fusion Framework for AC/BC Speech Enhancement]]
+- [[sources/chi-2026-late-steering-fusion|Chi, Ke, Li, Rao, Li & Zheng 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]]
 
 
 ## Related Concepts

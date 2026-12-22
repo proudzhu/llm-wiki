@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-10-25
-updated: 2026-10-25
+updated: 2026-12-23
 sources:
   - raw/papers/li-2026-geometry-conditioned-tse/full-text.md
+  - raw/papers/chi-2026-late-steering-fusion/full-text.md
 tags:
   - steering-vector
   - spatial-features
@@ -46,6 +47,12 @@ Used as the conditioning feature of the GCSSF (encoder: 3 Conv1d layers, 64/512/
 
 TSV is the best-performing conditioning feature in the study (+1.66 dB SI-SDR, +0.31 PESQ over MPE) and maintains its advantage for target-DOA errors up to 20°.
 
+## Late Additive Fusion for Multiple Targets
+
+Chi et al. (2026) use steering vectors differently from the GCSSF conditioning feature above. Their [[concepts/late-steering-vector-fusion|late steering-vector fusion]] head projects the real and imaginary parts of each $\hat{\mathbf{v}}_j(k)$ into the shared feature width, applies layer normalization, and adds the result to a normalized mixture representation only after the target-direction-agnostic front end has finished. The same head accepts successive target vectors, so the expensive front end runs once per mixture. Matched two-speaker late fusion reaches 4.20 dB SI-SDR versus 3.82 dB for early fusion and has a smaller worst loss at $\pm10^\circ$ DOA error (0.81 versus 1.36 dB), although performance becomes negative at $10^\circ$ speaker separation.
+
+This supplies a complementary injection point to FiLM-based geometry conditioning: the steering vector remains an explicit propagation-derived cue, but it directly controls complex beamforming-weight regression rather than modulating intermediate extraction features.
+
 ## Related Concepts
 
 - [[concepts/geometry-conditioned-ssf|Geometry-Conditioned SSF (GC-SSF)]]
@@ -53,7 +60,9 @@ TSV is the best-performing conditioning feature in the study (+1.66 dB SI-SDR, +
 - [[concepts/doa-microphone-positional-encoding|DOA-Microphone Positional Encoding (MPE)]] — the abstract embedding baseline
 - [[concepts/beamforming|Beamforming]] — the delay-and-sum operation whose phase compensation the TSV encodes
 - [[concepts/film-layer|FiLM Layer]] — integration mechanism in the GCSSF
+- [[concepts/late-steering-vector-fusion|Late Steering-Vector Fusion]]
 
 ## Related Sources
 
 - [[sources/li-2026-geometry-conditioned-tse|Li & Doclo 2026: Geometry-Conditioned Target Speaker Extraction with Spatial Features]]
+- [[sources/chi-2026-late-steering-fusion|Chi et al. 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]]

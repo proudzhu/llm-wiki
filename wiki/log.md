@@ -7194,3 +7194,18 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Created**: [[sources/qian-2026-active-listening|Qian et al. 2026]], [[entities/yuanhang-qian|Yuanhang Qian]], [[entities/hao-zhang-wuhan|Hao Zhang (Wuhan University)]], [[concepts/active-listening|Active Listening]], [[concepts/al-ppo|AL-PPO]]
 - **Updated**: [[entities/hanchen-pei|Hanchen Pei]], [[entities/gongping-huang|Gongping Huang]], [[concepts/beamforming|Beamforming]], [[concepts/target-speaker-extraction|Target Speaker Extraction]], [[concepts/ecapa-tdnn|ECAPA-TDNN]], [[synthesis/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]]
 - **Indexes/statistics**: Updated main and subdirectory indexes; 1,891 total pages (792 entities, 733 concepts, 331 sources, 25 synthesis, 10 queries).
+
+---
+
+## [2026-12-23] ingest | Real-time and efficient multi-target speech extraction via target-direction-agnostic feature extraction and late steering-vector fusion
+
+- **Source text**: `raw/papers/chi-2026-late-steering-fusion/full-text.md` (MinerU VLM, with figure extraction)
+- **Zotero**: `LFH28363`
+- **Authors**: [[entities/cheng-chi|Cheng Chi]], [[entities/yuxuan-ke|Yuxuan Ke]], [[entities/andong-li|Andong Li]], [[entities/dan-rao|Dan Rao]], [[entities/xiaodong-li|Xiaodong Li]], [[entities/chengshi-zheng|Chengshi Zheng]]
+- **Venue**: JASA Express Letters 6(12), 125207 (2026), published online 16 December 2026
+- **DOI**: [10.1121/10.0047704](https://doi.org/10.1121/10.0047704)
+- **Summary**: MPDR-inspired target-direction-agnostic feature sharing with late steering-vector fusion reduces multi-target extraction cost while preserving or improving quality; the causal Lightweight variant extracts three targets at 4.90 GMAC/s and offline RTF 0.198.
+- **Created**: [[sources/chi-2026-late-steering-fusion|source page]], [[concepts/late-steering-vector-fusion|Late Steering-Vector Fusion]], [[entities/cheng-chi|Cheng Chi]], [[entities/dan-rao|Dan Rao]]
+- **Updated**: [[entities/yuxuan-ke|Yuxuan Ke]], [[entities/andong-li|Andong Li]], [[entities/xiaodong-li|Xiaodong Li]], [[entities/chengshi-zheng|Chengshi Zheng]]; [[concepts/eabnet|EaBNet]], [[concepts/neural-beamforming|Neural Beamforming]], [[concepts/mpdr-beamformer|MPDR Beamformer]], [[concepts/target-steering-vector|Target Steering Vector]], [[concepts/target-speaker-extraction|Target Speaker Extraction]], [[concepts/spatially-selective-nonlinear-filter|Spatially Selective Non-Linear Filter]], [[concepts/complex-compressed-mse|Complex Compressed MSE]]; [[synthesis/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]]
+- **Indexes/statistics**: Updated `wiki/index.md` and the entity/concept/source subdirectory indexes; verified 1,895 total pages (794 entities, 734 concepts, 332 sources, 25 synthesis, 10 queries).
+- **Deck triage**: No existing deck covers this directional multi-target/EaBNet/JNF-SSF lineage, so no deck was changed.

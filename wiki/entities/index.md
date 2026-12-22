@@ -796,4 +796,6 @@
 | [[entities/yangfan-liu\|Yangfan Liu]] | Purdue University researcher in ANC, constrained optimal filter design, and efficient real-time implementation | 2026-12-17 |
 | [[entities/yuanhang-qian\|Yuanhang Qian]] | Wuhan University — active listening, target speech extraction, reinforcement learning | 2026-12-21 |
 | [[entities/hao-zhang-wuhan\|Hao Zhang (Wuhan University)]] | Wuhan University — active listening, target speech extraction, microphone arrays | 2026-12-21 |
+| [[entities/cheng-chi\|Cheng Chi]] | Researcher in multichannel multi-target speech extraction and real-time neural beamforming. | 2026-12-22 |
+| [[entities/dan-rao\|Dan Rao]] | Researcher in multichannel speech extraction and neural spatial filtering. | 2026-12-22 |
 

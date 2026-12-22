@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-09-11
-updated: 2026-11-29
+updated: 2026-12-23
 sources:
   - raw/papers/li-2022-embedding-beamforming/full-text.md
+  - raw/papers/chi-2026-late-steering-fusion/full-text.md
 tags:
   - neural-beamformer
   - beamforming
@@ -94,6 +95,10 @@ $$\widetilde{\mathbf{M}} = BFNet(\widetilde{\mathbf{E}}) \in \mathbb{C}^{F \time
 - **Surpasses an oracle-IRM MB-MVDR beamformer** (3.52 vs. 3.10 PESQ) — the tandem statistical stage is the bottleneck, not just mask estimation error.
 - The **EaBNet\* ablation**: explicitly computing [[concepts/spatial-covariance-matrix|spatial covariance matrices]] from predicted speech/noise masks (as in GST-RNN) and feeding them to the BM performs *worse* (3.46 vs. 3.52 PESQ) than the purely implicit embedding — evidence that the SCM is sparse/redundant and that a learned embedding can capture higher-order spatial statistics.
 
+## Multi-Target Late-Fusion Variant (Chi et al. 2026)
+
+Chi et al. reuse EaBNet's U² encoder, squeezed TCN, and decoder as a target-direction-agnostic front end for [[concepts/late-steering-vector-fusion|late steering-vector fusion]]. The shared variant expands the TCN from 18 to 32 blocks, emits $F\times T\times64$ features once per mixture, and uses a 64-dimensional steering-conditioned LSTM head per target. It has 3.87M parameters and scales to 4.74/5.89/7.05 GMAC/s for one/two/three targets, with two- and three-speaker SI-SDR of 4.34 and 2.22 dB. The result shows that EaBNet's originally target-agnostic embedding can be reused across requested directions while retaining causal inference.
+
 ## Related Concepts
 
 - [[concepts/neural-beamforming|Neural Beamforming]]
@@ -103,7 +108,9 @@ $$\widetilde{\mathbf{M}} = BFNet(\widetilde{\mathbf{E}}) \in \mathbb{C}^{F \time
 - [[concepts/power-law-compression|Power-Law Compression]]
 - [[concepts/beamforming|Beamforming]]
 - [[concepts/causality|Causality]]
+- [[concepts/late-steering-vector-fusion|Late Steering-Vector Fusion]]
 
 ## Related Sources
 
 - [[sources/li-2022-embedding-beamforming|Li, Liu, Zheng & Li 2022: Embedding and Beamforming]]
+- [[sources/chi-2026-late-steering-fusion|Chi et al. 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]]

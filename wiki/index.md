@@ -802,6 +802,8 @@
 | [[entities/yangfan-liu\|Yangfan Liu]] | Purdue University researcher in ANC, constrained optimal filter design, and efficient real-time implementation | 2026-12-17 |
 | [[entities/yuanhang-qian\|Yuanhang Qian]] | Wuhan University — active listening, target speech extraction, reinforcement learning | 2026-12-21 |
 | [[entities/hao-zhang-wuhan\|Hao Zhang (Wuhan University)]] | Wuhan University — active listening, target speech extraction, microphone arrays | 2026-12-21 |
+| [[entities/cheng-chi\|Cheng Chi]] | Researcher in multichannel multi-target speech extraction and real-time neural beamforming. | 2026-12-22 |
+| [[entities/dan-rao\|Dan Rao]] | Researcher in multichannel speech extraction and neural spatial filtering. | 2026-12-22 |
 
 ---
 
@@ -1544,6 +1546,7 @@
 | [[concepts/low-delay-polyphase-anc\|Low-Delay Polyphase ANC]] | Fixed-filter polyphase implementation using causal low-pass factors for control and decimation/reconstruction; 77% fewer multiplications at M=5 | 2026-12-17 |
 | [[concepts/active-listening\|Active Listening]] | Microphone-array pose control for acquiring better target-speech observations | 2026-12-21 |
 | [[concepts/al-ppo\|AL-PPO]] | Recurrent audio-only active-listening policy trained with behavior cloning and PPO | 2026-12-21 |
+| [[concepts/late-steering-vector-fusion\|Late Steering-Vector Fusion]] | MPDR-inspired shared direction-agnostic front end with a lightweight steering-conditioned head per target. | 2026-12-22 |
 
 ---
 
@@ -1884,6 +1887,7 @@
 | [[sources/bar-ilan-2026-neural-mic-beamforming-fusion\|Bar Ilan, Tourbabin & Rafaely 2026]] | This paper studies array-geometry-agnostic multichannel speech enhancement for smart-glasses microphone arrays, comparing raw microphone signals and beamformer outputs (from a fixed max-WNG beamformer bank) as inputs to a neural enhancement backbone. | 2026-12-15 |
 | [[sources/zhuang-2025-low-delay-polyphase\|Zhuang & Liu 2025]] | Low-delay fixed-filter polyphase ANC using minimum-phase causal factorization; 77% fewer multiplications at M=5 without observable noise-reduction loss | 2026-12-17 |
 | [[sources/qian-2026-active-listening\|Qian, Pei, Zhang & Huang 2026]] | Active-listening task and AL-PPO recurrent policy for microphone-array pose control in target speech extraction | 2026-12-21 |
+| [[sources/chi-2026-late-steering-fusion\|Chi, Ke, Li, Rao, Li & Zheng 2026]] | Chi et al. address the repeated inference cost of DOA-conditioned neural speech extraction when several requested speakers must be recovered from the same mixture. | 2026-12-22 |
 
 ---
 
@@ -1952,10 +1956,10 @@
 
 ## Statistics
 
-- **Total pages**: 1891
-- **Entities**: 792
-- **Concepts**: 733
-- **Sources**: 331
+- **Total pages**: 1895
+- **Entities**: 794
+- **Concepts**: 734
+- **Sources**: 332
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-21
+- **Last updated**: 2026-12-23
