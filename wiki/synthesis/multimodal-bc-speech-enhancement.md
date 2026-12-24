@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-04-22
-updated: 2026-12-14
+updated: 2026-12-24
 sources:
   - wiki/sources/li-2024-two-stage-bc-quality-restoration.md
   - wiki/sources/tagliasacchi-2020-seanet.md
@@ -25,6 +25,7 @@ sources:
   - zotero://select/items/0_B92ER5KS (Khanagha 2026: Conditional Diffusion)
   - zotero://select/items/0_NIIDMA7J (Contrastive Learning for BC)
   - wiki/sources/ding-2027-heterogeneous-dual-encoder.md
+  - wiki/sources/liu-2026-focusme.md
 tags:
   - bone-conduction
   - multimodal-fusion
@@ -221,6 +222,18 @@ Compared with §2.14, the two BC-only systems differ in latent space (vocoder ce
 - **Result**: **238.1 K params / 35.7 M MACs**, WB-PESQ 2.198 / 2.414 / 2.838, STOI 87.58 / 88.69 / 90.36%, MOS 4.384 on a 318-speaker A4BS split (~340 h, throat BC, ~300 h train / ~30 h eval, uniform SNR $[-15,10]$ dB). It leads all compared BC-aided and low-complexity AC methods (DCCRN, Sub-full-band, GTCRN, DeepFilterNet, DMC-Net, etc.) on every metric at the lowest MACs, though the A4BS speaker split differs from the 109-speaker version used in §2.11, so cross-paper numbers are not strictly same-split.
 - **Limitations**: no latency/RTF or hardware report (only params/MACs), single dataset, and the supervised ablation uses MAE only (authors note other supervised losses could narrow the gap); also the training optimizer is described as Adam while citing AdamW.
 
+### 2.17 Explicit Speaker Supervision on the BC Cue: FocusMe (2026)
+
+[[sources/liu-2026-focusme|Liu et al. 2026]] (Timekettle AI Lab & Tsinghua University) push the BC-as-cue branch of §2.10 further: in [[concepts/focusme|FocusMe]], synchronized BC speech serves simultaneously as the acoustic modality and as an **explicitly supervised speaker cue**.
+
+- **Dual use of BC.** [[concepts/cross-attention-feature-fusion|Cross-Attention Feature Fusion (CAFF)]] uses AC tokens as queries to retrieve frequency-pooled BC tokens (×4) through 4-head cross-attention, keeps the AC queries in the residual path, and combines the complex spectra through a learned per-bin gate plus a bounded residual ($\eta=0.25$). In parallel, a causal [[concepts/frame-level-speaker-embedding|Frame-Level Speaker Embedding (FSE) extractor]] maps 80-bin BC log-Mel (20–2000 Hz) to **one 192-dimensional speaker vector per frame** via four dilated depthwise-conv residual blocks (kernel 5, dilations 1/2/4/8, GLU) — no utterance pooling, no separate enrollment recording — and injects it before the backbone's unidirectional temporal GRU.
+- **Joint objective.** Reconstruction (compressed magnitude + compressed complex with $\lambda_{\mathrm{RI}}=0.2$ + waveform MSE, $p=0.3$) plus AAM-Softmax speaker classification ($\mu=0.2$, $\tau=30$) on VAD-active frames; the FSE extractor and reconstruction backbone are trained jointly.
+- **Benchmark.** 13 speaker-disjoint conditions built from ABCS + ESMB (120 h train / 15 h val / 15 h test; noise SNR sweep at SIR 10 dB, competing-speech SIR sweep at SNR 10 dB, and the joint −15 dB / −10 dB condition), against EBEN, FCN, DCCRN, MMINet, VibVoice, MBENet, and DBMIF. Mean over 13 conditions: PESQ 2.48, STOI 0.88, ESTOI 0.81, DNSMOS 3.17 (tied with MBENet), CER 17.03% — best on the four perceptual/intelligibility/recognition metrics, second to MBENet on SI-SDR (11.27 vs 12.60 dB). At SNR −15 dB / SIR −10 dB: CER 45.50% vs MBENet 56.46% and DCCRN 62.21%.
+- **Ablation at the joint extreme.** CER 45.50% (full) vs 65.15% without CAFF, 52.38% with concatenation fusion, 48.83% with AFF, 62.08% without the FSE branch, and 51.33% without the speaker-classification loss — the explicit supervision, not just the conditioning branch, carries part of the gain. Reducing the extractor from four to two residual blocks degrades CER to 57.76%.
+- **Efficiency.** Causal, 4.30 M parameters / 1.50 GMACs — 12.42% fewer parameters and 8.54% fewer MACs than DCCRN — with 250.479 ms CPU and 6.739 ms GPU per 3-s utterance (Xeon Gold 5320, RTX 4090); lowest CPU time among the AC–BC systems compared.
+- **Real-world appendix.** Real-headset recordings cover a subway scene (Figure 8), motion/contact WER (FocusMe lowest or joint-lowest with interfering speech in all four conditions, all < 7%), interference suppression with a silent wearer, and a loose-wearing case where all systems fail. The BC embeddings cluster by unseen-speaker identity in PCA / K-means.
+- **Limitations.** Benchmark mixtures corrupt only the AC channel (no BC noise, misalignment, contact variation, or device change); speaker identity vs. phonetic content in the BC embeddings is unresolved; no end-to-end streaming latency measurement; code/models not yet released.
+
 ---
 
 ## 3. Core Technical Challenges
@@ -267,6 +280,7 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 | **PAS-SE (Ohlenbusch)** | 2026 | 3.2M | 8.34 dB SI-SDR (V, cross-dataset) | Interferer suppression; cross-device generalization; enrollment as third clue |
 | **MDFNet (Wang)** | 2025 | — | 3.21 PESQ / 24.8% CER (ABCS, pooled over 5 SNRs) | Lowest ASR CER against the time-domain MTINet (27.3%); fusion inside the deep-filter coefficients; no params/MACs reported |
 | **DBMIF (Wu)** | 2026 | **10.41M** | 12.42 dB SI-SDR / 2.70 PESQ, CER 15.84% | Modality-dominance correction via iterative fusion (DIAF/CBGI/DBI); GAN-trained, non-causal; 2.60 GMACs/s, RTF 0.085 CPU |
+| **FocusMe (Liu)** | 2026 | 4.30M | 2.48 PESQ / 0.88 STOI / 17.03% CER (13-condition mean); CER 45.50% at −15 dB SNR / −10 dB SIR | Enrollment-free BC frame-level speaker conditioning (FSE) + cross-attention fusion (CAFF); causal; 1.50 GMACs; 250 ms CPU / 6.7 ms GPU per 3 s |
 | **Two-stage BC restoration (Li)** | 2024 | — | MOS 4.43; 2.16 PESQ / 0.78 STOI (ESMB) | **BC only**, no AC signal needed: adversarial U-Net bandwidth extension + DiffWave vocoder; beats AC + BC fusion at −10 dB |
 | **BSEGAN-SI (Cheng)** | 2023 | — | STOI 0.809–0.842, LSD 0.986–1.119 (three Mandarin BC corpora) | **BC only**, no AC signal needed: GAN maps BC to AC mel-cepstra, WORLD resynthesizes; speaker-independent; small lead over CycleGAN |
 
@@ -297,6 +311,9 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 - [[concepts/heterogeneous-dual-encoder|Heterogeneous Dual-Encoder U-Net]]
 - [[concepts/multiple-stage-fusion|Multiple-Stage Fusion]]
 - [[concepts/mdct-domain-speech-enhancement|MDCT-Domain Speech Enhancement]]
+- [[concepts/focusme|FocusMe]]
+- [[concepts/cross-attention-feature-fusion|Cross-Attention Feature Fusion (CAFF)]]
+- [[concepts/frame-level-speaker-embedding|Frame-Level Speaker Embedding (FSE) Extractor]]
 
 ## Related Sources
 
@@ -320,6 +337,7 @@ When one modality degrades or fails entirely (e.g., BC sensor contact loss, AC m
 - [[sources/bao-2025-extreme-bandwidth-extension|Bao & Zhang 2025: Frequency-Domain Enhanced Extreme Bandwidth Extension with ICCRN]] — EBEN improved on its own protocol at ~1/4 generator cost; cheaper guided super-resolution (§3.1)
 - [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — restoration from BC alone: adversarial U-Net bandwidth extension + DiffWave vocoder (§2.14, §4)
 - [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — restoration from BC alone in the WORLD mel-cepstral domain: LSGAN with a spectral-distance constraint (§2.15, §4)
+- [[sources/liu-2026-focusme|Liu, Liu, Zou, Zeng, Li & Shi 2026: FocusMe — Bone-Conduction-Guided Speech Enhancement in Challenging Acoustic Scenarios]] — enrollment-free BC speaker conditioning + cross-attention fusion; best mean PESQ/CER of eight systems (§2.17, §4)
 
 ## Related Synthesis
 

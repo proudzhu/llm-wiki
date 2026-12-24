@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-12
-updated: 2026-12-14
+updated: 2026-12-24
 sources:
   - wiki/sources/li-2024-two-stage-bc-quality-restoration.md
   - wiki/sources/kuang-2024-lightweight-speech-enhancement-bone-air.md
@@ -15,6 +15,7 @@ sources:
   - wiki/sources/wang-2025-multi-modal-deep-filtering-bc.md
   - wiki/sources/cheng-2023-speaker-independent-bc-spectral-enhancement.md
   - wiki/sources/ding-2027-heterogeneous-dual-encoder.md
+  - wiki/sources/liu-2026-focusme.md
 tags:
 - acoustics
 - audio-processing
@@ -96,6 +97,12 @@ The results mark the speaker-independent setting, where the model must generaliz
 
 On the A4BS dataset (318 speakers, ~340 h, throat BC and AC resampled to 16 kHz, ~300 h train / ~30 h eval, SNR $[-15,10]$ dB), the model uses **238.1 K parameters and 35.7 M MACs** and reaches WB-PESQ 2.198 / 2.414 / 2.838 and STOI 87.58 / 88.69 / 90.36% across $[-15,-9]$ / $[-9,-2]$ / $[-2,5]$ dB, with MOS 4.384. Ablations show the heterogeneous encoders beat matched-complexity twin encoders by up to +0.23 WB-PESQ and +10.9 STOI points at lowest SNR, multiple-stage fusion beats concatenate fusion by up to +0.37 WB-PESQ and +15.5 STOI points, and adversarial training beats MAE-only supervised training by +0.22/+0.23/+0.29 WB-PESQ and +8.2/+6.3/+5.1 STOI points across the three SNR ranges. See [[concepts/heterogeneous-dual-encoder|heterogeneous dual-encoder U-Net]] and [[concepts/multiple-stage-fusion|multiple-stage fusion]].
 
+## 15. BC as an Enrollment-Free Speaker Cue (FocusMe)
+
+[[sources/liu-2026-focusme|Liu et al. 2026]] use synchronized BC speech for **two complementary roles** in [[concepts/focusme|FocusMe]]: acoustic fusion ([[concepts/cross-attention-feature-fusion|Cross-Attention Feature Fusion, CAFF]]) and an explicit, enrollment-free speaker cue ([[concepts/frame-level-speaker-embedding|Frame-Level Speaker Embedding, FSE]]). CAFF lets AC tokens query frequency-pooled BC tokens (pooling ×4) through cross-attention, then combines the complex spectra with a learned per-bin gate and a bounded residual ($\eta=0.25$). In parallel, the FSE extractor maps 80-bin BC log-Mel (20–2000 Hz) to one 192-dimensional speaker vector **per frame** through four causal dilated depthwise-convolution residual blocks (dilations 1/2/4/8, kernel 5, GLU), conditioned on the frame before the backbone's temporal GRU. An AAM-Softmax speaker-classification loss on VAD-active frames supervises the BC embeddings jointly with reconstruction.
+
+The ablation at SNR −15 dB / SIR −10 dB separates the two uses: removing CAFF raises CER from 45.50% to 65.15%; removing the FSE extractor raises it to 62.08%; keeping the extractor but dropping the speaker loss gives 51.33%. On 13 speaker-disjoint ABCS+ESMB conditions FocusMe reaches the best mean PESQ (2.48), STOI (0.88), ESTOI (0.81), and CER (17.03%) of eight systems while using 4.30 M parameters / 1.50 GMACs; at the joint extreme it cuts CER to 45.50% (DCCRN 62.21%, MBENet 56.46%). Unlike MBENet's implicit BC cue, the speaker cue here is explicitly supervised. See [[concepts/mbenet|MBENet]] for the related BC-cue TSE baseline and §9 above.
+
 ## Related Concepts
 
 - [[concepts/ear-canal-occlusion-effect|Ear Canal Occlusion Effect]]
@@ -117,6 +124,9 @@ On the A4BS dataset (318 speakers, ~340 h, throat BC and AC resampled to 16 kHz,
 - [[concepts/heterogeneous-dual-encoder|Heterogeneous Dual-Encoder U-Net]]
 - [[concepts/multiple-stage-fusion|Multiple-Stage Fusion]]
 - [[concepts/mdct-domain-speech-enhancement|MDCT-Domain Speech Enhancement]]
+- [[concepts/focusme|FocusMe]]
+- [[concepts/cross-attention-feature-fusion|Cross-Attention Feature Fusion (CAFF)]]
+- [[concepts/frame-level-speaker-embedding|Frame-Level Speaker Embedding (FSE) Extractor]]
 
 ## Related Sources
 
@@ -135,3 +145,4 @@ On the A4BS dataset (318 speakers, ~340 h, throat BC and AC resampled to 16 kHz,
 - [[sources/li-2024-two-stage-bc-quality-restoration|Li, Yang & Yang 2024: A Two-Stage Approach to Quality Restoration of Bone-Conducted Speech]] — bandwidth extension plus vocoder from the BC signal alone (§12)
 - [[sources/cheng-2023-speaker-independent-bc-spectral-enhancement|Cheng, Dou, Zhou, Wang & Tao 2023: Speaker-Independent Spectral Enhancement for Bone-Conducted Speech]] — speaker-independent blind restoration with a mel-cepstral GAN (§13)
 - [[sources/ding-2027-heterogeneous-dual-encoder|Ding, Jia, Yang & Yang 2027: Low-Complexity Heterogeneous Dual-Encoder Network]] — MDCT-domain heterogeneous dual-encoder U-Net with multiple-stage fusion and adversarial training (§14)
+- [[sources/liu-2026-focusme|Liu, Liu, Zou, Zeng, Li & Shi 2026: FocusMe — Bone-Conduction-Guided Speech Enhancement in Challenging Acoustic Scenarios]] — enrollment-free BC speaker conditioning plus cross-attention fusion; §15

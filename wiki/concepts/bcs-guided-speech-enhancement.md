@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-06
-updated: 2026-11-29
+updated: 2026-12-24
 sources:
   - raw/patents/us20260073929a1/full-text.md
   - raw/papers/heitkaemper-2025-bcs-speech-enhancement-earbuds/full-text.txt
@@ -12,6 +12,7 @@ sources:
   - wiki/sources/kuang-2025-low-complexity-bc-speech-enhancement.md
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - wiki/sources/wang-2025-multi-modal-deep-filtering-bc.md
+  - wiki/sources/liu-2026-focusme.md
 tags:
   - speech-enhancement
   - bone-conduction
@@ -139,6 +140,7 @@ The ICASSP 2025 paper validates the architecture on >5 h of real earbud recordin
 | **VibOmni** (He 2025) | IMU vibration upscaled (BCF aug.) | Dual-encoder DPRNN | Spectrogram |
 | **Whisphone** (Fukumoto 2025) | In-ear MEMS captures occlusion BC | Separate channel | Direct voice input |
 | **MDFNet** (Wang 2025) | Multi-modal deep filtering: separate coefficient sets $\mathbf{c}^a$, $\mathbf{c}^b$ for AC and BC spectra (low band); ERB gains on AC only (high band) | UNet-like encoder + grouped GRU, two offline decoders | Concatenated low-band filtered + high-band gained spectrum; PESQ 3.21, CER 24.8% |
+| **FocusMe** (Liu 2026) | BC for both acoustic fusion (AC queries pooled BC tokens, CAFF) and frame-level BC speaker conditioning (FSE, AAM-Softmax on VAD frames) | Causal CNN+GRU backbone with F-GRU/T-GRU, dilated depthwise-conv FSE, gate + bounded-residual fusion | Complex spectral mapping via DeepVQE-style operator; 4.30 M params, 1.50 GMACs; mean CER 17.03%, 45.50% at −15 dB SNR / −10 dB SIR |
 | **OVAD** (Masilamani 2024) | Accelerometer for speech detection | VAD only | Binary speech flag |
 
 Wang 2022's attention-based fusion (AFF) — an attention score soft-selecting between AC and BC features before concatenation — is an early precursor to the learned-fusion strategies in later work: Kuang 2024's [[concepts/iterative-attentional-feature-fusion|iAFF]] and Liu 2025's [[concepts/adaptive-time-frequency-attention|ATFA]]. Its ablation showed that fusion by simple addition loses single-modal information (−5.3% STOI), motivating the preserve-both-concatenate design that later architectures retain.
@@ -165,6 +167,10 @@ For the *continuous* distortion case (wind-corrupted but present BCS), Heitkaemp
 
 A third robustness dimension appears in Wu et al. 2026: even when both sensors are healthy, fusion can collapse onto a single modality because at low SNR the BC branch is the *easier* optimisation target and its gradients dominate the shared stream. Their DBMIF framework counters this with three stages of [[concepts/modality-dominance|modality balancing]] — iterative channel-attention fusion ([[concepts/deep-iterative-attention-fusion|DIAF]]), bidirectional cross-branch gating ([[concepts/cross-branch-gated-interaction|CBGI]]), and a weight-tied equilibrium bottleneck ([[concepts/deep-balanced-interaction|DBI]]) — reaching 12.42 dB SI-SDR / 2.70 PESQ on the 100-speaker ABCS corpus against DenGCAN (10.75 / 1.98) and DC-CRN (10.18 / 2.62), with downstream CER of 15.84% (Whisper) and 12.07% (WeNet). Unlike the video-domain BCS-guided systems above, DBMIF is time-domain, GAN-trained, and operates on 4 [[concepts/pseudo-qmf-bank|PQMF]] subbands, so its fusion weights can be frequency-selective (BC for the lowest band, AC for the upper bands).
 
+### Dual Use of BC: Acoustic Fusion Plus Explicit Speaker Conditioning (FocusMe)
+
+[[sources/liu-2026-focusme|Liu et al. 2026]] add a second role for the BC channel in [[concepts/focusme|FocusMe]]: besides per-bin acoustic fusion ([[concepts/cross-attention-feature-fusion|CAFF]] — AC tokens query frequency-pooled BC tokens, then a learned gate and bounded residual combine the complex spectra), a causal [[concepts/frame-level-speaker-embedding|FSE extractor]] produces one 192-dimensional speaker vector per frame from BC log-Mel, trained with an AAM-Softmax speaker-classification loss on VAD-active frames. The ablation at SNR −15 dB / SIR −10 dB isolates the explicit supervision: CER is 62.08% without the FSE branch, 51.33% without the speaker loss, and 45.50% with both. FocusMe reaches 2.48 PESQ / 17.03% mean CER across 13 ABCS+ESMB conditions (best of eight systems) with 4.30 M parameters and 1.50 GMACs, and adds a real-headset appendix covering subway noise, motion, and loose-wearing failure.
+
 ## Related Concepts
 
 - [[concepts/bone-conduction|Bone Conduction]]
@@ -188,9 +194,13 @@ A third robustness dimension appears in Wu et al. 2026: even when both sensors a
 - [[concepts/pseudo-qmf-bank|Pseudo-QMF Bank]]
 - [[concepts/sub-band-full-band-architecture|Sub-Band and Full-Band Architecture]]
 - [[concepts/multi-modal-deep-filtering|Multi-Modal Deep Filtering]]
+- [[concepts/focusme|FocusMe]]
+- [[concepts/cross-attention-feature-fusion|Cross-Attention Feature Fusion (CAFF)]]
+- [[concepts/frame-level-speaker-embedding|Frame-Level Speaker Embedding (FSE) Extractor]]
 
 ## Related Sources
 
+- [[sources/liu-2026-focusme|Liu, Liu, Zou, Zeng, Li & Shi 2026: FocusMe — Bone-Conduction-Guided Speech Enhancement in Challenging Acoustic Scenarios]] — dual use of BC for acoustic fusion and explicit frame-level speaker conditioning
 - [[sources/tagliasacchi-2020-seanet|Tagliasacchi, Li, Misiunas & Roblek 2020: SEANet]]
 - [[sources/wang-2022-fusing-bc-ac-complex-domain-se|Wang, Zhang & Wang 2022: Fusing BC and AC Sensors for Complex-Domain Speech Enhancement]]
 - [[sources/he-2025-vibomni|He, Guo, Hou & Yan 2025: VibOmni]]

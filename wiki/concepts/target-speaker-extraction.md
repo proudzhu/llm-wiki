@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-05-23
-updated: 2026-12-23
+updated: 2026-12-24
 sources:
   - raw/papers/zmolikova-2023-neural-target-speech-extraction-overview/full-text.md
   - raw/papers/tesch-2024-spatially-selective-nonlinear-filters/full-text.md
@@ -15,6 +15,7 @@ sources:
   - raw/papers/he-2026-sound-bubble-extraction/full-text.md
   - raw/papers/qian-2026-active-listening/full-text.md
   - raw/papers/chi-2026-late-steering-fusion/full-text.md
+  - wiki/sources/liu-2026-focusme.md
 tags:
   - speech-processing
   - source-separation
@@ -33,7 +34,7 @@ tags:
 | **Spatial** | Direction or location of target | DOA, beamforming, [[concepts/spatially-selective-nonlinear-filter\|SSF]] |
 | **Distance (radius)** | Metric radius around the wearer; keep all speakers inside | [[concepts/sound-bubbles\|Sound bubbles]], [[concepts/rc-tf-skimnet\|RC-TF-SkiMNet]] |
 | **Enrolment** | Reference utterance from target | Speaker beam, speaker embeddings |
-| **Bone-conduction** | Concurrent sensor capturing only the target's skull vibration | [[concepts/mbenet\|MBENet]] (BC-AC fusion TSE) |
+| **Bone-conduction** | Concurrent sensor capturing only the target's skull vibration | [[concepts/mbenet\|MBENet]], [[concepts/focusme\|FocusMe]] (frame-level BC speaker embedding) |
 | **Visual** | Lip movements, face video | Audio-visual separation |
 | **Textual** | Transcript or keywords | Speech recognition guided |
 
@@ -62,6 +63,10 @@ A key failure mode in noisy multi-speaker scenarios is **noise contamination of 
 
 - **Speaker beam**: Uses enrolment utterances to extract speaker embeddings that condition the extraction network
 - **Time-domain audio-visual separation**: Combines speaker embeddings with visual cues
+
+### Bone-Conduction Cue with Explicit Speaker Supervision (FocusMe)
+
+[[sources/liu-2026-focusme|Liu et al. 2026]] move the BC cue from an implicit fusion signal to an explicitly supervised one. In [[concepts/focusme|FocusMe]], a causal [[concepts/frame-level-speaker-embedding|Frame-Level Speaker Embedding (FSE) extractor]] maps the synchronized BC log-Mel spectrogram to one 192-dimensional speaker vector per frame (no utterance pooling, no separate enrollment recording) and injects it before the backbone's temporal GRU; an AAM-Softmax speaker-classification loss on VAD-active frames trains the embeddings jointly with reconstruction. The complementary [[concepts/cross-attention-feature-fusion|CAFF]] module performs per-bin AC/BC spectral fusion. On 13 ABCS+ESMB conditions FocusMe reaches 17.03% mean CER (best of eight systems) and 45.50% CER at SNR −15 dB / SIR −10 dB; ablations isolate the speaker branch (CER 62.08% without FSE, 51.33% without speaker loss, 45.50% full). This extends [[concepts/mbenet|MBENet]]'s BC-as-cue idea — MBENet replaces enrollment with BC fusion but uses no explicit speaker-discriminative objective.
 
 ### Audio-Visual Methods
 
@@ -142,6 +147,9 @@ Spatial-clue TSE often repeats the extractor for every requested DOA. [[concepts
 - [[concepts/personalized-speech-enhancement|Personalized Speech Enhancement]]
 - [[concepts/speaker-embedding|Speaker Embedding]]
 - [[concepts/mbenet|MBENet]] — first BC-AC fusion TSE model
+- [[concepts/focusme|FocusMe]] — BC as both acoustic fusion and explicitly supervised frame-level speaker cue
+- [[concepts/frame-level-speaker-embedding|Frame-Level Speaker Embedding (FSE) Extractor]]
+- [[concepts/cross-attention-feature-fusion|Cross-Attention Feature Fusion (CAFF)]]
 - [[concepts/bone-conduction|Bone Conduction]] — BC as a TSE clue
 - [[concepts/directional-vad|Directional VAD (DVAD)]]
 - [[concepts/as-se|Auxiliary-Sensor Speech Enhancement (AS-SE)]]
@@ -171,4 +179,5 @@ Spatial-clue TSE often repeats the extractor for every requested DOA. [[concepts
 - [[sources/he-2026-sound-bubble-extraction|He et al. 2026: Efficient and Reliable Sound Bubble Extraction for Hearables]] — radius cue at 0.13 M params; failure-rate metrics and tail-oriented training
 - [[sources/qian-2026-active-listening|Qian, Pei, Zhang & Huang 2026: Active Listening]] — active observation acquisition through learned microphone-array motion
 - [[sources/chi-2026-late-steering-fusion|Chi et al. 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]] — target-direction-agnostic feature sharing with per-target steering-conditioned beam heads
+- [[sources/liu-2026-focusme|Liu, Liu, Zou, Zeng, Li & Shi 2026: FocusMe — Bone-Conduction-Guided Speech Enhancement in Challenging Acoustic Scenarios]] — enrollment-free BC frame-level speaker embedding with AAM-Softmax supervision
 

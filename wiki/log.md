@@ -7209,3 +7209,16 @@ Answered from [[sources/li-2026-geometry-conditioned-ssanc|Li 2026 GC-SSF]] and 
 - **Updated**: [[entities/yuxuan-ke|Yuxuan Ke]], [[entities/andong-li|Andong Li]], [[entities/xiaodong-li|Xiaodong Li]], [[entities/chengshi-zheng|Chengshi Zheng]]; [[concepts/eabnet|EaBNet]], [[concepts/neural-beamforming|Neural Beamforming]], [[concepts/mpdr-beamformer|MPDR Beamformer]], [[concepts/target-steering-vector|Target Steering Vector]], [[concepts/target-speaker-extraction|Target Speaker Extraction]], [[concepts/spatially-selective-nonlinear-filter|Spatially Selective Non-Linear Filter]], [[concepts/complex-compressed-mse|Complex Compressed MSE]]; [[synthesis/multi-channel-speech-enhancement|Multi-Channel Speech Enhancement]]
 - **Indexes/statistics**: Updated `wiki/index.md` and the entity/concept/source subdirectory indexes; verified 1,895 total pages (794 entities, 734 concepts, 332 sources, 25 synthesis, 10 queries).
 - **Deck triage**: No existing deck covers this directional multi-target/EaBNet/JNF-SSF lineage, so no deck was changed.
+
+---
+
+## [2026-12-24] ingest | FocusMe: bone-conduction-guided speech enhancement in challenging acoustic scenarios (Liu 2026)
+
+- **Source**: `raw/papers/liu-2026-focusme/full-text.md` (arXiv HTML extraction; 11 figures under `raw/papers/liu-2026-focusme/figures/`)
+- **Zotero**: `CVLWM5DL` (duplicate item `LH4F8ENN` also present in Zotero)
+- **Authors**: Xianlong Liu, Rongliang Liu, Aihua Zou, Shilin Zeng, Wei Shi (Timekettle AI Lab, Shenzhen); Kai Li (Tsinghua University)
+- **Venue**: arXiv preprint (arXiv:2612.34137), 21 Dec 2026
+- **DOI**: [10.48550/arXiv.2612.34137](https://doi.org/10.48550/arXiv.2612.34137)
+- **Summary**: FocusMe is a causal AC–BC speech enhancement system combining Cross-Attention Feature Fusion (CAFF) with an enrollment-free Frame-Level Speaker Embedding (FSE) extractor supervised by AAM-Softmax on VAD-active frames; best mean PESQ/STOI/ESTOI/CER (2.48 / 0.88 / 0.81 / 17.03%) among eight systems over 13 ABCS+ESMB conditions, 4.30 M params / 1.50 GMACs.
+- **Created**: [[sources/liu-2026-focusme|Liu, Liu, Zou, Zeng, Li & Shi 2026: FocusMe]], [[entities/xianlong-liu|Xianlong Liu]], [[entities/rongliang-liu|Rongliang Liu]], [[entities/aihua-zou|Aihua Zou]], [[entities/shilin-zeng|Shilin Zeng]], [[entities/kai-li-tsinghua|Kai Li]], [[entities/wei-shi|Wei Shi]], [[concepts/focusme|FocusMe]], [[concepts/cross-attention-feature-fusion|Cross-Attention Feature Fusion (CAFF)]], [[concepts/frame-level-speaker-embedding|Frame-Level Speaker Embedding (FSE) Extractor]]
+- **Updated**: [[concepts/bone-conduction|Bone Conduction]] (§15), [[concepts/bcs-guided-speech-enhancement|BCS-Guided Speech Enhancement]], [[concepts/target-speaker-extraction|Target Speaker Extraction]], [[concepts/speaker-embedding|Speaker Embedding]], [[concepts/mbenet|MBENet]], [[concepts/complex-compressed-mse|Complex Compressed MSE]], [[synthesis/multimodal-bc-speech-enhancement|Multimodal BC-Aided Speech Enhancement]] (§2.17, §4)

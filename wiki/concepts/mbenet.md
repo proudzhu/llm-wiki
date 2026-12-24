@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-10-24
-updated: 2026-11-29
+updated: 2026-12-24
 sources:
   - raw/papers/zhang-2025-mbenet/full-text.md
+  - wiki/sources/liu-2026-focusme.md
 tags:
   - target-speaker-extraction
   - bone-conduction
@@ -116,6 +117,10 @@ On the simulated ABCS-2Mix dataset (Mandarin AC-BC pairs from the ABCS corpus mi
 
 Prior BC-AC fusion work targeted speech enhancement; MBENet extends the paradigm to TSE, demonstrating that the BC channel is not only noise-robust (as in SE) but also **interference-speaker-robust** — the BC sensor captures only the wearer's/speaker's skull vibrations, filtering out competing talkers as well as ambient noise. This makes BC a natural "own-voice" cue, complementary to the enrollment, spatial, and visual clues surveyed in [[concepts/target-speaker-extraction|TSE]].
 
+## Comparison with FocusMe (2026)
+
+[[sources/liu-2026-focusme|Liu et al. 2026]] extend the BC-as-cue TSE idea on a 13-condition ABCS+ESMB benchmark and evaluate MBENet as a baseline. Where MBENet feeds the BC signal into an implicit band-split fusion path, [[concepts/focusme|FocusMe]] adds an explicitly supervised [[concepts/frame-level-speaker-embedding|frame-level speaker embedding (FSE) extractor]] (AAM-Softmax on VAD-active frames) alongside per-bin [[concepts/cross-attention-feature-fusion|cross-attention feature fusion (CAFF)]]. On their mixtures, FocusMe leads mean PESQ/STOI/ESTOI/CER (2.48 / 0.88 / 0.81 / 17.03%) while MBENet leads SI-SDR (12.60 vs 11.27 dB); at SNR −15 dB / SIR −10 dB MBENet's CER is 56.46% vs FocusMe's 45.50%. The benchmark differs from ABCS-2Mix (speaker-disjoint ABCS+ESMB mixtures with separate noise and interference sweeps), so these numbers are not directly comparable with the ABCS-2Mix results above.
+
 ## Related Concepts
 
 - [[concepts/target-speaker-extraction|Target Speaker Extraction]]
@@ -125,7 +130,11 @@ Prior BC-AC fusion work targeted speech enhancement; MBENet extends the paradigm
 - [[concepts/blind-bandwidth-extension|Blind Bandwidth Extension]]
 - [[concepts/convolutional-recurrent-network|Convolutional Recurrent Network]]
 - [[concepts/speaker-embedding|Speaker Embedding]]
+- [[concepts/focusme|FocusMe]] — BC cue plus explicit frame-level speaker supervision
+- [[concepts/frame-level-speaker-embedding|Frame-Level Speaker Embedding (FSE) Extractor]]
+- [[concepts/cross-attention-feature-fusion|Cross-Attention Feature Fusion (CAFF)]]
 
 ## Related Sources
 
 - [[sources/zhang-2025-mbenet|Zhang, Feng, Liu, Zhang & Li 2025: MBENet — Bone-Conduction and Air-Conduction Fusion Network for Target Speaker Extraction]]
+- [[sources/liu-2026-focusme|Liu, Liu, Zou, Zeng, Li & Shi 2026: FocusMe — Bone-Conduction-Guided Speech Enhancement in Challenging Acoustic Scenarios]] — benchmark comparison; explicit frame-level BC speaker supervision

@@ -804,6 +804,12 @@
 | [[entities/hao-zhang-wuhan\|Hao Zhang (Wuhan University)]] | Wuhan University — active listening, target speech extraction, microphone arrays | 2026-12-21 |
 | [[entities/cheng-chi\|Cheng Chi]] | Researcher in multichannel multi-target speech extraction and real-time neural beamforming. | 2026-12-22 |
 | [[entities/dan-rao\|Dan Rao]] | Researcher in multichannel speech extraction and neural spatial filtering. | 2026-12-22 |
+| [[entities/xianlong-liu\|Xianlong Liu]] | Timekettle AI Lab — first author of FocusMe (AC/BC speech enhancement with CAFF and FSE) | 2026-12-24 |
+| [[entities/rongliang-liu\|Rongliang Liu]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
+| [[entities/aihua-zou\|Aihua Zou]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
+| [[entities/shilin-zeng\|Shilin Zeng]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
+| [[entities/kai-li-tsinghua\|Kai Li (Tsinghua University)]] | Tsinghua University — co-author of FocusMe (bone-conduction-guided speech enhancement) | 2026-12-24 |
+| [[entities/wei-shi\|Wei Shi]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
 
 ---
 
@@ -1547,6 +1553,9 @@
 | [[concepts/active-listening\|Active Listening]] | Microphone-array pose control for acquiring better target-speech observations | 2026-12-21 |
 | [[concepts/al-ppo\|AL-PPO]] | Recurrent audio-only active-listening policy trained with behavior cloning and PPO | 2026-12-21 |
 | [[concepts/late-steering-vector-fusion\|Late Steering-Vector Fusion]] | MPDR-inspired shared direction-agnostic front end with a lightweight steering-conditioned head per target. | 2026-12-22 |
+| [[concepts/focusme\|FocusMe]] | Causal AC–BC speech enhancement framework: cross-attention fusion (CAFF) plus enrollment-free frame-level BC speaker conditioning (FSE) | 2026-12-24 |
+| [[concepts/cross-attention-feature-fusion\|Cross-Attention Feature Fusion (CAFF)]] | AC-query / BC-key cross-attention with frequency pooling, learned per-bin gate and bounded residual for AC–BC complex-spectrum fusion | 2026-12-24 |
+| [[concepts/frame-level-speaker-embedding\|Frame-Level Speaker Embedding (FSE) Extractor]] | Causal per-frame BC speaker embeddings trained with AAM-Softmax on VAD frames as an enrollment-free target-speaker cue | 2026-12-24 |
 
 ---
 
@@ -1888,6 +1897,7 @@
 | [[sources/zhuang-2025-low-delay-polyphase\|Zhuang & Liu 2025]] | Low-delay fixed-filter polyphase ANC using minimum-phase causal factorization; 77% fewer multiplications at M=5 without observable noise-reduction loss | 2026-12-17 |
 | [[sources/qian-2026-active-listening\|Qian, Pei, Zhang & Huang 2026]] | Active-listening task and AL-PPO recurrent policy for microphone-array pose control in target speech extraction | 2026-12-21 |
 | [[sources/chi-2026-late-steering-fusion\|Chi, Ke, Li, Rao, Li & Zheng 2026]] | Chi et al. address the repeated inference cost of DOA-conditioned neural speech extraction when several requested speakers must be recovered from the same mixture. | 2026-12-22 |
+| [[sources/liu-2026-focusme\|Liu, Liu, Zou, Zeng, Li & Shi 2026]] | FocusMe is a causal air-conduction (AC) / bone-conduction (BC) speech enhancement system that uses synchronized BC speech for two complementary purposes: adaptive acoustic reconstruction and enrollment-free speaker conditioning. | 2026-12-24 |
 
 ---
 
@@ -1956,10 +1966,10 @@
 
 ## Statistics
 
-- **Total pages**: 1895
-- **Entities**: 794
-- **Concepts**: 734
-- **Sources**: 332
+- **Total pages**: 1905
+- **Entities**: 800
+- **Concepts**: 737
+- **Sources**: 333
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-23
+- **Last updated**: 2026-12-24

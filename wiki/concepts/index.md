@@ -738,4 +738,7 @@
 | [[concepts/active-listening\|Active Listening]] | Microphone-array pose control for acquiring better target-speech observations | 2026-12-21 |
 | [[concepts/al-ppo\|AL-PPO]] | Recurrent audio-only active-listening policy trained with behavior cloning and PPO | 2026-12-21 |
 | [[concepts/late-steering-vector-fusion\|Late Steering-Vector Fusion]] | MPDR-inspired shared direction-agnostic front end with a lightweight steering-conditioned head per target. | 2026-12-22 |
+| [[concepts/focusme\|FocusMe]] | Causal AC–BC speech enhancement framework: cross-attention fusion (CAFF) plus enrollment-free frame-level BC speaker conditioning (FSE) | 2026-12-24 |
+| [[concepts/cross-attention-feature-fusion\|Cross-Attention Feature Fusion (CAFF)]] | AC-query / BC-key cross-attention with frequency pooling, learned per-bin gate and bounded residual for AC–BC complex-spectrum fusion | 2026-12-24 |
+| [[concepts/frame-level-speaker-embedding\|Frame-Level Speaker Embedding (FSE) Extractor]] | Causal per-frame BC speaker embeddings trained with AAM-Softmax on VAD frames as an enrollment-free target-speaker cue | 2026-12-24 |
 

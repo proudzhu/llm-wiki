@@ -336,4 +336,5 @@
 | [[sources/zhuang-2025-low-delay-polyphase\|Zhuang & Liu 2025]] | Low-delay fixed-filter polyphase ANC using minimum-phase causal factorization; 77% fewer multiplications at M=5 without observable noise-reduction loss | 2026-12-17 |
 | [[sources/qian-2026-active-listening\|Qian, Pei, Zhang & Huang 2026]] | Active-listening task and AL-PPO recurrent policy for microphone-array pose control in target speech extraction | 2026-12-21 |
 | [[sources/chi-2026-late-steering-fusion\|Chi, Ke, Li, Rao, Li & Zheng 2026]] | Chi et al. address the repeated inference cost of DOA-conditioned neural speech extraction when several requested speakers must be recovered from the same mixture. | 2026-12-22 |
+| [[sources/liu-2026-focusme\|Liu, Liu, Zou, Zeng, Li & Shi 2026]] | FocusMe is a causal air-conduction (AC) / bone-conduction (BC) speech enhancement system that uses synchronized BC speech for two complementary purposes: adaptive acoustic reconstruction and enrollment-free speaker conditioning. | 2026-12-24 |
 

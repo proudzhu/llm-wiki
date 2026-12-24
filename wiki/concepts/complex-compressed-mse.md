@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-07-17
-updated: 2026-12-23
+updated: 2026-12-24
 sources:
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
   - raw/papers/seidel-2024-bark-scale-nn-residual-suppression/full-text.md
   - raw/papers/lugo-2026-diffvqe/full-text.md
   - raw/papers/braun-2021-cruse/full-text.md
   - raw/papers/chi-2026-late-steering-fusion/full-text.md
+  - wiki/sources/liu-2026-focusme.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -72,6 +73,16 @@ The complex term $(\alpha)$ penalizes phase errors in addition to magnitude erro
 
 Chi et al. (2026) use CCMSE with compression $c=0.5$ and equal unit weights on the compressed-complex and compressed-magnitude terms, equivalent to $\alpha=0.5$ in the definition above. For $N$ requested early-reflected targets, they average the per-target losses as $(1/N)\sum_j\mathcal{L}_j$ and train the shared front end and steering-conditioned beam head jointly end-to-end. The objective supervises complex beamforming weights only indirectly through the filtered output spectra; spatial filtering itself uses uncompressed STFT coefficients. This is a different operating point from the $c=0.3$, $\alpha=0.3$ recipe common in the AEC examples above.
 
+## Compressed Spectral Terms with Waveform MSE (FocusMe)
+
+[[sources/liu-2026-focusme|Liu et al. 2026]] use the two compressed spectral terms separately rather than mixed with a single $\alpha$: with compression exponent $p=0.3$, $\mathcal{L}_{\mathrm{mag}}$ is the mean-squared error of compressed magnitudes and $\mathcal{L}_{\mathrm{RI}}$ is the compressed complex squared error (phase-sensitive), combined as
+
+$$
+\mathcal{L}_{\mathrm{rec}}=\mathcal{L}_{\mathrm{mag}}+\lambda_{\mathrm{RI}}\mathcal{L}_{\mathrm{RI}}+\mathcal{L}_{\mathrm{wav}},\qquad \lambda_{\mathrm{RI}}=0.2,
+$$
+
+with a waveform MSE term $\mathcal{L}_{\mathrm{wav}}$. This is equivalent to the CCMSE form above with $\alpha=\lambda_{\mathrm{RI}}/(1+\lambda_{\mathrm{RI}})\approx0.167$ and $c=0.3$, plus an extra time-domain term; it supervises the [[concepts/focusme|FocusMe]] backbone jointly with an AAM-Softmax speaker-classification loss on the BC embeddings. The compression is applied to both estimated and target magnitudes before the complex difference, matching the phase-sensitive formulation above.
+
 ## Related Concepts
 
 - [[concepts/bark-scale-spectral-features\|Bark-Scale Spectral Features]]
@@ -80,6 +91,7 @@ Chi et al. (2026) use CCMSE with compression $c=0.5$ and equal unit weights on t
 - [[concepts/mixed-magnitude-complex-loss|Mixed Magnitude-Complex Loss]] — the general $(1-\beta)$/$\,\beta$ rule of which CCMSE ($\alpha$) is the compressed instance
 - [[concepts/speech-enhancement\|Speech Enhancement]]
 - [[concepts/late-steering-vector-fusion|Late Steering-Vector Fusion]]
+- [[concepts/focusme|FocusMe]] — compressed magnitude + complex terms with $\lambda_{\mathrm{RI}}=0.2$, $p=0.3$, plus waveform MSE
 
 ## Related Sources
 
@@ -88,3 +100,4 @@ Chi et al. (2026) use CCMSE with compression $c=0.5$ and equal unit weights on t
 - [[sources/lugo-2026-diffvqe\|Lugo et al. 2026: DiffVQE]] — double CCMSE term in a single-step hybrid diffusion AEC objective
 - [[sources/braun-2021-cruse|Braun, Gamper, Reddy & Tashev 2021: Towards Efficient Models for Real-Time Deep Noise Suppression]] — CCMSE ($c=0.3$, $\lambda=0.3$) + STFT consistency as the fixed recipe of the CRUSE efficiency study
 - [[sources/chi-2026-late-steering-fusion|Chi et al. 2026: Late Steering-Vector Fusion for Multi-Target Speech Extraction]] — equal-weight compressed complex and magnitude terms averaged over requested targets
+- [[sources/liu-2026-focusme|Liu, Liu, Zou, Zeng, Li & Shi 2026: FocusMe — Bone-Conduction-Guided Speech Enhancement in Challenging Acoustic Scenarios]] — compressed magnitude + compressed complex terms at $\alpha\approx0.167$ ($\lambda_{\mathrm{RI}}=0.2$, $p=0.3$) plus waveform MSE

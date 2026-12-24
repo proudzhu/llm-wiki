@@ -17,12 +17,12 @@ layout: cover
 
 # 骨传导语音增强算法演进
 
-<div class="wiki-lead">15 个系统，三条路线：骨导 + 气导融合、仅骨导复原、TWS 耳内外双麦融合。每个模型按「架构 / 输入输出 / 损失 / 消融」四维展开，并附关键指标对比。</div>
+<div class="wiki-lead">16 个系统，三条路线：骨导 + 气导融合、仅骨导复原、TWS 耳内外双麦融合。每个模型按「架构 / 输入输出 / 损失 / 消融」四维展开，并附关键指标对比。</div>
 
 <div class="wiki-route-board">
-<WikiPanel title="① 骨导 + 气导融合 · 11 个系统">
+<WikiPanel title="① 骨导 + 气导融合 · 12 个系统">
 
-SEANet · DC-CRN + AFF · VibOmni · DenGCAN · ATFA · Sub-band + DF · Hetero-DE · MDFNet · MBENet · DBMIF · BCS-ASR
+SEANet · DC-CRN + AFF · VibOmni · DenGCAN · ATFA · Sub-band + DF · Hetero-DE · MDFNet · MBENet · DBMIF · FocusMe · BCS-ASR
 
 </WikiPanel>
 <WikiPanel title="② 仅骨导复原 · 2">
@@ -38,7 +38,7 @@ QuaSE · PAS-SE
 </div>
 
 <!--
-所有数字来自本 wiki 的 sources 页面与 raw/papers 全文，未做跨论文的数值合并。15 个系统覆盖 2020（SEANet）到 2027（Ding et al. / Hetero-DE）；2026 仍有 DBMIF / QuaSE / PAS-SE。耳内麦克风（in-ear mic）在物理上也是身体传导拾音，因此与骨导传感器放在同一张地图里，但单列为第三章。
+所有数字来自本 wiki 的 sources 页面与 raw/papers 全文，未做跨论文的数值合并。16 个系统覆盖 2020（SEANet）到 2027（Ding et al. / Hetero-DE）；2026 仍有 DBMIF / FocusMe / QuaSE / PAS-SE。耳内麦克风（in-ear mic）在物理上也是身体传导拾音，因此与骨导传感器放在同一张地图里，但单列为第三章。
 -->
 
 ---
@@ -90,7 +90,7 @@ class: compact
 <div class="wiki-grid three">
 <WikiPanel title="① BC + AC 融合增强">
 
-11 个系统，2020–2027。推理时两路信号都在，输出增强后的气导语音。核心问题从「怎么融合」逐步变成「怎么在低 SNR 下不被 BC 主导」。
+12 个系统，2020–2027。推理时两路信号都在，输出增强后的气导语音。核心问题从「怎么融合」逐步变成「怎么在低 SNR 下不被 BC 主导」。
 
 </WikiPanel>
 <WikiPanel title="② 仅 BC 复原">
@@ -107,7 +107,7 @@ class: compact
 
 | 路线 | 推理时可用信号 | 输出 | 代表系统 |
 |---|---|---|---|
-| 融合增强 | BC + 含噪 AC | 增强的 AC 语音（或双通道掩码求和） | SEANet、DC-CRN + AFF、VibOmni、DenGCAN、ATFA、Sub-band + DF、Hetero-DE、MDFNet、MBENet、DBMIF、BCS-ASR |
+| 融合增强 | BC + 含噪 AC | 增强的 AC 语音（或双通道掩码求和） | SEANet、DC-CRN + AFF、VibOmni、DenGCAN、ATFA、Sub-band + DF、Hetero-DE、MDFNet、MBENet、DBMIF、FocusMe、BCS-ASR |
 | 仅 BC 复原 | 只有 BC | 复原后的宽带语音 | BSEGAN-SI、Two-Stage |
 | 耳内外双麦 | 耳内麦 + 耳外麦 | 增强的耳外（airborne）语音 | QuaSE、PAS-SE |
 
@@ -120,9 +120,9 @@ kicker: Timeline
 class: dense
 ---
 
-## 15 个节点，2020 → 2027
+## 16 个节点，2020 → 2027
 
-<div class="wiki-grid wiki-timeline" style="grid-template-columns: repeat(5, minmax(0, 1fr))">
+<div class="wiki-grid wiki-timeline" style="grid-template-columns: repeat(6, minmax(0, 1fr))">
 <WikiPanel title="SEANet · 2020">
 
 首次把耳塞加速度计当条件信号，wave-to-wave UNet，输入端拼接。
@@ -193,6 +193,11 @@ Google 耳机语音助手：BCS 压到 500 Hz 传输 + VAD 硬旁路。
 耳内麦作辅助传感器 + 注册语音作第三线索。
 
 </WikiPanel>
+<WikiPanel title="FocusMe · 2026">
+
+BC 双用途：CAFF 融合 + FSE 逐帧说话人条件，4.30 M / 1.50 GMACs。
+
+</WikiPanel>
 <WikiPanel title="Hetero-DE · 2027">
 
 MDCT plog 谱 + 异构双编码器 + 逐层交叉注意力，238.1 K / 35.7 MMACs。
@@ -224,8 +229,9 @@ class: dense
 | 共享权重 band-split | MBENet 2025 | 31 个子带的逐带投影 | 两模态共用同一套投影权重 |
 | 训练动力学再平衡 | DBMIF 2026 | DIAF / CBGI / DBI 三级 | 不改位置，改梯度主导关系 |
 | 质量感知加权 | QuaSE 2026 | 融合之前 | 按自评质量动态加权耳内特征 |
+| 双用途 BC：声学 + 说话人线索 | FocusMe 2026 | CAFF 逐 bin 门控融合 + FSE 逐帧嵌入 | BC 同时当声学观测与显式监督的说话人条件 |
 
-<div class="wiki-note">注意后两行与前七行不同：它们处理的不是「怎么融合」，而是「融合是否真的用上了两路信号」——DBMIF 解决优化期的模态主导，QuaSE 解决运行期的质量波动。</div>
+<div class="wiki-note">DBMIF 与 QuaSE 处理的不是「怎么融合」，而是「融合是否真的用上了两路信号」——DBMIF 解决优化期的模态主导，QuaSE 解决运行期的质量波动。FocusMe 把 BC 的用途从声学模态扩展到说话人线索：FSE 输出逐帧嵌入并接受 AAM-Softmax 说话人分类监督。</div>
 
 <!--
 Heitkaemper 2025 明确沿用 Wang 2022 的早期拼接融合（STFT 域拼接），只是把骨干换成单层 Conformer，因此归入第一行。QuaSE 属于第三章（耳内外双麦），但它的质量加权算子在谱系上与 DBMIF 的再平衡互补。Hetero-DE 的交叉注意力发生在三个编码层（每层一次），而不是早期 / 中间融合只做一次。
@@ -239,7 +245,7 @@ class: chapter
 
 # 骨导 + 气导融合
 
-<div class="wiki-lead">11 个系统。共同前提是推理时两路信号都在；分歧在于融合算子、输出形式，以及如何保证低 SNR 下两路信号都被真正用上。</div>
+<div class="wiki-lead">12 个系统。共同前提是推理时两路信号都在；分歧在于融合算子、输出形式，以及如何保证低 SNR 下两路信号都被真正用上。</div>
 
 <div class="wiki-grid">
 <WikiPanel title="2020—2027">
@@ -252,7 +258,7 @@ class: chapter
 </div>
 
 <!--
-本章展开 11 个系统：SEANet、DC-CRN + AFF、VibOmni、DenGCAN、ATFA、Sub-band + DF、Hetero-DE、MDFNet、MBENet、DBMIF、BCS-ASR。每个系统两页：第一页讲架构与输入输出，第二页讲损失、消融与关键指标。
+本章展开 12 个系统：SEANet、DC-CRN + AFF、VibOmni、DenGCAN、ATFA、Sub-band + DF、Hetero-DE、MDFNet、MBENet、DBMIF、FocusMe、BCS-ASR。每个系统两页：第一页讲架构与输入输出，第二页讲损失、消融与关键指标。
 -->
 
 ---
@@ -1048,6 +1054,82 @@ $$\mathrm{L}= \lambda_{\mathrm{ASR}} \cdot \mathrm{L}_{\mathrm{ASR}} + \mathrm{L
 -->
 
 ---
+kicker: "Architecture · I/O"
+class: dense
+---
+
+## <span class="wiki-model">FocusMe</span>BC 双用途：交叉注意力融合 + 逐帧说话人条件
+
+<WikiFigure src="../../raw/papers/liu-2026-focusme/figures/fig1.png" alt="FocusMe 总体流水线（Fig. 1）：CAFF 融合与 FSE 说话人嵌入并行" ref="16" caption="Liu, Liu, Zou, Zeng, Li &amp; Shi, arXiv 2026 · Fig. 1" wide />
+
+<div class="wiki-grid two">
+<WikiPanel title="模型架构（全因果）">
+
+<b>① CAFF 融合</b>：AC / BC 复谱各取 4 通道特征（实部 / 虚部 / 幅度 / log(1+幅度)）→ D = 16 token + 位置编码；AC 作 query、BC 频率 4× 池化作 key / value，4 头交叉注意力；门控 α 与有界残差 γ（η = 0.25）融合，Fused = α·X<sub>ac</sub> + (1−α)·X<sub>bc</sub> + γ → 6 通道特征。<br><b>② FSE 提取器</b>：80 bin BC log-Mel（20–2000 Hz）→ 4 个因果空洞深度卷积残差块（K = 5，d = 1/2/4/8，GLU）→ 每帧 192 维说话人向量，无 utterance pooling。<br><b>③ 重建骨干</b>：5 级因果卷积编码（32/64/64/64/128）→ 双向 F-GRU(128) → 拼接 E<sub>bc</sub> → 单向 T-GRU(512) → 5 级 sub-pixel 解码（64/64/64/32/27）→ 27 通道系数（上界 a = 2）。
+
+</WikiPanel>
+<WikiPanel title="输入输出与复杂度">
+
+输入：16 kHz 含噪 AC + 同步 BC；32 ms Hann / 50% 重叠 / 512 点 FFT（257 维），p = 0.3。<br>输出：复重建算子 K(X<sub>ac</sub>, M) → 逆压缩 → iSTFT 波形。<br>复杂度：<b>4.30 M / 1.50 GMACs</b>（DCCRN 少 12.42% / 8.54%）；250.5 ms CPU / 6.7 ms GPU（3 s）。<br>因果：是。
+
+</WikiPanel>
+</div>
+
+<!--
+Liu, Liu, Zou, Zeng, Li & Shi（Timekettle AI Lab / 清华），arXiv 2026。关键点：同一路 BC 同时做两件事——CAFF 用 AC query 检索池化后的 BC token 做逐 bin 声学融合；FSE 从 BC log-Mel 输出逐帧说话人嵌入，在 T-GRU 之前注入骨干，替代注册语音。FSE 的因果卷积左填充保证逐帧输出只看当前与过去帧。
+-->
+
+---
+kicker: "Loss · Ablation · Metrics"
+class: dense
+---
+
+## <span class="wiki-model">FocusMe</span>重建 + AAM-Softmax 说话人分类；−15 dB / −10 dB 下 CER 45.50%
+
+$$\mathrm{L} = \mathrm{L}_{\mathrm{mag}} + \lambda_{\mathrm{RI}} \mathrm{L}_{\mathrm{RI}} + \mathrm{L}_{\mathrm{wav}} + \mathrm{L}_{\mathrm{spk}} , \quad \lambda_{\mathrm{RI}}= 0.2 , \; p = 0.3 , \; \mu = 0.2 , \; \tau = 30$$
+
+<div class="wiki-note">压缩幅度 MSE + 压缩复谱 MSE（λ<sub>RI</sub> = 0.2）+ 波形 MSE；AAM-Softmax 说话人分类只作用于 VAD 检出的语音活跃帧。FSE 与重建骨干联合训练；Adam lr 1e-3，150 epoch，有效 batch 32，8× RTX 4090。</div>
+
+<div class="wiki-grid two">
+<WikiPanel title="消融（SNR −15 dB / SIR −10 dB，CER %）">
+
+| 配置 | CER | SI-SDR |
+|---|---|---|
+| w/o CAFF | 65.15 | 0.47 |
+| w/ add | 72.68 | 0.45 |
+| w/ concat | 52.38 | 0.77 |
+| w/ AFF | 48.83 | 0.77 |
+| w/o FSE | 62.08 | 0.86 |
+| w/o 说话人损失 | 51.33 | 0.98 |
+| <b>FocusMe（N<sub>e</sub> = 4）</b> | <b>45.50</b> | <b>1.30</b> |
+| FocusMe（N<sub>e</sub> = 2） | 57.76 | 0.91 |
+
+<div class="wiki-note">CAFF 优于拼接与 AFF；去掉 FSE 或只去掉说话人分类损失都显著变差，说明显式说话人监督本身有贡献。FSE 深度 4 → 2：参数 4.30 → 4.17 M，CER 45.50 → 57.76%。</div>
+
+</WikiPanel>
+<WikiPanel title="八系统对比（13 条件均值）">
+
+| 方法 | PESQ | CER (%) | SI-SDR |
+|---|---|---|---|
+| EBEN | 1.34 | 81.04 | −0.17 |
+| FCN | 1.26 | 50.69 | 4.78 |
+| DCCRN | 2.29 | 22.85 | 9.74 |
+| MMINet | 1.76 | 29.22 | 11.44 |
+| VibVoice | 1.96 | 34.59 | 8.40 |
+| MBENet | 2.22 | 21.65 | 12.60 |
+| DBMIF | 1.59 | 36.82 | 7.57 |
+| <b>FocusMe</b> | <b>2.48</b> | <b>17.03</b> | 11.27 |
+
+<div class="wiki-note">13 条件均值：STOI 0.88 / ESTOI 0.81 / DNSMOS 3.17（与 MBENet 并列第一）；−15 dB / −10 dB 联合条件下 CER 45.50% vs MBENet 56.46% / DCCRN 62.21%。</div>
+
+</WikiPanel>
+</div>
+
+<!--
+13 条件来自 ABCS + ESMB 的 1,300 条混合（6 个噪声 SNR + 6 个干扰 SIR + 1 个联合条件，每条件 100 条）；说话人不重叠 8:1:1，120 h / 15 h / 15 h。模型输入只有 AC 通道加噪，BC 不加噪；真实耳机附录含地铁、运动 / 接触 WER 与松戴失败案例。局限：只对 AC 注入干扰；说话人身份 vs 语音内容在 BC 嵌入中的贡献未分离；未测端到端流式延迟；代码未发布。
+-->
+
+---
 layout: default
 kicker: "02 / 03 · BC-only Restoration"
 class: chapter
@@ -1370,9 +1452,9 @@ kicker: Metrics
 class: dense
 ---
 
-## 15 个系统的复杂度与主指标
+## 16 个系统的复杂度与主指标
 
-<div class="wiki-lead">六个互不相交的基准、六套指标口径——这张表只能看同一行内部的关系，不能跨行比大小。</div>
+<div class="wiki-lead">七个互不相交的基准、六套指标口径——这张表只能看同一行内部的关系，不能跨行比大小。</div>
 
 | 系统（年份） | 参数 | 算力 | RTF | 主指标 | 基准 |
 |---|---|---|---|---|---|
@@ -1389,11 +1471,12 @@ class: dense
 | MDFNet（2025） | — | — | — | PESQ 3.21 / CER 24.8% | ABCS 100 人 |
 | MBENet（2025） | 3.8 M | — | — | SI-SDR 16.67 / PESQ 3.17 | ABCS-2Mix |
 | DBMIF（2026） | 10.41 M | 2.60 GMACs/s | 0.085 CPU | SI-SDR 12.42 / CER 15.84% | ABCS |
+| FocusMe（2026） | 4.30 M | 1.50 GMACs | 0.083 CPU（250 ms / 3 s） | PESQ 2.48 / CER 17.03%（13 条件均值） | ABCS + ESMB 13 条件 |
 | QuaSE（2026） | — | — | 0.20 CPU | PESQ 3.39 / SI-SDR 14.11 | 32 人原型 |
 | PAS-SE（2026） | 1.386 M + 1.810 M | — | — | 跨库 SI-SDR 8.34 dB | Vibravox → Oldenburg |
 
 <!--
-「—」表示论文未报告。15 篇里有 8 篇完全没有复杂度数字，这本身是本领域的一个问题：声称「轻量」「可部署」的模型无法互相比较。口径差异举例：DenGCAN 与 Sub-band + DF 用 wb-PESQ，ATFA / MDFNet / MBENet 用窄带 PESQ；SI-SDR、SI-SNR、SI-SDRi 混用；RTF 的硬件从 ARM Cortex-A53、x86 i5 到手机 SoC 各不相同。唯一可比的同表数字来自各论文内部复现的基线，例如 DBMIF 与 DenGCAN / DC-CRN 在同一 ABCS 上的对比。Hetero-DE 自报的 318 人 A4BS 切分与 Sub-band + DF 的 109 人切分不同，wb-PESQ 不严格同表；其 STOI 与 Sub-band + DF 的 eSTOI 口径亦不同。
+「—」表示论文未报告。16 篇里有 8 篇完全没有复杂度数字，这本身是本领域的一个问题：声称「轻量」「可部署」的模型无法互相比较。口径差异举例：DenGCAN 与 Sub-band + DF 用 wb-PESQ，ATFA / MDFNet / MBENet 用窄带 PESQ；SI-SDR、SI-SNR、SI-SDRi 混用；RTF 的硬件从 ARM Cortex-A53、x86 i5 到手机 SoC 各不相同。唯一可比的同表数字来自各论文内部复现的基线，例如 DBMIF 与 DenGCAN / DC-CRN 在同一 ABCS 上的对比，以及 FocusMe 的八系统对比在同一 ABCS+ESMB 13 条件测试集上完成。Hetero-DE 自报的 318 人 A4BS 切分与 Sub-band + DF 的 109 人切分不同，wb-PESQ 不严格同表；其 STOI 与 Sub-band + DF 的 eSTOI 口径亦不同。
 -->
 
 ---
@@ -1401,7 +1484,7 @@ kicker: Summary
 class: dense
 ---
 
-## 15 个系统的输入特征、输出、损失与融合策略
+## 16 个系统的输入特征、输出、损失与融合策略
 
 | 模型 | 输入特征 | 输出 | 损失函数 | 融合策略 |
 |---|---|---|---|---|
@@ -1415,16 +1498,15 @@ class: dense
 | MDFNet | 两模态复谱 + ERB 带特征 | 高频 ERB 增益 + 低频 DF 系数 | 谱损失 + 多分辨率（ε = 0.3） | 滤波器系数内融合 |
 | MBENet | BC 波形 + 含噪 AC 混合 | 目标说话人波形 + 宽带 BC | SI-SDR + γ = 15 辅助 MSE | 共享权重 band-split |
 | DBMIF | AC / BC 波形（4 个 PQMF 子带） | 全带增强波形 | 对抗 + 特征匹配（λ = 1000） | DIAF + CBGI + DBI 再平衡 |
+| FocusMe | AC / BC 复谱（257 维）+ BC 80 bin Mel | 复谱系数 → 增强波形 | 压缩 RI + 幅度（λ<sub>RI</sub> = 0.2）+ 波形 MSE + AAM-Softmax | CAFF 逐 bin 门控 + 残差 + FSE 逐帧条件 |
 | BCS-ASR | ACS 谱 + 500 Hz BCS 上投影 | ACS 谱上的比率掩码 | SI-SNR + 1e-4 ASR 损失 | STFT 域早期拼接 |
 | BSEGAN-SI | BC 的 WORLD MCEP（128 帧段） | 增强 MCEP → WORLD 合成 | LSGAN + λ = 10 谱距离 L1 | 无（仅 BC 盲复原） |
 | Two-Stage | BC 的 128 维 log Mel | 扩展谱 → DiffWave 波形 | L1 + 对抗 + 特征匹配（等权） | 无（仅 BC 盲复原） |
 | QuaSE | 耳内 / 耳外双通道 T-F 谱 | 耳外谱上的掩码 | 三项平方 L2（无权重） | 质量感知加权 + CBAM |
 | PAS-SE | OM（+ IM）幅度 STFT | OM 上的幅度掩码 | 时域 L1 + 幅度 L1 | 早期拼接 + 说话人嵌入条件 |
 
-<div class="wiki-note">两条路线没有融合算子：仅骨导复原（BSEGAN-SI / Two-Stage）推理时只有 BC 一个输入；PAS-SE 则是把耳内麦当辅助通道，再用注册语音做乘法条件。</div>
-
 <!--
-读表约定：「复谱」指 STFT 复数谱按实虚部拆成两通道；「掩码」需区分复数比率掩码、实掩码与幅度掩码，它们的作用域不同（DenGCAN 作用于 AC 谱，ATFA 分别作用于 AC 与 BC 谱后求和，PAS-SE 只作用于外侧麦）。损失列中的 λ / γ 为各论文给出的权重，未标注即等权。MDFNet 与 Sub-band + DF 的融合在频率上不对称——高频段只有 AC 参与。Hetero-DE 的输入输出都在 MDCT 域，plog 是逐元素保号压缩 arcsinh/ln 10。逐模型的层数、通道数与超参见各自页面。
+读表约定：两条路线没有融合算子：仅骨导复原（BSEGAN-SI / Two-Stage）推理时只有 BC 一个输入；PAS-SE 则是把耳内麦当辅助通道，再用注册语音做乘法条件。「复谱」指 STFT 复数谱按实虚部拆成两通道；「掩码」需区分复数比率掩码、实掩码与幅度掩码，它们的作用域不同（DenGCAN 作用于 AC 谱，ATFA 分别作用于 AC 与 BC 谱后求和，PAS-SE 只作用于外侧麦）。损失列中的 λ / γ 为各论文给出的权重，未标注即等权。MDFNet 与 Sub-band + DF 的融合在频率上不对称——高频段只有 AC 参与。Hetero-DE 的输入输出都在 MDCT 域，plog 是逐元素保号压缩 arcsinh/ln 10。逐模型的层数、通道数与超参见各自页面。
 -->
 
 ---
@@ -1437,7 +1519,7 @@ class: compact
 <div class="wiki-grid three">
 <WikiPanel title="复谱 RI + 幅度">
 
-DC-CRN、DenGCAN、Sub-band + DF、ATFA 都是实虚部 L1 加幅度 L1（等权或 0.5 / 0.5）。PAS-SE 用时域 L1 + 幅度 L1。这是主流选择。
+DC-CRN、DenGCAN、Sub-band + DF、ATFA 都是实虚部 L1 加幅度 L1（等权或 0.5 / 0.5），PAS-SE 用时域 L1 + 幅度 L1，这是主流选择；FocusMe 改为压缩幅度 + 压缩复谱（λ<sub>RI</sub> = 0.2，p = 0.3）+ 波形 MSE，并增加 AAM-Softmax 说话人分类。
 
 </WikiPanel>
 <WikiPanel title="尺度不变 SNR">
@@ -1496,6 +1578,7 @@ class: dense
 | iAFF vs 交叉注意力 | Sub-band + DF | 2.337 → 2.396 且更省算力 |
 | 跨分支门控 CBGI | DBMIF | CER −7.1 / −6.75 点（最大贡献） |
 | 异构双编码 + 多层融合 | Hetero-DE | vs twin +0.23 PESQ；vs concat +15.5 STOI 点 |
+| CAFF vs concat | FocusMe | −15 dB / −10 dB CER 52.38 → 45.50%（AFF 48.83%） |
 
 </WikiPanel>
 <WikiPanel title="模态、数据与训练策略">
@@ -1513,6 +1596,7 @@ class: dense
 | 耳内干扰建模（配置 D） | PAS-SE | 跨库干扰 SI-SDR 2.62 → 7.20 dB |
 | 声码器 | Two-Stage | 无声码器 MOS 4.43 → 3.66 |
 | 对抗训练 vs 仅 MAE 监督 | Hetero-DE | +0.22~0.29 wb-PESQ，STOI +5~8 点 |
+| FSE 说话人分支 | FocusMe | CER 62.08 → 45.50%（去说话人损失 51.33%） |
 
 </WikiPanel>
 </div>
@@ -1556,7 +1640,7 @@ ATFA 的随机通道失活把 AC 失效时的 PESQ 从 1.53 拉到 2.54；BCS-AS
 </WikiPanel>
 <WikiPanel title="评测不可比">
 
-ESMB / A4BS / ABCS / ABCS-2Mix / Vibravox / Oldenburg 六个基准，指标口径各异（A4BS 还分 109 / 318 人切分）。跨论文只能读趋势，不能比数值。
+ESMB / A4BS / ABCS / ABCS-2Mix / Vibravox / Oldenburg / ABCS+ESMB 13 条件，七个基准，指标口径各异（A4BS 还分 109 / 318 人切分）。跨论文只能读趋势，不能比数值。
 
 </WikiPanel>
 </div>
@@ -1585,6 +1669,7 @@ class: dense
 | 耳内麦质量随佩戴波动 | QuaSE 质量感知加权 | 处理连续质量变化，QA 可作为插件复用 |
 | 跨设备 / 跨耳塞泛化 | PAS-SE 配置 D + 耳内注册 | 无耳内干扰录音也能跨库，跨库干扰 SI-SDR 8.34 dB |
 | 目标说话人提取 | MBENet | BC 线索比注册嵌入高 5.48 dB SI-SDR，且 SNR 越低优势越大 |
+| 目标说话人提取 + 显式说话人监督 / 极低 SNR 抗干扰 | FocusMe | 因果，4.30 M / 1.50 GMACs；13 条件均值 PESQ 2.48 / CER 17.03%；−15 dB SNR / −10 dB SIR 下 CER 45.50%（MBENet 56.46%） |
 | 低算力 + 想补高频细节（MDCT 域） | Hetero-DE（Ding 2027） | 35.7 MMACs，多层交叉注意力 + AG + 对抗训练；仅 A4BS 单基准，无 RTF |
 
 <!--
@@ -1611,12 +1696,12 @@ BC-only 的 CER 是 88.0%，融合后降到 24.8%。骨导的价值集中在低 
 </WikiPanel>
 <WikiPanel title="算力与质量尚未收敛">
 
-35.7 MMACs/s 到 2.60 GMACs/s 跨约 73 倍，而 15 篇里有 8 篇不报任何复杂度数字——「轻量」目前无法互相验证。
+35.7 MMACs/s 到 2.60 GMACs/s 跨约 73 倍，而 16 篇里有 8 篇不报任何复杂度数字——「轻量」目前无法互相验证。
 
 </WikiPanel>
 </div>
 
-<div class="wiki-meta">数据来源：本 wiki 的 15 个 sources 页面与 raw/papers 全文；跨论文数字不可直接比较，引用时请注明出处年份与测试条件。</div>
+<div class="wiki-meta">数据来源：本 wiki 的 16 个 sources 页面与 raw/papers 全文；跨论文数字不可直接比较，引用时请注明出处年份与测试条件。</div>
 
 <!--
 下一步可读的方向：① BC-AC 融合目前没有统一的公开基准，ESMB / A4BS / ABCS 各自为政；② 生成式路线（扩散条件生成）在本谱系里只有零散工作，尚未与判别式融合在同一基准上对比；③ 耳内麦 + 骨导加速度计 + 外侧麦的三路融合尚无人做。
@@ -1645,6 +1730,7 @@ class: dense
 <WikiRef n="13" href="../../wiki/sources/han-2026-quality-aware-earable-se.md" text="Han, Yan, Wang, Huang, Feng &amp; Yang. QuaSE — Quality-Aware Earable Dual-Microphone Speech Enhancement. ACM IMWUT, 10(2), Article 40, 2026." />
 <WikiRef n="14" href="../../wiki/sources/ohlenbusch-2026-pas-se.md" text="Ohlenbusch, Kegler &amp; Stamenovic. PAS-SE — Personalized Auxiliary-Sensor Speech Enhancement for Voice Pickup in Hearables. ICASSP 2026." />
 <WikiRef n="15" href="../../wiki/sources/ding-2027-heterogeneous-dual-encoder.md" text="Ding, Jia, Yang &amp; Yang. Low-Complexity Heterogeneous Dual-Encoder Network with Multiple-Stage Fusion for Bone Conduction-Aided Speech Enhancement. Computer Speech &amp; Language, 2027." />
+<WikiRef n="16" href="../../wiki/sources/liu-2026-focusme.md" text="Liu, Liu, Zou, Zeng, Li &amp; Shi. FocusMe — Bone-Conduction-Guided Speech Enhancement in Challenging Acoustic Scenarios. arXiv:2612.34137, 2026." />
 </div>
 
 <!--

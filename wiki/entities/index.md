@@ -798,4 +798,10 @@
 | [[entities/hao-zhang-wuhan\|Hao Zhang (Wuhan University)]] | Wuhan University — active listening, target speech extraction, microphone arrays | 2026-12-21 |
 | [[entities/cheng-chi\|Cheng Chi]] | Researcher in multichannel multi-target speech extraction and real-time neural beamforming. | 2026-12-22 |
 | [[entities/dan-rao\|Dan Rao]] | Researcher in multichannel speech extraction and neural spatial filtering. | 2026-12-22 |
+| [[entities/xianlong-liu\|Xianlong Liu]] | Timekettle AI Lab — first author of FocusMe (AC/BC speech enhancement with CAFF and FSE) | 2026-12-24 |
+| [[entities/rongliang-liu\|Rongliang Liu]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
+| [[entities/aihua-zou\|Aihua Zou]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
+| [[entities/shilin-zeng\|Shilin Zeng]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
+| [[entities/kai-li-tsinghua\|Kai Li (Tsinghua University)]] | Tsinghua University — co-author of FocusMe (bone-conduction-guided speech enhancement) | 2026-12-24 |
+| [[entities/wei-shi\|Wei Shi]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
 
