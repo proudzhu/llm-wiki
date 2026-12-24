@@ -32,7 +32,7 @@ Detect reviews, surveys, and tutorials from their title, abstract, venue, taxono
 - Use `glob` to check page existence, including braces for multiple candidates. Use Grep only to search content. Glob figure-hash prefixes and copy returned filenames verbatim.
 - Verify filesystem results rather than relying on reported success. In a resumed session, re-check claimed edits before verification.
 - Keep Zotero API calls serial; concurrent local-API calls can time out.
-- Do not raw `git add` or `git commit` an ingestion; use `commit_ingest.py`.
+- Do not raw `git add` or `git commit` an ingestion; use `commit_ingest.py`. Deck edits made before Step 13 are auto-staged into the same single ingest commit; a post-ingest deck sync uses the eval `commit` namespace scoped to `wiki/decks/**`.
 - After an ingest, check `wiki/decks/index.md` and `wiki/decks/` for an existing deck covering the paper's model lineage; sync it when the paper extends that lineage (do not create a new deck unless asked).
 
 ## Prerequisites
@@ -159,21 +159,26 @@ Run `verify_all.py --slug SLUG` in one blocking call. It runs fail-fast:
 
 Use the individual scripts for targeted re-checks. Do not substitute vault-wide `check_broken_links.py`; legacy findings obscure ingestion-specific failures.
 
-### Step 13: Commit
+### Step 13: Commit (and deck check)
 
-Run `commit_ingest.py` with all changed entity, concept, and synthesis slugs. It stages the paper assets, source, indexes, log, and listed pages; auto-stages other modified wiki files; and rejects `paper.pdf`. Investigate any remaining `wiki/` or `raw/` changes after commit; `.obsidian/*` alone is expected.
+Run `commit_ingest.py` with all changed entity, concept, and synthesis slugs. It stages the paper assets, source, indexes, log, and listed pages; auto-stages other modified `wiki/` files; and rejects `paper.pdf`. Investigate any remaining `wiki/` or `raw/` changes after commit; `.obsidian/*` alone is expected.
+
+Before running it, check whether the paper extends a model lineage already covered by a deck under `wiki/decks/` (e.g. bone-conduction, ICCRN, state-space SE; see `wiki/decks/index.md`). If so, complete that deck sync first (below), then — **after the last deck edit** — compile and verify the deck (`bun run decks:build`, `node scripts/probe-slidev.mjs`, `bun run mkdocs build --strict`, `bun run decks:check`) and re-run `verify_all.py --slug SLUG` so `build_check.py` records a fresh strict build of the current tree. The deck's `wiki/decks/` edits are auto-staged into the **same single ingest commit**, and `commit_ingest.py` then skips the duplicate pre-commit hook because `.tmp_build_ok` is fresh and no build input changed since verification. Do not run another build after verification and do not fall back to `--no-verify`. Commit the deck separately only for a post-ingest or later-session sync.
 
 A fresh successful build lets the script skip the strict-build pre-commit hook when appropriate. Use `--no-verify` only for unrelated hook-environment failures.
 
-### After Step 13: Sync existing decks (when applicable)
+### Deck sync (when applicable)
 
-If the new paper extends a model lineage already covered by a deck under `wiki/decks/` (for example bone-conduction, ICCRN, state-space SE), update that deck too. Load `wiki-deck-builder` and the managed skill `sync-wiki-deck-after-paper-ingest` for the detailed procedure.
+Load `wiki-deck-builder` for Slidev conventions. Update only decks whose lineage the paper extends; if no deck matches, skip unless the user asked for a new deck.
 
-- Update only decks whose lineage the paper extends; check `wiki/decks/index.md` and the deck's model list. If no deck matches, skip unless the user asked for a new deck.
-- Add the model's architecture card and loss/ablation card using the deck's existing card patterns, citing the next stable reference number and linking the wiki source page.
-- Sync every total, timeline/fusion row, summary table, ablation/challenge/selection/takeaway number, references entry, and slide note that names the old model count or paper count.
-- Renumber page badges with `.agents/skills/wiki-deck-builder/scripts/assemble_deck.py --renumber`, validate with `validate-waterfall-deck.mjs`, run all `probe_deck.py` modes (overflow, images, refs, anchor), and screenshot changed slides — overflow probes can miss a table row overlapped by a `flow-note`.
-- Update the deck's row in `wiki/decks/index.md` (model count, page count, reference count), run `uv run mkdocs build --strict`, commit the deck changes separately (not via `commit_ingest.py`), and report the deck path, page count, checks, and caveats.
+Decks are Slidev Markdown sources `wiki/decks/<deck>.md` (compiled to gitignored `build/decks/` and published to `site/decks/` by `hooks.py`); compiled HTML under `wiki/decks/` is never edited or committed.
+
+- Read the deck's cover, routes, timeline, fusion/design-axis table, two-card model pattern, summary/metrics/loss/ablation/challenge/selection/takeaway slides, references, and the `wiki/decks/index.md` row.
+- Add the model as a two-slide card pair: `kicker: "Architecture · I/O"` with the architecture figure (`<WikiFigure src="../../raw/papers/<slug>/figures/<file>" ref="N" caption="..." />`) and `<WikiPanel>`s for architecture + I/O/complexity; then `kicker: "Loss · Ablation · Metrics"` with the objective, ablation table, and comparison table. Cite the next stable `<WikiRef n="N" href="../../wiki/sources/<slug>.md" ... />`; never renumber existing references.
+- Update every place that names the old model/paper/page count: cover lead and route board, routes table, timeline (node count + panel; when a node is added to the 5-column grid, widen it with `grid-template-columns: repeat(6, minmax(0, 1fr))` so it stays three rows), fusion/design-axis table, chapter lead + speaker notes, metrics/summary/loss/ablation/challenge/selection/takeaway slides, references list, and the `wiki/decks/index.md` row (model count, page count, reference count).
+- Build and verify: `bun run decks:build -- wiki/decks/<deck>.md`, then `node scripts/probe-slidev.mjs build/decks/<deck>.html`. Fix overflow by shortening panel text or moving a bottom `wiki-note` into the slide's HTML speaker-note comment; probes do not catch every visual overlap, so screenshot each changed slide (headless browser / Playwright) and inspect it, covering the new cards, timeline, merged tables, selection, takeaway, and references. Then run `uv run mkdocs build --strict` and `bun run decks:check`; confirm `site/decks/<deck>.html` has the new page count and rewritten `../sources/<slug>.html` links. The last verification step must be `verify_all.py --slug SLUG` (or `build_check.py`) so `.tmp_build_ok` reflects the final deck edits; the following commit then skips its pre-commit hook instead of rebuilding.
+- Commit: the default single ingest commit includes the deck edits via `commit_ingest.py`'s `wiki/` auto-staging. If the sync happens after the ingest commit (or in a later session), commit only deck files with the eval `commit` namespace: `const d = await commit.draft(); await d.only("wiki/decks/**"); await d.commit(...)`. Squash an already-split unpushed pair only when the user asks (`git reset --soft HEAD~1` then amend); never rewrite pushed history.
+- Report the deck path, slide count, probes/checks run, and caveats (derived RTF, unreported complexity, cross-benchmark incomparability).
 
 ## Formatting Notes
 

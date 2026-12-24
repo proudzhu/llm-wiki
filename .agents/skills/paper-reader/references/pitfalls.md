@@ -18,6 +18,8 @@ Operational reference for failed or surprising ingestion steps. Entry numbers ar
 | Entity contribution has wrong structure, role, venue, or year | 56, 59, 61, 62, 65 |
 | Missing reciprocal concept/synthesis links | 64 |
 | `write` raises `EEXIST` on Windows | 67 |
+| Deck sync tooling stale or probe overflow | 69 |
+| Ingest split into two commits (wiki + deck) | 70 |
 | Page existence check disagrees with reality | 1, 34, 43 |
 | Citation numbers or review classifications look wrong | 2, 3, 10 |
 
@@ -163,3 +165,7 @@ Operational reference for failed or surprising ingestion steps. Entry numbers ar
 67. **Clear a readonly directory instead of bypassing `write`** — Windows directories marked READONLY can cause Bun's recursive `mkdir` to raise `EEXIST` even when the directory exists. If `read`/`edit` work but `write` cannot create a file, inspect and clear the directory's read-only attribute, then retry normally.
 
 68. **Recover SVG figures explicitly** — arXiv often supplies plots as `<object type="image/svg+xml">`, which defuddle omits without warning. `extract_arxiv_html.py` harvests them beneath their captions; confirm recovery messages, figure counts, and `map_figures.py` output. A caption with no image may indicate text-only/table content, but inspect before assuming so; `--harvest-only` repairs embeds without replacing extracted text.
+
+69. **Slidev deck sync uses repo-root tooling** — Decks under `wiki/decks/` are Slidev Markdown sources compiled to `build/decks/` and `site/decks/`; the old HTML card scripts (`assemble_deck.py`, `validate-waterfall-deck.mjs`, `probe_deck.py`) are not present. Use `bun run decks:build -- wiki/decks/<deck>.md`, `node scripts/probe-slidev.mjs build/decks/<deck>.html`, `uv run mkdocs build --strict`, and `bun run decks:check`. Probe overflow on a model card is fixed by shortening panel text or moving a bottom `wiki-note` into the slide's HTML speaker-note comment; probes still miss some visual overlap, so screenshot changed slides (Playwright) and inspect them. Adding a timeline node to the 5-column grid: widen to `repeat(6, minmax(0, 1fr))` to stay three rows.
+
+70. **Keep ingest + deck sync in one commit** — `commit_ingest.py` auto-stages modified `wiki/` files, so finish `wiki/decks/` edits before Step 13 and the ingest commit includes them. After the last deck edit, run `verify_all.py --slug SLUG` (or `build_check.py`) to record a fresh strict build; `commit_ingest.py` then skips its duplicate pre-commit hook because `.tmp_build_ok` is fresh. Do not run another build after verification. Only run a separate deck commit when syncing after the ingest commit or in a later session (eval `commit` namespace with `d.only("wiki/decks/**")`); for an already-split unpushed pair, squash per user request (`git reset --soft HEAD~1` + amend) and never rewrite pushed history.
