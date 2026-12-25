@@ -3,8 +3,10 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchBrowser } from './browser.mjs';
 
+// Runs under Bun 1.5+; the probe uses playwright-core and system Chrome/Edge
+// (or DECK_BROWSER).
 const inputs = process.argv.slice(2);
-if (!inputs.length) throw new Error('Usage: node scripts/probe-slidev.mjs build/decks/<deck>.html [...]');
+if (!inputs.length) throw new Error('Usage: bun scripts/probe-slidev.mjs build/decks/<deck>.html [...]');
 const decks = inputs.flatMap(input => statSync(input, { throwIfNoEntry: false })?.isDirectory()
   ? readdirSync(input, { withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name.endsWith('.html') && entry.name !== 'index.html')

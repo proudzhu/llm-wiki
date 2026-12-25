@@ -43,11 +43,11 @@ def on_startup(*, command, dirty, **kwargs):
     project_root = Path(__file__).resolve().parent
     if not any(path.name != "index.md" for path in (project_root / "wiki" / "decks").glob("*.md")):
         return
-    node = shutil.which("node")
-    if not node:
-        raise RuntimeError("Slidev decks require Node.js >= 22.22.")
+    bun = shutil.which("bun")
+    if not bun:
+        raise RuntimeError("Slidev decks require Bun (https://bun.sh).")
     result = subprocess.run(
-        [node, str(project_root / "scripts" / "build-slidev.mjs")],
+        [bun, str(project_root / "scripts" / "build-slidev.mjs")],
         cwd=project_root,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
