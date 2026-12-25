@@ -23,6 +23,7 @@ repository in a dirty state.
 """
 
 import logging
+import os
 import re
 import shutil
 import subprocess
@@ -43,9 +44,11 @@ def on_startup(*, command, dirty, **kwargs):
     project_root = Path(__file__).resolve().parent
     if not any(path.name != "index.md" for path in (project_root / "wiki" / "decks").glob("*.md")):
         return
-    bun = shutil.which("bun")
+    bun = os.environ.get("BUN_BIN") or shutil.which("bun")
     if not bun:
-        raise RuntimeError("Slidev decks require Bun (https://bun.sh).")
+        raise RuntimeError(
+            "Slidev decks require Bun >= 1.5 (https://bun.sh); install Bun or set BUN_BIN."
+        )
     result = subprocess.run(
         [bun, str(project_root / "scripts" / "build-slidev.mjs")],
         cwd=project_root,

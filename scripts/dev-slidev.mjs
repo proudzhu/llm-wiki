@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { watch } from 'node:fs';
 import { join } from 'node:path';
-import { prepareDeck, root, selectSources, slidevCli, themeName } from './slidev-workspace.mjs';
+import { bunCli, prepareDeck, root, selectSources, slidevCli, themeName } from './slidev-workspace.mjs';
 
 const args = process.argv.slice(2);
 const explicit = args.filter(arg => !arg.startsWith('-') && arg.endsWith('.md'));
@@ -9,7 +9,7 @@ if (explicit.length !== 1) throw new Error('Usage: bun run decks:dev -- wiki/dec
 const [source] = selectSources(explicit);
 const deck = prepareDeck(source);
 const passthrough = args.filter(arg => arg !== explicit[0]);
-const child = spawn(process.execPath, [slidevCli(deck.work), join(deck.work, 'slides.md'), '--theme', themeName, ...passthrough], { cwd: deck.work, stdio: 'inherit' });
+const child = spawn(bunCli(), [slidevCli(), 'slides.md', '--theme', themeName, ...passthrough], { cwd: deck.work, stdio: 'inherit' });
 
 let timer;
 const refresh = () => {
@@ -32,6 +32,11 @@ function stop() {
   watchers.forEach(watcher => watcher.close());
   child.kill();
 }
+child.on('error', error => {
+  stop();
+  console.error(`Cannot start Slidev: ${error.message}`);
+  process.exitCode = 1;
+});
 child.on('exit', code => {
   stop();
   process.exitCode = code ?? 1;

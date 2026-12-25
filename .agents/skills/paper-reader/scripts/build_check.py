@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Step 12: Run MkDocs strict build to verify no warnings.
 
-Tries `uv run mkdocs build --strict` first, falls back to `python -m mkdocs
-build --strict`. A clean build exits 0 with 'Documentation built in N
-seconds'.
+Runs `uv run --locked mkdocs build --strict`; Python tooling runs only through
+uv (never a bare interpreter), and `--locked` keeps `uv.lock` untouched.
+A clean build exits 0 with 'Documentation built in N seconds'.
 
 IMPORTANT: do NOT add --quiet. mkdocs's --quiet sets the log level to ERROR,
 which filters WARNING records before strict-mode's warning counter sees
@@ -22,8 +22,8 @@ Usage:
 
 Exit code 0 = clean build, non-zero = build failed or warnings found.
 """
-import os
-import subprocess, sys
+import subprocess
+import sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -41,28 +41,20 @@ def write_build_ok_marker():
 
 
 def main():
-    cmds = [
-        ['uv', 'run', 'mkdocs', 'build', '--strict'],
-        ['python', '-m', 'mkdocs', 'build', '--strict'],
-    ]
-    last_err = None
-    for cmd in cmds:
-        try:
-            print(f"Running: {' '.join(cmd)}")
-            result = subprocess.run(cmd, capture_output=False)
-            if result.returncode == 0:
-                print("\nBUILD OK: mkdocs build --strict passed (exit 0)")
-                write_build_ok_marker()
-                return 0
-            print(f"\nBUILD FAILED: exit code {result.returncode}", file=sys.stderr)
-            return result.returncode
-        except FileNotFoundError:
-            last_err = cmd[0]
-            continue
-
-    print(f"ERROR: Neither 'uv' nor 'python -m mkdocs' is available "
-          f"(last tried: {last_err})", file=sys.stderr)
-    sys.exit(1)
+    cmd = ['uv', 'run', '--locked', 'mkdocs', 'build', '--strict']
+    print(f"Running: {' '.join(cmd)}")
+    try:
+        result = subprocess.run(cmd, capture_output=False)
+    except FileNotFoundError:
+        print("ERROR: 'uv' is not on PATH; install uv (https://docs.astral.sh/uv/).",
+              file=sys.stderr)
+        return 1
+    if result.returncode != 0:
+        print(f"\nBUILD FAILED: exit code {result.returncode}", file=sys.stderr)
+        return result.returncode
+    print("\nBUILD OK: mkdocs build --strict passed (exit 0)")
+    write_build_ok_marker()
+    return 0
 
 
 if __name__ == '__main__':

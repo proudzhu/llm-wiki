@@ -78,7 +78,7 @@ class: dense
 
 - `---` separates slides. Subsequent slides can set `kicker:` and `class:` in frontmatter; the theme supplies the `default` layout (and `cover` for the first slide). `class` supports `dense`, `compact`, `chapter`, and `theme-dark`.
 - Use the shared theme components: `<WikiPanel>`, `<WikiFigure>`, `<WikiRef>`, and automatic `<WikiMath>` from Markdown math (`$...$` / `$$...$$`). See [references/card-patterns.md](references/card-patterns.md) for markup and component props.
-- Do not add a local conversion pipeline. `scripts/slidev-workspace.mjs` parses the deck, finds the reference slide (its `kicker` must start with `References`), validates citation numbers, copies assets, installs the isolated workspace, and copies `deck-theme/`.
+- Do not add a local conversion pipeline. `scripts/slidev-workspace.mjs` parses the deck, finds the reference slide (its `kicker` must start with `References`), validates citation numbers, copies assets, ensures the repo-root `node_modules` install (`bun install --frozen-lockfile` if missing), and refreshes the shared theme copy at `.slidev/node_modules/@llm-wiki/slidev-theme`.
 - Citations: `<WikiFigure ... ref="N" />` and `<WikiPanel title="... [N]">` are rewritten into links to the References slide and checked against the `<WikiRef n="N">` list. `0` is supported (for example a survey entry).
 - Math: write LaTeX between `$...$` or `$$...$$`; `scripts/slidev-preparser.mjs` converts it to `WikiMath` (including math inside component bodies) before Slidev parses the workspace.
 - Presenter notes: put plain text in an HTML comment after the slide body.
@@ -86,13 +86,14 @@ class: dense
 Commands (run from the project root):
 
 ```bash
+uv sync --locked                              # once in a fresh checkout
 bun install --frozen-lockfile                 # once in a fresh checkout
 bun run decks:dev -- wiki/decks/<deck>.md --port 3030
 bun run decks:build -- wiki/decks/<deck>.md   # compile one deck to build/decks/<deck>.html
 bun run decks:build                           # compile all wiki/decks/*.md
 ```
 
-`decks:dev` writes the isolated workspace to `.slidev/<deck>/` and watches the source and `deck-theme/`; restart it after changing `scripts/slidev-workspace.mjs` or `scripts/slidev-preparser.mjs`. `build/` and `.slidev/` are gitignored; `wiki/decks/` keeps only Markdown sources and `images/`.
+`decks:dev` writes the generated workspace to `.slidev/<deck>/` and watches the source and `deck-theme/`; all decks share the repo-root `node_modules` and the theme copy in `.slidev/node_modules/`. Restart it after changing `scripts/slidev-workspace.mjs` or `scripts/slidev-preparser.mjs`. `build/` and `.slidev/` are gitignored; `wiki/decks/` keeps only Markdown sources and `images/`.
 
 ## 6. Verify before delivering
 
@@ -112,7 +113,7 @@ Use Slidev's own export from a prepared workspace after `bun run decks:build -- 
 
 ```bash
 cd .slidev/<deck>
-bun node_modules/@slidev/cli/bin/slidev.mjs export slides.md \
+bun ../../node_modules/@slidev/cli/bin/slidev.mjs export slides.md \
   --format pdf --output ../../wiki/decks/<deck>.pdf \
   --theme @llm-wiki/slidev-theme
 

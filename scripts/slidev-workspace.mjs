@@ -10,6 +10,10 @@ export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const themeName = process.env.SLIDEV_THEME || '@llm-wiki/slidev-theme';
 const sourceDir = join(root, 'wiki', 'decks');
 const workspaceRoot = join(root, '.slidev');
+// One dependency tree and one theme copy are shared by every deck workspace:
+// Node/Bun resolution walks up from `.slidev/<deck>/`, so packages resolve
+// from the repo root `node_modules` and the theme from `.slidev/node_modules`.
+const workspaceModules = join(workspaceRoot, 'node_modules');
 const themeDir = process.env.SLIDEV_THEME_DIR || join(root, 'deck-theme');
 
 // Build-time figure compression: raw/ stays untouched; copied workspace assets
@@ -68,8 +72,38 @@ function optimizeFigure(input, relativePath) {
   return { cached, relativePath: outputRelative };
 }
 
-export function slidevCli(work) {
-  return join(work, 'node_modules', '@slidev', 'cli', 'bin', 'slidev.mjs');
+export function bunCli() {
+  if (!process.versions.bun) {
+    throw new Error('Deck tooling runs under Bun >= 1.5.0 (use `bun run decks:build` or `bun run decks:dev`).');
+  }
+  return process.execPath;
+}
+
+let rootDependenciesReady;
+function ensureRootDependencies() {
+  if (rootDependenciesReady) return;
+  if (!existsSync(join(root, 'node_modules', '@slidev', 'cli'))) {
+    console.log('[deck] installing root dependencies (bun install --frozen-lockfile)');
+    const result = spawnSync(bunCli(), ['install', '--frozen-lockfile'], { cwd: root, stdio: 'inherit' });
+    if (result.error) throw new Error(`Cannot run Bun: ${result.error.message}`, { cause: result.error });
+    if (result.status !== 0) throw new Error(`bun install --frozen-lockfile failed: ${root}`);
+  }
+  rootDependenciesReady = true;
+}
+
+function installTheme() {
+  const parts = themeName.split('/');
+  if (parts.length > 2 || !parts.every(part => /^@?[a-z0-9][a-z0-9._-]*$/i.test(part))) {
+    throw new Error(`Invalid SLIDEV_THEME package name: ${themeName}`);
+  }
+  const target = join(workspaceModules, ...parts);
+  rmSync(target, { recursive: true, force: true });
+  mkdirSync(dirname(target), { recursive: true });
+  cpSync(themeDir, target, { recursive: true });
+}
+
+export function slidevCli() {
+  return join(root, 'node_modules', '@slidev', 'cli', 'bin', 'slidev.mjs');
 }
 
 export function selectSources(explicit = []) {
@@ -88,6 +122,16 @@ export function selectSources(explicit = []) {
 export function prepareDeck(source) {
   const slug = source.slice(sourceDir.length + 1, -3);
   const work = join(workspaceRoot, slug);
+  ensureRootDependencies();
+  installTheme();
+  // One-time cleanup of the old per-deck install layout (each deck used to
+  // carry its own ~480 MB node_modules, package.json, and bun.lock copy).
+  if (existsSync(join(work, 'node_modules', '@slidev'))) {
+    rmSync(join(work, 'node_modules'), { recursive: true, force: true });
+    rmSync(join(work, 'package.json'), { force: true });
+    rmSync(join(work, 'bun.lock'), { force: true });
+  }
+  mkdirSync(work, { recursive: true });
   const markdown = readFileSync(source, 'utf8');
   const parsed = parseSync(markdown, source);
   const referencePage = parsed.slides.findIndex(slide => slide.frontmatter.kicker?.startsWith('References')) + 1;
@@ -125,19 +169,6 @@ export function prepareDeck(source) {
       if (!references.has(n)) throw new Error(`${source}: panel citation ${n} has no WikiRef entry`);
       return `${tag} title="${title}" cite="${n}" href="#/${referencePage}?ref=${n}"`;
     });
-  const dependencies = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-  writeFileSync(join(work, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: dependencies.dependencies, devDependencies: dependencies.devDependencies }, null, 2));
-  cpSync(join(root, 'bun.lock'), join(work, 'bun.lock'));
   writeFileSync(join(work, 'slides.md'), content);
-  if (!existsSync(join(work, 'node_modules', '@slidev', 'cli'))) {
-    // On Windows, Bun may be exposed as a .cmd shim; run it through the shell.
-    const install = process.platform === 'win32'
-      ? spawnSync('bun install --frozen-lockfile', { cwd: work, stdio: 'inherit', shell: true })
-      : spawnSync('bun', ['install', '--frozen-lockfile'], { cwd: work, stdio: 'inherit' });
-    if (install.status !== 0) throw new Error(`Cannot install Slidev workspace dependencies with Bun: ${work}`);
-  }
-  // Copy the theme AFTER install: package managers wipe node_modules.
-  mkdirSync(join(work, 'node_modules', '@llm-wiki'), { recursive: true });
-  cpSync(themeDir, join(work, 'node_modules', '@llm-wiki', 'slidev-theme'), { recursive: true });
   return { work, slug };
 }

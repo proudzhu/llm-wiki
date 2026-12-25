@@ -24,6 +24,7 @@ This double layer (virtual files + wikilink resolver) is what lets a single text
 
 - **`wiki/decks/` holds sources, not build output**: Slidev Markdown files (`wiki/decks/<deck>.md`) and local source images (`wiki/decks/images/`). Deck Markdown files are excluded from MkDocs (`exclude_docs: decks/*.md`, except `decks/index.md`).
 - **Compilation output lives in `build/decks/`**: `scripts/build-slidev.mjs` (run by `bun run decks:build` or by `hooks.py`'s `on_startup` for `mkdocs build`, `serve`, and `gh-deploy`) prepares an isolated Slidev workspace under `.slidev/<deck>/` and exports a standalone HTML file to `build/decks/<deck>.html`. Both `.slidev/` and `build/` are gitignored; no HTML is stored under `wiki/decks/`. Local `build/decks/<deck>.html` keeps the two-level depth its `../../raw/...` and `../../wiki/...` links expect.
+- **One shared dependency tree**: Bun installs dependencies once at the repo root (`bun install --frozen-lockfile`); each `.slidev/<deck>/` workspace reuses the root `node_modules` by Node/Bun resolution, and the theme is copied once to `.slidev/node_modules/@llm-wiki/slidev-theme`. `prepareDeck()` bootstraps the root install if missing and deletes leftover per-deck install artifacts from older checkouts. `bun.lock` is the only JS lockfile.
 - **Virtual site files**: `hooks.py`'s `on_files` registers every compiled `build/decks/<deck>.html` (whose source `.md` still exists) as a generated `File` at `decks/<deck>.html`, so MkDocs publishes it to `site/decks/<deck>.html`. The site file sits only one level below the site root, so the hook rewrites link attributes and compiled component prop strings in memory: the `(../)*` prefix becomes the site depth, and `wiki/<rel>.md` becomes `<rel>.html` (`docs_dir` is `wiki/` and `use_directory_urls: false` publishes pages as `site/<rel>.html`). Only `href=` / `src=` values and string-encoded wiki Markdown links are touched — fragments are preserved and `zotero://` links are left alone. Exported images are already data URIs.
 - **Source files are never modified**: the rewrite is injected into the generated `File` content as bytes, not str — `copy_file()` writes str in text mode, which would turn `\n` into `\r\n` on Windows. Unresolved targets are logged at WARNING, so a dead deck link fails a `--strict` publish.
 - **Chinese paths**: the generated `href` is percent-encoded, while the target file on disk keeps its original UTF-8 name.
@@ -42,11 +43,20 @@ Three failure modes the conventions defend against:
 
 ## Quick commands
 
+Install locked toolchains in a fresh checkout:
+
+```powershell
+uv sync --locked                    # Python 3.14 from .python-version
+bun install --frozen-lockfile       # JS/deck deps at the repo root
+```
+
 Run a full strict build:
 
 ```powershell
 uv run mkdocs build --strict
 ```
+
+`uv run --locked mkdocs build --strict` is the stricter automated form (CI, pre-commit, `build_check.py`): it fails instead of silently refreshing `uv.lock`.
 
 Filter to only failing-level output:
 

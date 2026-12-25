@@ -2,10 +2,14 @@
   "name": "llm-wiki",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.5.0",
+  "engines": {
+    "bun": ">=1.5.0"
+  },
   "scripts": {
-    "decks:build": "bun scripts/build-slidev.mjs",
-    "decks:dev": "bun scripts/dev-slidev.mjs",
-    "decks:check": "bun scripts/probe-slidev.mjs build/decks site/decks"
+    "decks:build": "bun run scripts/build-slidev.mjs",
+    "decks:dev": "bun run scripts/dev-slidev.mjs",
+    "decks:check": "bun run scripts/probe-slidev.mjs build/decks site/decks"
   },
   "dependencies": {
     "katex": "^0.16.28"

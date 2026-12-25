@@ -18,7 +18,13 @@ function browserCandidates() {
       '/Applications/Chromium.app/Contents/MacOS/Chromium',
     ];
   }
-  return [];
+  return [
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/snap/bin/chromium',
+  ];
 }
 
 export async function launchBrowser() {
