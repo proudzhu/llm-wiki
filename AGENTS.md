@@ -18,8 +18,18 @@ llm-wiki/
 │   ├── concepts/           # Concept/topic pages
 │   ├── sources/            # Summary pages for each raw source
 │   ├── synthesis/          # Cross-source analysis, comparisons, insights
-│   └── queries/            # Saved query results and analyses
-├── schema/                 # Configuration and conventions
+│   ├── queries/            # Saved query results and analyses
+│   ├── decks/              # Slidev deck Markdown sources + local images + index.md
+│   └── javascripts/        # MathJax setup for MkDocs
+├── plugins/                # fix_obsidian_escapes MkDocs plugin (wikilink resolver)
+├── hooks.py                # MkDocs hooks: exposes raw/ files, publishes compiled decks
+├── deck-theme/             # Shared Slidev theme canvas
+├── scripts/                # Deck build/dev/probe scripts + link migration
+├── schema/                 # Build mechanics and conventions (BUILD.md)
+├── mkdocs.yml              # MkDocs Material config (docs_dir: wiki, nav, hooks)
+├── pyproject.toml / uv.lock      # Python 3.14 + MkDocs toolchain
+├── package.json / bun.lock       # Bun + Slidev toolchain (decks:build/dev/check)
+├── build/                  # Compiled deck HTML + site output (gitignored)
 ├── AGENTS.md               # Schema/conventions document (this file)
 └── README.md               # Project overview
 ```
@@ -138,6 +148,8 @@ Periodically (when requested), health-check the wiki using the **wiki-lint skill
 
 - **Python 必须通过 uv 运行**:`uv run python ...`、`uv run mkdocs build --strict` 等。不要裸调用 `python` —— 本机 PATH 中的 `python` 是 Microsoft Store 存根,静默返回退出码 49 且无任何输出
 - **依赖锁定**: `.python-version` 固定 Python 3.14，`uv sync --locked` 安装 Python 依赖（自动化脚本用 `uv run --locked`，不会改动 `uv.lock`）；JS/deck 工具链用 Bun，先 `bun install --frozen-lockfile`（`bun.lock` 是唯一 lockfile），命令为 `bun run decks:build` / `decks:dev` / `decks:check`
+- **Decks**: sources live in `wiki/decks/<deck>.md` (excluded from MkDocs docs); `mkdocs build`/`serve` compile them via `hooks.py` to `build/decks/<deck>.html` → `site/decks/<deck>.html`. Never store/edit compiled HTML in `wiki/decks/` or edit `.slidev/` workspaces.
+- **Preview / checks**: `uv run mkdocs serve` for local preview; `.githooks/pre-commit` (`core.hooksPath=.githooks`) and `.github/workflows/deploy.yml` run `uv run --locked mkdocs build --strict`.
 - `raw/` is **immutable** — never edit source documents in place
 - This is a **git repo** — commit often
 - Suggest new questions and sources to investigate
@@ -159,6 +171,7 @@ Reusable workflows are stored in `.agents/skills/`. Each skill has a `SKILL.md` 
 | **wiki-lint** | [`.agents/skills/wiki-lint/SKILL.md`](.agents/skills/wiki-lint/SKILL.md) | Health-checking the wiki — index drift, broken links, orphan pages, statistics verification |
 | **wiki-conflict-resolver** | [`.agents/skills/wiki-conflict-resolver/SKILL.md`](.agents/skills/wiki-conflict-resolver/SKILL.md) | Resolving Git rebase/merge conflicts in `wiki/index.md`, subdirectory indexes, and `wiki/log.md` — dedupes by slug/date and recalculates statistics |
 | **wiki-link-fixer** | [`.agents/skills/wiki-link-fixer/SKILL.md`](.agents/skills/wiki-link-fixer/SKILL.md) | Auto-fixing wikilink convention violations — missing category prefixes, `wiki/` prefixes, `../` prefixes, and `log.md` informal refs. Supports `--dry-run`, `--category`, `--file`; leaves truly broken links for manual review |
+| **wiki-deck-builder** | [`.agents/skills/wiki-deck-builder/SKILL.md`](.agents/skills/wiki-deck-builder/SKILL.md) | Building or updating a validated Slidev deck in `wiki/decks/` from wiki sources — figures, clickable citations, mandatory `decks:check` overflow probe |
 
 **Convention violations** (bare-slug wikilinks, `wiki/` prefixes, `../` prefixes in wikilinks) accumulate over time. To bulk-fix legacy links, run:
 

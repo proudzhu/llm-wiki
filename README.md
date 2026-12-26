@@ -26,11 +26,11 @@ llm-wiki/
 │   ├── concepts/           # Concept/topic pages
 │   ├── sources/            # Summary pages for each raw source
 │   ├── synthesis/          # Cross-source analysis, comparisons, insights
-│   └── queries/            # Saved query results and analyses
+│   ├── queries/            # Saved query results and analyses
+│   └── decks/              # Slidev deck Markdown sources + local images
 │
-├── schema/                 # Configuration and conventions
-│   └── AGENTS.md           # Instructions for the LLM on how to maintain the wiki
-│
+├── schema/                 # Build mechanics and conventions (BUILD.md)
+├── AGENTS.md               # Instructions for the LLM on how to maintain the wiki
 └── README.md               # This file
 ```
 
@@ -68,8 +68,14 @@ llm-wiki/
 
 - **Obsidian** — Markdown editor with graph view, web clipper, and plugin ecosystem
 - **qmd** — Local search engine for markdown files (hybrid BM25/vector search)
-- **Marp** — Markdown-based slide deck format
+- **Slidev** — Markdown-based slide deck format (decks live in `wiki/decks/`)
 - **Dataview** — Obsidian plugin for querying page frontmatter
+
+## Building the Site
+
+- `uv run mkdocs build --strict` — build the MkDocs site into `site/`; hooks.py also compiles decks in `wiki/decks/` to `build/decks/` and publishes them to `site/decks/`
+- `uv run mkdocs serve` — live local preview
+- `bun run decks:build` — compile decks only; `bun run decks:dev -- wiki/decks/<deck>.md` — live deck preview; `bun run decks:check` — probe built decks for overflow
 
 ## Version Control
 

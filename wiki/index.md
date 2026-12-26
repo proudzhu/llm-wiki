@@ -1964,7 +1964,7 @@
 
 ## Decks
 
-> `ppt/` 下的 HTML 演示文稿，构建时发布到 `site/ppt/`。
+> `wiki/decks/` 下的 Slidev 演示文稿源文件，构建时编译并发布到 `site/decks/`。
 
 | Page | Summary | Created |
 |------|---------|---------|
