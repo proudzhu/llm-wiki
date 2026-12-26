@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-08-04
-updated: 2026-12-13
+updated: 2026-12-26
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/braun-2021-loss-functions-speech-enhancement/full-text.md
@@ -26,6 +26,7 @@ sources:
   - raw/papers/liu-2026-array-invariant-speech-enhancement/full-text.md
   - raw/papers/apostolidis-2026-listen-first-output-based-multi-microphone/full-text.md
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/sato-2026-latency-controllable-speech-enhancement/full-text.md
   - raw/papers/ostergaard-2026-own-voice-cancellation/full-text.md
   - raw/papers/zmolikova-2023-neural-target-speech-extraction-overview/full-text.md
   - raw/papers/tesch-2023-insights-deep-nonlinear-filters/full-text.md
@@ -154,6 +155,7 @@ The single-channel representative-model matrix consolidating all four layers app
 | [[sources/laroche-2026-lisenet-embedded\|Laroche & Olsson 2026 (LiSenNet-NPU)]] | 2026 | Efficiency | NPU-redesigned LiSenNet for STM32N6: static int8 graph, int8 PESQ 3.01 at 4.83 ms/frame; operator set + streaming state as co-design axes |
 | [[sources/zhao-2025-lightweight-transformer\|Zhao & Madhu 2025 (LCT-GAN)]] | 2025 | Backbone ordering / efficiency | Sweeps 8 temporal-spectral bottleneck orderings at matched MACs → FTF (freq-time-freq) is the knee; cross-axis parameter sharing + 1 s-capped causal attention yield 0.14 M params / 0.35 G MAC/s at PESQ 3.06 |
 | [[sources/fu-2026-one-model-many-latencies\|Fu et al. 2026 (Real-time RE-USE)]] | 2026 | Latency | Makes latency a runtime variable: 30 configurations (look-ahead 0–2 × exit depth 3–12) from one 3.7M-param TF-Mamba checkpoint; 40–80 ms algorithmic, 10–25 ms compute |
+| [[sources/sato-2026-latency-controllable-speech-enhancement\|Sato et al. 2026 (Latency-Controllable SE)]] | 2026 | Latency | Single causal Conv-TasNet + switchable Latency Control Adapter bank: seven lookahead modes (20–650 ms standard, 5–162.5 ms ultra-low) from one backbone; beats seven per-latency models by +0.13/+0.53 dB SDR at 76% fewer stored params, fixed 1.46 G/s MACs |
 | [[sources/zhang-2025-composite-predictive-generative\|Zhang, Yan & Li 2025 (PGUSE)]] | 2025 | Training paradigm + efficiency | Parallel predictive–generative USE: CSM branch + magnitude-domain BBED diffusion, gated interaction, output fusion ($\alpha=0.4$), predictive-initialized [[concepts/truncated-diffusion\|truncated diffusion]] (25 → 3 steps); WSJ0-UNI PESQ 3.53 at 5.1M params / 26.3 GMACs vs SGMSE+ 3.19 / 8.0 TMACs |
 | [[sources/zhou-2025-human-like-perception-attention\|Zhou et al. 2025 (HPANet)]] | 2025 | Backbone / efficiency | Brain-inspired [[concepts/top-down-attention\|top-down attention]]: each module used once (attention encoder + TAM multi-scale concentration + DAM gated top-down reconstruction); VBD PESQ 3.59 at 2.50M / 64.60 GFLOPs vs CMGAN 3.41 / 116 G; DNS-2020 PESQ 3.61; real-street MOS 4.37 |
 | [[sources/jiang-2026-unified-survey-monaural-speech-enhancement\|Jiang et al. 2026 (Unified Monaural SE Survey)]] | 2026 | All (taxonomy + benchmark) | Two orthogonal axes (learning regime × modeling paradigm) plus hybrid as a third paradigm; four-category representation taxonomy; and an independent 43-method VoiceBank + DEMAND comparison spanning signal fidelity, perceptual quality, downstream preservation (SpkSim / SpeechBERTScore) and compute |
@@ -328,6 +330,8 @@ The efficiency frontier also has a **deployment axis** that params/MACs tables h
 
 **The baseline law the frontier escapes (Braun et al. 2021).** [[sources/braun-2021-cruse|CRUSE]] supplies the quantitative backdrop for this whole insight: under one training recipe on real recordings, DNSMOS improvement is a **surprisingly linear function of MACs** across NSnet2/CRUSE variants and baselines — merely resizing a model slides along the line. What moves a model *off* the line is architectural: the single-GRU bottleneck, $P$-disconnected parallel GRUs ($P=2,4$ beat $P=1$), and add-skips with trainable 1×1 convolutions (ΔMOS 0.38 at 4.3 M MACs, matching concat-skips at 4.8 M). Every later technique above — ERB compression, inplace conv, path decoupling, adaptive conv — is a further way of breaking the same linear quality-per-compute law. The paper also flags the law's uncomfortable limit: a classical stationarity-based suppressor still wins on quality-*per-MAC* (~0.12 MOS at a few thousand MACs).
 
+**The switchable-adapter variant (Sato et al. 2026).** Adjacent to Fu et al. in the latency-as-model-dimension move, [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026]] control only algorithmic latency, inside an otherwise fixed causal Conv-TasNet: a [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] bank of seven [[concepts/lookahead-module|lookahead-module]] adapters after the separator is trained with [[concepts/intra-batch-multi-latency-training|intra-batch multi-latency training]]. One model covers 20–650 ms (standard encoder) or 5–162.5 ms (ultra-low encoder) at a fixed 1.46 G/s, beats seven separately trained per-latency models by +0.13/+0.53 dB average SDR, and cuts stored parameters 104.1M → 24.5M (76%). Two extra data points for this synthesis: (i) the finer-shift ultra-low encoder (5 ms vs. 20 ms base) gives better SDR at equal total latency at higher MACs, reinforcing the encoder/domain axis; (ii) training all adapters per mini-batch acts as cross-latency distillation, lifting even the 5 ms mode 0.45 dB over the causal baseline.
+
 ## Insight 6: Multi-Channel SE Went "Estimate SCM → Beamform" → End-to-End → Array-Invariant
 
 The multi-channel arc has three phases, each relaxing an assumption of the previous:
@@ -476,6 +480,7 @@ Consolidating the four dataflow layers (input / output target / encoder-decoder 
 - [[concepts/rnnformer|RNNFormer]] — RTF-first dual-path block (time GRU + frequency MHSA); FastEnhancer's bottleneck
 - [[concepts/ftf-transformer|FTF Transformer]] · [[concepts/trapezoidal-causal-masking|Trapezoidal Causal Masking]] — the frequency–time–frequency bottleneck and its bounded-context attention, from LCT-GAN
 - [[concepts/universal-speech-enhancement|Universal SE]] · [[concepts/early-exit-speech-enhancement|Early-Exit SE]] · [[concepts/parallel-look-ahead-convolutions|Parallel Look-Ahead Convolutions]] — the latency-budget axis (Fu 2026)
+- [[concepts/latency-controllable-speech-enhancement|Latency-Controllable SE]] · [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] · [[concepts/lookahead-module|Lookahead Module (LAM)]] — algorithmic-latency-only second entry (Sato et al. 2026; Conv-TasNet + switchable adapters)
 - [[concepts/hybrid-predictive-generative-speech-enhancement|Hybrid Predictive–Generative Speech Enhancement]] · [[concepts/multi-branch-speech-enhancement-architecture|Multi-Branch SE Architecture]] — the survey-derived taxonomies for Insight 7's hybrid spread and for the encoder/decoder axis of Insight 4a
 - [[concepts/flow-matching-speech-enhancement|Flow Matching for SE]] · [[concepts/vae-based-speech-enhancement|VAE-Based SE]] · [[concepts/speech-representations-for-enhancement|Speech Representations for Enhancement]] · [[concepts/llm-inspired-speech-enhancement|LLM-Inspired SE]] — the paradigm / representation axes (Jiang 2026)
 
@@ -486,6 +491,7 @@ Consolidating the four dataflow layers (input / output target / encoder-decoder 
 - [[sources/fu-2019-metricgan|Fu, Liao, Tsao & Lin 2019 (MetricGAN)]] — the **metric turn**: the discriminator becomes a learned regression surrogate of PESQ/STOI, the generator runs on that gradient alone, and the conventional adversarial SE term is measured as inert; the origin of the metric-optimization axis that MetricGAN+/CMGAN/LiSenNet/FastEnhancer all descend from
 - [[sources/fu-2020-metricgan-post-processing|Fu et al. 2020 (MetricGAN post-processing)]] — decouples the metric turn from the backbone: pre-train conventionally, fine-tune against the surrogate; also the measured fixed-PE penalty and the high-frequency-artifact caveat of PESQ/STOI surrogates
 - [[sources/yan-2025-lisennet|Yan, Zhang, Fan, Zhou & Liu 2025 (LiSenNet)]] — sub-band conv + causal dual-path GRU + noise detector; the 37k/56M MACs/s operating point between GTCRN and CoFi-Lite
+- [[sources/sato-2026-latency-controllable-speech-enhancement|Sato, Moriya, Ochiai & Delcroix 2026 (Latency Controllable Speech Enhancement)]] — latency as a selectable parameter on a causal Conv-TasNet backbone: seven lookahead modes via a switchable Latency Control Adapter bank (intra-batch multi-latency training), +0.13/+0.53 dB SDR over seven per-latency models, 76% fewer stored parameters
 - [[sources/ahn-2026-fastenhancer|Ahn, Han, Woo & Kim 2026 (FastEnhancer)]] — RTF-first streaming SE: RNNFormer bottleneck, time-kernel-1 convolutions, BN fusion; new quality-vs-speed Pareto frontier on Voicebank-Demand
 - [[sources/li-2024-dbccrn|Li, Sun, Zhang & Van hamme 2024 (DBCCRN)]] — SA-SNR loss + ScaleError metric/scaled-test-set recipe; dual-branch speech+noise complex CRN, PESQ 3.16 VBD at 8.31M params
 - [[sources/fu-2021-metricgan-plus|Fu et al. 2021 (MetricGAN+)]] — hardens the from-scratch metric-surrogate line: noisy-speech $D$ targets, load-bearing replay buffer, learnable sigmoid mask; PESQ 3.15 SOTA at an unchanged BLSTM, and the SpeechBrain-released recipe later PESQ-proxy losses inherit

@@ -17,7 +17,7 @@ layout: cover
 
 # 单通道语音增强模型演进
 
-<div class="wiki-lead">17 个代表性模型，三条主线：编码器-解码器与双路径、轻量化实时、状态空间与生成前沿。每个模型按「架构 / 输入输出 / 损失 / 消融与指标」四维展开，并附横向对比与选型指南。</div>
+<div class="wiki-lead">18 个代表性模型，三条主线：编码器-解码器与双路径、轻量化实时、状态空间与生成前沿。每个模型按「架构 / 输入输出 / 损失 / 消融与指标」四维展开，并附横向对比与选型指南。</div>
 
 <div class="wiki-route-board">
 <WikiPanel title="① 编码器-解码器与双路径 · 7 个系统">
@@ -30,15 +30,15 @@ CRN · ICCRN · DPCRN · DeepFilterNet · DPT-FSNet · CMGAN · SEMamba
 TRU-Net · GTCRN · AdaptCRN · LiSenNet · FastEnhancer · CoFi-Lite · μNet
 
 </WikiPanel>
-<WikiPanel title="③ 新范式前沿 · 3 个系统">
+<WikiPanel title="③ 新范式前沿 · 4 个系统">
 
-SICRN · SSE-Net · DriftSE
+SICRN · SSE-Net · DriftSE · LCA
 
 </WikiPanel>
 </div>
 
 <!--
-范围限定为单麦克风（monaural / single-channel）语音去噪与去混响模型，不含多通道波束形成、目标说话人提取与多模态融合。所有数字来自本 wiki 的 sources 页面与 raw 全文，跨论文的不同数据集结果不做合并。模型顺序按首次发表年份排列，从 2018 年 CRN 到 2026 年 DriftSE。
+范围限定为单麦克风（monaural / single-channel）语音去噪与去混响模型，不含多通道波束形成、目标说话人提取与多模态融合。所有数字来自本 wiki 的 sources 页面与 raw 全文，跨论文的不同数据集结果不做合并。模型顺序按首次发表年份排列，从 2018 年 CRN 到 2026 年 DriftSE / LCA。
 -->
 
 ---
@@ -98,7 +98,7 @@ TRU-Net → GTCRN → AdaptCRN / LiSenNet → FastEnhancer / CoFi-Lite / μNet�
 </WikiPanel>
 <WikiPanel title="③ 新范式前沿">
 
-SICRN 用 S4ND 状态空间 + 原位卷积；SSE-Net 做脉冲原生 SNN；DriftSE 把去噪写成分布均衡的单步生成模型。分别替换<i>序列算子、计算单元、训练范式</i>。
+SICRN 用 S4ND 状态空间 + 原位卷积；SSE-Net 做脉冲原生 SNN；DriftSE 把去噪写成分布均衡的单步生成模型；LCA 用适配器组在推理时按延迟预算切换前瞻，把<i>延迟</i>变成可调参数。分别替换<i>序列算子、计算单元、训练范式、延迟控制方式</i>。
 
 </WikiPanel>
 </div>
@@ -107,7 +107,7 @@ SICRN 用 S4ND 状态空间 + 原位卷积；SSE-Net 做脉冲原生 SNN；Drift
 |---|---|---|---|
 | 编解码与双路径 | 2018 — 2024 | CRN、ICCRN、DPCRN、DeepFilterNet、DPT-FSNet、CMGAN、SEMamba | 如何用更强上下文与更细输出目标提升 PESQ / SI-SDR |
 | 轻量化实时 | 2021 — 2026 | TRU-Net、GTCRN、AdaptCRN、LiSenNet、FastEnhancer、CoFi-Lite、μNet | 如何在 0 前瞻、低 RTF、几十 K 参数内保住质量 |
-| 新范式 | 2024 — 2026 | SICRN、SSE-Net、DriftSE | 换序列模型 / 换计算硬件模型 / 换生成式训练目标 |
+| 新范式 | 2024 — 2026 | SICRN、SSE-Net、DriftSE、LCA | 换序列模型 / 换计算硬件模型 / 换生成式训练目标 / 换延迟控制方式 |
 
 <!--
 三条主线并非互斥：SICRN 同时属于「非下采样原位编解码」；AdaptCRN 基于 GTCRN；CMGAN 与 SEMamba 都采用解耦幅度/相位（或复数残差）解码。分类按卡片讲述的中心贡献划分。
@@ -118,7 +118,7 @@ kicker: Timeline
 class: dense
 ---
 
-## 17 个节点，2018 → 2026
+## 18 个节点，2018 → 2026
 
 <div class="wiki-grid wiki-timeline" style="grid-template-columns: repeat(6, minmax(0, 1fr))">
 <WikiPanel title="CRN · 2018">
@@ -206,10 +206,15 @@ RNNFormer：时间 GRU + 频率 MHSA，92 K / RTF 0.022。
 Drifting Models 单步生成（1 NFE），VBD PESQ 3.15。
 
 </WikiPanel>
+<WikiPanel title="LCA · 2026">
+
+适配器组切换 0–63 帧前瞻，7 档延迟 5–650 ms；24.5 M / 1.46 G MACs/s。
+
+</WikiPanel>
 </div>
 
 <!--
-年份取论文首次发表年。CMGAN 2024 是 TASLP 期刊版（会议版 2022）；SEMamba 为 SLT 2024；μNet、SSE-Net、DriftSE 为 2026 年预印本 / 期刊。参数与算力数字均取各论文自报值，统计口径（MACs/s、FLOPs、MMACs）未统一。
+年份取论文首次发表年。CMGAN 2024 是 TASLP 期刊版（会议版 2022）；SEMamba 为 SLT 2024；μNet、SSE-Net、DriftSE 为 2026 年预印本 / 期刊，LCA 为 Interspeech 2026。参数与算力数字均取各论文自报值，统计口径（MACs/s、FLOPs、MMACs）未统一。
 -->
 
 ---
@@ -217,7 +222,7 @@ kicker: Design Axes
 class: dense
 ---
 
-## 五条几乎正交的轴：目标、表征、编解码、骨干、效率
+## 六条几乎正交的轴：目标、表征、编解码、骨干、效率、延迟
 
 <div class="wiki-lead">领域进展不是单线替换，而是每条轴各有前沿；一个 2026 系统 = 每条轴上各选一个点。</div>
 
@@ -228,6 +233,7 @@ class: dense
 | 编解码结构 | 下采样 U-Net → 原位不下采样 / 倒谱分支 → 粗/细双路径 → 非对称窗 | CRN、ICCRN、SICRN、CoFi-Lite、μNet |
 | 序列骨干 | LSTM → 双路径 RNN → 双路径 Transformer → Mamba/SSM → SNN | CRN、DPCRN、DPT-FSNet、SEMamba、SICRN、SSE-Net |
 | 效率约束 | 分组卷积/GRU、动态卷积、带压缩、共享投影、int8 量化、RTF 优先 | TRU-Net、GTCRN、AdaptCRN、FastEnhancer、CoFi-Lite、μNet |
+| 延迟 / 前瞻 | 固定 0 前瞻因果 → 固定前瞻 / 非因果 → 推理时多档切换 | TRU-Net、GTCRN、μNet、FastEnhancer、LCA |
 
 <div class="wiki-grid three">
 <WikiPanel title="目标越来越「像滤波器」">
@@ -248,7 +254,7 @@ LSTM → 双路径 → Transformer → Mamba：扩大有效上下文的同时把
 </div>
 
 <!--
-整理自 wiki 综合页 deep-speech-enhancement 的七个正交轴（本 deck 去掉多通道融合与条件化两条，加入效率约束作为独立轴）。DeepVQE 属于联合 AEC/NS 任务，这里只引用其 CCM 目标作为目标演进节点，不单列卡片。
+整理自 wiki 综合页 deep-speech-enhancement 的正交轴（本 deck 去掉多通道融合与条件化两条，并将效率约束与延迟 / 前瞻列为独立轴）。DeepVQE 属于联合 AEC/NS 任务，这里只引用其 CCM 目标作为目标演进节点，不单列卡片。
 -->
 
 ---
@@ -1434,6 +1440,74 @@ $$\mathrm{L}_{\mathrm{drift}}= E_{\varepsilon}[ \| \varphi (x) - sg( \varphi (x)
 -->
 
 ---
+kicker: "Architecture · Input / Output"
+class: dense
+---
+
+## <span class="wiki-model">LCA</span>延迟控制适配器：一组 LAM 按预算切换前瞻
+
+<WikiFigure src="../../raw/papers/sato-2026-latency-controllable-speech-enhancement/figures/system_ed.svg" alt="LCA 概念图：一组卷积前瞻适配器由开关按延迟预算选择（Fig. 2）" ref="18" caption="Sato et al., Interspeech 2026 · Fig. 2" wide />
+
+<div class="wiki-grid two">
+<WikiPanel title="模型架构">
+
+主干为因果 Conv-TasNet（B=256 瓶颈通道，R=4 repeats，每 repeat X=8 膨胀卷积块，H=512，核 P=3）。LCA 插在 separator 之后：K=7 个 LAM 适配器组成适配器组，每个适配器是 X=6 个深度可分离膨胀 1-D 卷积块（核 3，膨胀 2⁰–2⁵），每块按单调二值模式 b 取因果 / 非因果；前瞻 T<sub>la</sub> = Σ b<sub>i</sub>2<sup>i−1</sup> ∈ {0,1,3,7,15,31,63} 帧。推理时只选一个适配器；共享方案按块在适配器间共享因果 / 非因果参数，仅 2M 参数、与 K 无关。
+
+</WikiPanel>
+<WikiPanel title="输入输出与代价">
+
+输入 16 kHz 含噪波形，输出增强波形。标准编码器 (L<sub>len</sub>, L<sub>shift</sub>) = (320, 160)、4096 滤波器、τ<sub>enc</sub> = 20 ms → 7 档 τ ∈ {20,30,50,90,170,330,650} ms；超低延迟编码器 (80, 40)、1024 滤波器、τ<sub>enc</sub> = 5 ms → τ ∈ {5,7.5,12.5,22.5,42.5,82.5,162.5} ms。推理 MACs 恒为 1.46 G/s（与 7 模型基线相同，只跑一条前瞻路径）；总参数 16.5 M（C-1 共享）/ 24.5 M（C-2 不共享），对比 7 个独立模型 104.1 M（−76%）。
+
+</WikiPanel>
+</div>
+
+<!--
+Sato, Moriya, Ochiai & Delcroix（NTT, Inc. Japan），Interspeech 2026，arXiv:2612.30650。核心思想：不改变骨干也能改变算法延迟——把前瞻做成可插拔适配器组，推理时按可用延迟预算选一个。LAM 插入位置选在 separator 之后（R=4 的第 4 块后），论文脚注称三处初步试验中该位置最佳。超低延迟编码器在相同总延迟下优于标准编码器（更细 shift），但 MACs 更高。限制：只控算法延迟，MACs 不随延迟档变化；训练成本随 K 增长；Fig. 3 为纯图形结果，无逐点数值表。
+-->
+
+---
+kicker: "Loss · Ablation"
+class: dense
+---
+
+## <span class="wiki-model">LCA</span>批内多延迟训练：单模型 7 档预算，平均 +0.13 dB SDR
+
+$$\mathrm{L}= \frac{1}{K} \sum_{i=1}^{K} -\mathrm{SNR}(\hat{x}^{(i)}, x) , \quad K= 7$$
+
+<div class="wiki-note">批内多延迟训练（intra-batch multi-latency）把同一输入过一个 mini-batch 内的全部 K=7 个适配器、损失取平均；骨干与适配器参数联合优化；推理时只选一个适配器。</div>
+
+<div class="wiki-grid two">
+<WikiPanel title="消融（Table 2，SDR dB；加性前瞻）">
+
+| 配置 | +10 ms | +70 ms | +310 ms |
+|---|---|---|---|
+| <b>C-2（完整）</b> | <b>17.03</b> | <b>17.30</b> | <b>17.43</b> |
+| 去整网联合训练 | 16.67 | 16.73 | 16.77 |
+| 去 LCA 内因果块 | 16.75 | 17.00 | 17.11 |
+| 去批内多延迟训练 | 16.80 | 17.08 | 17.22 |
+
+<div class="wiki-note">冻结骨干只训适配器、去掉适配器内因果块、或用随机单适配器替代全 K 平均，三项 SDR 均下降。</div>
+
+</WikiPanel>
+<WikiPanel title="代价与关键指标（7 档）">
+
+| 系统 | MACs [G/s] | 参数量 |
+|---|---|---|
+| A-1 因果 | 1.31 | 13.3 M |
+| B-1 卷积前瞻 ×7 | 1.46 | 104.1 M |
+| C-1 LCA 共享 | 1.46 | 16.5 M |
+| <b>C-2 LCA 不共享</b> | <b>1.46</b> | <b>24.5 M</b> |
+
+<div class="wiki-note">C-2 七档平均 SDR 高于 B-1：标准编码器 +0.13 dB、超低延迟编码器 +0.53 dB；5 ms 时比因果 A-1 高 +0.45 dB。Fig. 3 仅图形结果。</div>
+
+</WikiPanel>
+</div>
+
+<!--
+来源：wiki/sources/sato-2026-latency-controllable-speech-enhancement.md 与论文 Table 1–2。数据：LibriSpeech 干净语音 + DNS4 噪声，16 kHz，SNR ~ U[0,20] dB，50k/3k/2k 训练 / 开发 / 评测混合；指标 SDR、DNSMOS P.835 OVRL（Fig. 3 图形，无逐点数值）。与 VBD / DNS 的 PESQ 表不可比。训练成本：每个 mini-batch 需跑全部 K 个适配器，论文未报告训练时间开销。
+-->
+
+---
 kicker: "Benchmark · VoiceBank-DEMAND"
 class: dense
 ---
@@ -1469,7 +1543,7 @@ class: dense
 
 ## 换数据集就换一把尺：其余模型的自报数字
 
-<div class="wiki-lead">CRN、DPCRN、ICCRN 在 WSJ0 上评估，TRU-Net、SICRN、CoFi-Lite、μNet、DriftSE 在 DNS 或内嵌测试集上评估；这些数字不能和上一页 VBD 混排。</div>
+<div class="wiki-lead">CRN、DPCRN、ICCRN 在 WSJ0 上评估，TRU-Net、SICRN、CoFi-Lite、μNet、DriftSE、LCA 在 DNS / LibriSpeech 或内嵌测试集上评估；这些数字不能和上一页 VBD 混排，LCA 只报 SDR / DNSMOS 无 PESQ，跨行比较仅作定性参考。</div>
 
 | 模型 | 数据集 / 条件 | PESQ | 其他指标 | 备注 |
 |---|---|---|---|---|
@@ -1481,6 +1555,7 @@ class: dense
 | CoFi-Lite | DNS3 Simulated | 2.16 | ESTOI 76.10 · SI-SNR 11.80 dB | P.808 3.53；GTCRN 2.07 |
 | μNet | DNS 非混响 | 2.27 | SI-SDR 13.53 dB · BAK 3.71 | MUSHRA 77.78；GTCRN 2.26 |
 | DriftSE | DNS 2020 blind（真实录音） | — | WV-MOS 2.65 · SCOREQ 2.97 · OVRL 3.31 | SGMSE+ 2.34 / 2.95 |
+| LCA | LibriSpeech + DNS4，16 kHz，SNR 0–20 dB | — | SDR 17.03–17.43 dB（+10/+70/+310 ms）· DNSMOS P.835 OVRL | 7 档延迟 20–650 ms；24.5 M / 1.46 G MACs/s；未测 PESQ |
 
 <div class="wiki-grid three">
 <WikiPanel title="VBD 乐观">
@@ -1501,7 +1576,7 @@ MACs/s、MACs、G FLOPs、MMACs 并存；μNet 28 MMACs 与 GTCRN 39.6 MMACs/s �
 </div>
 
 <!--
-DPCRN 的 DNS-3 blind P.835 为 Speech 3.76 / Background 4.34 / Overall 3.57；TRU-Net WHAMR! 为 PESQ1 2.51 / STOI 81.22% / SI-SDR 3.51 dB。μNet 的 PESQ 2.27 含 NAL −30 dB 设置；其 MSE 变体 PESQ 1.90 但 BAK 4.03。ICCRN 在 −5 dB babble 下 STOI 全场最高，比 DPCRN(CSM) 高 1.27 pp。数据均来自对应 sources 页面。
+DPCRN 的 DNS-3 blind P.835 为 Speech 3.76 / Background 4.34 / Overall 3.57；TRU-Net WHAMR! 为 PESQ1 2.51 / STOI 81.22% / SI-SDR 3.51 dB。μNet 的 PESQ 2.27 含 NAL −30 dB 设置；其 MSE 变体 PESQ 1.90 但 BAK 4.03。ICCRN 在 −5 dB babble 下 STOI 全场最高，比 DPCRN(CSM) 高 1.27 pp。LCA 只报 SDR 与 DNSMOS（Fig. 3 仅图形，无逐点数值），数据集为 LibriSpeech + DNS4 模拟混合，不能与 DNS 真实录音或 VBD PESQ 表直接比较。数据均来自对应 sources 页面。
 -->
 
 ---
@@ -1528,10 +1603,11 @@ class: dense
 | TRU-Net | 0.38 M | 未报告 | 0 ms / 8 ms hop |
 
 </WikiPanel>
-<WikiPanel title="较大模型（0.46 M – 17.6 M 参数）">
+<WikiPanel title="较大模型（0.46 M – 24.5 M 参数）">
 
 | 模型 | 参数 | 算力 | 前瞻 |
 |---|---|---|---|
+| LCA（7 档预算） | 24.5 M | 1.46 G MACs/s | 20–650 ms 可切换 |
 | CRN | 17.58 M | 未报告 | 0 前瞻 |
 | SEMamba | 2.26 M | 65.46 G FLOPs | 非因果 |
 | SICRN | 2.16 M | 4.24 G MACs/s | 0 ms |
@@ -1570,7 +1646,7 @@ CRN、GTCRN、CoFi-Lite、LiSenNet 等只估幅度并复用含噪相位（LiSenN
 </WikiPanel>
 <WikiPanel title="③ 延迟与因果性的硬边界">
 
-CMGAN、DPT-FSNet、SEMamba 高级版是离线整句模型；TRU-Net、GTCRN、AdaptCRN、CoFi-Lite、ICCRN 是 0 前瞻因果；μNet 非对称窗压到 4–16 ms，但 4 ms 下 int8 明显退化；FastEnhancer-B 流式 RTF 0.022，但 262 M MACs 高于 GTCRN。
+CMGAN、DPT-FSNet、SEMamba 高级版是离线整句模型；TRU-Net、GTCRN、AdaptCRN、CoFi-Lite、ICCRN 是 0 前瞻因果；μNet 非对称窗压到 4–16 ms，但 4 ms 下 int8 明显退化；FastEnhancer-B 流式 RTF 0.022，但 262 M MACs 高于 GTCRN；LCA 用 7 个适配器把前瞻做成 5–650 ms 可切换，但 MACs 恒为 1.46 G/s（只控算法延迟，不控计算延迟），训练时每 batch 需跑全部 K 个适配器。
 
 </WikiPanel>
 <WikiPanel title="④ 数据分布与泛化">
@@ -1601,6 +1677,7 @@ class: dense
 | 极致省算力（移动端 / 云端成本） | CoFi-Lite | GTCRN | 12.87 MMACs/s 为全场最低；参数量 83 K 高于 GTCRN；不建模相位 |
 | 0 前瞻实时 + 较高 PESQ | LiSenNet / AdaptCRN | GTCRN | VBD PESQ 3.07 / 2.98，37 K / 135 K；LiSenNet 靠 GLA 后处理相位，AdaptCRN 大骨干上不划算 |
 | 流式 CPU 极致低 RTF | FastEnhancer-B / T | GTCRN | B: 92 K / 262 M MACs · RTF 0.022（Xeon）· PESQ 3.13；T: 22 K / 55 M · RTF 0.012 · PESQ 2.99；MACs 高但实测更快 |
+| 多档延迟预算（同一 checkpoint） | LCA（C-2） | — | 适配器组 7 档前瞻 0–63 帧：标准编码器 20–650 ms、超低延迟 5–162.5 ms；24.5 M / 1.46 G MACs/s；只控算法延迟，单通道加性噪声验证 |
 | 低 SNR 保 STOI / 倒谱建模 | ICCRN | — | WSJ0 −5 dB babble STOI 84.48% / PESQ 2.23；0.46 M / 2.09 G MACs；因果，仅在 WSJ0 验证 |
 | 离线最高质量（可整句处理） | SEMamba (+PCS) | CMGAN / DPT-FSNet | VBD PESQ 3.55 / 3.69；PCS 换 CBAK；CMGAN 3.41 且需指标判别器训练 |
 | 48 kHz 全带 + 深度滤波结构 | DeepFilterNet | — | 1.8 M / 0.35 GMACs/s，ERB 增益 + ≤5 kHz 5 阶 DF；周期性成分建模强 |
@@ -1644,12 +1721,12 @@ VBD 接近饱和、DNS 更严；PESQ、SI-SDR、DNSMOS、MUSHRA、WER 排序不�
 
 <WikiPanel title="5 · 前沿在替换计算范式，赢家未定">
 
-SSM（SICRN、SEMamba）、SNN（SSE-Net）、单步生成（DriftSE）各有硬伤：SICRN 无混响差距扩大；SSE-Net 与 ANN SOTA 仍有明显差距且能耗为代理指标；DriftSE 单步指标低于蒸馏基线、参数未报告。未来两年值得观察的是这三条线与轻量化主线的交叉，而不是某一条线取代 CRN。
+SSM（SICRN、SEMamba）、SNN（SSE-Net）、单步生成（DriftSE）、延迟控制（LCA）各有硬伤：SICRN 无混响差距扩大；SSE-Net 与 ANN SOTA 仍有明显差距且能耗为代理指标；DriftSE 单步指标低于蒸馏基线、参数未报告；LCA 只控算法前瞻、MACs 固定。未来两年值得观察的是这几条线与轻量化主线的交叉，而不是某一条线取代 CRN。
 
 </WikiPanel>
 
 <!--
-本 deck 的数据全部来自 llm-wiki 的 17 个模型 sources 页面（及其 raw 论文全文）。最强证据：CRN 的因果 CED + LSTM 模板、DPCRN 的频率分辨率消融、DeepFilterNet 的 DF vs cRM 对比、DPT-FSNet 的匹配复杂度消融、GTCRN 的逐模块消融、ICCRN 的倒谱分支消融、CMGAN 的解耦解码器消融、SEMamba 的 Mamba vs Transformer 消融、FastEnhancer 的时间核/BN 消融。最需要谨慎的数字：跨数据集的 PESQ、未统一口径的 MACs/FLOPs 与 RTF、以及论文未报告的字段（均标 NR）。
+本 deck 的数据全部来自 llm-wiki 的 18 个模型 sources 页面（及其 raw 论文全文）。最强证据：CRN 的因果 CED + LSTM 模板、DPCRN 的频率分辨率消融、DeepFilterNet 的 DF vs cRM 对比、DPT-FSNet 的匹配复杂度消融、GTCRN 的逐模块消融、ICCRN 的倒谱分支消融、CMGAN 的解耦解码器消融、SEMamba 的 Mamba vs Transformer 消融、FastEnhancer 的时间核/BN 消融、LCA 的三项训练消融。最需要谨慎的数字：跨数据集的 PESQ、未统一口径的 MACs/FLOPs 与 RTF、以及论文未报告的字段（均标 NR）。
 -->
 
 ---
@@ -1657,7 +1734,7 @@ kicker: References
 class: dense
 ---
 
-## 参考文献 · 17 篇
+## 参考文献 · 18 篇
 
 <div class="wiki-refs">
 <WikiRef n="1" href="../../wiki/sources/tan-2018-convolutional-recurrent-network-speech-enhancement.md" text="Tan &amp; Wang. A Convolutional Recurrent Neural Network for Real-Time Speech Enhancement. INTERSPEECH 2018." />
@@ -1677,6 +1754,7 @@ class: dense
 <WikiRef n="15" href="../../wiki/sources/xu-2026-drifting-models-speech-enhancement.md" text="Xu, Caviedes-Nozal, Kleijn, Yan &amp; Olsson. Speech Enhancement Based on Drifting Models. arXiv 2026." />
 <WikiRef n="16" href="../../wiki/sources/liu-2023-iccrn.md" text="Liu &amp; Zhang. ICCRN: Inplace Cepstral Convolutional Recurrent Neural Network for Monaural Speech Enhancement. ICASSP 2023." />
 <WikiRef n="17" href="../../wiki/sources/ahn-2026-fastenhancer.md" text="Ahn, Han, Woo &amp; Kim. FastEnhancer: Speed-Optimized Streaming Neural Speech Enhancement. ICASSP 2026." />
+<WikiRef n="18" href="../../wiki/sources/sato-2026-latency-controllable-speech-enhancement.md" text="Sato, Moriya, Ochiai &amp; Delcroix. Latency Controllable Speech Enhancement. Interspeech 2026." />
 </div>
 
 <!--

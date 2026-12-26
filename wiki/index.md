@@ -810,6 +810,8 @@
 | [[entities/shilin-zeng\|Shilin Zeng]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
 | [[entities/kai-li-tsinghua\|Kai Li (Tsinghua University)]] | Tsinghua University — co-author of FocusMe (bone-conduction-guided speech enhancement) | 2026-12-24 |
 | [[entities/wei-shi\|Wei Shi]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
+| [[entities/hiroshi-sato\|Hiroshi Sato]] | NTT, Inc., Japan — speech enhancement, target speaker extraction, self-supervised representation losses | 2026-12-26 |
+| [[entities/takafumi-moriya\|Takafumi Moriya]] | NTT, Inc., Japan — speech enhancement and target speaker extraction | 2026-12-26 |
 
 ---
 
@@ -1556,6 +1558,11 @@
 | [[concepts/focusme\|FocusMe]] | Causal AC–BC speech enhancement framework: cross-attention fusion (CAFF) plus enrollment-free frame-level BC speaker conditioning (FSE) | 2026-12-24 |
 | [[concepts/cross-attention-feature-fusion\|Cross-Attention Feature Fusion (CAFF)]] | AC-query / BC-key cross-attention with frequency pooling, learned per-bin gate and bounded residual for AC–BC complex-spectrum fusion | 2026-12-24 |
 | [[concepts/frame-level-speaker-embedding\|Frame-Level Speaker Embedding (FSE) Extractor]] | Causal per-frame BC speaker embeddings trained with AAM-Softmax on VAD frames as an enrollment-free target-speaker cue | 2026-12-24 |
+| [[concepts/latency-control-adapter\|Latency Control Adapter (LCA)]] | Latency-controllable SE model: shared causal Conv-TasNet backbone + switchable bank of lookahead-module adapters, seven latency modes from one model | 2026-12-26 |
+| [[concepts/latency-controllable-speech-enhancement\|Latency-Controllable Speech Enhancement]] | Single SE system operating at multiple latency budgets: shared backbone + latency-specific lookahead module selected at inference | 2026-12-26 |
+| [[concepts/lookahead-module\|Lookahead Module (LAM)]] | Stack of dilated depthwise-separable 1-D conv blocks whose binary causality pattern sets added lookahead T_la = sum b_i 2^(i-1) | 2026-12-26 |
+| [[concepts/intra-batch-multi-latency-training\|Intra-Batch Multi-Latency Training]] | Runs the same mini-batch through all K latency adapters and averages negative SNR losses, sharing knowledge across latency modes | 2026-12-26 |
+| [[concepts/conv-tasnet\|Conv-TasNet]] | Time-domain encoder–separator–decoder network with learned 1-D conv filterbanks and a dilated depthwise-separable TCN separator | 2026-12-26 |
 
 ---
 
@@ -1898,6 +1905,7 @@
 | [[sources/qian-2026-active-listening\|Qian, Pei, Zhang & Huang 2026]] | Active-listening task and AL-PPO recurrent policy for microphone-array pose control in target speech extraction | 2026-12-21 |
 | [[sources/chi-2026-late-steering-fusion\|Chi, Ke, Li, Rao, Li & Zheng 2026]] | Chi et al. address the repeated inference cost of DOA-conditioned neural speech extraction when several requested speakers must be recovered from the same mixture. | 2026-12-22 |
 | [[sources/liu-2026-focusme\|Liu, Liu, Zou, Zeng, Li & Shi 2026]] | FocusMe is a causal air-conduction (AC) / bone-conduction (BC) speech enhancement system that uses synchronized BC speech for two complementary purposes: adaptive acoustic reconstruction and enrollment-free speaker conditioning. | 2026-12-24 |
+| [[sources/sato-2026-latency-controllable-speech-enhancement\|Sato, Moriya, Ochiai & Delcroix 2026]] | Proposes latency-controllable speech enhancement: one causal enhancement model that can switch its effective lookahead at inference time to match the available latency budget, instead of maintaining a separately trained model per budget. | 2026-12-26 |
 
 ---
 
@@ -1966,10 +1974,10 @@
 
 ## Statistics
 
-- **Total pages**: 1905
-- **Entities**: 800
-- **Concepts**: 737
-- **Sources**: 333
+- **Total pages**: 1913
+- **Entities**: 802
+- **Concepts**: 742
+- **Sources**: 334
 - **Synthesis**: 25
 - **Queries**: 10
-- **Last updated**: 2026-12-24
+- **Last updated**: 2026-12-26

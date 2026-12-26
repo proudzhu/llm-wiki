@@ -1,13 +1,14 @@
 ---
 type: concept
 created: 2026-05-23
-updated: 2026-11-29
+updated: 2026-12-26
 sources:
   - raw/papers/wang-2021-magnitude-phase-compensation/full-text.md
   - raw/papers/westhausen-2022-tplcnet/full-text.md
   - wiki/sources/wu-2026-dbmif-multimodal-fusion.md
   - raw/papers/pascual-2017-segan/full-text.md
   - raw/papers/zhao-2024-sicrn/full-text.md
+  - raw/papers/sato-2026-latency-controllable-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - deep-learning
@@ -94,6 +95,10 @@ The [[concepts/frequency-domain-loss|frequency domain loss for time-domain netwo
 - **Context dependency**: Performance scales with input frame length (more context → better enhancement)
 - **Computational efficiency**: Can be more efficient than iterative phase reconstruction methods
 
+## Controllable latency on a time-domain backbone
+
+[[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026]] use a time-domain Conv-TasNet backbone and show that its encoder kernel/stride directly sets the base algorithmic latency: at 16 kHz, $(L_{\mathrm{len}},L_{\mathrm{shift}})=(320,160)$ gives $\tau_{\mathrm{enc}}=20$ ms and $(80,40)$ gives $5$ ms. At equal total latency, the finer ultra-low shift yields better SDR because it projects the waveform into the feature domain more precisely, at the cost of additional MACs. Adding a switchable [[concepts/lookahead-module|lookahead module]] adapter bank ([[concepts/latency-control-adapter|Latency Control Adapter]]) after the separator makes lookahead — and therefore total latency — selectable at inference within one model.
+
 ## Related Concepts
 
 - [[concepts/frequency-domain-loss|Frequency Domain Loss for Time-Domain Networks]]
@@ -102,11 +107,16 @@ The [[concepts/frequency-domain-loss|frequency domain loss for time-domain netwo
 - [[concepts/deep-learning-for-signal-processing|Deep Learning for Signal Processing]]
 - [[concepts/target-speaker-extraction|Target Speaker Extraction]]
 - [[concepts/pseudo-qmf-bank|Pseudo-QMF Bank]] — the subband time-domain front-end used by DBMIF
+- [[concepts/conv-tasnet|Conv-TasNet]] — time-domain encoder–separator–decoder backbone (Luo & Mesgarani 2019); backbone of Sato et al. 2026
+- [[concepts/lookahead-module|Lookahead Module (LAM)]] — dilated conv lookahead block
+- [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] — switchable lookahead adapter bank
+- [[concepts/latency-controllable-speech-enhancement|Latency-Controllable Speech Enhancement]]
 
 ## Related Sources
 
 - [[sources/pascual-2017-segan|Pascual, Bonafonte & Serrà 2017: SEGAN]] — the origin of the lineage: first waveform-level enhancer, adversarially trained, no STFT stage at all; the objective later replaced by spectral losses on the same U-Net shape
 - [[sources/wu-2026-dbmif-multimodal-fusion|Wu et al. 2026: DBMIF]] — waveform-domain AC/BC fusion operating in 4 PQMF subbands, GAN-trained, 12.42 dB SI-SDR / 2.70 PESQ
+- [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026: Latency Controllable Speech Enhancement]] — Conv-TasNet encoder kernel/stride sets base latency (5 vs 20 ms); LCA adapter bank makes lookahead selectable at inference
 - [[sources/pandey-2019-cnn-speech-enhancement-time-domain|Pandey & Wang 2019: CNN-Based Speech Enhancement in the Time Domain]]
 - [[sources/wang-2021-magnitude-phase-compensation|Wang, Wichern & Le Roux 2021: On the Compensation Between Magnitude and Phase in Speech Separation]] — why time-domain models evaluated with PESQ/STOI/WER should include a magnitude loss
 - [[sources/westhausen-2022-tplcnet|Westhausen & Meyer 2022: tPLCnet — Real-Time Deep Packet Loss Concealment in the Time Domain]] — time-domain PLC whose training-loss ablation again shows TF-domain losses beating waveform MAE (PLC-MOS 3.90 vs. 3.30)

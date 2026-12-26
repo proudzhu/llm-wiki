@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-04-26
-updated: 2026-12-17
+updated: 2026-12-26
 sources:
   - raw/papers/serizel-2010-integrated-anc-nr-hearing-aids/full-text.md
   - raw/papers/rao-2026-keep-speech-anc/full-text.txt
@@ -12,6 +12,7 @@ sources:
   - raw/papers/forster-2022-optimal-microphone-positioning/full-text.txt
   - raw/papers/huang-2026-integrated-anc-hear-through/full-text.md
   - raw/papers/zhuang-2025-low-delay-polyphase/full-text.md
+  - raw/papers/sato-2026-latency-controllable-speech-enhancement/full-text.md
 tags:
   - active-noise-control
   - control-theory
@@ -114,6 +115,7 @@ Causality does not only constrain *when* the reference arrives relative to the d
 ## Related Sources
 
 - [[sources/shen-2023-advanced-anc|Shen 2023: Advanced ANC Headphone]] — Wireless Reference ANC to overcome causality constraints
+- [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026: Latency Controllable Speech Enhancement]] — streaming-SE causality: a separator is causal when $T_{\mathrm{la,sep}}=0$ (no future latent frames), while encoder buffering $\tau_{\mathrm{enc}}$ remains; a lookahead module flips dilated conv blocks between causal and non-causal to set added lookahead $T_{\mathrm{la}}=\sum_i b_i 2^{i-1}$
 - [[sources/zhang-2014-causality-feedforward-anc-headset|Zhang 2014: Causality Study on Feedforward ANC Headset]] — systematic analysis of direction-dependent causality
 - [[sources/serizel-2010-integrated-anc-nr-hearing-aids|Serizel, Moonen, Wouters & Jensen 2010: Integrated ANC and NR in Hearing Aids]] — degree of causality in hearing aids; two-sample realistic margin
 - [[sources/hu-2026-abse-net|Hu et al. 2026: ABSE-NET]] — neural ABSE whose STFT pipeline (≥ 20–40 ms delay) violates the hearing-aid causality margin; offline simulation defers rather than solves the constraint

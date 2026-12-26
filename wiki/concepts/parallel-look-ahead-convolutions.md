@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-11
-updated: 2026-11-11
+updated: 2026-12-26
 sources:
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/sato-2026-latency-controllable-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - real-time
@@ -52,13 +53,25 @@ Adding the branch bank to an early-exit model costs roughly 0.03–0.05 PESQ at 
 | Exit 8, LA 1, PESQ | 2.27 | N/A | 2.21 | 2.24 |
 | Exit 8, LA 1, CAcc | 84.93 | N/A | 84.06 | 84.62 |
 
+## The adapter-bank alternative (Sato et al. 2026)
+
+The same goal — user-selected lookahead from one model — is reached differently by [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026]]'s [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]]. Instead of parallel branches per lookahead in front of the encoder, LCA places a bank of [[concepts/lookahead-module|lookahead modules (LAMs)]] after the separator of a shared causal Conv-TasNet; each adapter is a stack of dilated depthwise-separable 1-D conv blocks whose binary causality pattern sets $T_{\mathrm{la}} = \sum_i b_i 2^{i-1}$, and a switch selects one adapter at inference. Both mechanisms are user-selected (no learned router), but the differences are concrete:
+
+- **Where the lookahead lives**: parallel conv branches before the encoder (Fu et al. 2026) vs. adapter bank inside the separator (Sato et al. 2026).
+- **Training**: one branch sampled per step (Fu et al. 2026) vs. all $K=7$ adapters run per mini-batch with averaged negative-SNR loss ([[concepts/intra-batch-multi-latency-training|intra-batch multi-latency training]]).
+- **Numbers (Sato et al. 2026)**: seven lookahead budgets (0–63 frames) in both a standard ($\tau_{\mathrm{enc}}=20$ ms) and an ultra-low ($\tau_{\mathrm{enc}}=5$ ms) encoder setting. A single LCA model with shared backbone surpasses seven separately trained per-latency LAM models on average by +0.13 dB SDR (standard) and +0.53 dB (ultra-low), at 24.5M stored parameters for the unshared-parameter variant (16.5M with causal/non-causal block sharing) vs. 104.1M for the seven models, with identical 1.46 G/s inference MACs.
+
 ## Related Concepts
 
 - [[concepts/early-exit-speech-enhancement|Early-Exit Speech Enhancement]] — the orthogonal computational-latency knob
 - [[concepts/universal-speech-enhancement|Universal Speech Enhancement]] — the setting that motivates latency control
 - [[concepts/audio-latency|Audio Latency]] — algorithmic vs. computational latency
 - [[concepts/causality|Causality]] — the underlying streaming-convolution constraint
+- [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] — adapter-bank alternative (shared backbone + switchable LAMs)
+- [[concepts/lookahead-module|Lookahead Module (LAM)]] — the adapter building block
+- [[concepts/latency-controllable-speech-enhancement|Latency-Controllable Speech Enhancement]] — the task framing shared with Sato et al. 2026
 
 ## Related Sources
 
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — origin of the mechanism
+- [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026: Latency Controllable Speech Enhancement]] — adapter-bank alternative: switchable lookahead-module adapters inside a shared Conv-TasNet separator, seven latency modes from one backbone

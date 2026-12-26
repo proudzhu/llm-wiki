@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-07-07
-updated: 2026-12-17
+updated: 2026-12-26
 tags:
   - audio-signal-processing
   - realtime-processing
@@ -12,6 +12,7 @@ sources:
   - raw/papers/veluri-2023-semantic-hearing/full-text.md
   - raw/papers/chiba-2027-wideband-anc-coaxial-loudspeaker/full-text.txt
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/sato-2026-latency-controllable-speech-enhancement/full-text.md
   - raw/papers/chen-2024-sound-bubbles/full-text.md
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
@@ -67,6 +68,8 @@ Two measurement pitfalls the decomposition exposes:
 
 Because the two terms are controlled by different mechanisms ([[concepts/parallel-look-ahead-convolutions|look-ahead branches]] vs. [[concepts/early-exit-speech-enhancement|exit depth]]), the allocation between them is a design variable: for perceptual quality extra depth pays better than extra look-ahead, whereas for ASR accuracy one look-ahead frame buys most of the available gain.
 
+**Time-domain decomposition (Sato et al. 2026).** For a time-domain convolutional encoder, [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026]] write $L_{\mathrm{len}}$ and $L_{\mathrm{shift}}$ as kernel length and stride (in samples) at sampling rate $f_s$, giving encoder buffering latency $\tau_{\mathrm{enc}} = L_{\mathrm{len}}/f_s$ and separator lookahead latency $\tau_{\mathrm{sep}} = T_{\mathrm{la,sep}} \cdot L_{\mathrm{shift}}/f_s$ for $T_{\mathrm{la,sep}}$ future latent frames, so $\tau = \tau_{\mathrm{enc}} + \tau_{\mathrm{sep}}$. A system is **causal** when $T_{\mathrm{la,sep}} = 0$ even though $\tau_{\mathrm{enc}}$ remains; the paper notes that work reporting latency without this buffering term is not directly comparable. In their Conv-TasNet setup at 16 kHz, $\tau_{\mathrm{enc}}=20$ ms for $(L_{\mathrm{len}},L_{\mathrm{shift}})=(320,160)$ and $5$ ms for $(80,40)$. A [[concepts/lookahead-module|lookahead module]] inserted after the separator adds $\tau_{\mathrm{lam}} = T_{\mathrm{la}} \cdot L_{\mathrm{shift}}/f_s$, which the [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] makes selectable at inference across seven modes (total latency 20–650 ms in the standard encoder setting and 5–162.5 ms in the ultra-low setting).
+
 ## Delay = Frame Shift
 
 A different way to cut STFT latency: keep a long analysis window and make the **system delay equal the frame shift** by forcing the network to predict the future part of every frame ([[concepts/low-latency-stft-spectral-mapping|Low-Latency STFT Spectral Mapping]]). With delay budget $T$ and window $L$, $L-T$ ms of zeros are prepended, frames advance by $T$, and the emitted segment overlays the first $T$ ms of the current frame with earlier frames' predictions of it. Analysis and synthesis windows are learnable.
@@ -90,6 +93,7 @@ In feedforward ANC the latency budget is far tighter than the perceptual budgets
 - [[sources/veluri-2023-semantic-hearing|Veluri et al. 2023: Semantic Hearing]] — 20–50 ms hearable latency budget; 6.56 ms on-smartphone binaural extraction of 10 ms chunks, graceful degradation to 1.4 ms algorithmic latency
 - [[sources/chiba-2027-wideband-anc-coaxial-loudspeaker|Chiba, Kamado, Kako & Noguchi 2027: Wideband ANC for Open-Ear Headphones with a Coaxial Loudspeaker]] — µs-scale ANC causality budget decomposed into electronic/acoustic/mechanical terms; DSP frame-schedule and execution-time evidence at 83.3 µs pass-through
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — explicit algorithmic/computational latency decomposition; 30 selectable latency configurations in one model; 12-block config violates RTF < 1 at 20 ms hop
+- [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026: Latency Controllable Speech Enhancement]] — time-domain decomposition $\tau = \tau_{\mathrm{enc}} + \tau_{\mathrm{sep}}$ (encoder kernel/stride buffering + separator lookahead); causal means $T_{\mathrm{la,sep}}=0$; seven selectable lookahead modes
 - [[sources/chen-2024-sound-bubbles|Chen et al. 2024: Hearable Devices with Sound Bubbles]] — 12 ms algorithmic latency on embedded CPUs (6.36 ms per 8 ms chunk); STFT chunk/lookahead ablation
 - [[sources/liu-2025-iccrn-plus-binaural|Liu, Li, Chen, Wu & Zhang 2025: ICCRN+ — Inplace Frequency Filtering and Cepstral Speech Modeling in Binaural Speech Enhancement]] — delay = frame shift with learnable windows; 5/10/30 ms comparison incl. a compute-matched 5 ms variant
 - [[sources/zhuang-2025-low-delay-polyphase|Zhuang & Liu 2025: Low-Delay Polyphase ANC]] — avoids additional digital decimation/reconstruction delay; 77% multiplication savings at $M=5$ and <0.06 ms high-rate electronic delay

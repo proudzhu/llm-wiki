@@ -337,4 +337,5 @@
 | [[sources/qian-2026-active-listening\|Qian, Pei, Zhang & Huang 2026]] | Active-listening task and AL-PPO recurrent policy for microphone-array pose control in target speech extraction | 2026-12-21 |
 | [[sources/chi-2026-late-steering-fusion\|Chi, Ke, Li, Rao, Li & Zheng 2026]] | Chi et al. address the repeated inference cost of DOA-conditioned neural speech extraction when several requested speakers must be recovered from the same mixture. | 2026-12-22 |
 | [[sources/liu-2026-focusme\|Liu, Liu, Zou, Zeng, Li & Shi 2026]] | FocusMe is a causal air-conduction (AC) / bone-conduction (BC) speech enhancement system that uses synchronized BC speech for two complementary purposes: adaptive acoustic reconstruction and enrollment-free speaker conditioning. | 2026-12-24 |
+| [[sources/sato-2026-latency-controllable-speech-enhancement\|Sato, Moriya, Ochiai & Delcroix 2026]] | Proposes latency-controllable speech enhancement: one causal enhancement model that can switch its effective lookahead at inference time to match the available latency budget, instead of maintaining a separately trained model per budget. | 2026-12-26 |
 

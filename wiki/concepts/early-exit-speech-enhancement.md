@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-11
-updated: 2026-11-29
+updated: 2026-12-26
 sources:
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/sato-2026-latency-controllable-speech-enhancement/full-text.md
 tags:
   - speech-enhancement
   - real-time
@@ -55,6 +56,8 @@ flowchart TB
 
 Early exit addresses only the *computational* half of the latency budget — it lets a fixed-architecture model run shallower on slower hardware or in tighter budgets. It does not change [[concepts/audio-latency|algorithmic latency]], which is set by the receptive field/look-ahead of the front end. Fu et al. 2026 pair it with [[concepts/parallel-look-ahead-convolutions|parallel look-ahead convolutions]] to control both halves in one model.
 
+The converse design point is [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026]]'s [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]]: it controls only the *algorithmic* half, selecting among seven lookahead budgets with a switchable adapter bank inside a causal Conv-TasNet while leaving compute fixed at 1.46 G/s. Its [[concepts/intra-batch-multi-latency-training|intra-batch multi-latency training]] (all adapters averaged per batch) is the multi-latency analogue of early-exit training that samples an exit per step — sharing the trunk across operating points rather than branching the output depth.
+
 ## Exit-criterion vs. exit-depth-as-budget
 
 Most prior SE work (Li et al. 2021 progressive SE; Chen et al. 2021 multi-channel CASS with early-exit transformers; Bloom-Net 2022; Dynamic-NsNet2 2023; probabilistic early exits for speech separation 2025) designs an **exit criterion** — when can this frame stop? Fu et al. instead treat the exit layer as a **deployment constant**, selected offline from the hardware's compute budget, which removes the need for a confidence estimator and makes latency deterministic (no data-dependent jitter — a requirement for RTF $<1$ guarantees).
@@ -78,7 +81,10 @@ The residual gap between shallow and deep exits is not closed (0.03–0.07 PESQ 
 - [[concepts/universal-speech-enhancement|Universal Speech Enhancement]]
 - [[concepts/audio-latency|Audio Latency]]
 - [[concepts/stateful-streaming-inference|Stateful Streaming Inference]] — the other streaming-compute-cost axis (state memory)
+- [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] — algorithmic-latency-only counterpart (7 switchable lookahead adapters)
+- [[concepts/latency-controllable-speech-enhancement|Latency-Controllable Speech Enhancement]]
 
 ## Related Sources
 
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — two-stage shared→multiple decoder training; 2.0M–3.7M parameter exit range
+- [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026: Latency Controllable Speech Enhancement]] — algorithmic-latency-only control via a switchable adapter bank; fixed MACs at 1.46 G/s

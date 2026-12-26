@@ -804,4 +804,6 @@
 | [[entities/shilin-zeng\|Shilin Zeng]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
 | [[entities/kai-li-tsinghua\|Kai Li (Tsinghua University)]] | Tsinghua University — co-author of FocusMe (bone-conduction-guided speech enhancement) | 2026-12-24 |
 | [[entities/wei-shi\|Wei Shi]] | Timekettle AI Lab — co-author of FocusMe | 2026-12-24 |
+| [[entities/hiroshi-sato\|Hiroshi Sato]] | NTT, Inc., Japan — speech enhancement, target speaker extraction, self-supervised representation losses | 2026-12-26 |
+| [[entities/takafumi-moriya\|Takafumi Moriya]] | NTT, Inc., Japan — speech enhancement and target speaker extraction | 2026-12-26 |
 

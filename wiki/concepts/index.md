@@ -741,4 +741,9 @@
 | [[concepts/focusme\|FocusMe]] | Causal AC–BC speech enhancement framework: cross-attention fusion (CAFF) plus enrollment-free frame-level BC speaker conditioning (FSE) | 2026-12-24 |
 | [[concepts/cross-attention-feature-fusion\|Cross-Attention Feature Fusion (CAFF)]] | AC-query / BC-key cross-attention with frequency pooling, learned per-bin gate and bounded residual for AC–BC complex-spectrum fusion | 2026-12-24 |
 | [[concepts/frame-level-speaker-embedding\|Frame-Level Speaker Embedding (FSE) Extractor]] | Causal per-frame BC speaker embeddings trained with AAM-Softmax on VAD frames as an enrollment-free target-speaker cue | 2026-12-24 |
+| [[concepts/latency-control-adapter\|Latency Control Adapter (LCA)]] | Latency-controllable SE model: shared causal Conv-TasNet backbone + switchable bank of lookahead-module adapters, seven latency modes from one model | 2026-12-26 |
+| [[concepts/latency-controllable-speech-enhancement\|Latency-Controllable Speech Enhancement]] | Single SE system operating at multiple latency budgets: shared backbone + latency-specific lookahead module selected at inference | 2026-12-26 |
+| [[concepts/lookahead-module\|Lookahead Module (LAM)]] | Stack of dilated depthwise-separable 1-D conv blocks whose binary causality pattern sets added lookahead T_la = sum b_i 2^(i-1) | 2026-12-26 |
+| [[concepts/intra-batch-multi-latency-training\|Intra-Batch Multi-Latency Training]] | Runs the same mini-batch through all K latency adapters and averages negative SNR losses, sharing knowledge across latency modes | 2026-12-26 |
+| [[concepts/conv-tasnet\|Conv-TasNet]] | Time-domain encoder–separator–decoder network with learned 1-D conv filterbanks and a dilated depthwise-separable TCN separator | 2026-12-26 |
 

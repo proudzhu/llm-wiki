@@ -1,7 +1,7 @@
 ---
 type: synthesis
 created: 2026-07-16
-updated: 2026-12-13
+updated: 2026-12-26
 sources:
   - raw/papers/liu-2025-iccrn-plus-binaural/full-text.md
   - raw/papers/indenbom-2023-deepvqe/full-text.md
@@ -25,6 +25,7 @@ sources:
   - raw/papers/kim-2026-faster-enhancer/full-text.md
   - raw/papers/zhao-2025-lightweight-transformer/full-text.md
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/sato-2026-latency-controllable-speech-enhancement/full-text.md
   - raw/papers/liu-2023-inplace-cepstral-clarity-challenge/full-text.md
   - raw/papers/zhang-2023-neural-multi-channel-multi-microphone-aec/full-text.md
   - raw/papers/zhang-2022-inplace-crn-aec/full-text.md
@@ -75,6 +76,7 @@ Neither trend is independently novel. The **new insight** from the 2025–2026 c
 | [[sources/kim-2026-faster-enhancer\|faster-enhancer.c (Kim)]] | 2026 | NS (single-task, runtime study) | 6.67 ms (hop) + 14.67 ms fixed alignment | 511k params, int8 q8 blob 0.57 MB; RTF 0.069 racing / 0.286 paced (M2) | Model-specialized int8 runtime; [[concepts/racing-vs-pacing-benchmark\|racing-vs-pacing benchmark]] |
 | [[sources/zhao-2025-lightweight-transformer\|LCT-GAN (Zhao & Madhu)]] | 2025 | NS (single-task) | **32 ms** causal / 48 ms with 1-frame look-ahead | **0.14M params, 0.35 GMAC/s**; PESQ 3.06 (3.20 +PCS) | FTF transformers + cross-axis parameter sharing + 1 s-capped causal MHA |
 | [[sources/fu-2026-one-model-many-latencies\|Real-time RE-USE (Fu)]] | 2026 | Universal SE (7 degradations, 5 languages, 7 sample rates) | **40 / 60 / 80 ms** (look-ahead 0/1/2) | 2.0M–3.7M params, 19.15–31.67 G MAC/s; 10.09–25.05 ms/frame (A100) | Parallel look-ahead conv branches + early exit over a TF-Mamba stack; user selects both latencies |
+| [[sources/sato-2026-latency-controllable-speech-enhancement\|Latency-Controllable SE (Sato)]] | 2026 | NS (single-task) | **20–650 ms** (standard encoder) / **5–162.5 ms** (ultra-low encoder), 7 selectable lookahead budgets | Causal 1.31 G/s, 13.3M; LCA 1.46 G/s, 16.5M (shared) / 24.5M (unshared) | Conv-TasNet backbone + switchable lookahead-module adapter bank (LCA); intra-batch multi-latency training |
 | [[sources/liu-2025-iccrn-plus-binaural|ICCRN+ (Liu et al.)]] | 2025 | NS + DR (joint, binaural) | **5 / 10 / 30 ms** (delay = frame shift) | 0.55M params, 3.2 G MACs | Inplace CRN (no frequency downsampling) with cepstral-space full-band modeling; learnable analysis/synthesis windows |
 | [[sources/liu-2023-inplace-cepstral-clarity-challenge|ICSE (Liu & Zhang)]] | 2023 | NS + DR (binaural hearing aids, 6 microphones) | **5 ms** (delay = frame shift; 23 ms window) | 4.15M params, 140 G MACs per ear | Origin of the delay-equals-frame-shift scheme: 512-sample FFT at 22050 Hz, 5 ms shift, 18 ms cold-start zero padding, trainable square-initialized windows; won the simulated-set ranking of the ICASSP 2023 Clarity Challenge |
 | [[sources/zhang-2023-neural-multi-channel-multi-microphone-aec|ICRN (Zhang et al.)]] | 2023 | AEC + DR (joint, multi-channel/multi-microphone) | 20 ms (causal, 10 ms hop) | 0.76M params / 8.92 G MACs/s; ICRN-S **0.29M / 1.32 G MACs/s, 2.96 ms/frame** on a 2.3 GHz laptop CPU | MIMO inplace CRN: one pass cancels echo from *all* microphones; the 50 ms early-signal target makes AEC and dereverberation one mapping; four-head multi-task output + cross-domain loss is the largest single ablation gain |
@@ -187,6 +189,8 @@ The tiers above each *fix* a latency class at architecture-design time. [[source
 The design-insight it contributes to this synthesis: latency allocation and total latency are different variables. In that model, extra **depth** raises perceptual quality (UTMOS) while one **look-ahead frame** captures nearly all the available ASR-accuracy gain — so two systems with identical total latency can differ materially on downstream metrics depending on how the budget is split.
 
 **Key takeaway**: The shift from Tier 1 to Tier 4 is **not** a single architectural substitution but a stack of orthogonal techniques. HALO and Ashur's fine-tuning are latency-neutral and can be combined with any of Tiers 1–3. RT-Tango's asymmetric STFT can in principle be combined with HALO. The frontier is the Cartesian product of these techniques, not a single "best" architecture.
+
+**A second Tier 0 entry: algorithmic lookahead as the selectable parameter (Sato et al. 2026).** [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026]] make latency a runtime choice inside a causal [[concepts/conv-tasnet|Conv-TasNet]] backbone, but control only the **algorithmic** axis: a [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] is a bank of seven [[concepts/lookahead-module|lookahead-module]] adapters (dilated depthwise-separable 1-D conv blocks switched between causal and non-causal) inserted after the separator, and a switch selects one at inference — lookahead 0–63 frames gives total latency 20–650 ms with a $\tau_{\mathrm{enc}}=20$ ms encoder and 5–162.5 ms with a $\tau_{\mathrm{enc}}=5$ ms encoder. Trained with [[concepts/intra-batch-multi-latency-training|intra-batch multi-latency training]] (all $K=7$ adapters averaged per mini-batch), one LCA model surpasses seven separately trained per-latency LAM models on average by 0.13 dB SDR (standard encoder) and 0.53 dB (ultra-low), and at 5 ms beats the causal baseline by 0.45 dB SDR via cross-latency distillation. Cost: 1.46 G/s MACs in every mode (same runtime as the single-lookahead multi-model baseline) and 24.5M stored parameters for the unshared variant (16.5M with causal/non-causal block sharing) vs. 104.1M for seven models — a 76% reduction. The division of labor with Fu et al. 2026 is clean: Fu controls both algorithmic and computational latency for broad universal SE with a 40 ms floor, while Sato shows that the algorithmic tier alone can be made budget-agnostic (down to 5 ms) inside a fixed-compute backbone.
 
 ## Insight 3: Linear RNNs / SSMs Are Replacing LSTM/ConvTasNet in Streaming SE
 
@@ -403,4 +407,6 @@ For a practitioner choosing a multi-task SE architecture under a latency budget 
 - [[concepts/faster-enhancer-c|faster-enhancer.c]] — the per-axis rule's runtime corollary: fused time-axis GRU kernel is the top compute bucket; racing-vs-pacing protocol
 - [[concepts/racing-vs-pacing-benchmark|Racing vs. Pacing Benchmark]] — deployed RTF is a duty cycle: 4.2× per-frame cost, −49% energy, deadline-miss rates hidden by racing benchmarks
 - [[concepts/universal-speech-enhancement|Universal Speech Enhancement]] — the task framing behind the latency-universal model
+- [[concepts/latency-controllable-speech-enhancement|Latency-Controllable Speech Enhancement]] — budget-agnostic algorithmic lookahead in one causal backbone (Sato et al. 2026)
+- [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] · [[concepts/lookahead-module|Lookahead Module (LAM)]] · [[concepts/intra-batch-multi-latency-training|Intra-Batch Multi-Latency Training]] — adapter bank, dilated lookahead block, and cross-latency training scheme
 - [[concepts/early-exit-speech-enhancement|Early-Exit Speech Enhancement]] · [[concepts/parallel-look-ahead-convolutions|Parallel Look-Ahead Convolutions]] — the two knobs that make latency selectable

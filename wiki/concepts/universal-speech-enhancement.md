@@ -1,9 +1,10 @@
 ---
 type: concept
 created: 2026-11-11
-updated: 2026-12-06
+updated: 2026-12-26
 sources:
   - raw/papers/fu-2026-one-model-many-latencies/full-text.md
+  - raw/papers/sato-2026-latency-controllable-speech-enhancement/full-text.md
   - raw/papers/zhang-2025-composite-predictive-generative/full-text.md
   - raw/papers/jiang-2026-unified-survey-monaural-speech-enhancement/full-text.md
 tags:
@@ -49,6 +50,8 @@ Fu et al. 2026 combine two orthogonal knobs in one checkpoint:
 
 A single model then spans 30 configurations. Two secondary ingredients make condition universality compatible with this: **sampling-frequency-independent STFT** (fixed 40 ms / 20 ms *time* durations across 8–48 kHz, so frame rate is constant across sampling rates) and a two-stage regression→adversarial training schedule that approximates the quality of a separate generative refiner at a fraction of the compute.
 
+**A second latency-universal entry (Sato et al. 2026).** [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026]] keep the backbone fixed (a causal [[concepts/conv-tasnet|Conv-TasNet]]) and make only the algorithmic lookahead selectable, through a [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] bank of seven [[concepts/lookahead-module|lookahead module]] adapters inserted after the separator (0–63 frames → 20–650 ms with a 20 ms encoder, 5–162.5 ms with a 5 ms encoder), switched at inference without reloading the model. Trained with [[concepts/intra-batch-multi-latency-training|intra-batch multi-latency training]], one model beats seven separately trained per-latency models on average (+0.13 dB SDR standard setting; +0.53 dB ultra-low), cuts stored parameters by 76% (104.1M → 24.5M), and keeps inference MACs at 1.46 G/s. Unlike Fu et al. 2026 it does not control computational latency; unlike the condition-universal systems above, its axis of universality is the latency budget only.
+
 ## Design Tension
 
 Depth and look-ahead are not interchangeable. Fu et al. measure that for perceptual quality (UTMOS) extra depth pays better than extra look-ahead, whereas for ASR accuracy (CAcc) **one** look-ahead frame buys most of the available gain and a second frame is marginal — so the optimal latency allocation is task dependent, not universal in itself.
@@ -58,6 +61,8 @@ Depth and look-ahead are not interchangeable. Fu et al. measure that for percept
 - [[concepts/audio-latency|Audio Latency]]
 - [[concepts/parallel-look-ahead-convolutions|Parallel Look-Ahead Convolutions]]
 - [[concepts/early-exit-speech-enhancement|Early-Exit Speech Enhancement]]
+- [[concepts/latency-controllable-speech-enhancement|Latency-Controllable Speech Enhancement]] — a second latency-universal framing, algorithmic lookahead only
+- [[concepts/latency-control-adapter|Latency Control Adapter (LCA)]] — switchable lookahead adapter bank in a shared backbone
 - [[concepts/urgent-challenge|URGENT Challenge]]
 - [[concepts/speech-enhancement|Speech Enhancement]]
 - [[concepts/mamba|Mamba]]
@@ -67,5 +72,6 @@ Depth and look-ahead are not interchangeable. Fu et al. measure that for percept
 ## Related Sources
 
 - [[sources/fu-2026-one-model-many-latencies|Fu et al. 2026: One Model, Many Latencies]] — introduces latency-universal USE: one checkpoint, 30 latency configurations
+- [[sources/sato-2026-latency-controllable-speech-enhancement|Sato et al. 2026: Latency Controllable Speech Enhancement]] — algorithmic-latency universality: one causal Conv-TasNet backbone plus seven switchable lookahead adapters (LCA), +0.13/+0.53 dB SDR over seven per-latency models, 76% fewer stored parameters, constant 1.46 G/s MACs
 - [[sources/zhang-2025-composite-predictive-generative|Zhang, Yan & Li 2025: PGUSE]] — condition-universal USE via parallel predictive–generative diffusion with output fusion and truncated sampling
 - [[sources/jiang-2026-unified-survey-monaural-speech-enhancement|Jiang, Zhang, Zhang, Wen, Xie & Yu 2026: A Unified Survey of Monaural Speech Enhancement]] — contributes the canonical definition and scope of universal SE (eight corruption families: additive noise, convolutive noise, Lombard effect, spectral filtering, clipping, codec distortion, discontinuous transmission, processing artifacts) and tabulates 24 representative USE models by paradigm, framework and LLM integration. Its scaling section adds that data *quality* matters more than quantity, and that T-F dual-path backbones (BSRNN, TF-GridNet) scale best before gains diminish beyond ~100 GMACs
